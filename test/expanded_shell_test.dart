@@ -222,7 +222,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SegmentedButton<CenterView>), findsOneWidget);
     expect(find.byIcon(Icons.terminal_rounded).hitTestable(), findsWidgets);
-    await tester.tap(find.text('에디터').last);
+    await tester.tap(find.text('편집기').last);
     await tester.pumpAndSettle();
     expect(panels.center, CenterView.editor);
     expect(tester.takeException(), isNull);

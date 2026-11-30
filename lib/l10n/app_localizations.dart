@@ -8111,7 +8111,7 @@ abstract class AppLocalizations {
   /// No description provided for @panelEditor.
   ///
   /// In ko, this message translates to:
-  /// **'에디터'**
+  /// **'편집기'**
   String get panelEditor;
 
   /// No description provided for @panelTerminal.

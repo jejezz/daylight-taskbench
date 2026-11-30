@@ -4766,7 +4766,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get panelExplorer => '탐색기';
 
   @override
-  String get panelEditor => '에디터';
+  String get panelEditor => '편집기';
 
   @override
   String get panelTerminal => '터미널';

@@ -3462,7 +3462,7 @@
   "panelsExpandTooltip": "확장",
   "panelsCollapseTooltip": "도킹으로 접기",
   "panelExplorer": "탐색기",
-  "panelEditor": "에디터",
+  "panelEditor": "편집기",
   "panelTerminal": "터미널",
   "settingsSectionEditor": "편집기",
   "settingsEditorEmbedded": "내장 편집기 사용",
