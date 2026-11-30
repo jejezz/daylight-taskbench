@@ -1,9 +1,11 @@
-// 터미널 패널의 글자 크기·스크롤백 설정. 색은 설정 없이 늘 현재 테마를 따른다 ([terminal_theme.dart]).
+// 터미널 패널의 글자 크기·스크롤백·색상 구성표 설정. 구성표를 고르지 않으면 색은 현재 테마를 따른다 ([terminal_theme.dart]).
 // [Taskbench에서 달라진 곳] workbench 는 "편집기와 같은 글꼴 쓰기"·글꼴 이름도 있었는데, 내장 에디터가 아직 없어서
-// 크기와 스크롤백만 둔다. 저장은 앱이 들고 있는 SharedPreferences 하나를 쓴다.
+// 크기·스크롤백·색상 구성표만 둔다. 저장은 앱이 들고 있는 SharedPreferences 하나를 쓴다.
 
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../theme/terminal_schemes.dart';
 
 class TerminalSettings extends ChangeNotifier {
   TerminalSettings(this._prefs)
@@ -14,7 +16,8 @@ class TerminalSettings extends ChangeNotifier {
       _scrollback = (_prefs.getInt(scrollbackKey) ?? defaultScrollback).clamp(
         minScrollback,
         maxScrollback,
-      );
+      ),
+      _schemeId = _prefs.getString(colorSchemeKey) ?? TerminalScheme.followAppId;
 
   static const defaultScrollback = 10000;
   static const minScrollback = 500;
@@ -27,13 +30,29 @@ class TerminalSettings extends ChangeNotifier {
   /// 저장 키 — 앱 공통 목록(`keys_test`)에 있다.
   static const sizeKey = 'terminal_font_size';
   static const scrollbackKey = 'terminal_scrollback';
+  static const colorSchemeKey = 'terminal_color_scheme';
 
   final SharedPreferences _prefs;
   double _size;
   int _scrollback;
+  String _schemeId;
 
   double get size => _size;
   int get scrollback => _scrollback;
+
+  /// 고른 색상 구성표. null = 앱 테마를 따른다.
+  TerminalScheme? get scheme => TerminalScheme.byId(_schemeId);
+
+  /// 저장된 구성표 id ([TerminalScheme.followAppId] 면 앱 테마를 따른다).
+  String get schemeId => scheme?.id ?? TerminalScheme.followAppId;
+
+  /// 열린 탭에도 바로 적용된다.
+  Future<void> setSchemeId(String id) async {
+    if (id == _schemeId) return;
+    _schemeId = id;
+    notifyListeners();
+    await _prefs.setString(colorSchemeKey, id);
+  }
 
   Future<void> setSize(double value) async {
     final v = value.clamp(minSize, maxSize);

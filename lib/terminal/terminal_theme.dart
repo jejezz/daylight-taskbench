@@ -1,5 +1,5 @@
-// 터미널(xterm2)의 글꼴과 색. 둘 다 현재 테마(ColorScheme · TaskbenchStyle)에서 읽는다 — 터미널만의 색 구성표를
-// 따로 고르지 않는다. 색 리터럴은 쓰지 않는다 (CLAUDE.md 테마 규칙).
+// 터미널(xterm2)의 글꼴과 색. 설정에서 색상 구성표(lib/theme/terminal_schemes.dart)를 고르면 그 색을, 고르지 않으면
+// 현재 테마(ColorScheme · TaskbenchStyle)에서 색을 만든다. 색 리터럴은 쓰지 않는다 (CLAUDE.md 테마 규칙).
 // [Taskbench에서 달라진 곳] workbench 는 구문 강조 색을 ANSI 색으로 재활용했다. 여기서는 ColorScheme 과 상태색
 // (성공·경고)으로 ANSI 16색을 채운다.
 
@@ -25,8 +25,10 @@ TerminalStyle terminalStyle(BuildContext context, TerminalSettings settings) {
   );
 }
 
-/// 터미널 배경·글자·커서·선택 영역·ANSI 16색.
-TerminalTheme terminalColorTheme(BuildContext context) {
+/// 터미널 배경·글자·커서·선택 영역·ANSI 16색. 고른 구성표가 있으면 그것, 없으면 앱 테마에서 만든다.
+TerminalTheme terminalColorTheme(BuildContext context, TerminalSettings settings) {
+  final picked = settings.scheme;
+  if (picked != null) return picked.theme;
   final scheme = Theme.of(context).colorScheme;
   final style = context.style;
   return TerminalTheme(

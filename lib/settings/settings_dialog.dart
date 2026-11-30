@@ -249,8 +249,6 @@ class _AppearanceSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final settings = AppSettingsScope.of(context);
-    final editor = EditorSettingsScope.maybeOf(context);
-    final bodySmall = Theme.of(context).textTheme.bodySmall;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -260,16 +258,6 @@ class _AppearanceSection extends StatelessWidget {
         const ColorPaletteChips(),
         _Heading(l10n.settingsUiFont),
         const UiFontPicker(),
-        if (editor != null) ...[
-          _Heading(l10n.settingsEditorFont),
-          EditorFontPicker(settings: editor),
-          const SizedBox(height: 6),
-          Text(l10n.settingsEditorFontHelp, style: bodySmall),
-          _Heading(l10n.settingsEditorScheme),
-          EditorSchemePicker(settings: editor),
-          const SizedBox(height: 6),
-          Text(l10n.settingsEditorSchemeHelp, style: bodySmall),
-        ],
         _Heading(l10n.settingsTextScale),
         const TextScaleSlider(),
         const SizedBox(height: 8),
@@ -286,7 +274,8 @@ class _AppearanceSection extends StatelessWidget {
   }
 }
 
-/// 에디터 구역 (§1.13): 내장 에디터를 쓸지(끄면 에디터 패널이 없고 파일은 외부 VS Code 로 열린다), 들여쓰기 선, 저장할 때 정렬.
+/// 편집기 구역 (§1.13): 내장 편집기를 쓸지(끄면 편집기 패널이 없고 파일은 외부 VS Code 로 열린다), 글꼴·색상 구성표,
+/// 들여쓰기 선, 저장할 때 정렬.
 class _EditorSection extends StatelessWidget {
   const _EditorSection();
 
@@ -295,6 +284,7 @@ class _EditorSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final panels = PanelLayoutScope.of(context);
     final editor = EditorSettingsScope.maybeOf(context);
+    final bodySmall = Theme.of(context).textTheme.bodySmall;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -307,6 +297,15 @@ class _EditorSection extends StatelessWidget {
           onChanged: panels.setEmbeddedEditor,
         ),
         if (editor != null) ...[
+          _Heading(l10n.settingsEditorFont),
+          EditorFontPicker(settings: editor),
+          const SizedBox(height: 6),
+          Text(l10n.settingsEditorFontHelp, style: bodySmall),
+          _Heading(l10n.settingsEditorScheme),
+          EditorSchemePicker(settings: editor),
+          const SizedBox(height: 6),
+          Text(l10n.settingsEditorSchemeHelp, style: bodySmall),
+          const SizedBox(height: 8),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             dense: true,
@@ -329,7 +328,7 @@ class _EditorSection extends StatelessWidget {
   }
 }
 
-/// 터미널 구역 (§1.13): 글자 크기(바로 적용)와 스크롤백(새 탭부터). 색은 설정 없이 늘 현재 테마를 따른다.
+/// 터미널 구역 (§1.13): 색상 구성표·글자 크기(바로 적용)와 스크롤백(새 탭부터).
 class _TerminalSection extends StatelessWidget {
   const _TerminalSection();
 
@@ -343,6 +342,8 @@ class _TerminalSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        _Heading(l10n.settingsTerminalScheme),
+        TerminalSchemePicker(settings: settings),
         _Heading(l10n.settingsTerminalFontSize),
         Row(
           children: [

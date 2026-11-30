@@ -106,13 +106,14 @@ class _TerminalPaneState extends State<TerminalPane> {
           controller: _controller,
           scrollController: _scroll,
           focusNode: _focusNode,
-          theme: terminalColorTheme(context),
+          theme: terminalColorTheme(context, widget.settings),
           textStyle: terminalStyle(context, widget.settings),
           padding: const EdgeInsets.all(AppSpacing.sm),
           onKeyEvent: _onKeyEvent,
           onSecondaryTapDown: (details, offset) => _onSecondaryTapDown(terminal),
         );
-        return NotificationListener<ScrollMetricsNotification>(
+        final picked = widget.settings.scheme;
+        final content = NotificationListener<ScrollMetricsNotification>(
           onNotification: (_) {
             _checkScrollable();
             return false;
@@ -130,6 +131,17 @@ class _TerminalPaneState extends State<TerminalPane> {
                 ),
             ],
           ),
+        );
+        // 앱 테마와 밝기가 다른 구성표에서도 스크롤바가 보이도록 구성표의 글자색으로 그린다.
+        // 위젯 구조는 그대로 두어야 구성표를 바꿀 때 터미널 화면의 상태가 유지된다.
+        final base = ScrollbarTheme.of(context);
+        return ScrollbarTheme(
+          data: picked == null
+              ? base
+              : base.copyWith(
+                  thumbColor: WidgetStatePropertyAll(picked.theme.foreground.withValues(alpha: 0.4)),
+                ),
+          child: content,
         );
       },
     );

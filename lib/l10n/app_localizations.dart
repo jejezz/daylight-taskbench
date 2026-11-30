@@ -8123,19 +8123,19 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSectionEditor.
   ///
   /// In ko, this message translates to:
-  /// **'에디터'**
+  /// **'편집기'**
   String get settingsSectionEditor;
 
   /// No description provided for @settingsEditorEmbedded.
   ///
   /// In ko, this message translates to:
-  /// **'내장 에디터 사용'**
+  /// **'내장 편집기 사용'**
   String get settingsEditorEmbedded;
 
   /// No description provided for @settingsEditorEmbeddedHelp.
   ///
   /// In ko, this message translates to:
-  /// **'끄면 에디터 패널이 없고 파일은 외부 VS Code로 엽니다.'**
+  /// **'끄면 편집기 패널이 없고 파일은 외부 VS Code로 엽니다.'**
   String get settingsEditorEmbeddedHelp;
 
   /// No description provided for @startNotARepositoryHasRepos.
@@ -8282,6 +8282,12 @@ abstract class AppLocalizations {
   /// **'터미널'**
   String get settingsSectionTerminal;
 
+  /// No description provided for @settingsTerminalScheme.
+  ///
+  /// In ko, this message translates to:
+  /// **'터미널 색상 구성표'**
+  String get settingsTerminalScheme;
+
   /// No description provided for @settingsTerminalFontSize.
   ///
   /// In ko, this message translates to:
@@ -8297,7 +8303,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTerminalHelp.
   ///
   /// In ko, this message translates to:
-  /// **'새 터미널 탭부터 적용되는 것은 스크롤백뿐이고, 글자 크기는 바로 적용됩니다.'**
+  /// **'새 터미널 탭부터 적용되는 것은 스크롤백뿐이고, 색상 구성표와 글자 크기는 바로 적용됩니다.'**
   String get settingsTerminalHelp;
 
   /// No description provided for @panelClose.
@@ -8993,7 +8999,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsEditorFontHelp.
   ///
   /// In ko, this message translates to:
-  /// **'비교 창의 좌우 편집기에 쓰는 글꼴입니다. 줄과 글자 열이 맞도록 고정폭 글꼴만 고를 수 있습니다.'**
+  /// **'편집기에 쓰는 글꼴입니다. 줄과 글자 열이 맞도록 고정폭 글꼴만 고를 수 있습니다.'**
   String get settingsEditorFontHelp;
 
   /// No description provided for @settingsEditorScheme.
@@ -9005,7 +9011,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsEditorSchemeHelp.
   ///
   /// In ko, this message translates to:
-  /// **'편집기의 바탕·글자·문법 색입니다. 앱 테마와 다르게 골라도 차이 줄 색이 맞춰집니다.'**
+  /// **'편집기의 바탕·글자·문법 색입니다. 앱 테마와 다르게 고를 수 있습니다.'**
   String get settingsEditorSchemeHelp;
 
   /// No description provided for @settingsEditorSchemeFollow.
