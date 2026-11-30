@@ -15,6 +15,7 @@ import 'package:daylight_taskbench/editor/markdown_view.dart';
 import 'package:daylight_taskbench/l10n/app_localizations.dart';
 import 'package:daylight_taskbench/settings/app_settings.dart';
 import 'package:daylight_taskbench/settings/settings_dialog.dart';
+import 'package:daylight_taskbench/settings/system_fonts.dart';
 import 'package:daylight_taskbench/theme/app_theme.dart';
 import 'package:daylight_taskbench/ui/shell/panels/panel_layout.dart';
 import 'package:flutter/material.dart';
@@ -333,10 +334,11 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('설정 창의 에디터 구역에 들여쓰기 선·저장 시 정렬 스위치가 있다', (tester) async {
+    testWidgets('설정 창의 편집기 구역에 들여쓰기 선·저장 시 정렬 스위치가 있다', (tester) async {
       tester.view.physicalSize = const Size(700, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
+      SystemFonts.instance.debugSet(['Consolas']); // 실제 글꼴 조회(프로세스·타이머)를 막는다
       SharedPreferences.setMockInitialValues({});
       final app = await AppSettings.load();
       final panels = PanelLayout(await SharedPreferences.getInstance());
@@ -361,6 +363,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('들여쓰기 선'), findsOneWidget);
       expect(find.text('저장할 때 자동 정렬'), findsOneWidget);
+      await tester.ensureVisible(find.text('저장할 때 자동 정렬'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('저장할 때 자동 정렬'));
       await tester.pumpAndSettle();
       expect(settings.formatOnSave, isTrue);

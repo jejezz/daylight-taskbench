@@ -5140,6 +5140,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionTerminal => 'Terminal';
 
   @override
+  String get settingsTerminalScheme => 'Terminal color scheme';
+
+  @override
   String get settingsTerminalFontSize => 'Font size';
 
   @override
@@ -5147,7 +5150,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTerminalHelp =>
-      'Font size applies immediately; scrollback applies to new terminal tabs.';
+      'Color scheme and font size apply immediately; scrollback applies to new terminal tabs.';
 
   @override
   String get panelClose => 'Close panel';

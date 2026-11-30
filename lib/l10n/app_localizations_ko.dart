@@ -4766,19 +4766,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get panelExplorer => '탐색기';
 
   @override
-  String get panelEditor => '에디터';
+  String get panelEditor => '편집기';
 
   @override
   String get panelTerminal => '터미널';
 
   @override
-  String get settingsSectionEditor => '에디터';
+  String get settingsSectionEditor => '편집기';
 
   @override
-  String get settingsEditorEmbedded => '내장 에디터 사용';
+  String get settingsEditorEmbedded => '내장 편집기 사용';
 
   @override
-  String get settingsEditorEmbeddedHelp => '끄면 에디터 패널이 없고 파일은 외부 VS Code로 엽니다.';
+  String get settingsEditorEmbeddedHelp => '끄면 편집기 패널이 없고 파일은 외부 VS Code로 엽니다.';
 
   @override
   String startNotARepositoryHasRepos(String path) {
@@ -4867,6 +4867,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSectionTerminal => '터미널';
 
   @override
+  String get settingsTerminalScheme => '터미널 색상 구성표';
+
+  @override
   String get settingsTerminalFontSize => '글자 크기';
 
   @override
@@ -4874,7 +4877,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsTerminalHelp =>
-      '새 터미널 탭부터 적용되는 것은 스크롤백뿐이고, 글자 크기는 바로 적용됩니다.';
+      '새 터미널 탭부터 적용되는 것은 스크롤백뿐이고, 색상 구성표와 글자 크기는 바로 적용됩니다.';
 
   @override
   String get panelClose => '패널 닫기';
@@ -5286,14 +5289,14 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsEditorFontHelp =>
-      '비교 창의 좌우 편집기에 쓰는 글꼴입니다. 줄과 글자 열이 맞도록 고정폭 글꼴만 고를 수 있습니다.';
+      '편집기에 쓰는 글꼴입니다. 줄과 글자 열이 맞도록 고정폭 글꼴만 고를 수 있습니다.';
 
   @override
   String get settingsEditorScheme => '편집기 색상 구성표';
 
   @override
   String get settingsEditorSchemeHelp =>
-      '편집기의 바탕·글자·문법 색입니다. 앱 테마와 다르게 골라도 차이 줄 색이 맞춰집니다.';
+      '편집기의 바탕·글자·문법 색입니다. 앱 테마와 다르게 고를 수 있습니다.';
 
   @override
   String get settingsEditorSchemeFollow => '앱 테마를 따름';

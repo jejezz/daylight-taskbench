@@ -9,7 +9,9 @@ import 'package:flutter/material.dart';
 import '../editor/editor_settings.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_theme.dart';
+import '../terminal/terminal_settings.dart';
 import '../theme/editor_schemes.dart';
+import '../theme/terminal_schemes.dart';
 import 'app_settings.dart';
 import 'system_fonts.dart';
 
@@ -114,19 +116,25 @@ class EditorFontPicker extends StatelessWidget {
 
 /// 색 견본: 바탕 위에 문법 색 다섯 개.
 class _SchemeSwatch extends StatelessWidget {
-  const _SchemeSwatch(this.scheme);
+  /// 앱 테마를 따름: 견본 대신 앱의 면과 주색.
+  const _SchemeSwatch.followApp() : background = null, bars = null;
 
-  final EditorScheme? scheme;
+  _SchemeSwatch.editor(EditorScheme s)
+    : background = s.background,
+      bars = [s.keyword, s.string, s.number, s.type, s.function];
+
+  _SchemeSwatch.terminal(TerminalScheme s)
+    : background = s.theme.background,
+      bars = [s.theme.red, s.theme.green, s.theme.yellow, s.theme.blue, s.theme.magenta];
+
+  final Color? background;
+  final List<Color>? bars;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).colorScheme;
-    final s = scheme;
-    // 앱 테마를 따름: 견본 대신 앱의 면과 주색.
-    final bg = s?.background ?? theme.surfaceContainerHighest;
-    final bars = s == null
-        ? [theme.primary, theme.secondary, theme.tertiary]
-        : [s.keyword, s.string, s.number, s.type, s.function];
+    final bg = background ?? theme.surfaceContainerHighest;
+    final colors = bars ?? [theme.primary, theme.secondary, theme.tertiary];
     return Container(
       width: 56,
       height: 22,
@@ -139,7 +147,7 @@ class _SchemeSwatch extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          for (final c in bars)
+          for (final c in colors)
             Container(
               width: 6,
               decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(2)),
@@ -167,16 +175,57 @@ class EditorSchemePicker extends StatelessWidget {
       initialSelection: settings.schemeId,
       leadingIcon: Padding(
         padding: const EdgeInsets.only(left: 4),
-        child: _SchemeSwatch(settings.scheme),
+        child: switch (settings.scheme) {
+          final s? => _SchemeSwatch.editor(s),
+          null => const _SchemeSwatch.followApp(),
+        },
       ),
       dropdownMenuEntries: [
         DropdownMenuEntry(
           value: EditorScheme.followAppId,
           label: l10n.settingsEditorSchemeFollow,
-          leadingIcon: const _SchemeSwatch(null),
+          leadingIcon: const _SchemeSwatch.followApp(),
         ),
         for (final s in EditorScheme.choices)
-          DropdownMenuEntry(value: s.id, label: s.name, leadingIcon: _SchemeSwatch(s)),
+          DropdownMenuEntry(value: s.id, label: s.name, leadingIcon: _SchemeSwatch.editor(s)),
+      ],
+      onSelected: (id) {
+        if (id != null) settings.setSchemeId(id);
+      },
+    );
+  }
+}
+
+/// 터미널 색상 구성표. 첫 항목은 앱 테마를 따른다.
+class TerminalSchemePicker extends StatelessWidget {
+  const TerminalSchemePicker({super.key, required this.settings});
+
+  final TerminalSettings settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return DropdownMenu<String>(
+      key: ValueKey(settings.schemeId),
+      expandedInsets: EdgeInsets.zero,
+      requestFocusOnTap: false,
+      menuHeight: 320,
+      initialSelection: settings.schemeId,
+      leadingIcon: Padding(
+        padding: const EdgeInsets.only(left: 4),
+        child: switch (settings.scheme) {
+          final s? => _SchemeSwatch.terminal(s),
+          null => const _SchemeSwatch.followApp(),
+        },
+      ),
+      dropdownMenuEntries: [
+        DropdownMenuEntry(
+          value: TerminalScheme.followAppId,
+          label: l10n.settingsEditorSchemeFollow,
+          leadingIcon: const _SchemeSwatch.followApp(),
+        ),
+        for (final s in TerminalScheme.all)
+          DropdownMenuEntry(value: s.id, label: s.name, leadingIcon: _SchemeSwatch.terminal(s)),
       ],
       onSelected: (id) {
         if (id != null) settings.setSchemeId(id);
