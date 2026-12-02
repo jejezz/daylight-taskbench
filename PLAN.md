@@ -402,7 +402,7 @@ lib/
 | `core/git_client`, `core/gh_client` (Flutty) vs `git/`, `github/` (Branch) | **우선 각자 유지**, 중복은 합친 뒤 3단계에서 정리 | 기능 보존이 우선 |
 | 설정 저장 | 하나의 `SharedPreferences`, Dock 고유 키만 접두어 `branch.*` / `flutty.*` (공통 설정 키는 규약 이름 그대로, §1.8) | `RepoPrefs`, `InstallController` 저장 키 충돌 방지 |
 | l10n ARB | 키 접두어 `bd*` / `fd*` / 공통은 접두어 없음 (972 + 496 키) | 키 충돌 방지, 테스트로 중복 검사 |
-| 폰트·아이콘 | 한 벌 (SeoulNamsan 400/700/800) | |
+| 폰트·아이콘 | 한 벌 (GowunDodum 400) | |
 
 ### 3.3 줄이는 것 (중복 제거)
 
