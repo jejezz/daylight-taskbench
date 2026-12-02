@@ -77,7 +77,7 @@ Flutter(stable)가 필요하고, Dock이 쓰는 `git`과 선택적으로 `gh`, `
 
 ## 크레딧
 
-- 글꼴: [서울남산체](https://www.seoul.go.kr/seoul/font.do) (서울특별시)
+- 글꼴: [고운돋움](https://github.com/yangheeryu/Gowun-Dodum) (SIL OFL)
 - 아이콘: [Icons8](https://icons8.com)
 
 ## 라이선스

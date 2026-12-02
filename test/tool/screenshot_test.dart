@@ -25,10 +25,8 @@ import '../terminal/helpers/fake_shell_finder.dart';
 import '../test_support.dart';
 
 Future<void> _loadFonts() async {
-  final l = FontLoader('SeoulNamsan');
-  for (final f in ['regular', 'bold', 'extra_bold']) {
-    l.addFont(rootBundle.load('assets/fonts/seoul_namsan_$f.ttf'));
-  }
+  final l = FontLoader('GowunDodum');
+  l.addFont(rootBundle.load('assets/fonts/GowunDodum-Regular.ttf'));
   await l.load();
 }
 

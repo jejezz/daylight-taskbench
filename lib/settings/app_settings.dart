@@ -122,7 +122,7 @@ class AppSettings extends ChangeNotifier {
     await _prefs.setDouble(textScaleKey, v);
   }
 
-  /// 화면(메뉴·본문) 글꼴 이름. null = 앱 기본 글꼴(SeoulNamsan).
+  /// 화면(메뉴·본문) 글꼴 이름. null = 앱 기본 글꼴(GowunDodum).
   String? get uiFont => _uiFont;
 
   Future<void> setUiFont(String? family) async {

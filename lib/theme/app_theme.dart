@@ -98,9 +98,9 @@ abstract final class AppSpacing {
 }
 
 abstract final class AppFonts {
-  static const family = 'SeoulNamsan';
+  static const family = 'GowunDodum';
 
-  /// SeoulNamsan에 없는 글자를 OS 한글 글꼴로 넘긴다 (fonts.md §2).
+  /// GowunDodum에 없는 글자를 OS 한글 글꼴로 넘긴다 (fonts.md §2).
   static const fallback = ['Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans CJK KR', 'Noto Sans KR'];
 
   /// 파일 이름·경로 등 앱이 통제하지 않는 문자열 (fonts.md §3).
@@ -225,12 +225,12 @@ abstract final class AppTheme {
         fontFamily: fontFamily,
       );
 
-  /// 화면 글꼴 [fontFamily] 에 없는 글리프는 SeoulNamsan, 그다음 OS 한글 글꼴이 채운다.
+  /// 화면 글꼴 [fontFamily] 에 없는 글리프는 GowunDodum, 그다음 OS 한글 글꼴이 채운다.
   static List<String> fallbackFor(String? fontFamily) =>
       fontFamily == null || fontFamily == AppFonts.family ? AppFonts.fallback : [AppFonts.family, ...AppFonts.fallback];
 
   /// [dense]: 데스크톱 밀도(본문 13)와 모바일 밀도(본문 15), ui-ux.md §4.
-  /// [fontFamily]: 사용자가 고른 화면 글꼴. null 이면 앱 기본(SeoulNamsan). [Taskbench에서 달라진 곳]
+  /// [fontFamily]: 사용자가 고른 화면 글꼴. null 이면 앱 기본(GowunDodum). [Taskbench에서 달라진 곳]
   static ThemeData _base(ColorScheme scheme,
       {required Color background, required Color textLow, required bool dense, bool decorate = true, String? fontFamily}) {
     final family = fontFamily ?? AppFonts.family;
