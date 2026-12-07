@@ -5671,4 +5671,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bdDonePackageUploaded => 'Package uploaded';
+
+  @override
+  String get bdToolsTitle => 'Needed on this computer';
+
+  @override
+  String get bdToolsReady => 'This computer is ready to package';
+
+  @override
+  String get bdToolsChecking => 'Checking what packaging needs';
+
+  @override
+  String get bdToolFlutter =>
+      'Flutter is not on PATH. Install it: docs.flutter.dev/get-started/install';
+
+  @override
+  String get bdToolGh => 'GitHub CLI (gh) is not installed.';
+
+  @override
+  String get bdToolGhAuth => 'gh is not logged in.';
+
+  @override
+  String get bdToolPython =>
+      'No Python, so the README check is skipped. (optional)';
+
+  @override
+  String get bdToolXcode =>
+      'Xcode is missing or not selected. Install it from the App Store, then run:';
+
+  @override
+  String get bdToolCocoapods => 'CocoaPods is not installed.';
+
+  @override
+  String get bdToolCreateDmg =>
+      'create-dmg is not installed. It builds the DMG.';
+
+  @override
+  String get bdToolDeveloperId =>
+      'No \"Developer ID Application\" certificate in the keychain. Create one in Xcode → Settings → Accounts → Manage Certificates, or import your .p12.';
+
+  @override
+  String get bdToolNotary =>
+      'Notarization credentials are not stored (or no network). Fill in <...> and run it in a terminal; it asks for an app-specific password.';
+
+  @override
+  String get bdToolVisualStudio =>
+      'Visual Studio with \"Desktop development with C++\" is not installed.';
+
+  @override
+  String get bdToolInnoSetup =>
+      'Inno Setup 6 is not installed. It builds the installer.';
+
+  @override
+  String get bdToolLinux => 'Linux desktop build tools are missing.';
 }

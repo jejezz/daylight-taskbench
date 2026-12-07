@@ -502,6 +502,10 @@ class _CheckStep extends StatelessWidget {
       ),
       if (flow.github && flow.tagAlsoRunsCi)
         Text(l10n.bdMethodTagRunsCi(wf!.file), style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
+      if (flow.packagesLocally && (flow.checkingTools || flow.tools != null)) ...[
+        const SizedBox(height: AppSpacing.sm),
+        ToolCheckList(tools: flow.tools, checking: flow.checkingTools, onRecheck: flow.checkTools),
+      ],
       if (wf != null && wf.dispatch && risks.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.md),
         _Card(children: [
@@ -967,6 +971,10 @@ class _PackageStep extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(l10n.bdPackageWhy, style: theme.textTheme.bodySmall),
       const SizedBox(height: AppSpacing.sm),
+      if (flow.checkingTools || (flow.tools?.any((t) => !t.ok) ?? false)) ...[
+        ToolCheckList(tools: flow.tools, checking: flow.checkingTools, onRecheck: flow.checkTools),
+        const SizedBox(height: AppSpacing.sm),
+      ],
       CommandPreview(commands: [flow.packageCommand]),
       const SizedBox(height: AppSpacing.sm),
       for (final a in assets)

@@ -296,6 +296,7 @@ void main() {
     // CI 방식의 단계도 그려 본다 (위는 워크플로가 없는 로컬 방식).
     flow.workflow = const ReleaseWorkflow(file: 'release.yml', onTags: false, dispatch: true, publishInput: true);
     flow.packageScriptFound = true;
+    flow.tools = parsePrerequisites('[ok] flutter\n[warn] python\n[missing] create-dmg | brew install create-dmg\n[missing] developer-id');
     for (final method in ReleaseMethod.values) {
       await tester.runAsync(() => flow.setMethod(method));
       for (final step in [ReleaseStep.check, ReleaseStep.tag, ReleaseStep.ci]) {

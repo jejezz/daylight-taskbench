@@ -1,5 +1,6 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../git/commands.dart';
@@ -125,6 +126,23 @@ class _ReleaseRow extends StatelessWidget {
   Future<void> _package(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final command = GhCommands.packageUpload(release.tag);
+    if (canCheckTools(repo.root)) {
+      final check = await repo.read(GhCommands.packageCheck);
+      if (!context.mounted) return;
+      final tools = parsePrerequisites(check.stdout);
+      // 빠진 것이 있으면 빌드를 시작하지 않고 무엇이 필요한지 보여 준다.
+      if (tools.any((t) => t.missing)) {
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(l10n.bdToolsTitle),
+            content: SizedBox(width: 360, child: SingleChildScrollView(child: ToolCheckList(tools: tools))),
+            actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.commonClose))],
+          ),
+        );
+        return;
+      }
+    }
     final ok = await confirmDanger(
       context,
       title: l10n.bdPackageConfirmTitle(release.tag),
@@ -404,6 +422,79 @@ class _ReleaseAssetsState extends State<ReleaseAssets> {
     ]);
   }
 }
+
+/// 로컬 패키징 준비물: 빠진 것과 설치 명령 (`package.sh --check`).
+class ToolCheckList extends StatelessWidget {
+  const ToolCheckList({super.key, required this.tools, this.checking = false, this.onRecheck});
+
+  final List<Prerequisite>? tools;
+  final bool checking;
+  final VoidCallback? onRecheck;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    if (checking) {
+      return Row(children: [
+        const SizedBox(width: 13, height: 13, child: CircularProgressIndicator(strokeWidth: 2)),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(child: Text(l10n.bdToolsChecking, style: theme.textTheme.bodySmall)),
+      ]);
+    }
+    final problems = [...?tools?.where((t) => !t.ok)];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Expanded(
+          child: Text(problems.isEmpty ? l10n.bdToolsReady : l10n.bdToolsTitle, style: theme.textTheme.titleSmall),
+        ),
+        if (onRecheck != null) TextButton(onPressed: onRecheck, child: Text(l10n.bdEnvRecheck)),
+      ]),
+      for (final t in problems)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(
+              t.missing ? Icons.cancel_rounded : Icons.warning_amber_rounded,
+              size: 15,
+              color: toneColor(context, t.missing ? Tone.danger : Tone.warning),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(toolDescription(l10n, t.id), style: theme.textTheme.bodySmall),
+                if (t.command != null)
+                  SelectableText(t.command!, style: AppFonts.mono.copyWith(fontSize: 11)),
+              ]),
+            ),
+            if (t.command != null)
+              IconButton(
+                tooltip: l10n.bdCommonCopy,
+                iconSize: 15,
+                onPressed: () => Clipboard.setData(ClipboardData(text: t.command!)),
+                icon: const Icon(Icons.copy_rounded),
+              ),
+          ]),
+        ),
+    ]);
+  }
+}
+
+String toolDescription(AppLocalizations l10n, String id) => switch (id) {
+      'flutter' => l10n.bdToolFlutter,
+      'gh' => l10n.bdToolGh,
+      'gh-auth' => l10n.bdToolGhAuth,
+      'python' => l10n.bdToolPython,
+      'xcode' => l10n.bdToolXcode,
+      'cocoapods' => l10n.bdToolCocoapods,
+      'create-dmg' => l10n.bdToolCreateDmg,
+      'developer-id' => l10n.bdToolDeveloperId,
+      'notary' => l10n.bdToolNotary,
+      'visual-studio' => l10n.bdToolVisualStudio,
+      'inno-setup' => l10n.bdToolInnoSetup,
+      'linux-tools' => l10n.bdToolLinux,
+      _ => id,
+    };
 
 /// 1.2 MB, 340 KB처럼 읽기 쉬운 크기.
 String formatSize(int bytes) {

@@ -5,6 +5,7 @@
 #
 #   scripts/package.sh                    build into dist/ only (build check)
 #   scripts/package.sh --upload vX.Y.Z    build, then upload to release vX.Y.Z
+#   scripts/package.sh --check            list what this machine is missing
 #
 # The checkout must be the tagged commit. If the release does not exist yet it
 # is created as a DRAFT: publish it once every OS has uploaded.
@@ -25,10 +26,12 @@ set -euo pipefail
 
 die() { echo "error: $*" >&2; exit 1; }
 step() { printf '\n==> %s\n' "$*"; }
-usage() { sed -n '3,7p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { grep '^#   scripts/package.sh' "$0" | sed 's/^# *//'; exit 1; }
 
 TAG=
+CHECK=
 case "${1:-}" in
+  --check) [ $# -eq 1 ] || usage; CHECK=yes ;;
   "") [ $# -eq 0 ] || usage ;;
   --upload) [ $# -eq 2 ] || usage; TAG="$2" ;;
   *) usage ;;
@@ -43,6 +46,71 @@ case "$(uname -s)" in
   MINGW* | MSYS* | CYGWIN*) OS=windows ;;
   *) die "packages are built on macOS or Windows only" ;;
 esac
+
+# --- what this machine needs ------------------------------------------------
+
+# One line per item, read by --check and by Daylight Taskbench:
+#   [ok|missing|warn] <id> | <command that fixes it>
+MISSING=0
+item() {
+  printf '[%s] %s%s\n' "$1" "$2" "${3:+ | $3}"
+  if [ "$1" = missing ]; then MISSING=$((MISSING + 1)); fi
+}
+
+# $1 = yes when the package will be uploaded (needs gh).
+check_tools() {
+  case "$OS" in macos) GH_INSTALL="brew install gh" ;; *) GH_INSTALL="winget install GitHub.cli" ;; esac
+
+  if command -v flutter >/dev/null; then item ok flutter; else item missing flutter; fi
+  if [ "$1" = yes ]; then
+    if ! command -v gh >/dev/null; then item missing gh "$GH_INSTALL"
+    elif ! gh auth status >/dev/null 2>&1; then item missing gh-auth "gh auth login"
+    else item ok gh; fi
+  fi
+  if [ -f tool/readme/check_readme.py ]; then
+    PYTHON=$(command -v python3 || command -v python || true)
+    # Windows has a `python` stub that only opens the Store.
+    if [ -z "$PYTHON" ] || ! "$PYTHON" -c '' >/dev/null 2>&1; then PYTHON=; item warn python; fi
+  fi
+
+  if [ "$OS" = macos ]; then
+    if xcodebuild -version >/dev/null 2>&1; then item ok xcode
+    else item missing xcode "sudo xcode-select -s /Applications/Xcode.app && sudo xcodebuild -license accept"; fi
+    if [ -f macos/Podfile ]; then
+      if command -v pod >/dev/null; then item ok cocoapods; else item missing cocoapods "brew install cocoapods"; fi
+    fi
+    if command -v create-dmg >/dev/null; then item ok create-dmg; else item missing create-dmg "brew install create-dmg"; fi
+    SIGN_IDENTITY="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning \
+      | grep -m1 "Developer ID Application" | sed -E 's/.*"(.*)"/\1/' || true)}"
+    if [ -n "$SIGN_IDENTITY" ]; then item ok developer-id; else item missing developer-id; fi
+    NOTARY_PROFILE="${NOTARY_PROFILE:-notary}"
+    if xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1; then item ok notary
+    else item missing notary "xcrun notarytool store-credentials $NOTARY_PROFILE --apple-id <Apple ID> --team-id <Team ID>"; fi
+  else
+    VSWHERE="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
+    if [ -f "$VSWHERE" ] && [ -n "$("$VSWHERE" -latest -products '*' \
+      -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath)" ]; then
+      item ok visual-studio
+    else
+      item missing visual-studio 'winget install Microsoft.VisualStudio.2022.Community --override "--add Microsoft.VisualStudio.Workload.NativeDesktop --includeRecommended"'
+    fi
+    if [ -z "${ISCC:-}" ]; then
+      for candidate in \
+        "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" \
+        "/c/Program Files/Inno Setup 6/ISCC.exe" \
+        "$(cygpath -u "${LOCALAPPDATA:-}" 2>/dev/null || true)/Programs/Inno Setup 6/ISCC.exe"; do
+        [ -f "$candidate" ] && ISCC="$candidate" && break
+      done
+    fi
+    if [ -n "${ISCC:-}" ]; then item ok inno-setup; else item missing inno-setup "winget install JRSoftware.InnoSetup"; fi
+  fi
+}
+
+if [ -n "$CHECK" ]; then
+  check_tools yes
+  [ "$MISSING" -eq 0 ] || exit 1
+  exit 0
+fi
 
 # --- version and names (same rules as the workflow's check job) -----------
 
@@ -59,6 +127,10 @@ fi
 
 # --- release checks, before the long build ---------------------------------
 
+step "Checking this machine"
+check_tools "${TAG:+yes}"
+[ "$MISSING" -eq 0 ] || die "$MISSING item(s) missing — see the [missing] lines above"
+
 if [ -n "$TAG" ]; then
   [ "$TAG" = "v$VERSION" ] || die "tag $TAG does not match pubspec.yaml version $VERSION — switch to the tagged commit: git switch --detach $TAG"
   git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || git fetch -q origin "refs/tags/$TAG:refs/tags/$TAG" \
@@ -66,12 +138,8 @@ if [ -n "$TAG" ]; then
   [ "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse "$TAG^{tree}")" ] \
     || die "the checkout differs from $TAG — switch to it: git switch --detach $TAG"
   [ -z "$(git status --porcelain --untracked-files=no)" ] || die "tracked files have uncommitted changes"
-  command -v gh >/dev/null || die "GitHub CLI (gh) is not installed"
-  gh auth status >/dev/null 2>&1 || die "gh is not logged in (gh auth login)"
   [ -n "$(git ls-remote --tags origin "refs/tags/$TAG")" ] || die "tag $TAG is not pushed to origin"
 fi
-
-command -v flutter >/dev/null || die "flutter is not on PATH"
 
 PINNED=$(grep -m1 'FLUTTER_VERSION:' .github/workflows/release.yml 2>/dev/null | sed -E 's/.*"(.*)".*/\1/' | tr -d '\r' || true)
 ACTUAL=$(flutter --version 2>/dev/null | sed -n -E '1s/^Flutter ([^[:space:]]+).*/\1/p' || true)
@@ -79,30 +147,9 @@ if [ -n "$PINNED" ] && [ -n "$ACTUAL" ] && [ "$PINNED" != "$ACTUAL" ]; then
   echo "warning: building with Flutter $ACTUAL; release.yml pins $PINNED" >&2
 fi
 
-if [ "$OS" = macos ]; then
-  command -v create-dmg >/dev/null || die "create-dmg is not installed (brew install create-dmg)"
-  SIGN_IDENTITY="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning \
-    | grep -m1 "Developer ID Application" | sed -E 's/.*"(.*)"/\1/' || true)}"
-  [ -n "$SIGN_IDENTITY" ] || die "no \"Developer ID Application\" certificate in the keychain"
-  NOTARY_PROFILE="${NOTARY_PROFILE:-notary}"
-  xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1 \
-    || die "notarytool profile \"$NOTARY_PROFILE\" is missing — run once: xcrun notarytool store-credentials $NOTARY_PROFILE --apple-id <Apple ID> --team-id <Team ID>"
-else
-  if [ -z "${ISCC:-}" ]; then
-    for candidate in \
-      "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" \
-      "/c/Program Files/Inno Setup 6/ISCC.exe" \
-      "$(cygpath -u "${LOCALAPPDATA:-}" 2>/dev/null || true)/Programs/Inno Setup 6/ISCC.exe"; do
-      [ -f "$candidate" ] && ISCC="$candidate" && break
-    done
-  fi
-  [ -n "${ISCC:-}" ] || die "Inno Setup 6 is not installed (winget install JRSoftware.InnoSetup)"
-fi
-
 step "Checking README and translations"
 if [ -f tool/readme/check_readme.py ]; then
-  PYTHON=$(command -v python3 || command -v python || true)
-  if [ -z "$PYTHON" ] || ! "$PYTHON" -c '' >/dev/null 2>&1; then
+  if [ -z "${PYTHON:-}" ]; then
     echo "warning: no Python — README check skipped" >&2
   elif [ "$PRERELEASE" = true ]; then
     "$PYTHON" tool/readme/check_readme.py --stage bootstrap

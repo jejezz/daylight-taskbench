@@ -120,6 +120,24 @@ class ReleaseFlow extends ChangeNotifier {
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_methodKey, value.name);
+    if (packagesLocally && tools == null) await checkTools();
+  }
+
+  /// 이 컴퓨터의 패키징 준비 상태. 아직 보지 않았거나 스크립트가 점검을 모르면 null.
+  List<Prerequisite>? tools;
+  bool checkingTools = false;
+
+  /// 태그를 올리기 전에 알 수 있게 ① 점검에서 부른다. 진행을 막지는 않는다.
+  Future<void> checkTools() async {
+    if (checkingTools || !canCheckTools(repo.root)) return;
+    checkingTools = true;
+    notifyListeners();
+    final r = await repo.read(GhCommands.packageCheck);
+    checkingTools = false;
+    if (_disposed) return;
+    final found = parsePrerequisites(r.stdout);
+    tools = found.isEmpty ? null : found;
+    notifyListeners();
   }
 
   Future<void> _loadBuildSetup() async {
@@ -242,7 +260,10 @@ class ReleaseFlow extends ChangeNotifier {
       if (number != null) await refreshPr(number: number);
       final runId = m['run'] as int?;
       if (runId != null) await _loadRun(runId);
-      if (step == ReleaseStep.ci && packagesLocally) await _loadRelease();
+      if (step == ReleaseStep.ci && packagesLocally) {
+        await _loadRelease();
+        unawaited(checkTools());
+      }
       if (lastTag != null) await _loadCommits();
       _schedulePoll();
       notifyListeners();
@@ -296,6 +317,8 @@ class ReleaseFlow extends ChangeNotifier {
       ..[ReleaseCheck.bash] = !needsGitBash || repo.runner.gitBashPath() != null;
     loading = false;
     notifyListeners();
+    // 몇 초 걸리므로 다른 점검 결과를 먼저 보여 준다.
+    if (packagesLocally) unawaited(checkTools());
   }
 
   /// 지금 상태로 본 "원격과 같다"의 ✕ 이유. null이면 통과.

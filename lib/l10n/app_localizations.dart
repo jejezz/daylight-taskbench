@@ -9169,6 +9169,96 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'패키지를 올렸습니다'**
   String get bdDonePackageUploaded;
+
+  /// No description provided for @bdToolsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터에 필요한 것'**
+  String get bdToolsTitle;
+
+  /// No description provided for @bdToolsReady.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터는 패키징 준비가 됐습니다'**
+  String get bdToolsReady;
+
+  /// No description provided for @bdToolsChecking.
+  ///
+  /// In ko, this message translates to:
+  /// **'패키징 준비물을 확인하는 중'**
+  String get bdToolsChecking;
+
+  /// No description provided for @bdToolFlutter.
+  ///
+  /// In ko, this message translates to:
+  /// **'Flutter가 PATH에 없습니다. docs.flutter.dev/get-started/install 을 따라 설치하세요.'**
+  String get bdToolFlutter;
+
+  /// No description provided for @bdToolGh.
+  ///
+  /// In ko, this message translates to:
+  /// **'GitHub CLI(gh)가 없습니다.'**
+  String get bdToolGh;
+
+  /// No description provided for @bdToolGhAuth.
+  ///
+  /// In ko, this message translates to:
+  /// **'gh에 로그인하지 않았습니다.'**
+  String get bdToolGhAuth;
+
+  /// No description provided for @bdToolPython.
+  ///
+  /// In ko, this message translates to:
+  /// **'Python이 없어 README 점검을 건너뜁니다. (선택)'**
+  String get bdToolPython;
+
+  /// No description provided for @bdToolXcode.
+  ///
+  /// In ko, this message translates to:
+  /// **'Xcode가 없거나 선택되지 않았습니다. App Store에서 설치한 뒤 실행하세요.'**
+  String get bdToolXcode;
+
+  /// No description provided for @bdToolCocoapods.
+  ///
+  /// In ko, this message translates to:
+  /// **'CocoaPods가 없습니다.'**
+  String get bdToolCocoapods;
+
+  /// No description provided for @bdToolCreateDmg.
+  ///
+  /// In ko, this message translates to:
+  /// **'create-dmg가 없습니다. DMG를 만드는 데 씁니다.'**
+  String get bdToolCreateDmg;
+
+  /// No description provided for @bdToolDeveloperId.
+  ///
+  /// In ko, this message translates to:
+  /// **'키체인에 \"Developer ID Application\" 인증서가 없습니다. Xcode → Settings → Accounts → Manage Certificates에서 만들거나 .p12를 가져오세요.'**
+  String get bdToolDeveloperId;
+
+  /// No description provided for @bdToolNotary.
+  ///
+  /// In ko, this message translates to:
+  /// **'공증 정보가 저장돼 있지 않습니다(또는 네트워크 연결 없음). <...>를 채워 터미널에서 실행하세요. 앱 암호를 물어봅니다.'**
+  String get bdToolNotary;
+
+  /// No description provided for @bdToolVisualStudio.
+  ///
+  /// In ko, this message translates to:
+  /// **'Visual Studio의 \"C++를 사용한 데스크톱 개발\" 구성 요소가 없습니다.'**
+  String get bdToolVisualStudio;
+
+  /// No description provided for @bdToolInnoSetup.
+  ///
+  /// In ko, this message translates to:
+  /// **'Inno Setup 6이 없습니다. 설치 프로그램을 만드는 데 씁니다.'**
+  String get bdToolInnoSetup;
+
+  /// No description provided for @bdToolLinux.
+  ///
+  /// In ko, this message translates to:
+  /// **'Linux 데스크톱 빌드 도구가 없습니다.'**
+  String get bdToolLinux;
 }
 
 class _AppLocalizationsDelegate

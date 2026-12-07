@@ -439,6 +439,7 @@ abstract final class GhCommands {
       ['gh', 'release', 'list', '--json', 'tagName,name,isLatest,isPrerelease,isDraft,publishedAt', '-L', '$limit'];
   /// 이 OS의 패키지를 만들어 릴리스에 올린다 (`scripts/package.sh`).
   static List<String> packageUpload(String tag) => ['bash', 'scripts/package.sh', '--upload', tag];
+  static const packageCheck = ['bash', 'scripts/package.sh', '--check'];
   static List<String> releaseSetPrerelease(String tag, bool prerelease) =>
       ['gh', 'release', 'edit', tag, '--prerelease=$prerelease'];
   static List<String> releasePublishDraft(String tag) => ['gh', 'release', 'edit', tag, '--draft=false'];

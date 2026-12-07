@@ -87,6 +87,30 @@ jobs:
     ci.dispose();
   });
 
+  test('package.sh --check: missing items come with their commands', () async {
+    final items = parsePrerequisites('[ok] flutter\r\n[warn] python\nnoise\n[missing] create-dmg | brew install create-dmg\n');
+    expect(items.map((t) => (t.id, t.ok, t.missing, t.command)), [
+      ('flutter', true, false, null),
+      ('python', false, false, null),
+      ('create-dmg', false, true, 'brew install create-dmg'),
+    ]);
+
+    // 점검을 모르는 스크립트는 실행하지 않는다 — 빌드가 시작될 수 있다.
+    write(packageScript, 'touch ran\n');
+    final flow = ReleaseFlow(repo, ghReady: true);
+    await flow.checkTools();
+    expect((flow.tools, File('${tmp.path}/ran').existsSync()), (null, false));
+
+    write(packageScript, 'if [ "\$1" = --check ]; then echo "[missing] notary | store"; exit 1; fi\n');
+    await flow.checkTools();
+    expect(flow.tools!.single.id, 'notary');
+    flow.dispose();
+  });
+
+  test("this repository's package.sh knows --check", () {
+    expect(canCheckTools(Directory.current.path), isTrue);
+  });
+
   test('local packaging: draft release, then the script uploads', () async {
     // 실패했다가 성공하는 가짜 스크립트.
     write(packageScript, 'if [ -f ok ]; then echo "uploaded \$2"; else echo "no certificate" >&2; exit 1; fi\n');

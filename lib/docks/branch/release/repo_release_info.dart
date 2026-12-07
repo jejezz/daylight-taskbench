@@ -27,6 +27,35 @@ const packageScript = 'scripts/package.sh';
 
 bool hasPackageScript(String root) => File('$root/$packageScript').existsSync();
 
+/// `--check`를 아는 스크립트인가. 모르는 스크립트에 넘기면 빌드를 시작할 수 있으므로 본문을 보고 정한다.
+bool canCheckTools(String root) {
+  final file = File('$root/$packageScript');
+  return file.existsSync() && file.readAsStringSync().contains('--check');
+}
+
+/// 로컬 패키징에 필요한 것 하나 — `package.sh --check`의 `[상태] id | 고치는 명령` 줄.
+class Prerequisite {
+  const Prerequisite(this.id, {required this.missing, this.ok = false, this.command});
+
+  final String id;
+  final bool ok;
+
+  /// 없으면 패키지를 만들 수 없다. [ok]도 [missing]도 아니면 경고다.
+  final bool missing;
+
+  /// 설치하거나 설정하는 명령. 명령으로 못 고치는 것은 null.
+  final String? command;
+}
+
+List<Prerequisite> parsePrerequisites(String output) {
+  final line = RegExp(r'^\[(ok|missing|warn)\] ([a-z0-9-]+)(?: \| (.+))?$');
+  return [
+    for (final raw in output.split('\n'))
+      if (line.firstMatch(raw.trim()) case final m?)
+        Prerequisite(m[2]!, ok: m[1] == 'ok', missing: m[1] == 'missing', command: m[3]),
+  ];
+}
+
 /// `on: workflow_dispatch: inputs:` 아래에 `publish`가 있는가.
 bool hasPublishInput(String yaml) {
   int? dispatchIndent;

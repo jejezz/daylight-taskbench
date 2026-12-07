@@ -5390,4 +5390,53 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get bdDonePackageUploaded => '패키지를 올렸습니다';
+
+  @override
+  String get bdToolsTitle => '이 컴퓨터에 필요한 것';
+
+  @override
+  String get bdToolsReady => '이 컴퓨터는 패키징 준비가 됐습니다';
+
+  @override
+  String get bdToolsChecking => '패키징 준비물을 확인하는 중';
+
+  @override
+  String get bdToolFlutter =>
+      'Flutter가 PATH에 없습니다. docs.flutter.dev/get-started/install 을 따라 설치하세요.';
+
+  @override
+  String get bdToolGh => 'GitHub CLI(gh)가 없습니다.';
+
+  @override
+  String get bdToolGhAuth => 'gh에 로그인하지 않았습니다.';
+
+  @override
+  String get bdToolPython => 'Python이 없어 README 점검을 건너뜁니다. (선택)';
+
+  @override
+  String get bdToolXcode => 'Xcode가 없거나 선택되지 않았습니다. App Store에서 설치한 뒤 실행하세요.';
+
+  @override
+  String get bdToolCocoapods => 'CocoaPods가 없습니다.';
+
+  @override
+  String get bdToolCreateDmg => 'create-dmg가 없습니다. DMG를 만드는 데 씁니다.';
+
+  @override
+  String get bdToolDeveloperId =>
+      '키체인에 \"Developer ID Application\" 인증서가 없습니다. Xcode → Settings → Accounts → Manage Certificates에서 만들거나 .p12를 가져오세요.';
+
+  @override
+  String get bdToolNotary =>
+      '공증 정보가 저장돼 있지 않습니다(또는 네트워크 연결 없음). <...>를 채워 터미널에서 실행하세요. 앱 암호를 물어봅니다.';
+
+  @override
+  String get bdToolVisualStudio =>
+      'Visual Studio의 \"C++를 사용한 데스크톱 개발\" 구성 요소가 없습니다.';
+
+  @override
+  String get bdToolInnoSetup => 'Inno Setup 6이 없습니다. 설치 프로그램을 만드는 데 씁니다.';
+
+  @override
+  String get bdToolLinux => 'Linux 데스크톱 빌드 도구가 없습니다.';
 }

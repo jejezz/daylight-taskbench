@@ -3649,5 +3649,20 @@
       }
     }
   },
-  "bdDonePackageUploaded": "Package uploaded"
+  "bdDonePackageUploaded": "Package uploaded",
+  "bdToolsTitle": "Needed on this computer",
+  "bdToolsReady": "This computer is ready to package",
+  "bdToolsChecking": "Checking what packaging needs",
+  "bdToolFlutter": "Flutter is not on PATH. Install it: docs.flutter.dev/get-started/install",
+  "bdToolGh": "GitHub CLI (gh) is not installed.",
+  "bdToolGhAuth": "gh is not logged in.",
+  "bdToolPython": "No Python, so the README check is skipped. (optional)",
+  "bdToolXcode": "Xcode is missing or not selected. Install it from the App Store, then run:",
+  "bdToolCocoapods": "CocoaPods is not installed.",
+  "bdToolCreateDmg": "create-dmg is not installed. It builds the DMG.",
+  "bdToolDeveloperId": "No \"Developer ID Application\" certificate in the keychain. Create one in Xcode → Settings → Accounts → Manage Certificates, or import your .p12.",
+  "bdToolNotary": "Notarization credentials are not stored (or no network). Fill in <...> and run it in a terminal; it asks for an app-specific password.",
+  "bdToolVisualStudio": "Visual Studio with \"Desktop development with C++\" is not installed.",
+  "bdToolInnoSetup": "Inno Setup 6 is not installed. It builds the installer.",
+  "bdToolLinux": "Linux desktop build tools are missing."
 }
