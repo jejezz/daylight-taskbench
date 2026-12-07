@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../git/commands.dart';
 import '../../git/tags.dart';
 import '../../github/models.dart';
+import '../../release/repo_release_info.dart';
 import 'package:daylight_taskbench/l10n/app_localizations.dart';
 import '../../repo/repo_controller.dart';
 import 'package:daylight_taskbench/theme/app_theme.dart';
@@ -79,7 +80,7 @@ class _ReleaseListState extends State<ReleaseList> {
   }
 }
 
-enum _ReleaseMenu { notes, open, togglePrerelease, publishDraft, rollback, delete }
+enum _ReleaseMenu { notes, package, open, togglePrerelease, publishDraft, rollback, delete }
 
 class _ReleaseRow extends StatelessWidget {
   const _ReleaseRow({required this.release, required this.repo, required this.onChanged});
@@ -99,6 +100,8 @@ class _ReleaseRow extends StatelessWidget {
     switch (m) {
       case _ReleaseMenu.notes:
         await showReleaseNotesSheet(context, repo, r.tag, onSaved: onChanged);
+      case _ReleaseMenu.package:
+        await _package(context);
       case _ReleaseMenu.open:
         final view = await repo.read(GhCommands.releaseView(r.tag));
         final url = GitHubRelease.parse(view.stdout)?.url;
@@ -116,6 +119,20 @@ class _ReleaseRow extends StatelessWidget {
       case _ReleaseMenu.delete:
         await _delete(context);
     }
+  }
+
+  /// 다른 OS에서 만든 릴리스에 이 컴퓨터의 패키지를 더한다. 체크아웃이 태그와 같아야 한다.
+  Future<void> _package(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final command = GhCommands.packageUpload(release.tag);
+    final ok = await confirmDanger(
+      context,
+      title: l10n.bdPackageConfirmTitle(release.tag),
+      message: l10n.bdPackageConfirmMessage(release.tag),
+      confirm: l10n.bdPackageBuild,
+      commands: [command],
+    );
+    if (ok && context.mounted) await _run(context, command, l10n.bdDonePackageUploaded);
   }
 
   /// 릴리스 삭제는 되돌릴 수 없어 태그 이름을 입력해야 지운다 (v0.6.1).
@@ -176,6 +193,8 @@ class _ReleaseRow extends StatelessWidget {
             onSelected: (m) => _onMenu(context, m),
             itemBuilder: (context) => [
               PopupMenuItem(value: _ReleaseMenu.notes, child: Text(l10n.bdNotesEdit)),
+              if (hasPackageScript(repo.root))
+                PopupMenuItem(value: _ReleaseMenu.package, child: Text(l10n.bdPackageMenu)),
               PopupMenuItem(value: _ReleaseMenu.open, child: Text(l10n.bdCiOpenInBrowser)),
               if (r.draft)
                 PopupMenuItem(value: _ReleaseMenu.publishDraft, child: Text(l10n.bdReleasePublishDraft))

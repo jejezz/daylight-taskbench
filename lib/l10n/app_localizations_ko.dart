@@ -2040,16 +2040,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bdCheckFirstRelease => '첫 릴리스입니다';
 
   @override
-  String get bdCheckNoWorkflow => '태그로 도는 워크플로가 없습니다. 앱이 GitHub 릴리스를 만듭니다.';
-
-  @override
   String bdCheckWorkflowCi(String file) {
     return '$file이(가) 태그 push로 릴리스를 만듭니다. 앱은 태그까지 달고 CI를 지켜봅니다.';
-  }
-
-  @override
-  String bdCheckWorkflowOther(String file) {
-    return '$file이(가) 태그 push로 돕니다.';
   }
 
   @override
@@ -5335,4 +5327,67 @@ class AppLocalizationsKo extends AppLocalizations {
   String explorerNewFileFailed(String error) {
     return '파일을 만들지 못했습니다: $error';
   }
+
+  @override
+  String get bdStepPackage => '패키지 올리기';
+
+  @override
+  String get bdMethodTitle => '패키지 만드는 곳';
+
+  @override
+  String get bdMethodLocal => '이 컴퓨터';
+
+  @override
+  String get bdMethodCi => 'GitHub CI';
+
+  @override
+  String get bdMethodLocalWhy =>
+      '초안 릴리스를 만들고 이 컴퓨터에서 패키지를 만들어 올립니다. macOS와 Windows에서 각각 올린 뒤 게시합니다.';
+
+  @override
+  String bdMethodCiManual(String file) {
+    return '태그를 push한 뒤 앱이 $file을(를) 실행합니다. CI가 모든 OS의 패키지를 만들어 릴리스를 게시합니다.';
+  }
+
+  @override
+  String bdMethodNoScript(String file) {
+    return '$file이(가) 없어 앱은 GitHub 릴리스만 만듭니다.';
+  }
+
+  @override
+  String bdMethodTagRunsCi(String file) {
+    return '$file은(는) 태그 push로도 돌아 CI가 릴리스를 만듭니다. 로컬 방식을 쓰려면 tags 트리거를 지우세요.';
+  }
+
+  @override
+  String get bdCiStart => 'CI 시작';
+
+  @override
+  String get bdPackageWhy =>
+      '서명·빌드까지 몇 분 걸립니다. 다른 OS는 그 컴퓨터의 Taskbench에서 릴리스 목록 → ⋯ → \"패키지 만들어 올리기\"를 누르세요.';
+
+  @override
+  String get bdPackageRunning => '패키지를 만들어 올리는 중 — 출력은 명령 로그에서 볼 수 있습니다.';
+
+  @override
+  String get bdPackageBuild => '만들어 올리기';
+
+  @override
+  String get bdPackageKeepDraft => '초안으로 두고 마치기';
+
+  @override
+  String get bdPackageMenu => '패키지 만들어 올리기';
+
+  @override
+  String bdPackageConfirmTitle(String tag) {
+    return '$tag에 이 컴퓨터의 패키지를 올릴까요?';
+  }
+
+  @override
+  String bdPackageConfirmMessage(String tag) {
+    return '지금 체크아웃이 $tag와(과) 같아야 합니다. 같은 이름의 파일이 이미 있으면 덮어씁니다.';
+  }
+
+  @override
+  String get bdDonePackageUploaded => '패키지를 올렸습니다';
 }

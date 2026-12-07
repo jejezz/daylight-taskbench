@@ -2166,17 +2166,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bdCheckFirstRelease => 'This is the first release';
 
   @override
-  String get bdCheckNoWorkflow =>
-      'No workflow runs on tags, so the app creates the GitHub release.';
-
-  @override
   String bdCheckWorkflowCi(String file) {
     return '$file creates the release when a tag is pushed. The app tags and then watches CI.';
-  }
-
-  @override
-  String bdCheckWorkflowOther(String file) {
-    return '$file runs when a tag is pushed.';
   }
 
   @override
@@ -5616,4 +5607,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String explorerNewFileFailed(String error) {
     return 'Could not create the file: $error';
   }
+
+  @override
+  String get bdStepPackage => 'Upload package';
+
+  @override
+  String get bdMethodTitle => 'Where packages are built';
+
+  @override
+  String get bdMethodLocal => 'This computer';
+
+  @override
+  String get bdMethodCi => 'GitHub CI';
+
+  @override
+  String get bdMethodLocalWhy =>
+      'Creates a draft release, then builds and uploads the package on this computer. Upload from macOS and from Windows, then publish.';
+
+  @override
+  String bdMethodCiManual(String file) {
+    return 'After pushing the tag the app runs $file. CI builds every OS and publishes the release.';
+  }
+
+  @override
+  String bdMethodNoScript(String file) {
+    return 'No $file, so the app only creates the GitHub release.';
+  }
+
+  @override
+  String bdMethodTagRunsCi(String file) {
+    return '$file also runs on tag push and creates a release. Remove its tags trigger to package locally.';
+  }
+
+  @override
+  String get bdCiStart => 'Start CI';
+
+  @override
+  String get bdPackageWhy =>
+      'Building and signing takes several minutes. On the other OS, open Taskbench there and use the release list → ⋯ → \"Build and upload package\".';
+
+  @override
+  String get bdPackageRunning =>
+      'Building and uploading — output is in the command log.';
+
+  @override
+  String get bdPackageBuild => 'Build and upload';
+
+  @override
+  String get bdPackageKeepDraft => 'Finish, keep as draft';
+
+  @override
+  String get bdPackageMenu => 'Build and upload package';
+
+  @override
+  String bdPackageConfirmTitle(String tag) {
+    return 'Upload this computer\'s package to $tag?';
+  }
+
+  @override
+  String bdPackageConfirmMessage(String tag) {
+    return 'The checkout must match $tag. An asset with the same name is replaced.';
+  }
+
+  @override
+  String get bdDonePackageUploaded => 'Package uploaded';
 }

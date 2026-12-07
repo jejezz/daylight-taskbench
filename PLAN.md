@@ -761,6 +761,16 @@ Daylight Commander를 Compose Desktop에서 Avalonia(.NET)로 옮기며, 눈으�
 - **설정 "편집기" 구역**: 구역 이름을 "에디터" → "편집기"로 바꾸고, 편집기 글꼴·편집기 색상 구성표를 "외형"에서 이 구역으로 옮겼다.
 - **터미널 색상 구성표**: 설정 "터미널" 구역에서 고른다(`lib/theme/terminal_schemes.dart`, daylight-terminal-flutter 의 색상표 10개). 기본은 "앱 테마를 따름"(지금까지의 색). 저장 키 `terminal_color_scheme`, 열린 탭에도 바로 적용된다.
 
+### 로컬 패키징 (2026-12-08, 사용자 요청)
+
+릴리스 패키지는 로컬에서 만드는 것이 원칙이고, GitHub CI 방식은 선택 사항이다.
+
+- `scripts/package.sh`: 이 OS의 패키지를 `dist/`에 만든다. `--upload vX.Y.Z`면 릴리스(없으면 초안)에 올리고 `SHA256SUMS.txt`에서 이 파일의 줄만 갱신한다. macOS 공증은 키체인의 notarytool 프로필(`notary`)을 쓴다.
+- `release.yml`: `push: tags` 트리거를 없앴다. `publish=true`로 태그에서 직접 실행할 때만 릴리스를 만든다.
+- 릴리스 마법사: ① 점검에서 "이 컴퓨터 / GitHub CI"를 고른다(저장소별 저장, 기본은 이 컴퓨터). `scripts/package.sh`가 없는 저장소는 CI가 있으면 CI, 없으면 릴리스만 만든다. 태그 push로 도는 워크플로를 가진 저장소도 그대로 지원한다.
+- 로컬 방식은 초안 릴리스를 만든다 — 한 OS만 올라간 릴리스가 업데이트 확인에 잡히지 않게 한다. 다른 OS는 릴리스 목록 → ⋯ → "패키지 만들어 올리기".
+- 남음: application-release-templates 규약(`workflow.md`, `tagging.md`, `packaging.md` §6)은 아직 CI 방식이다.
+
 ## 6. 위험과 결정이 필요한 것
 
 **위험**

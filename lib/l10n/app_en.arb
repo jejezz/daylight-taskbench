@@ -1325,17 +1325,8 @@
     }
   },
   "bdCheckFirstRelease": "This is the first release",
-  "bdCheckNoWorkflow": "No workflow runs on tags, so the app creates the GitHub release.",
   "bdCheckWorkflowCi": "{file} creates the release when a tag is pushed. The app tags and then watches CI.",
   "@bdCheckWorkflowCi": {
-    "placeholders": {
-      "file": {
-        "type": "String"
-      }
-    }
-  },
-  "bdCheckWorkflowOther": "{file} runs when a tag is pushed.",
-  "@bdCheckWorkflowOther": {
     "placeholders": {
       "file": {
         "type": "String"
@@ -3606,5 +3597,57 @@
   "explorerNewFileExists": "That file already exists.",
   "explorerNewFileInvalid": "Invalid name. It points outside the project or contains characters that cannot be used.",
   "explorerNewFileFailed": "Could not create the file: {error}",
-  "@explorerNewFileFailed": {"placeholders": {"error": {"type": "String"}}}
+  "@explorerNewFileFailed": {"placeholders": {"error": {"type": "String"}}},
+  "bdStepPackage": "Upload package",
+  "bdMethodTitle": "Where packages are built",
+  "bdMethodLocal": "This computer",
+  "bdMethodCi": "GitHub CI",
+  "bdMethodLocalWhy": "Creates a draft release, then builds and uploads the package on this computer. Upload from macOS and from Windows, then publish.",
+  "bdMethodCiManual": "After pushing the tag the app runs {file}. CI builds every OS and publishes the release.",
+  "@bdMethodCiManual": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "bdMethodNoScript": "No {file}, so the app only creates the GitHub release.",
+  "@bdMethodNoScript": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "bdMethodTagRunsCi": "{file} also runs on tag push and creates a release. Remove its tags trigger to package locally.",
+  "@bdMethodTagRunsCi": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "bdCiStart": "Start CI",
+  "bdPackageWhy": "Building and signing takes several minutes. On the other OS, open Taskbench there and use the release list → ⋯ → \"Build and upload package\".",
+  "bdPackageRunning": "Building and uploading — output is in the command log.",
+  "bdPackageBuild": "Build and upload",
+  "bdPackageKeepDraft": "Finish, keep as draft",
+  "bdPackageMenu": "Build and upload package",
+  "bdPackageConfirmTitle": "Upload this computer's package to {tag}?",
+  "@bdPackageConfirmTitle": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdPackageConfirmMessage": "The checkout must match {tag}. An asset with the same name is replaced.",
+  "@bdPackageConfirmMessage": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdDonePackageUploaded": "Package uploaded"
 }

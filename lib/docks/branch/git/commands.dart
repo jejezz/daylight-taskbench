@@ -394,14 +394,18 @@ abstract final class GhCommands {
   static List<String> runRerun(int id) => ['gh', 'run', 'rerun', '$id'];
   static List<String> runCancel(int id) => ['gh', 'run', 'cancel', '$id'];
   static const workflowList = ['gh', 'workflow', 'list', '--json', 'id,name,path,state'];
-  static List<String> workflowRun(String file, String ref) => ['gh', 'workflow', 'run', file, '--ref', ref];
+  static List<String> workflowRun(String file, String ref, {bool publish = false}) =>
+      ['gh', 'workflow', 'run', file, '--ref', ref, if (publish) ...['-f', 'publish=true']];
 
   static List<String> releaseView(String tag) =>
       ['gh', 'release', 'view', tag, '--json', 'tagName,name,url,isPrerelease,isDraft,body,assets'];
 
   /// 노트는 stdin (--notes-file -).
-  static List<String> releaseCreate(String tag, {required String title, bool prerelease = false}) =>
-      ['gh', 'release', 'create', tag, '--title', title, '--notes-file', '-', '--verify-tag', if (prerelease) '--prerelease'];
+  static List<String> releaseCreate(String tag, {required String title, bool prerelease = false, bool draft = false}) => [
+        'gh', 'release', 'create', tag, '--title', title, '--notes-file', '-', '--verify-tag',
+        if (draft) '--draft',
+        if (prerelease) '--prerelease',
+      ];
   static List<String> releaseEditNotes(String tag) => ['gh', 'release', 'edit', tag, '--notes-file', '-'];
 
   // --- 시작 (3.1 P1) ------------------------------------------------------
@@ -433,6 +437,8 @@ abstract final class GhCommands {
 
   static List<String> releaseList({int limit = 30}) =>
       ['gh', 'release', 'list', '--json', 'tagName,name,isLatest,isPrerelease,isDraft,publishedAt', '-L', '$limit'];
+  /// 이 OS의 패키지를 만들어 릴리스에 올린다 (`scripts/package.sh`).
+  static List<String> packageUpload(String tag) => ['bash', 'scripts/package.sh', '--upload', tag];
   static List<String> releaseSetPrerelease(String tag, bool prerelease) =>
       ['gh', 'release', 'edit', tag, '--prerelease=$prerelease'];
   static List<String> releasePublishDraft(String tag) => ['gh', 'release', 'edit', tag, '--draft=false'];

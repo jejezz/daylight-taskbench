@@ -1342,17 +1342,8 @@
     }
   },
   "bdCheckFirstRelease": "첫 릴리스입니다",
-  "bdCheckNoWorkflow": "태그로 도는 워크플로가 없습니다. 앱이 GitHub 릴리스를 만듭니다.",
   "bdCheckWorkflowCi": "{file}이(가) 태그 push로 릴리스를 만듭니다. 앱은 태그까지 달고 CI를 지켜봅니다.",
   "@bdCheckWorkflowCi": {
-    "placeholders": {
-      "file": {
-        "type": "String"
-      }
-    }
-  },
-  "bdCheckWorkflowOther": "{file}이(가) 태그 push로 돕니다.",
-  "@bdCheckWorkflowOther": {
     "placeholders": {
       "file": {
         "type": "String"
@@ -3658,5 +3649,57 @@
   "explorerNewFileExists": "이미 있는 파일입니다.",
   "explorerNewFileInvalid": "이름이 올바르지 않습니다. 저장소 밖이거나 쓸 수 없는 글자가 있습니다.",
   "explorerNewFileFailed": "파일을 만들지 못했습니다: {error}",
-  "@explorerNewFileFailed": {"placeholders": {"error": {"type": "String"}}}
+  "@explorerNewFileFailed": {"placeholders": {"error": {"type": "String"}}},
+  "bdStepPackage": "패키지 올리기",
+  "bdMethodTitle": "패키지 만드는 곳",
+  "bdMethodLocal": "이 컴퓨터",
+  "bdMethodCi": "GitHub CI",
+  "bdMethodLocalWhy": "초안 릴리스를 만들고 이 컴퓨터에서 패키지를 만들어 올립니다. macOS와 Windows에서 각각 올린 뒤 게시합니다.",
+  "bdMethodCiManual": "태그를 push한 뒤 앱이 {file}을(를) 실행합니다. CI가 모든 OS의 패키지를 만들어 릴리스를 게시합니다.",
+  "@bdMethodCiManual": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "bdMethodNoScript": "{file}이(가) 없어 앱은 GitHub 릴리스만 만듭니다.",
+  "@bdMethodNoScript": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "bdMethodTagRunsCi": "{file}은(는) 태그 push로도 돌아 CI가 릴리스를 만듭니다. 로컬 방식을 쓰려면 tags 트리거를 지우세요.",
+  "@bdMethodTagRunsCi": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "bdCiStart": "CI 시작",
+  "bdPackageWhy": "서명·빌드까지 몇 분 걸립니다. 다른 OS는 그 컴퓨터의 Taskbench에서 릴리스 목록 → ⋯ → \"패키지 만들어 올리기\"를 누르세요.",
+  "bdPackageRunning": "패키지를 만들어 올리는 중 — 출력은 명령 로그에서 볼 수 있습니다.",
+  "bdPackageBuild": "만들어 올리기",
+  "bdPackageKeepDraft": "초안으로 두고 마치기",
+  "bdPackageMenu": "패키지 만들어 올리기",
+  "bdPackageConfirmTitle": "{tag}에 이 컴퓨터의 패키지를 올릴까요?",
+  "@bdPackageConfirmTitle": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdPackageConfirmMessage": "지금 체크아웃이 {tag}와(과) 같아야 합니다. 같은 이름의 파일이 이미 있으면 덮어씁니다.",
+  "@bdPackageConfirmMessage": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdDonePackageUploaded": "패키지를 올렸습니다"
 }
