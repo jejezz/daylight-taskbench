@@ -126,7 +126,7 @@ class _Wizard extends StatelessWidget {
         ReleaseStep.merge => l10n.bdStepMerge,
         ReleaseStep.tag => l10n.bdStepTag,
         ReleaseStep.notes => flow.ciMode ? l10n.bdStepNotesCi : l10n.bdStepNotes,
-        ReleaseStep.ci => l10n.bdStepCi,
+        ReleaseStep.ci => flow.ciMode ? l10n.bdStepCi : l10n.bdStepPackage,
         ReleaseStep.done => '',
       };
 
@@ -190,7 +190,8 @@ class _Wizard extends StatelessWidget {
                 ((_steps[i] == ReleaseStep.notes && flow.ciMode) ||
                     // 바로 커밋 방식은 PR·병합이 없고, GitHub가 아니면 노트·CI도 없다.
                     (flow.direct && (_steps[i] == ReleaseStep.pr || _steps[i] == ReleaseStep.merge)) ||
-                    (!flow.github && (_steps[i] == ReleaseStep.notes || _steps[i] == ReleaseStep.ci))),
+                    (!flow.github && (_steps[i] == ReleaseStep.notes || _steps[i] == ReleaseStep.ci)) ||
+                    (_steps[i] == ReleaseStep.ci && !flow.ciMode && !flow.packagesLocally)),
             child: i == index ? _content(context, _steps[i]) : null,
           ),
         if (current == ReleaseStep.done) _Done(flow: flow),
@@ -205,7 +206,7 @@ class _Wizard extends StatelessWidget {
         ReleaseStep.merge => _MergeStep(flow: flow),
         ReleaseStep.tag => _TagStep(flow: flow),
         ReleaseStep.notes => _NotesStep(flow: flow),
-        ReleaseStep.ci => _CiStep(flow: flow),
+        ReleaseStep.ci => flow.ciMode ? _CiStep(flow: flow) : _PackageStep(flow: flow),
         ReleaseStep.done => const SizedBox.shrink(),
       };
 }
@@ -479,10 +480,33 @@ class _CheckStep extends StatelessWidget {
         label: flow.lastTag == null ? l10n.bdCheckFirstRelease : l10n.bdCheckChangesSince(flow.releaseCommits.length, flow.lastTag!),
       ),
       const SizedBox(height: AppSpacing.sm),
-      Text(
-        wf == null ? l10n.bdCheckNoWorkflow : (wf.onTags ? l10n.bdCheckWorkflowCi(wf.file) : l10n.bdCheckWorkflowOther(wf.file)),
-        style: theme.textTheme.bodySmall,
-      ),
+      // 고를 수 없어도 보여 준다. 숨기면 '이 컴퓨터'가 왜 없는지 알 수 없다.
+      if (flow.github) ...[
+        Text(l10n.bdMethodTitle, style: theme.textTheme.titleSmall),
+        const SizedBox(height: 4),
+        SegmentedButton<ReleaseMethod>(
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(value: ReleaseMethod.local, label: Text(l10n.bdMethodLocal), enabled: flow.packageScriptFound),
+            ButtonSegment(value: ReleaseMethod.ci, label: Text(l10n.bdMethodCi), enabled: flow.ciAvailable),
+          ],
+          selected: {flow.method},
+          onSelectionChanged: (v) => flow.setMethod(v.first),
+        ),
+        const SizedBox(height: 4),
+      ],
+      if (flow.ciMode || flow.packagesLocally)
+        Text(
+          flow.ciMode ? (wf!.onTags ? l10n.bdCheckWorkflowCi(wf.file) : l10n.bdMethodCiManual(wf.file)) : l10n.bdMethodLocalWhy,
+          style: theme.textTheme.bodySmall,
+        ),
+      if (!flow.packageScriptFound) Text(l10n.bdMethodNoScript(packageScript), style: theme.textTheme.bodySmall),
+      if (flow.github && flow.tagAlsoRunsCi)
+        Text(l10n.bdMethodTagRunsCi(wf!.file), style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
+      if (flow.packagesLocally && (flow.checkingTools || flow.tools != null)) ...[
+        const SizedBox(height: AppSpacing.sm),
+        ToolCheckList(tools: flow.tools, checking: flow.checkingTools, onRecheck: flow.checkTools),
+      ],
       if (wf != null && wf.dispatch && risks.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.md),
         _Card(children: [
@@ -780,7 +804,7 @@ class _TagStep extends StatelessWidget {
       ),
       _CheckRow(ok: c(TagCheck.tagFree), label: l10n.bdTagCheckFree(tag)),
       const SizedBox(height: AppSpacing.md),
-      CommandPreview(commands: flow.tagCommands),
+      CommandPreview(commands: flow.tagPreviewCommands),
       const SizedBox(height: AppSpacing.sm),
       Row(children: [
         TextButton.icon(
@@ -803,7 +827,7 @@ class _TagStep extends StatelessWidget {
                         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(l10n.bdTagConfirmMessage(tag, flow.defaultBranch)),
                           const SizedBox(height: AppSpacing.md),
-                          CommandPreview(commands: flow.tagCommands),
+                          CommandPreview(commands: flow.tagPreviewCommands),
                         ]),
                       ),
                       actions: [
@@ -893,22 +917,19 @@ class _CiStep extends StatelessWidget {
         const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
         const SizedBox(width: AppSpacing.sm),
         Expanded(child: Text(l10n.bdCiWaitingForRun(flow.tag ?? ''), style: theme.textTheme.bodySmall)),
+        // 워크플로 실행에 실패했을 때 다시 시작한다.
+        if (flow.ciStartsByHand)
+          TextButton(
+            onPressed: flow.repo.busy ? null : () => _report(context, flow.startCiRelease(), l10n.bdDoneManualBuildStarted),
+            child: Text(l10n.bdCiStart),
+          ),
       ]);
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       RunView(run: run),
       if (run.done && run.state != RunState.success) ...[
         const SizedBox(height: AppSpacing.sm),
-        if (flow.failedLog.isNotEmpty)
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerLowest,
-              borderRadius: BorderRadius.circular(AppRadius.button),
-              border: Border.all(color: theme.colorScheme.error.withValues(alpha: 0.5)),
-            ),
-            child: SelectableText(flow.failedLog, style: AppFonts.mono.copyWith(fontSize: 10.5)),
-          ),
+        if (flow.failedLog.isNotEmpty) _FailedLog(flow.failedLog),
         const SizedBox(height: AppSpacing.sm),
         if (flow.failedForVersionMismatch) ...[
           Text(l10n.bdCiVersionMismatchMessage(flow.tag ?? ''), style: theme.textTheme.bodySmall),
@@ -932,6 +953,86 @@ class _CiStep extends StatelessWidget {
           ),
       ],
     ]);
+  }
+}
+
+// --- ⑦ 로컬 패키지 ----------------------------------------------------------
+
+class _PackageStep extends StatelessWidget {
+  const _PackageStep({required this.flow});
+
+  final ReleaseFlow flow;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final busy = flow.repo.busy;
+    final assets = flow.release?.assets ?? const [];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(l10n.bdPackageWhy, style: theme.textTheme.bodySmall),
+      const SizedBox(height: AppSpacing.sm),
+      if (flow.checkingTools || (flow.tools?.any((t) => !t.ok) ?? false)) ...[
+        ToolCheckList(tools: flow.tools, checking: flow.checkingTools, onRecheck: flow.checkTools),
+        const SizedBox(height: AppSpacing.sm),
+      ],
+      CommandPreview(commands: [flow.packageCommand]),
+      const SizedBox(height: AppSpacing.sm),
+      for (final a in assets)
+        Text('${a.name}  ${formatSize(a.size)}', style: AppFonts.mono.copyWith(fontSize: 11.5)),
+      if (flow.failedLog.isNotEmpty) ...[
+        const SizedBox(height: AppSpacing.sm),
+        _FailedLog(flow.failedLog),
+      ],
+      const SizedBox(height: AppSpacing.sm),
+      if (flow.packaging)
+        Row(children: [
+          const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: Text(l10n.bdPackageRunning, style: theme.textTheme.bodySmall)),
+          TextButton(onPressed: flow.repo.cancel, child: Text(l10n.commonCancel)),
+        ])
+      else ...[
+        Align(
+          alignment: Alignment.centerRight,
+          child: FilledButton.icon(
+            onPressed: busy ? null : () => _report(context, flow.buildPackage(), l10n.bdDonePackageUploaded),
+            icon: const Icon(Icons.upload_rounded, size: 16),
+            label: Text(l10n.bdPackageBuild),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Wrap(alignment: WrapAlignment.end, spacing: AppSpacing.sm, children: [
+          TextButton(onPressed: busy ? null : flow.finishPackaging, child: Text(l10n.bdPackageKeepDraft)),
+          OutlinedButton(
+            onPressed: busy || assets.isEmpty && !flow.packaged
+                ? null
+                : () => _report(context, flow.publishRelease(), l10n.bdDoneReleasePublished(flow.tag ?? '')),
+            child: Text(l10n.bdReleasePublishDraft),
+          ),
+        ]),
+      ],
+    ]);
+  }
+}
+
+class _FailedLog extends StatelessWidget {
+  const _FailedLog(this.log);
+
+  final String log;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(AppRadius.button),
+        border: Border.all(color: theme.colorScheme.error.withValues(alpha: 0.5)),
+      ),
+      child: SelectableText(log, style: AppFonts.mono.copyWith(fontSize: 10.5)),
+    );
   }
 }
 

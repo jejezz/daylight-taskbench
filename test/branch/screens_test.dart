@@ -23,6 +23,7 @@ import 'package:daylight_taskbench/docks/branch/ui/tabs/remotes_tab.dart';
 import 'package:daylight_taskbench/docks/branch/github/models.dart';
 import 'package:daylight_taskbench/docks/branch/git/tags.dart';
 import 'package:daylight_taskbench/docks/branch/release/release_flow.dart';
+import 'package:daylight_taskbench/docks/branch/release/repo_release_info.dart';
 import 'package:daylight_taskbench/docks/branch/ui/onboarding.dart';
 import 'package:daylight_taskbench/docks/branch/github/onboarding.dart';
 import 'package:daylight_taskbench/docks/branch/ui/tabs/release_list.dart' show ReleaseAssets, showRollbackDialog;
@@ -291,6 +292,26 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
     expect(find.textContaining('Test-0.2.0-macos-universal.dmg'), findsOneWidget);
+
+    // 스크립트도 워크플로도 없는 저장소에서도 만드는 곳 선택과 이유가 보인다.
+    flow.step = ReleaseStep.check;
+    flow.notifyListeners();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(SegmentedButton<ReleaseMethod>), findsOneWidget);
+    expect(find.textContaining(packageScript), findsWidgets);
+
+    // CI 방식의 단계도 그려 본다 (위는 워크플로가 없는 로컬 방식).
+    flow.workflow = const ReleaseWorkflow(file: 'release.yml', onTags: false, dispatch: true, publishInput: true);
+    flow.packageScriptFound = true;
+    flow.tools = parsePrerequisites('[ok] flutter\n[warn] python\n[missing] create-dmg | brew install create-dmg\n[missing] developer-id');
+    for (final method in ReleaseMethod.values) {
+      await tester.runAsync(() => flow.setMethod(method));
+      for (final step in [ReleaseStep.check, ReleaseStep.tag, ReleaseStep.ci]) {
+        flow.step = step;
+        flow.notifyListeners();
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+    }
   });
 
   testWidgets('branch row shows a switch button on hover', (tester) async {
@@ -407,6 +428,7 @@ void main() {
   testWidgets('CI failure for a version mismatch offers retagging instead of re-running', (tester) async {
     final flow = ReleaseFlow(repo, ghReady: true);
     addTearDown(flow.dispose);
+    flow.workflow = const ReleaseWorkflow(file: 'release.yml', onTags: true, dispatch: true);
     flow.step = ReleaseStep.ci;
     flow.next = SemVer.tryParse('0.1.0-rc.7+7');
     flow.run = WorkflowRun.parse('{"databaseId":2,"workflowName":"Release","status":"completed","conclusion":"failure",'

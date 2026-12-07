@@ -7,7 +7,7 @@ import '../git/commits.dart';
 
 /// `.github/workflows/*.yml`에서 찾은 릴리스 워크플로.
 class ReleaseWorkflow {
-  const ReleaseWorkflow({required this.file, required this.onTags, required this.dispatch});
+  const ReleaseWorkflow({required this.file, required this.onTags, required this.dispatch, this.publishInput = false});
 
   /// 파일 이름 (`release.yml`). `gh workflow run <file>`에 쓴다.
   final String file;
@@ -17,9 +17,64 @@ class ReleaseWorkflow {
 
   /// `workflow_dispatch` — 수동 빌드 확인에 쓸 수 있다.
   final bool dispatch;
+
+  /// `workflow_dispatch`의 `publish` 입력 — 태그에서 `publish=true`로 실행해야 CI가 릴리스를 만든다.
+  final bool publishInput;
 }
 
-/// 태그 push로 도는 워크플로를 찾는다. YAML 전체를 해석하지 않고 `on:`
+/// 로컬에서 이 OS의 패키지를 만들어 릴리스에 올리는 스크립트 (`--upload vX.Y.Z`).
+const packageScript = 'scripts/package.sh';
+
+bool hasPackageScript(String root) => File('$root/$packageScript').existsSync();
+
+/// `--check`를 아는 스크립트인가. 모르는 스크립트에 넘기면 빌드를 시작할 수 있으므로 본문을 보고 정한다.
+bool canCheckTools(String root) {
+  final file = File('$root/$packageScript');
+  return file.existsSync() && file.readAsStringSync().contains('--check');
+}
+
+/// 로컬 패키징에 필요한 것 하나 — `package.sh --check`의 `[상태] id | 고치는 명령` 줄.
+class Prerequisite {
+  const Prerequisite(this.id, {required this.missing, this.ok = false, this.command});
+
+  final String id;
+  final bool ok;
+
+  /// 없으면 패키지를 만들 수 없다. [ok]도 [missing]도 아니면 경고다.
+  final bool missing;
+
+  /// 설치하거나 설정하는 명령. 명령으로 못 고치는 것은 null.
+  final String? command;
+}
+
+List<Prerequisite> parsePrerequisites(String output) {
+  final line = RegExp(r'^\[(ok|missing|warn)\] ([a-z0-9-]+)(?: \| (.+))?$');
+  return [
+    for (final raw in output.split('\n'))
+      if (line.firstMatch(raw.trim()) case final m?)
+        Prerequisite(m[2]!, ok: m[1] == 'ok', missing: m[1] == 'missing', command: m[3]),
+  ];
+}
+
+/// `on: workflow_dispatch: inputs:` 아래에 `publish`가 있는가.
+bool hasPublishInput(String yaml) {
+  int? dispatchIndent;
+  for (final raw in yaml.split('\n')) {
+    final t = raw.trim();
+    if (t.isEmpty || t.startsWith('#')) continue;
+    final i = raw.length - raw.trimLeft().length;
+    if (dispatchIndent == null) {
+      if (t.startsWith('workflow_dispatch:')) dispatchIndent = i;
+    } else if (i <= dispatchIndent) {
+      return false;
+    } else if (t.startsWith('publish:')) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/// 릴리스를 만드는 워크플로(태그 push, 또는 `publish` 입력)를 찾는다. YAML 전체를 해석하지 않고 `on:`
 /// 블록 안의 `push:` 아래 `tags:`와 `workflow_dispatch`만 본다.
 List<ReleaseWorkflow> detectReleaseWorkflows(String root) {
   final dir = Directory('$root/.github/workflows');
@@ -28,8 +83,10 @@ List<ReleaseWorkflow> detectReleaseWorkflows(String root) {
   for (final f in dir.listSync().whereType<File>()) {
     final name = f.uri.pathSegments.last;
     if (!name.endsWith('.yml') && !name.endsWith('.yaml')) continue;
-    final (tags, dispatch) = parseWorkflowTriggers(f.readAsStringSync());
-    if (tags) result.add(ReleaseWorkflow(file: name, onTags: tags, dispatch: dispatch));
+    final yaml = f.readAsStringSync();
+    final (tags, dispatch) = parseWorkflowTriggers(yaml);
+    final publish = hasPublishInput(yaml);
+    if (tags || publish) result.add(ReleaseWorkflow(file: name, onTags: tags, dispatch: dispatch, publishInput: publish));
   }
   result.sort((a, b) => a.file.compareTo(b.file));
   return result;
@@ -110,7 +167,7 @@ List<String> missingReleaseFiles(String root) {
     final name = f.uri.pathSegments.last;
     if (!name.endsWith('.yml') && !name.endsWith('.yaml')) continue;
     final yaml = f.readAsStringSync();
-    if (!parseWorkflowTriggers(yaml).$1) continue;
+    if (!parseWorkflowTriggers(yaml).$1 && !hasPublishInput(yaml)) continue;
     final bases = [
       root,
       for (final d in Directory(root).listSync().whereType<Directory>())

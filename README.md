@@ -73,7 +73,15 @@ flutter run -d macos
 
 Needs Flutter (stable) and, for the docks, `git`, and optionally `gh`, `flutter` and `adb` on your PATH (paths can be set in Settings → Tools). macOS and Windows only. Design and decisions: [PLAN.md](PLAN.md).
 
-Releasing: `scripts/bump-version.sh patch`, merge, then tag `vX.Y.Z` — CI builds and publishes every platform. Rules: [application-release-templates/conventions](https://github.com/jejezz/application-release-templates/tree/main/conventions).
+Releasing: `scripts/bump-version.sh patch`, merge, then tag `vX.Y.Z`. Packages are built locally: run `scripts/package.sh --upload vX.Y.Z` on a Mac and on a Windows PC (Git Bash) — each uploads to the same draft release — then publish it. The Git & GitHub release flow does the same with buttons. GitHub Actions is the optional alternative: `gh workflow run release.yml --ref vX.Y.Z -f publish=true`. Rules: [application-release-templates/conventions](https://github.com/jejezz/application-release-templates/tree/main/conventions).
+
+What the packaging machine needs (`scripts/package.sh --check` lists what is missing, with install commands):
+
+| OS | Needs |
+|---|---|
+| Both | Flutter, `gh` (logged in) |
+| macOS | Xcode, CocoaPods, `create-dmg`, a "Developer ID Application" certificate, a notarytool profile named `daylight-notary` |
+| Windows | Git for Windows, Visual Studio (Desktop development with C++), Inno Setup 6 |
 
 ## Credits
 

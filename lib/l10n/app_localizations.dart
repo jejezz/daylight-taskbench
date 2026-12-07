@@ -3614,23 +3614,11 @@ abstract class AppLocalizations {
   /// **'첫 릴리스입니다'**
   String get bdCheckFirstRelease;
 
-  /// No description provided for @bdCheckNoWorkflow.
-  ///
-  /// In ko, this message translates to:
-  /// **'태그로 도는 워크플로가 없습니다. 앱이 GitHub 릴리스를 만듭니다.'**
-  String get bdCheckNoWorkflow;
-
   /// No description provided for @bdCheckWorkflowCi.
   ///
   /// In ko, this message translates to:
   /// **'{file}이(가) 태그 push로 릴리스를 만듭니다. 앱은 태그까지 달고 CI를 지켜봅니다.'**
   String bdCheckWorkflowCi(String file);
-
-  /// No description provided for @bdCheckWorkflowOther.
-  ///
-  /// In ko, this message translates to:
-  /// **'{file}이(가) 태그 push로 돕니다.'**
-  String bdCheckWorkflowOther(String file);
 
   /// No description provided for @bdManualBuildTitle.
   ///
@@ -9079,6 +9067,198 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'파일을 만들지 못했습니다: {error}'**
   String explorerNewFileFailed(String error);
+
+  /// No description provided for @bdStepPackage.
+  ///
+  /// In ko, this message translates to:
+  /// **'패키지 올리기'**
+  String get bdStepPackage;
+
+  /// No description provided for @bdMethodTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'패키지 만드는 곳'**
+  String get bdMethodTitle;
+
+  /// No description provided for @bdMethodLocal.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터'**
+  String get bdMethodLocal;
+
+  /// No description provided for @bdMethodCi.
+  ///
+  /// In ko, this message translates to:
+  /// **'GitHub CI'**
+  String get bdMethodCi;
+
+  /// No description provided for @bdMethodLocalWhy.
+  ///
+  /// In ko, this message translates to:
+  /// **'초안 릴리스를 만들고 이 컴퓨터에서 패키지를 만들어 올립니다. macOS와 Windows에서 각각 올린 뒤 게시합니다.'**
+  String get bdMethodLocalWhy;
+
+  /// No description provided for @bdMethodCiManual.
+  ///
+  /// In ko, this message translates to:
+  /// **'태그를 push한 뒤 앱이 {file}을(를) 실행합니다. CI가 모든 OS의 패키지를 만들어 릴리스를 게시합니다.'**
+  String bdMethodCiManual(String file);
+
+  /// No description provided for @bdMethodNoScript.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 폴더에 {file}이(가) 없어 \'이 컴퓨터\'에서 패키지를 만들 수 없습니다. CI도 없으면 앱은 GitHub 릴리스만 만듭니다.'**
+  String bdMethodNoScript(String file);
+
+  /// No description provided for @bdMethodTagRunsCi.
+  ///
+  /// In ko, this message translates to:
+  /// **'{file}은(는) 태그 push로도 돌아 CI가 릴리스를 만듭니다. 로컬 방식을 쓰려면 tags 트리거를 지우세요.'**
+  String bdMethodTagRunsCi(String file);
+
+  /// No description provided for @bdCiStart.
+  ///
+  /// In ko, this message translates to:
+  /// **'CI 시작'**
+  String get bdCiStart;
+
+  /// No description provided for @bdPackageWhy.
+  ///
+  /// In ko, this message translates to:
+  /// **'서명·빌드까지 몇 분 걸립니다. 다른 OS는 그 컴퓨터의 Taskbench에서 릴리스 목록 → ⋯ → \"패키지 만들어 올리기\"를 누르세요.'**
+  String get bdPackageWhy;
+
+  /// No description provided for @bdPackageRunning.
+  ///
+  /// In ko, this message translates to:
+  /// **'패키지를 만들어 올리는 중 — 출력은 명령 로그에서 볼 수 있습니다.'**
+  String get bdPackageRunning;
+
+  /// No description provided for @bdPackageBuild.
+  ///
+  /// In ko, this message translates to:
+  /// **'만들어 올리기'**
+  String get bdPackageBuild;
+
+  /// No description provided for @bdPackageKeepDraft.
+  ///
+  /// In ko, this message translates to:
+  /// **'초안으로 두고 마치기'**
+  String get bdPackageKeepDraft;
+
+  /// No description provided for @bdPackageMenu.
+  ///
+  /// In ko, this message translates to:
+  /// **'패키지 만들어 올리기'**
+  String get bdPackageMenu;
+
+  /// No description provided for @bdPackageConfirmTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag}에 이 컴퓨터의 패키지를 올릴까요?'**
+  String bdPackageConfirmTitle(String tag);
+
+  /// No description provided for @bdPackageConfirmMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 체크아웃이 {tag}와(과) 같아야 합니다. 같은 이름의 파일이 이미 있으면 덮어씁니다.'**
+  String bdPackageConfirmMessage(String tag);
+
+  /// No description provided for @bdDonePackageUploaded.
+  ///
+  /// In ko, this message translates to:
+  /// **'패키지를 올렸습니다'**
+  String get bdDonePackageUploaded;
+
+  /// No description provided for @bdToolsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터에 필요한 것'**
+  String get bdToolsTitle;
+
+  /// No description provided for @bdToolsReady.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터는 패키징 준비가 됐습니다'**
+  String get bdToolsReady;
+
+  /// No description provided for @bdToolsChecking.
+  ///
+  /// In ko, this message translates to:
+  /// **'패키징 준비물을 확인하는 중'**
+  String get bdToolsChecking;
+
+  /// No description provided for @bdToolFlutter.
+  ///
+  /// In ko, this message translates to:
+  /// **'Flutter가 PATH에 없습니다. docs.flutter.dev/get-started/install 을 따라 설치하세요.'**
+  String get bdToolFlutter;
+
+  /// No description provided for @bdToolGh.
+  ///
+  /// In ko, this message translates to:
+  /// **'GitHub CLI(gh)가 없습니다.'**
+  String get bdToolGh;
+
+  /// No description provided for @bdToolGhAuth.
+  ///
+  /// In ko, this message translates to:
+  /// **'gh에 로그인하지 않았습니다.'**
+  String get bdToolGhAuth;
+
+  /// No description provided for @bdToolPython.
+  ///
+  /// In ko, this message translates to:
+  /// **'Python이 없어 README 점검을 건너뜁니다. (선택)'**
+  String get bdToolPython;
+
+  /// No description provided for @bdToolXcode.
+  ///
+  /// In ko, this message translates to:
+  /// **'Xcode가 없거나 선택되지 않았습니다. App Store에서 설치한 뒤 실행하세요.'**
+  String get bdToolXcode;
+
+  /// No description provided for @bdToolCocoapods.
+  ///
+  /// In ko, this message translates to:
+  /// **'CocoaPods가 없습니다.'**
+  String get bdToolCocoapods;
+
+  /// No description provided for @bdToolCreateDmg.
+  ///
+  /// In ko, this message translates to:
+  /// **'create-dmg가 없습니다. DMG를 만드는 데 씁니다.'**
+  String get bdToolCreateDmg;
+
+  /// No description provided for @bdToolDeveloperId.
+  ///
+  /// In ko, this message translates to:
+  /// **'키체인에 \"Developer ID Application\" 인증서가 없습니다. Xcode → Settings → Accounts → Manage Certificates에서 만들거나 .p12를 가져오세요.'**
+  String get bdToolDeveloperId;
+
+  /// No description provided for @bdToolNotary.
+  ///
+  /// In ko, this message translates to:
+  /// **'공증 정보가 저장돼 있지 않습니다(또는 네트워크 연결 없음). <...>를 채워 터미널에서 실행하세요. 앱 암호를 물어봅니다.'**
+  String get bdToolNotary;
+
+  /// No description provided for @bdToolVisualStudio.
+  ///
+  /// In ko, this message translates to:
+  /// **'Visual Studio의 \"C++를 사용한 데스크톱 개발\" 구성 요소가 없습니다.'**
+  String get bdToolVisualStudio;
+
+  /// No description provided for @bdToolInnoSetup.
+  ///
+  /// In ko, this message translates to:
+  /// **'Inno Setup 6이 없습니다. 설치 프로그램을 만드는 데 씁니다.'**
+  String get bdToolInnoSetup;
+
+  /// No description provided for @bdToolLinux.
+  ///
+  /// In ko, this message translates to:
+  /// **'Linux 데스크톱 빌드 도구가 없습니다.'**
+  String get bdToolLinux;
 }
 
 class _AppLocalizationsDelegate

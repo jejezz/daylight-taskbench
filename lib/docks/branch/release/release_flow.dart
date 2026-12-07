@@ -16,7 +16,11 @@ import 'repo_release_info.dart';
 import 'version_files.dart';
 
 /// 릴리스 마법사 단계 (UI_UX.md §4.5, PLAN.md 3.8.3 — PR 경유가 기본).
+/// [ReleaseStep.ci]는 마지막 빌드 단계다: CI 방식은 워크플로를 지켜보고, 로컬 방식은 패키지를 만들어 올린다.
 enum ReleaseStep { check, version, pr, merge, tag, notes, ci, done }
+
+/// 릴리스 패키지를 만드는 곳. 로컬이 기본이고 GitHub CI는 선택이다.
+enum ReleaseMethod { local, ci }
 
 /// ① 점검 항목.
 enum ReleaseCheck { cleanTree, onDefaultBranch, synced, github, hasChanges, bash }
@@ -82,11 +86,66 @@ class ReleaseFlow extends ChangeNotifier {
       files.any((f) => f.kind == VersionFileKind.pubspec);
 
   /// Windows에서 bump-version.sh를 돌리려면 Git for Windows의 bash가 있어야 한다.
-  bool get needsGitBash => Platform.isWindows && usesBumpScript;
+  bool get needsGitBash => Platform.isWindows && (usesBumpScript || packagesLocally);
 
   void setDirect(bool value) {
     direct = value;
     notifyListeners();
+  }
+
+  /// 사용자가 이 저장소에서 고른 방식. 고른 적이 없으면 null.
+  ReleaseMethod? _chosenMethod;
+  bool packageScriptFound = false;
+
+  /// CI가 릴리스를 만드는 워크플로가 있는가.
+  bool get ciAvailable => workflow != null;
+
+  /// 실제로 쓰는 방식. 스크립트도 워크플로도 없으면 로컬(앱이 릴리스만 만든다)이다.
+  ReleaseMethod get method {
+    if (!ciAvailable) return ReleaseMethod.local;
+    if (!packageScriptFound) return ReleaseMethod.ci;
+    return _chosenMethod ?? ReleaseMethod.local;
+  }
+
+  /// 로컬에서 패키지를 만들어 올리는 단계가 있는가.
+  bool get packagesLocally => github && method == ReleaseMethod.local && packageScriptFound;
+
+  /// 로컬 방식인데 태그 push로도 CI가 돌아 릴리스를 만드는 저장소.
+  bool get tagAlsoRunsCi => method == ReleaseMethod.local && (workflow?.onTags ?? false);
+
+  String get _methodKey => 'release_method:${repo.root}';
+
+  Future<void> setMethod(ReleaseMethod value) async {
+    _chosenMethod = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_methodKey, value.name);
+    if (packagesLocally && tools == null) await checkTools();
+  }
+
+  /// 이 컴퓨터의 패키징 준비 상태. 아직 보지 않았거나 스크립트가 점검을 모르면 null.
+  List<Prerequisite>? tools;
+  bool checkingTools = false;
+
+  /// 태그를 올리기 전에 알 수 있게 ① 점검에서 부른다. 진행을 막지는 않는다.
+  Future<void> checkTools() async {
+    if (checkingTools || !canCheckTools(repo.root)) return;
+    checkingTools = true;
+    notifyListeners();
+    final r = await repo.read(GhCommands.packageCheck);
+    checkingTools = false;
+    if (_disposed) return;
+    final found = parsePrerequisites(r.stdout);
+    tools = found.isEmpty ? null : found;
+    notifyListeners();
+  }
+
+  Future<void> _loadBuildSetup() async {
+    final workflows = detectReleaseWorkflows(repo.root);
+    workflow = workflows.isEmpty ? null : workflows.first;
+    packageScriptFound = hasPackageScript(repo.root);
+    final prefs = await SharedPreferences.getInstance();
+    _chosenMethod = ReleaseMethod.values.asNameMap()[prefs.getString(_methodKey)];
   }
 
   /// 버전 파일을 직접 정하거나(null이면 자동 감지로) 되돌린다.
@@ -141,7 +200,7 @@ class ReleaseFlow extends ChangeNotifier {
   }
 
   List<String> get buildRisks => _risks;
-  bool get ciMode => workflow?.onTags ?? false;
+  bool get ciMode => method == ReleaseMethod.ci;
   bool get checksPassed =>
       ReleaseCheck.values.every((c) =>
           (direct && c == ReleaseCheck.github) || (c == ReleaseCheck.bash && !needsGitBash) || (checks[c] ?? false));
@@ -196,12 +255,15 @@ class ReleaseFlow extends ChangeNotifier {
       direct = (m['direct'] ?? false) as bool;
       step = ReleaseStep.values.asNameMap()[m['step']] ?? ReleaseStep.check;
       files = detectVersionFiles(repo.root, custom: customVersionFile);
-      final workflows = detectReleaseWorkflows(repo.root);
-      workflow = workflows.isEmpty ? null : workflows.first;
+      await _loadBuildSetup();
       final number = m['pr'] as int?;
       if (number != null) await refreshPr(number: number);
       final runId = m['run'] as int?;
       if (runId != null) await _loadRun(runId);
+      if (step == ReleaseStep.ci && packagesLocally) {
+        await _loadRelease();
+        unawaited(checkTools());
+      }
       if (lastTag != null) await _loadCommits();
       _schedulePoll();
       notifyListeners();
@@ -218,6 +280,8 @@ class ReleaseFlow extends ChangeNotifier {
     pr = null;
     run = null;
     release = null;
+    packaged = false;
+    failedLog = '';
     _poll?.cancel();
     await _save();
     notifyListeners();
@@ -239,8 +303,7 @@ class ReleaseFlow extends ChangeNotifier {
       _risks = const [];
     }
     files = detectVersionFiles(repo.root, custom: customVersionFile);
-    final workflows = detectReleaseWorkflows(repo.root);
-    workflow = workflows.isEmpty ? null : workflows.first;
+    await _loadBuildSetup();
 
     await _loadSameContent();
 
@@ -254,6 +317,8 @@ class ReleaseFlow extends ChangeNotifier {
       ..[ReleaseCheck.bash] = !needsGitBash || repo.runner.gitBashPath() != null;
     loading = false;
     notifyListeners();
+    // 몇 초 걸리므로 다른 점검 결과를 먼저 보여 준다.
+    if (packagesLocally) unawaited(checkTools());
   }
 
   /// 지금 상태로 본 "원격과 같다"의 ✕ 이유. null이면 통과.
@@ -502,6 +567,9 @@ class ReleaseFlow extends ChangeNotifier {
         GitCommands.pushTags(remote, [tag ?? '']),
       ];
 
+  /// 태그 단계의 명령 미리 보기 — CI를 직접 실행하는 방식은 그 명령까지.
+  List<List<String>> get tagPreviewCommands => [...tagCommands, if (github && ciStartsByHand) ciReleaseCommand];
+
   Future<CommandResult> pushTag() async {
     final r = await repo.executeAll(tagCommands);
     if (!r.ok) return r;
@@ -509,26 +577,39 @@ class ReleaseFlow extends ChangeNotifier {
     // GitHub가 아니면 릴리스·CI를 볼 수 없으니 여기서 끝난다.
     step = !github ? ReleaseStep.done : (ciMode ? ReleaseStep.ci : ReleaseStep.notes);
     notes = _draftNotes;
+    // 로컬 방식의 노트에는 CI가 붙이던 설치 안내를 붙인다.
+    final header = File('${repo.root}/.github/release-notes-header.md');
+    if (!ciMode && header.existsSync()) notes = '$notes\n\n---\n\n${header.readAsStringSync()}';
     await _save();
+    var result = r;
+    if (step == ReleaseStep.ci && ciStartsByHand) result = await startCiRelease();
     _schedulePoll();
     notifyListeners();
-    return r;
+    return result;
   }
+
+  /// 태그 push로는 돌지 않아 앱이 워크플로를 실행해야 하는 CI 방식.
+  bool get ciStartsByHand => ciMode && !(workflow?.onTags ?? true);
+
+  List<String> get ciReleaseCommand => GhCommands.workflowRun(workflow?.file ?? '', tag ?? '', publish: true);
+
+  Future<CommandResult> startCiRelease() => repo.execute(ciReleaseCommand);
 
   // --- ⑥ 노트 -------------------------------------------------------------
 
   String Function() draftNotesBuilder = () => '';
   String get _draftNotes => draftNotesBuilder();
 
-  List<String> get releaseCreateCommand =>
-      GhCommands.releaseCreate(tag ?? '', title: '$displayName ${tag ?? ''}', prerelease: next?.pre != null);
+  /// 로컬 패키지는 OS마다 따로 올리므로 초안으로 만들고, 다 올린 뒤 게시한다.
+  List<String> get releaseCreateCommand => GhCommands.releaseCreate(tag ?? '',
+      title: '$displayName ${tag ?? ''}', prerelease: next?.pre != null, draft: packagesLocally);
 
   /// 앱이 릴리스를 만드는 저장소 (CI가 만들지 않음).
   Future<CommandResult> createRelease(String body) async {
     final r = await repo.execute(releaseCreateCommand, stdin: body);
     if (!r.ok) return r;
     await _loadRelease();
-    step = workflow == null ? ReleaseStep.done : ReleaseStep.ci;
+    step = packagesLocally ? ReleaseStep.ci : ReleaseStep.done;
     await _save();
     notifyListeners();
     return r;
@@ -540,6 +621,47 @@ class ReleaseFlow extends ChangeNotifier {
     if (r.ok) await _loadRelease();
     notifyListeners();
     return r;
+  }
+
+  // --- ⑦ 로컬 패키지 -------------------------------------------------------
+
+  List<String> get packageCommand => GhCommands.packageUpload(tag ?? '');
+
+  /// 패키지를 만들고 올리는 중인가.
+  bool packaging = false;
+
+  /// 이 컴퓨터에서 이번에 올리는 데 성공했는가.
+  bool packaged = false;
+
+  Future<CommandResult> buildPackage() async {
+    packaging = true;
+    failedLog = '';
+    notifyListeners();
+    final r = await repo.execute(packageCommand);
+    packaging = false;
+    if (r.ok) {
+      packaged = true;
+      await _loadRelease();
+    } else {
+      failedLog = tail(r.combined);
+    }
+    notifyListeners();
+    return r;
+  }
+
+  /// 초안을 게시하고 마친다.
+  Future<CommandResult> publishRelease() async {
+    final r = await repo.execute(GhCommands.releasePublishDraft(tag ?? ''));
+    if (r.ok) await finishPackaging();
+    return r;
+  }
+
+  /// 초안으로 둔 채 마친다 — 다른 OS를 올린 뒤 릴리스 목록에서 게시한다.
+  Future<void> finishPackaging() async {
+    await _loadRelease();
+    step = ReleaseStep.done;
+    await _save();
+    notifyListeners();
   }
 
   // --- ⑦ CI ---------------------------------------------------------------
@@ -564,10 +686,15 @@ class ReleaseFlow extends ChangeNotifier {
         await _save();
       } else if (failedLog.isEmpty) {
         final log = await repo.read(GhCommands.runFailedLog(run!.id));
-        final lines = log.stdout.trimRight().split('\n');
-        failedLog = lines.skip(lines.length > 20 ? lines.length - 20 : 0).join('\n');
+        failedLog = tail(log.stdout);
       }
     }
+  }
+
+  /// 로그의 마지막 20줄.
+  static String tail(String log) {
+    final lines = log.trimRight().split('\n');
+    return lines.skip(lines.length > 20 ? lines.length - 20 : 0).join('\n');
   }
 
   Future<void> _loadRun(int id) async {
@@ -617,7 +744,7 @@ class ReleaseFlow extends ChangeNotifier {
 
   bool get _waiting =>
       (step == ReleaseStep.merge && !(pr?.merged ?? false)) ||
-      step == ReleaseStep.ci ||
+      (step == ReleaseStep.ci && ciMode) ||
       (_buildRequested != null && !(buildRun?.done ?? false));
 
   /// 창이 활성화될 때도 부른다.
@@ -629,7 +756,7 @@ class ReleaseFlow extends ChangeNotifier {
     }
     if (_buildRequested != null && !(buildRun?.done ?? false)) await _pollManualBuild();
     if (step == ReleaseStep.merge) await refreshPr();
-    if (step == ReleaseStep.ci) await _pollRun();
+    if (step == ReleaseStep.ci && ciMode) await _pollRun();
     if (!_disposed) notifyListeners();
   }
 

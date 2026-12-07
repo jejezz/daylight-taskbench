@@ -1,10 +1,12 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../git/commands.dart';
 import '../../git/tags.dart';
 import '../../github/models.dart';
+import '../../release/repo_release_info.dart';
 import 'package:daylight_taskbench/l10n/app_localizations.dart';
 import '../../repo/repo_controller.dart';
 import 'package:daylight_taskbench/theme/app_theme.dart';
@@ -79,7 +81,7 @@ class _ReleaseListState extends State<ReleaseList> {
   }
 }
 
-enum _ReleaseMenu { notes, open, togglePrerelease, publishDraft, rollback, delete }
+enum _ReleaseMenu { notes, package, open, togglePrerelease, publishDraft, rollback, delete }
 
 class _ReleaseRow extends StatelessWidget {
   const _ReleaseRow({required this.release, required this.repo, required this.onChanged});
@@ -99,6 +101,8 @@ class _ReleaseRow extends StatelessWidget {
     switch (m) {
       case _ReleaseMenu.notes:
         await showReleaseNotesSheet(context, repo, r.tag, onSaved: onChanged);
+      case _ReleaseMenu.package:
+        await _package(context);
       case _ReleaseMenu.open:
         final view = await repo.read(GhCommands.releaseView(r.tag));
         final url = GitHubRelease.parse(view.stdout)?.url;
@@ -116,6 +120,37 @@ class _ReleaseRow extends StatelessWidget {
       case _ReleaseMenu.delete:
         await _delete(context);
     }
+  }
+
+  /// 다른 OS에서 만든 릴리스에 이 컴퓨터의 패키지를 더한다. 체크아웃이 태그와 같아야 한다.
+  Future<void> _package(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final command = GhCommands.packageUpload(release.tag);
+    if (canCheckTools(repo.root)) {
+      final check = await repo.read(GhCommands.packageCheck);
+      if (!context.mounted) return;
+      final tools = parsePrerequisites(check.stdout);
+      // 빠진 것이 있으면 빌드를 시작하지 않고 무엇이 필요한지 보여 준다.
+      if (tools.any((t) => t.missing)) {
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(l10n.bdToolsTitle),
+            content: SizedBox(width: 360, child: SingleChildScrollView(child: ToolCheckList(tools: tools))),
+            actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.commonClose))],
+          ),
+        );
+        return;
+      }
+    }
+    final ok = await confirmDanger(
+      context,
+      title: l10n.bdPackageConfirmTitle(release.tag),
+      message: l10n.bdPackageConfirmMessage(release.tag),
+      confirm: l10n.bdPackageBuild,
+      commands: [command],
+    );
+    if (ok && context.mounted) await _run(context, command, l10n.bdDonePackageUploaded);
   }
 
   /// 릴리스 삭제는 되돌릴 수 없어 태그 이름을 입력해야 지운다 (v0.6.1).
@@ -176,6 +211,8 @@ class _ReleaseRow extends StatelessWidget {
             onSelected: (m) => _onMenu(context, m),
             itemBuilder: (context) => [
               PopupMenuItem(value: _ReleaseMenu.notes, child: Text(l10n.bdNotesEdit)),
+              if (hasPackageScript(repo.root))
+                PopupMenuItem(value: _ReleaseMenu.package, child: Text(l10n.bdPackageMenu)),
               PopupMenuItem(value: _ReleaseMenu.open, child: Text(l10n.bdCiOpenInBrowser)),
               if (r.draft)
                 PopupMenuItem(value: _ReleaseMenu.publishDraft, child: Text(l10n.bdReleasePublishDraft))
@@ -385,6 +422,79 @@ class _ReleaseAssetsState extends State<ReleaseAssets> {
     ]);
   }
 }
+
+/// 로컬 패키징 준비물: 빠진 것과 설치 명령 (`package.sh --check`).
+class ToolCheckList extends StatelessWidget {
+  const ToolCheckList({super.key, required this.tools, this.checking = false, this.onRecheck});
+
+  final List<Prerequisite>? tools;
+  final bool checking;
+  final VoidCallback? onRecheck;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    if (checking) {
+      return Row(children: [
+        const SizedBox(width: 13, height: 13, child: CircularProgressIndicator(strokeWidth: 2)),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(child: Text(l10n.bdToolsChecking, style: theme.textTheme.bodySmall)),
+      ]);
+    }
+    final problems = [...?tools?.where((t) => !t.ok)];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Expanded(
+          child: Text(problems.isEmpty ? l10n.bdToolsReady : l10n.bdToolsTitle, style: theme.textTheme.titleSmall),
+        ),
+        if (onRecheck != null) TextButton(onPressed: onRecheck, child: Text(l10n.bdEnvRecheck)),
+      ]),
+      for (final t in problems)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(
+              t.missing ? Icons.cancel_rounded : Icons.warning_amber_rounded,
+              size: 15,
+              color: toneColor(context, t.missing ? Tone.danger : Tone.warning),
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(toolDescription(l10n, t.id), style: theme.textTheme.bodySmall),
+                if (t.command != null)
+                  SelectableText(t.command!, style: AppFonts.mono.copyWith(fontSize: 11)),
+              ]),
+            ),
+            if (t.command != null)
+              IconButton(
+                tooltip: l10n.bdCommonCopy,
+                iconSize: 15,
+                onPressed: () => Clipboard.setData(ClipboardData(text: t.command!)),
+                icon: const Icon(Icons.copy_rounded),
+              ),
+          ]),
+        ),
+    ]);
+  }
+}
+
+String toolDescription(AppLocalizations l10n, String id) => switch (id) {
+      'flutter' => l10n.bdToolFlutter,
+      'gh' => l10n.bdToolGh,
+      'gh-auth' => l10n.bdToolGhAuth,
+      'python' => l10n.bdToolPython,
+      'xcode' => l10n.bdToolXcode,
+      'cocoapods' => l10n.bdToolCocoapods,
+      'create-dmg' => l10n.bdToolCreateDmg,
+      'developer-id' => l10n.bdToolDeveloperId,
+      'notary' => l10n.bdToolNotary,
+      'visual-studio' => l10n.bdToolVisualStudio,
+      'inno-setup' => l10n.bdToolInnoSetup,
+      'linux-tools' => l10n.bdToolLinux,
+      _ => id,
+    };
 
 /// 1.2 MB, 340 KB처럼 읽기 쉬운 크기.
 String formatSize(int bytes) {
