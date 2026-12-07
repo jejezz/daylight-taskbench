@@ -68,9 +68,13 @@ check_tools() {
     else item ok gh; fi
   fi
   if [ -f tool/readme/check_readme.py ]; then
-    PYTHON=$(command -v python3 || command -v python || true)
-    # Windows has a `python` stub that only opens the Store.
-    if [ -z "$PYTHON" ] || ! "$PYTHON" -c '' >/dev/null 2>&1; then PYTHON=; item warn python; fi
+    # Windows has `python3`/`python` stubs that only open the Store, and a real
+    # install may provide only `python` — take the first one that runs.
+    PYTHON=
+    for candidate in python3 python; do
+      if "$candidate" -c '' >/dev/null 2>&1; then PYTHON=$candidate; break; fi
+    done
+    [ -n "$PYTHON" ] || item warn python
   fi
 
   if [ "$OS" = macos ]; then
@@ -95,10 +99,13 @@ check_tools() {
       item missing visual-studio 'winget install Microsoft.VisualStudio.2022.Community --override "--add Microsoft.VisualStudio.Workload.NativeDesktop --includeRecommended"'
     fi
     if [ -z "${ISCC:-}" ]; then
+      # Not cygpath: another one on PATH (Anaconda's) answers /cygdrive/c/...,
+      # which this shell cannot open. C:/... works as it is.
+      local_app_data="${LOCALAPPDATA:-}"
       for candidate in \
         "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" \
         "/c/Program Files/Inno Setup 6/ISCC.exe" \
-        "$(cygpath -u "${LOCALAPPDATA:-}" 2>/dev/null || true)/Programs/Inno Setup 6/ISCC.exe"; do
+        "${local_app_data//\\//}/Programs/Inno Setup 6/ISCC.exe"; do
         [ -f "$candidate" ] && ISCC="$candidate" && break
       done
     fi
