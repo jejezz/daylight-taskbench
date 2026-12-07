@@ -480,7 +480,8 @@ class _CheckStep extends StatelessWidget {
         label: flow.lastTag == null ? l10n.bdCheckFirstRelease : l10n.bdCheckChangesSince(flow.releaseCommits.length, flow.lastTag!),
       ),
       const SizedBox(height: AppSpacing.sm),
-      if (flow.github && (flow.packageScriptFound || wf != null)) ...[
+      // 고를 수 없어도 보여 준다. 숨기면 '이 컴퓨터'가 왜 없는지 알 수 없다.
+      if (flow.github) ...[
         Text(l10n.bdMethodTitle, style: theme.textTheme.titleSmall),
         const SizedBox(height: 4),
         SegmentedButton<ReleaseMethod>(
@@ -494,12 +495,12 @@ class _CheckStep extends StatelessWidget {
         ),
         const SizedBox(height: 4),
       ],
-      Text(
-        flow.ciMode
-            ? (wf!.onTags ? l10n.bdCheckWorkflowCi(wf.file) : l10n.bdMethodCiManual(wf.file))
-            : (flow.packagesLocally ? l10n.bdMethodLocalWhy : l10n.bdMethodNoScript(packageScript)),
-        style: theme.textTheme.bodySmall,
-      ),
+      if (flow.ciMode || flow.packagesLocally)
+        Text(
+          flow.ciMode ? (wf!.onTags ? l10n.bdCheckWorkflowCi(wf.file) : l10n.bdMethodCiManual(wf.file)) : l10n.bdMethodLocalWhy,
+          style: theme.textTheme.bodySmall,
+        ),
+      if (!flow.packageScriptFound) Text(l10n.bdMethodNoScript(packageScript), style: theme.textTheme.bodySmall),
       if (flow.github && flow.tagAlsoRunsCi)
         Text(l10n.bdMethodTagRunsCi(wf!.file), style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
       if (flow.packagesLocally && (flow.checkingTools || flow.tools != null)) ...[

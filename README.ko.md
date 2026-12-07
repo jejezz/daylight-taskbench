@@ -80,7 +80,7 @@ Flutter(stable)가 필요하고, Dock이 쓰는 `git`과 선택적으로 `gh`, `
 | OS | 준비물 |
 |---|---|
 | 공통 | Flutter, `gh`(로그인) |
-| macOS | Xcode, CocoaPods, `create-dmg`, "Developer ID Application" 인증서, `notary`라는 이름의 notarytool 프로필 |
+| macOS | Xcode, CocoaPods, `create-dmg`, "Developer ID Application" 인증서, `daylight-notary`라는 이름의 notarytool 프로필 |
 | Windows | Git for Windows, Visual Studio(C++를 사용한 데스크톱 개발), Inno Setup 6 |
 
 ## 크레딧

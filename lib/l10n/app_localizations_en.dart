@@ -5631,7 +5631,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bdMethodNoScript(String file) {
-    return 'No $file, so the app only creates the GitHub release.';
+    return 'This folder has no $file, so packages cannot be built on this computer. Without CI the app only creates the GitHub release.';
   }
 
   @override

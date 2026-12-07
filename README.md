@@ -80,7 +80,7 @@ What the packaging machine needs (`scripts/package.sh --check` lists what is mis
 | OS | Needs |
 |---|---|
 | Both | Flutter, `gh` (logged in) |
-| macOS | Xcode, CocoaPods, `create-dmg`, a "Developer ID Application" certificate, a notarytool profile named `notary` |
+| macOS | Xcode, CocoaPods, `create-dmg`, a "Developer ID Application" certificate, a notarytool profile named `daylight-notary` |
 | Windows | Git for Windows, Visual Studio (Desktop development with C++), Inno Setup 6 |
 
 ## Credits

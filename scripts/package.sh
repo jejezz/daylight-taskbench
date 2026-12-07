@@ -13,7 +13,7 @@
 #   macOS    dist/<FileName>-<version>-macos-universal.dmg (signed, notarized)
 #            needs: create-dmg, a "Developer ID Application" certificate in the
 #            keychain, and notarytool credentials stored once with
-#              xcrun notarytool store-credentials notary \
+#              xcrun notarytool store-credentials daylight-notary \
 #                --apple-id <Apple ID> --team-id <Team ID>
 #            (SIGN_IDENTITY and NOTARY_PROFILE override the defaults)
 #   Windows  dist/<FileName>-<version>-windows-x64-setup.exe
@@ -83,7 +83,7 @@ check_tools() {
     SIGN_IDENTITY="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning \
       | grep -m1 "Developer ID Application" | sed -E 's/.*"(.*)"/\1/' || true)}"
     if [ -n "$SIGN_IDENTITY" ]; then item ok developer-id; else item missing developer-id; fi
-    NOTARY_PROFILE="${NOTARY_PROFILE:-notary}"
+    NOTARY_PROFILE="${NOTARY_PROFILE:-daylight-notary}"
     if xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1; then item ok notary
     else item missing notary "xcrun notarytool store-credentials $NOTARY_PROFILE --apple-id <Apple ID> --team-id <Team ID>"; fi
   else

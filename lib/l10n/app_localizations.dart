@@ -9107,7 +9107,7 @@ abstract class AppLocalizations {
   /// No description provided for @bdMethodNoScript.
   ///
   /// In ko, this message translates to:
-  /// **'{file}이(가) 없어 앱은 GitHub 릴리스만 만듭니다.'**
+  /// **'이 폴더에 {file}이(가) 없어 \'이 컴퓨터\'에서 패키지를 만들 수 없습니다. CI도 없으면 앱은 GitHub 릴리스만 만듭니다.'**
   String bdMethodNoScript(String file);
 
   /// No description provided for @bdMethodTagRunsCi.

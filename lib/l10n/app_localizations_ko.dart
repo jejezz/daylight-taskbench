@@ -5351,7 +5351,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String bdMethodNoScript(String file) {
-    return '$file이(가) 없어 앱은 GitHub 릴리스만 만듭니다.';
+    return '이 폴더에 $file이(가) 없어 \'이 컴퓨터\'에서 패키지를 만들 수 없습니다. CI도 없으면 앱은 GitHub 릴리스만 만듭니다.';
   }
 
   @override
