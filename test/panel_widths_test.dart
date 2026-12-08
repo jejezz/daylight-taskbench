@@ -17,7 +17,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'terminal/helpers/fake_pty.dart';
 import 'terminal/helpers/fake_shell_finder.dart';
 import 'test_support.dart';
-import 'os_screen.dart';
 
 /// 끌기: 터치 한계(처음 20px 는 끌기로 치지 않는다)만큼 더 끌어서 실제로 [dx]만큼 움직인 것으로 만든다.
 Future<void> dragBy(WidgetTester tester, Finder finder, double dx) =>
@@ -203,7 +202,7 @@ void main() {
       }
       expect(widths.dock, PanelWidths.minDock);
       expect(tester.takeException(), isNull);
-    }, skip: windowsTodoWidget);
+    });
 
     testWidgets('구분선을 두 번 누르면 기본 너비로 돌아간다', (tester) async {
       await pump(tester);
@@ -253,7 +252,7 @@ void main() {
       // 카드(minCenter)의 안쪽: 테두리 1px 씩을 뺀다.
       expect(center.width, greaterThanOrEqualTo(PanelWidths.minCenter - 2));
       expect(dockWidth(tester, 960), greaterThanOrEqualTo(PanelWidths.minDock));
-    }, skip: windowsTodoWidget);
+    });
 
     testWidgets('도킹 모드에는 구분선이 없다', (tester) async {
       await pump(tester);

@@ -21,7 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_support.dart';
-import 'os_screen.dart';
+import 'package:path/path.dart' as paths;
 
 Widget _app(Widget home) => MaterialApp(
   theme: AppTheme.light(),
@@ -167,7 +167,7 @@ void main() {
 
     /// 줄 하나의 배경(선택 강조). 강조가 없으면 null.
     Color? highlight(WidgetTester tester, String rel) {
-      final row = find.byKey(ValueKey('tree-row:${root.path}/$rel'));
+      final row = find.byKey(ValueKey('tree-row:${paths.joinAll([root.path, ...rel.split('/')])}'));
       return tester
           .widget<Material>(
             find.descendant(of: row, matching: find.byType(Material)).first,
@@ -199,8 +199,8 @@ void main() {
       expect(opened, isEmpty); // 한 번 눌러서는 열리지 않는다
       await tester.tap(find.text('Alpha.dart'));
       await tester.pump();
-      expect(opened, ['${root.path}/Alpha.dart']);
-    }, skip: windowsTodoWidget);
+      expect(opened, [paths.join(root.path, 'Alpha.dart')]);
+    });
 
     testWidgets('다른 파일을 누르면 선택이 옮겨 가고, 이어서 한 번 더 눌러도 열리지 않는다 (같은 파일일 때만 더블클릭)', (tester) async {
       final opened = <String>[];
@@ -212,7 +212,7 @@ void main() {
       expect(highlight(tester, 'Alpha.dart'), isNull);
       expect(highlight(tester, 'zeta.txt'), isNotNull);
       expect(opened, isEmpty);
-    }, skip: windowsTodoWidget);
+    });
 
     testWidgets('방향키: ↓↑ 로 선택이 옮겨 가고 Enter 로 파일을 연다', (tester) async {
       final opened = <String>[];
@@ -232,8 +232,8 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
-      expect(opened, ['${root.path}/lib/top.dart']);
-    }, skip: windowsTodoWidget);
+      expect(opened, [paths.join(root.path, 'lib', 'top.dart')]);
+    });
 
     testWidgets('방향키: → 로 폴더를 펼치고 다시 → 로 첫 자식으로, ← 로 접거나 부모로 간다', (tester) async {
       await pump(tester);
@@ -254,7 +254,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft); // lib 접기
       await _settle(tester);
       expect(find.text('top.dart'), findsNothing);
-    }, skip: windowsTodoWidget);
+    });
 
     testWidgets('방향키: Home/End 로 처음과 끝 줄로 간다', (tester) async {
       await pump(tester);
@@ -267,7 +267,7 @@ void main() {
       await tester.pump();
       expect(highlight(tester, 'lib'), isNull);
       expect(highlight(tester, 'zeta.txt'), isNull);
-    }, skip: windowsTodoWidget);
+    });
 
     testWidgets('expandTo 까지 길 위의 폴더를 펼친다 (하위 폴더를 열었을 때)', (tester) async {
       await pump(tester, expandTo: '${root.path}/lib/deep');
@@ -431,9 +431,9 @@ void main() {
       expect(started, isNull);
       await tester.tap(find.text('main.dart')); // 두 번 눌러야 연다
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
-      expect(started, ['myeditor', '${repo.path}/lib/main.dart']);
+      expect(started, ['myeditor', paths.join(repo.path, 'lib', 'main.dart')]);
       expect(tester.takeException(), isNull);
       ws.dispose();
-    }, skip: windowsTodoWidget);
+    });
   });
 }

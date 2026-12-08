@@ -11,9 +11,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_support.dart';
-import 'os_screen.dart';
+import 'package:daylight_taskbench/settings/system_fonts.dart';
 
 void main() {
+  // 설정 창이 OS의 글꼴을 읽으면 타이머가 남는다.
+  setUp(() => SystemFonts.instance.debugSet(['Segoe UI', 'Consolas']));
+
   branchSectionTests();
   test('저장한 경로는 runner 에 바로 반영되고, 다시 읽어도 남는다', () async {
     final ws = await makeWorkspace();
@@ -80,7 +83,7 @@ void main() {
     expect(find.text('gh (GitHub CLI)'), findsOneWidget);
     expect(tester.takeException(), isNull);
     ws.dispose();
-  }, skip: windowsTodoWidget);
+  });
 
   testWidgets('도구 줄: 지정 상태가 "직접 지정"으로 보이고, 지우기 단추가 지정을 지운다', (tester) async {
     // 입력창에 글을 치는 흐름은 포커스된 TextField 의 커서 깜빡임 때문에 위젯 테스트로 안정적이지 않다.
@@ -101,7 +104,7 @@ void main() {
     expect(tools.customPath('git'), isNull);
     expect(find.text('직접 지정'), findsNothing);
     ws.dispose();
-  }, skip: windowsTodoWidget);
+  });
 }
 
 void branchSectionTests() {
@@ -137,5 +140,5 @@ void branchSectionTests() {
     expect(ws.prefs.getString('editor_command'), 'code -r');
     expect(await ws.folderEditorCommand('/repo'), ['code', '-r', '/repo']);
     ws.dispose();
-  }, skip: windowsTodoWidget);
+  });
 }
