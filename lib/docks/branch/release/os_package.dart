@@ -1,0 +1,145 @@
+/// 로컬 방식 릴리스의 "OS마다 따로 올리기" (PLAN.md 3.8.4).
+///
+/// 첫 OS는 릴리스 마법사(버전 올림 → 태그 → 패키지)로 올리고, 두 번째 OS부터는 이미 있는 태그로
+/// 이 컴퓨터의 패키지만 만들어 같은 릴리스에 더한다. 버전 올림·커밋·태그는 다시 하지 않는다.
+library;
+
+import 'dart:io';
+
+import 'package:daylight_taskbench/core/command_runner.dart';
+
+import '../git/commands.dart';
+import '../github/models.dart';
+import '../repo/repo_controller.dart';
+
+/// 릴리스 파일이 어느 OS용인가.
+enum PackageOs { macos, windows, linux }
+
+/// 게시 전에 채워야 하는 OS. Linux는 선택이라 없어도 "다 올라감"이다.
+const requiredPackageOses = {PackageOs.macos, PackageOs.windows};
+
+/// 이 컴퓨터의 OS. 패키지를 만들 수 없는 OS면 null.
+PackageOs? get thisPackageOs => Platform.isMacOS
+    ? PackageOs.macos
+    : Platform.isWindows
+    ? PackageOs.windows
+    : Platform.isLinux
+    ? PackageOs.linux
+    : null;
+
+/// 파일 이름으로 OS를 고른다 (`DaylightTaskbench-0.8.0-macos-universal.dmg`). 체크섬 등은 null.
+PackageOs? packageOsOf(String assetName) {
+  final n = assetName.toLowerCase();
+  bool has(List<String> words) => words.any(n.contains);
+  if (has(['macos', 'darwin', 'osx'])) return PackageOs.macos;
+  if (has(['windows', 'win64', 'win-x64', 'win32'])) return PackageOs.windows;
+  if (has(['linux'])) return PackageOs.linux;
+  if (has(['.dmg', '.pkg'])) return PackageOs.macos;
+  if (has(['.exe', '.msi', '.msix'])) return PackageOs.windows;
+  final linuxFile = has(['.appimage', '.deb', '.rpm', '.flatpak', '.snap']);
+  if (linuxFile) return PackageOs.linux;
+  return null;
+}
+
+/// 한 릴리스에 어느 OS가 올라갔는가.
+class PackageCoverage {
+  PackageCoverage(Iterable<String> assetNames)
+    : uploaded = {for (final a in assetNames) ?packageOsOf(a)};
+
+  factory PackageCoverage.of(GitHubRelease release) =>
+      PackageCoverage(release.assets.map((a) => a.name));
+
+  final Set<PackageOs> uploaded;
+
+  /// 아직 없는 필수 OS (macOS·Windows 순서).
+  List<PackageOs> get missing => [
+    for (final os in PackageOs.values)
+      if (requiredPackageOses.contains(os) && !uploaded.contains(os)) os,
+  ];
+
+  /// 필수 OS가 다 올라갔다 — 게시해도 된다.
+  bool get complete => missing.isEmpty;
+
+  bool has(PackageOs os) => uploaded.contains(os);
+}
+
+/// 지금 체크아웃의 파일이 [tag]와 같은가. 태그가 로컬에 없으면 원격에서 받아 온다.
+/// 태그를 찾지 못하면 null.
+Future<bool?> checkoutMatchesTag(
+  RepoController repo,
+  String tag, {
+  required String remote,
+}) async {
+  final ref = 'refs/tags/$tag';
+  var found = await repo.read(['git', 'rev-parse', '-q', '--verify', ref]);
+  if (!found.ok) {
+    await repo.read(['git', 'fetch', '-q', remote, '$ref:$ref']);
+    found = await repo.read(['git', 'rev-parse', '-q', '--verify', ref]);
+    if (!found.ok) return null;
+  }
+  // 트리끼리 비교한다. `^{tree}`는 Windows의 cmd가 `^`를 지워 쓰지 않는다 — `<rev>:`가 같은 트리다.
+  final head = await repo.read(['git', 'rev-parse', 'HEAD:']);
+  final tagged = await repo.read(['git', 'rev-parse', '$tag:']);
+  return head.ok && tagged.ok && head.stdout.trim() == tagged.stdout.trim();
+}
+
+/// 체크아웃이 태그와 다를 때 패키지를 만드는 임시 worktree의 위치 (미리 보기용 이름).
+const packageWorktreeHint = '<temp>/taskbench-package-…';
+
+/// 확인 창에 보여 줄 명령. 체크아웃이 태그와 다르면 임시 worktree에서 만든다 — 지금 브랜치와
+/// 커밋하지 않은 변경은 건드리지 않는다.
+List<List<String>> packageCommandsFor(
+  String tag, {
+  required bool inPlace,
+  String worktree = packageWorktreeHint,
+}) => [
+  if (!inPlace) ['git', 'worktree', 'add', '--detach', worktree, tag],
+  GhCommands.packageUpload(tag),
+  if (!inPlace) GitCommands.worktreeRemove(worktree, force: true),
+];
+
+/// 이 컴퓨터의 패키지를 만들어 [tag] 릴리스에 올린다. [inPlace]가 아니면 임시 worktree를 만들어
+/// 거기서 빌드하고 지운다. 출력은 명령 로그에 남는다.
+Future<CommandResult> uploadPackageForTag(
+  RepoController repo,
+  String tag, {
+  required bool inPlace,
+}) {
+  if (inPlace) return repo.execute(GhCommands.packageUpload(tag));
+  return repo.hold(() async {
+    final dir = await Directory.systemTemp.createTemp('taskbench-package-');
+    final add = await repo.runner.run([
+      'git',
+      'worktree',
+      'add',
+      '--detach',
+      dir.path,
+      tag,
+    ], workingDirectory: repo.root);
+    if (!add.ok) {
+      await _deleteQuietly(dir);
+      return add;
+    }
+    try {
+      return await repo.runner.run(
+        GhCommands.packageUpload(tag),
+        workingDirectory: dir.path,
+      );
+    } finally {
+      await repo.runner.run(
+        GitCommands.worktreeRemove(dir.path, force: true),
+        workingDirectory: repo.root,
+      );
+      await _deleteQuietly(dir);
+      await repo.read(GitCommands.worktreePrune);
+    }
+  });
+}
+
+Future<void> _deleteQuietly(Directory dir) async {
+  try {
+    if (dir.existsSync()) await dir.delete(recursive: true);
+  } on FileSystemException {
+    // 임시 폴더라 남아도 괜찮다.
+  }
+}
