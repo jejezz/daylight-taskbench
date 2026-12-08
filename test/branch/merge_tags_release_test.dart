@@ -14,6 +14,7 @@ import 'package:daylight_taskbench/docks/branch/release/version_files.dart';
 import 'package:daylight_taskbench/docks/branch/repo/repo_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../os_screen.dart';
 
 late Directory tmp;
 late CommandRunner runner;
@@ -32,12 +33,13 @@ Future<void> commitFile(String dir, String file, String content, String message)
 /// bare 원격과 main에 커밋 하나가 있는 복제본.
 Future<RepoController> setUpRepo({String pubspec = 'name: x\nversion: 0.1.0+3\n'}) async {
   await git(tmp.path, ['init', '-q', '--bare', '-b', 'main', 'remote.git']);
-  await git(tmp.path, ['clone', '-q', 'remote.git', 'a']);
+  await git(tmp.path, ['clone', '-q', '--config', 'core.autocrlf=false', 'remote.git', 'a']);
   final dir = '${tmp.path}/a';
   for (final c in [
     ['user.email', 't@example.com'],
     ['user.name', 'Test'],
     ['commit.gpgsign', 'false'],
+    ['core.autocrlf', 'false'],
     ['tag.gpgsign', 'false'],
   ]) {
     await git(dir, ['config', ...c]);
@@ -57,7 +59,7 @@ void main() {
     runner = CommandRunner(log: CommandLog(), path: Platform.environment['PATH'] ?? '');
   });
 
-  tearDown(() => tmp.delete(recursive: true));
+  tearDown(() => deleteTemp(tmp));
 
   test('merge: fast-forward, merge commit, squash', () async {
     final repo = await setUpRepo();

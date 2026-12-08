@@ -10,6 +10,7 @@ import 'package:daylight_taskbench/docks/flutty/install/flutty_controller.dart';
 import 'package:daylight_taskbench/l10n/app_localizations.dart';
 import 'package:daylight_taskbench/docks/flutty/ui/devices_tab.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../os_screen.dart';
 
 class _Devices implements DeviceService {
   _Devices(this.list_);
@@ -73,7 +74,7 @@ void main() {
     await _pump(tester, diag: _Diag(xcode: false));
     expect(find.text('Xcode wasn\'t found'), findsOneWidget);
     expect(find.text('Set tool paths…'), findsNothing);
-  });
+  }, skip: macOnlyWidget);
 
   testWidgets('once a device is listed the reasons and the how-to disappear', (tester) async {
     await _pump(

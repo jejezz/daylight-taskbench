@@ -167,6 +167,8 @@ class RepoController extends ChangeNotifier {
       defaultBranch = await _readDefaultBranch();
       headMergedAndGone = await _readHeadMergedAndGone();
       loaded = true;
+      // 위의 읽기를 기다리는 사이에 닫혔을 수 있다.
+      if (_disposed) return;
       notifyListeners();
     } while (_refreshAgain && !_disposed);
     unawaited(loadHeadPr());

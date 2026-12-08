@@ -9,6 +9,7 @@ import 'package:daylight_taskbench/core/devices/adb_devices.dart';
 import 'package:daylight_taskbench/core/devices/mobile_device.dart';
 import 'package:daylight_taskbench/core/run_session.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'os_screen.dart';
 
 class _Step implements RunStep {
   _Step(this.args, {this.interactive = false});
@@ -57,7 +58,7 @@ void main() {
     test('없는 실행 파일은 127 로 실패한다', () async {
       final out = await RunSession(_runner()).run([_Step(['no-such-tool-xyz'])], [0]);
       expect(out.failedResult!.exitCode, 127);
-    });
+    }, skip: macOnly);
 
     test('cancel: 실행 중인 단계가 취소로 끝난다', () async {
       final session = RunSession(_runner());

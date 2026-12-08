@@ -16,6 +16,7 @@ import 'package:daylight_taskbench/docks/branch/ui/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../os_screen.dart';
 
 Future<String> git(String cwd, List<String> args) async {
   final r = await Process.run('git', args, workingDirectory: cwd);
@@ -79,7 +80,7 @@ void main() {
       Directory(dir).createSync();
       hashes = [];
       await git(dir, ['init', '-q', '-b', 'main']);
-      for (final c in [['user.email', 't@e.com'], ['user.name', 'T'], ['commit.gpgsign', 'false']]) {
+      for (final c in [['user.email', 't@e.com'], ['user.name', 'T'], ['commit.gpgsign', 'false'], ['core.autocrlf', 'false']]) {
         await git(dir, ['config', ...c]);
       }
       await commit('a.txt', 'a1\n', 'one');
@@ -91,7 +92,7 @@ void main() {
 
     tearDown(() {
       repo.dispose();
-      tmp.deleteSync(recursive: true);
+      deleteTemp(tmp);
     });
 
     test('reflog lists recent moves newest first', () async {
