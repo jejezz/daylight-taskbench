@@ -5644,7 +5644,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bdPackageWhy =>
-      'Building and signing takes several minutes. On the other OS, open Taskbench there and use the release list → ⋯ → \"Build and upload package\".';
+      'Building and signing takes several minutes. On the other OS, open the release tab in Taskbench there and use \"Upload this computer\'s package\" — it adds to this tag without a new version.';
 
   @override
   String get bdPackageRunning =>
@@ -5665,12 +5665,60 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String bdPackageConfirmMessage(String tag) {
-    return 'The checkout must match $tag. An asset with the same name is replaced.';
+  String get bdDonePackageUploaded => 'Package uploaded';
+
+  @override
+  String bdOsOptional(String os) {
+    return '$os (optional)';
   }
 
   @override
-  String get bdDonePackageUploaded => 'Package uploaded';
+  String get bdOsUploaded => 'Uploaded';
+
+  @override
+  String get bdOsNotUploaded => 'Not uploaded yet';
+
+  @override
+  String bdAddPackageTitle(String tag) {
+    return '$tag — packages per OS';
+  }
+
+  @override
+  String get bdAddPackageWhy =>
+      'The version and tag already exist. Other OSes add only their package from this tag — no new version. Linux is optional.';
+
+  @override
+  String bdAddPackageThisOs(String os) {
+    return 'Upload this computer\'s ($os) package';
+  }
+
+  @override
+  String bdAddPackageAgain(String os) {
+    return 'Upload $os package again';
+  }
+
+  @override
+  String bdPackageConfirmInPlace(String tag) {
+    return 'The checkout matches $tag, so the package is built here. An asset with the same name is replaced.';
+  }
+
+  @override
+  String bdPackageConfirmWorktree(String tag) {
+    return 'The checkout differs from $tag. $tag is checked out into a temporary folder, built there and removed — your branch and changes stay as they are. It builds from scratch, so it takes longer. An asset with the same name is replaced.';
+  }
+
+  @override
+  String bdPackageTagMissing(String tag) {
+    return 'Tag $tag was not found. Check that it is pushed.';
+  }
+
+  @override
+  String get bdPublishIncompleteTitle => 'Some OSes are not uploaded yet';
+
+  @override
+  String bdPublishIncompleteMessage(String missing) {
+    return 'No package for $missing. Publish anyway? You can still add packages after publishing.';
+  }
 
   @override
   String get bdToolsTitle => 'Needed on this computer';

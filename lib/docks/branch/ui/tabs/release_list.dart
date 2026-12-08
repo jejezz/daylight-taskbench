@@ -14,6 +14,7 @@ import '../action_sheet.dart';
 import '../markdown_editor.dart';
 import '../repo_actions.dart';
 import '../widgets.dart';
+import 'os_package_ui.dart';
 
 /// 릴리스 관리 (PLAN.md 3.8.6): 목록, 노트 수정, 프리릴리스 ↔ 정식, 초안 게시, 삭제.
 class ReleaseList extends StatefulWidget {
@@ -114,7 +115,7 @@ class _ReleaseRow extends StatelessWidget {
           r.prerelease ? l10n.bdDoneReleaseMadeFinal(r.tag) : l10n.bdDoneReleaseMadePrerelease(r.tag),
         );
       case _ReleaseMenu.publishDraft:
-        await _run(context, GhCommands.releasePublishDraft(r.tag), l10n.bdDoneReleasePublished(r.tag));
+        if (await publishDraftRelease(context, repo, r.tag)) onChanged();
       case _ReleaseMenu.rollback:
         if (await showRollbackDialog(context, repo, r.tag, hasRelease: true)) onChanged();
       case _ReleaseMenu.delete:
@@ -122,35 +123,9 @@ class _ReleaseRow extends StatelessWidget {
     }
   }
 
-  /// 다른 OS에서 만든 릴리스에 이 컴퓨터의 패키지를 더한다. 체크아웃이 태그와 같아야 한다.
+  /// 다른 OS에서 만든 릴리스에 이 컴퓨터의 패키지를 더한다. 체크아웃이 태그와 다르면 임시 worktree에서 만든다.
   Future<void> _package(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final command = GhCommands.packageUpload(release.tag);
-    if (canCheckTools(repo.root)) {
-      final check = await repo.read(GhCommands.packageCheck);
-      if (!context.mounted) return;
-      final tools = parsePrerequisites(check.stdout);
-      // 빠진 것이 있으면 빌드를 시작하지 않고 무엇이 필요한지 보여 준다.
-      if (tools.any((t) => t.missing)) {
-        await showDialog<void>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(l10n.bdToolsTitle),
-            content: SizedBox(width: 360, child: SingleChildScrollView(child: ToolCheckList(tools: tools))),
-            actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.commonClose))],
-          ),
-        );
-        return;
-      }
-    }
-    final ok = await confirmDanger(
-      context,
-      title: l10n.bdPackageConfirmTitle(release.tag),
-      message: l10n.bdPackageConfirmMessage(release.tag),
-      confirm: l10n.bdPackageBuild,
-      commands: [command],
-    );
-    if (ok && context.mounted) await _run(context, command, l10n.bdDonePackageUploaded);
+    if (await uploadThisOsPackage(context, repo, release.tag)) onChanged();
   }
 
   /// 릴리스 삭제는 되돌릴 수 없어 태그 이름을 입력해야 지운다 (v0.6.1).

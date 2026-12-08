@@ -768,7 +768,7 @@ Daylight Commander를 Compose Desktop에서 Avalonia(.NET)로 옮기며, 눈으�
 - `scripts/package.sh`: 이 OS의 패키지를 `dist/`에 만든다. `--upload vX.Y.Z`면 릴리스(없으면 초안)에 올리고 `SHA256SUMS.txt`에서 이 파일의 줄만 갱신한다. macOS 공증은 키체인의 notarytool 프로필(`daylight-notary`)을 쓴다.
 - `release.yml`: `push: tags` 트리거를 없앴다. `publish=true`로 태그에서 직접 실행할 때만 릴리스를 만든다.
 - 릴리스 마법사: ① 점검에서 "이 컴퓨터 / GitHub CI"를 고른다(저장소별 저장, 기본은 이 컴퓨터). `scripts/package.sh`가 없는 저장소는 CI가 있으면 CI, 없으면 릴리스만 만든다. 태그 push로 도는 워크플로를 가진 저장소도 그대로 지원한다.
-- 로컬 방식은 초안 릴리스를 만든다 — 한 OS만 올라간 릴리스가 업데이트 확인에 잡히지 않게 한다. 다른 OS는 릴리스 목록 → ⋯ → "패키지 만들어 올리기".
+- 로컬 방식은 초안 릴리스를 만든다 — 한 OS만 올라간 릴리스가 업데이트 확인에 잡히지 않게 한다. 다른 OS는 버전 올림·커밋·태그 없이 릴리스 탭 시작 화면의 "OS별 패키지" 카드(또는 릴리스 목록 → ⋯)로 이미 있는 태그에 패키지만 더한다. ① 점검에서 새 커밋이 없을 때도 같은 카드를 보인다. 체크아웃이 태그와 다르면 임시 worktree에서 빌드한다. 게시 전 필수 OS는 macOS·Windows이고 Linux는 선택이다 (`release/os_package.dart`).
 - 준비물 점검: `scripts/package.sh --check`가 OS별로 빠진 것과 설치 명령을 한 번에 알려 주고, ① 점검에 목록으로 보인다(진행은 막지 않는다).
 - 남음: application-release-templates 규약(`workflow.md`, `tagging.md`, `packaging.md` §6)은 아직 CI 방식이다.
 

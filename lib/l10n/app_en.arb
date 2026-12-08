@@ -3628,7 +3628,7 @@
     }
   },
   "bdCiStart": "Start CI",
-  "bdPackageWhy": "Building and signing takes several minutes. On the other OS, open Taskbench there and use the release list → ⋯ → \"Build and upload package\".",
+  "bdPackageWhy": "Building and signing takes several minutes. On the other OS, open the release tab in Taskbench there and use \"Upload this computer's package\" — it adds to this tag without a new version.",
   "bdPackageRunning": "Building and uploading — output is in the command log.",
   "bdPackageBuild": "Build and upload",
   "bdPackageKeepDraft": "Finish, keep as draft",
@@ -3641,15 +3641,75 @@
       }
     }
   },
-  "bdPackageConfirmMessage": "The checkout must match {tag}. An asset with the same name is replaced.",
-  "@bdPackageConfirmMessage": {
+  "bdDonePackageUploaded": "Package uploaded",
+  "bdOsOptional": "{os} (optional)",
+  "@bdOsOptional": {
+    "placeholders": {
+      "os": {
+        "type": "String"
+      }
+    }
+  },
+  "bdOsUploaded": "Uploaded",
+  "bdOsNotUploaded": "Not uploaded yet",
+  "bdAddPackageTitle": "{tag} — packages per OS",
+  "@bdAddPackageTitle": {
     "placeholders": {
       "tag": {
         "type": "String"
       }
     }
   },
-  "bdDonePackageUploaded": "Package uploaded",
+  "bdAddPackageWhy": "The version and tag already exist. Other OSes add only their package from this tag — no new version. Linux is optional.",
+  "bdAddPackageThisOs": "Upload this computer's ({os}) package",
+  "@bdAddPackageThisOs": {
+    "placeholders": {
+      "os": {
+        "type": "String"
+      }
+    }
+  },
+  "bdAddPackageAgain": "Upload {os} package again",
+  "@bdAddPackageAgain": {
+    "placeholders": {
+      "os": {
+        "type": "String"
+      }
+    }
+  },
+  "bdPackageConfirmInPlace": "The checkout matches {tag}, so the package is built here. An asset with the same name is replaced.",
+  "@bdPackageConfirmInPlace": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdPackageConfirmWorktree": "The checkout differs from {tag}. {tag} is checked out into a temporary folder, built there and removed — your branch and changes stay as they are. It builds from scratch, so it takes longer. An asset with the same name is replaced.",
+  "@bdPackageConfirmWorktree": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdPackageTagMissing": "Tag {tag} was not found. Check that it is pushed.",
+  "@bdPackageTagMissing": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdPublishIncompleteTitle": "Some OSes are not uploaded yet",
+  "bdPublishIncompleteMessage": "No package for {missing}. Publish anyway? You can still add packages after publishing.",
+  "@bdPublishIncompleteMessage": {
+    "placeholders": {
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
   "bdToolsTitle": "Needed on this computer",
   "bdToolsReady": "This computer is ready to package",
   "bdToolsChecking": "Checking what packaging needs",

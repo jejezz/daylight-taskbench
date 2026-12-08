@@ -9125,7 +9125,7 @@ abstract class AppLocalizations {
   /// No description provided for @bdPackageWhy.
   ///
   /// In ko, this message translates to:
-  /// **'서명·빌드까지 몇 분 걸립니다. 다른 OS는 그 컴퓨터의 Taskbench에서 릴리스 목록 → ⋯ → \"패키지 만들어 올리기\"를 누르세요.'**
+  /// **'서명·빌드까지 몇 분 걸립니다. 다른 OS는 그 컴퓨터의 Taskbench 릴리스 탭에서 \"이 컴퓨터 패키지 올리기\"를 누르세요 — 새 버전 없이 이 태그로 더합니다.'**
   String get bdPackageWhy;
 
   /// No description provided for @bdPackageRunning.
@@ -9158,17 +9158,83 @@ abstract class AppLocalizations {
   /// **'{tag}에 이 컴퓨터의 패키지를 올릴까요?'**
   String bdPackageConfirmTitle(String tag);
 
-  /// No description provided for @bdPackageConfirmMessage.
-  ///
-  /// In ko, this message translates to:
-  /// **'지금 체크아웃이 {tag}와(과) 같아야 합니다. 같은 이름의 파일이 이미 있으면 덮어씁니다.'**
-  String bdPackageConfirmMessage(String tag);
-
   /// No description provided for @bdDonePackageUploaded.
   ///
   /// In ko, this message translates to:
   /// **'패키지를 올렸습니다'**
   String get bdDonePackageUploaded;
+
+  /// No description provided for @bdOsOptional.
+  ///
+  /// In ko, this message translates to:
+  /// **'{os} (선택)'**
+  String bdOsOptional(String os);
+
+  /// No description provided for @bdOsUploaded.
+  ///
+  /// In ko, this message translates to:
+  /// **'올라감'**
+  String get bdOsUploaded;
+
+  /// No description provided for @bdOsNotUploaded.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 없음'**
+  String get bdOsNotUploaded;
+
+  /// No description provided for @bdAddPackageTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag} — OS별 패키지'**
+  String bdAddPackageTitle(String tag);
+
+  /// No description provided for @bdAddPackageWhy.
+  ///
+  /// In ko, this message translates to:
+  /// **'버전·태그는 이미 있습니다. 다른 OS는 새 버전 없이 이 태그로 패키지만 만들어 더합니다. Linux는 없어도 됩니다.'**
+  String get bdAddPackageWhy;
+
+  /// No description provided for @bdAddPackageThisOs.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터({os}) 패키지 올리기'**
+  String bdAddPackageThisOs(String os);
+
+  /// No description provided for @bdAddPackageAgain.
+  ///
+  /// In ko, this message translates to:
+  /// **'{os} 패키지 다시 올리기'**
+  String bdAddPackageAgain(String os);
+
+  /// No description provided for @bdPackageConfirmInPlace.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 체크아웃이 {tag}와(과) 같아 여기서 바로 만듭니다. 같은 이름의 파일이 이미 있으면 덮어씁니다.'**
+  String bdPackageConfirmInPlace(String tag);
+
+  /// No description provided for @bdPackageConfirmWorktree.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 체크아웃이 {tag}와(과) 다릅니다. 임시 폴더에 {tag}를 꺼내 거기서 만든 뒤 지웁니다 — 지금 브랜치와 변경은 그대로입니다. 처음부터 빌드하므로 더 오래 걸립니다. 같은 이름의 파일이 이미 있으면 덮어씁니다.'**
+  String bdPackageConfirmWorktree(String tag);
+
+  /// No description provided for @bdPackageTagMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'태그 {tag}를 찾을 수 없습니다. 원격에 올라가 있는지 확인하세요.'**
+  String bdPackageTagMissing(String tag);
+
+  /// No description provided for @bdPublishIncompleteTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 올라가지 않은 OS가 있습니다'**
+  String get bdPublishIncompleteTitle;
+
+  /// No description provided for @bdPublishIncompleteMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'{missing} 패키지가 없습니다. 그래도 게시할까요? 게시한 뒤에도 패키지를 더할 수 있습니다.'**
+  String bdPublishIncompleteMessage(String missing);
 
   /// No description provided for @bdToolsTitle.
   ///
