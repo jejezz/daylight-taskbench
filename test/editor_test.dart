@@ -23,6 +23,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'terminal/helpers/fake_pty.dart';
 import 'terminal/helpers/fake_shell_finder.dart';
 import 'test_support.dart';
+import 'package:path/path.dart' as paths;
 
 void main() {
   late Directory dir;
@@ -516,7 +517,7 @@ void main() {
       final r = await pumpShell(tester, embedded: false);
       await doubleTap(tester, find.text('main.dart'));
       expect(r.started, [
-        ['myeditor', '${repo.path}/lib/main.dart'],
+        ['myeditor', paths.join(repo.path, 'lib', 'main.dart')],
       ]);
       expect(r.editor.tabs, isEmpty);
       expect(r.panels.editorShown, isFalse);

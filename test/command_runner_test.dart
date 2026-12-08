@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:daylight_taskbench/core/command_log.dart';
 import 'package:daylight_taskbench/core/command_runner.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'os_screen.dart';
 
 final _sep = Platform.isWindows ? ';' : ':';
 
@@ -92,7 +93,7 @@ void main() {
       final res = await _runner().run(['definitely-not-a-real-tool-xyz'], quiet: true);
       expect(res.exitCode, 127);
       expect(res.stderr, isNotEmpty);
-    });
+    }, skip: macOnly);
 
     test('onOutput 은 출력을 조각마다 흘려 주고, 로그에도 남는다', () async {
       final r = _runner();

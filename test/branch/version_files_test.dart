@@ -12,6 +12,7 @@ import 'package:daylight_taskbench/docks/branch/release/version_files.dart';
 import 'package:daylight_taskbench/docks/branch/repo/repo_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../os_screen.dart';
 
 SemVer v(String s) => SemVer.tryParse(s)!;
 
@@ -67,7 +68,7 @@ void main() {
   group('detection and lock files on disk', () {
     late Directory dir;
     setUp(() => dir = Directory.systemTemp.createTempSync('bd_vf'));
-    tearDown(() => dir.deleteSync(recursive: true));
+    tearDown(() => deleteTemp(dir));
 
     test('detect node + rust and bump lock files', () {
       File('${dir.path}/package.json').writeAsStringSync('{\n  "name": "web",\n  "version": "1.0.0"\n}\n');
@@ -137,14 +138,14 @@ void main() {
   test('direct commit release on a non-GitHub repo: check → version → tag, no PR', () async {
     SharedPreferences.setMockInitialValues({});
     final tmp = Directory.systemTemp.createTempSync('bd_direct');
-    addTearDown(() => tmp.deleteSync(recursive: true));
+    addTearDown(() => deleteTemp(tmp));
     Future<void> git(String cwd, List<String> args) async {
       final r = await Process.run('git', args, workingDirectory: cwd);
       if (r.exitCode != 0) fail('git ${args.join(' ')}: ${r.stderr}');
     }
 
     await git(tmp.path, ['init', '-q', '--bare', '-b', 'main', 'remote.git']);
-    await git(tmp.path, ['clone', '-q', 'remote.git', 'a']);
+    await git(tmp.path, ['clone', '-q', '--config', 'core.autocrlf=false', 'remote.git', 'a']);
     final a = '${tmp.path}/a';
     for (final c in [['user.email', 't@e.com'], ['user.name', 'T'], ['commit.gpgsign', 'false'], ['tag.gpgsign', 'false']]) {
       await git(a, ['config', ...c]);

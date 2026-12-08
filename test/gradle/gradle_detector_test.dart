@@ -7,6 +7,7 @@ import 'package:daylight_taskbench/docks/gradle/detect/gradle_project.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../test_support.dart';
+import 'package:path/path.dart' as paths;
 
 void write(Directory root, String rel, String text) {
   final f = File('${root.path}/$rel')..createSync(recursive: true);
@@ -34,7 +35,7 @@ void main() {
       write(tmp, 'settings.gradle', "include ':app'\n");
       write(tmp, 'build.gradle', "version = '2.1.0'\n");
       final p = (await detector.detect(tmp.path)).single;
-      expect(p.name, tmp.path.split('/').last);
+      expect(p.name, paths.basename(tmp.path));
       expect(p.version, '2.1.0');
     });
 

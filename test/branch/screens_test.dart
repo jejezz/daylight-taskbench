@@ -46,6 +46,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../os_screen.dart';
+import 'package:path/path.dart' as paths;
 
 Future<void> git(String cwd, List<String> args) async {
   final r = await Process.run('git', args, workingDirectory: cwd);
@@ -84,7 +86,7 @@ void main() {
 
   tearDown(() {
     repo.dispose();
-    tmp.deleteSync(recursive: true);
+    deleteTemp(tmp);
   });
 
   Future<void> pump(WidgetTester tester, Widget child, {Locale locale = const Locale('ko')}) async {
@@ -514,7 +516,7 @@ void main() {
     expect(find.text('worktree'), findsOneWidget, reason: 'pill on the held branch');
     expect(find.text('기본 폴더'), findsOneWidget);
     expect(find.text('.claude/worktrees/side'), findsNothing, reason: 'outside the main folder: full path');
-    expect(find.textContaining('worktrees/side'), findsOneWidget);
+    expect(find.textContaining(paths.join('worktrees', 'side')), findsOneWidget);
 
     // 전환: git 오류 대신 이유와 "풀고 여기로 전환".
     final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);

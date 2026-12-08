@@ -75,21 +75,21 @@ class _ExplorerPanelState extends State<ExplorerPanel> {
                     tooltip: l10n.explorerQuickOpenTooltip(
                       widget.quickOpenShortcut,
                     ),
-                    visualDensity: VisualDensity.compact,
+                    style: panelHeaderButtonStyle,
                     iconSize: 18,
                     icon: const Icon(Icons.search_rounded),
                     onPressed: widget.onQuickOpen,
                   ),
                 IconButton(
                   tooltip: l10n.explorerNewFile,
-                  visualDensity: VisualDensity.compact,
+                  style: panelHeaderButtonStyle,
                   iconSize: 18,
                   icon: const Icon(Icons.note_add_outlined),
                   onPressed: root == null ? null : () => _newFile(root),
                 ),
                 IconButton(
                   tooltip: l10n.explorerRefresh,
-                  visualDensity: VisualDensity.compact,
+                  style: panelHeaderButtonStyle,
                   iconSize: 18,
                   icon: const Icon(Icons.refresh_rounded),
                   onPressed: root == null

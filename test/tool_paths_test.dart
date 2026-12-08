@@ -11,8 +11,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_support.dart';
+import 'package:daylight_taskbench/settings/system_fonts.dart';
 
 void main() {
+  // 설정 창이 OS의 글꼴을 읽으면 타이머가 남는다.
+  setUp(() => SystemFonts.instance.debugSet(['Segoe UI', 'Consolas']));
+
   branchSectionTests();
   test('저장한 경로는 runner 에 바로 반영되고, 다시 읽어도 남는다', () async {
     final ws = await makeWorkspace();
