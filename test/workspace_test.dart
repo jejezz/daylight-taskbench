@@ -5,7 +5,7 @@ import 'package:daylight_taskbench/workspace/workspace.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'test_support.dart';
-import 'os_screen.dart';
+import 'package:path/path.dart' as paths;
 
 void main() {
   late Workspace ws;
@@ -58,17 +58,17 @@ void main() {
     await ws.open(r.path);
     expect(await ws.open('${r.path}/gui'), OpenOutcome.selectedDirChanged);
     expect(ws.root, r.path);
-    expect(ws.selectedDir, '${r.path}/gui');
-  }, skip: windowsTodo);
+    expect(ws.selectedDir, paths.join(r.path, 'gui'));
+  });
 
   test('저장소 안에 중첩된 worktree 는 다른 저장소로 열린다', () async {
     final r = await repo('wt');
     await git(r.path, ['worktree', 'add', '-b', 'feat', '${r.path}/.claude-wt']);
     await ws.open(r.path);
     expect(await ws.open('${r.path}/.claude-wt'), OpenOutcome.opened);
-    expect(ws.root, '${r.path}/.claude-wt');
+    expect(ws.root, paths.join(r.path, '.claude-wt'));
     expect(ws.git?.branch, 'feat');
-  }, skip: windowsTodo);
+  });
 
   test('파일만 놓으면 무시하고, 폴더 여럿이면 첫 번째만 연다', () async {
     final r = await repo('drop');

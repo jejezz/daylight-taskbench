@@ -23,7 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_support.dart';
-import 'os_screen.dart';
+import 'package:path/path.dart' as paths;
 
 void main() {
   group('들여쓰기 계산 (workbench 테스트를 옮김)', () {
@@ -95,8 +95,8 @@ void main() {
       expect(r.text, contains('void main() {\n'));
       expect(r.text, contains('  print(1);'));
       expect(file.readAsStringSync(), 'void main(){print( 1 );}\n');
-      expect(dir.listSync().map((e) => e.path.split('/').last), ['a.dart']);
-    }, timeout: const Timeout(Duration(seconds: 60)), skip: windowsTodo);
+      expect(dir.listSync().map((e) => paths.basename(e.path)), ['a.dart']);
+    }, timeout: const Timeout(Duration(seconds: 60)));
 
     test('구문 오류는 이유를 돌려주고, 임시 파일 이름 대신 열린 파일 이름을 쓰며, 임시 파일을 지운다', () async {
       final file = File('${dir.path}/b.dart')..writeAsStringSync('');

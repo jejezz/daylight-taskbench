@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_support.dart';
 import 'os_screen.dart';
+import 'package:path/path.dart' as paths;
 
 /// [home]을 홈 폴더로 삼는 작업 영역.
 Future<Workspace> _workspace({String? home}) async {
@@ -37,7 +38,7 @@ void main() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
 
-  String at(String rel) => '${root.path}/$rel';
+  String at(String rel) => paths.joinAll([root.path, ...rel.split('/')]);
 
   group('FolderScanner.findChildRepos', () {
     test('바로 아래와 그 아래 한 단계까지 찾고 이름순으로 돌려준다', () async {
@@ -47,21 +48,21 @@ void main() {
       _repoIn(at('group/deep/d_app')); // 3단계 — 찾지 않는다
       final found = await FolderScanner(home: '/x').findChildRepos(root.path);
       expect(found, [at('a_app'), at('b_app'), at('group/c_app')]);
-    }, skip: windowsTodo);
+    });
 
     test('저장소 안으로는 들어가지 않는다 (중첩 저장소·서브모듈을 따로 세지 않는다)', () async {
       _repoIn(at('app'));
       _repoIn(at('app/packages/inner'));
       final found = await FolderScanner(home: '/x').findChildRepos(root.path);
       expect(found, [at('app')]);
-    }, skip: windowsTodo);
+    });
 
     test('.git 이 파일인 worktree·서브모듈도 저장소로 센다', () async {
       Directory(at('wt')).createSync();
       File(at('wt/.git')).writeAsStringSync('gitdir: ../elsewhere');
       final found = await FolderScanner(home: '/x').findChildRepos(root.path);
       expect(found, [at('wt')]);
-    }, skip: windowsTodo);
+    });
 
     test('숨김 폴더와 빌드 산출물·의존성 폴더는 건너뛴다', () async {
       _repoIn(at('.hidden/app'));
@@ -70,7 +71,7 @@ void main() {
       _repoIn(at('real'));
       final found = await FolderScanner(home: '/x').findChildRepos(root.path);
       expect(found, [at('real')]);
-    }, skip: windowsTodo);
+    });
 
     test('maxRepos 에서 멈춘다', () async {
       for (var i = 0; i < 8; i++) {
@@ -119,7 +120,7 @@ void main() {
       final info = await FolderScanner(home: '/x').analyze(root.path);
       expect(info.childRepos, [at('app')]);
       expect(info.initAllowed, isFalse);
-    }, skip: windowsTodo);
+    });
 
     test('하위에 저장소가 없고 안전한 위치면 허용한다', () async {
       final info = await FolderScanner(home: '/x').analyze(root.path);
@@ -162,7 +163,7 @@ void main() {
       expect(Directory(at('.git')).existsSync(), isFalse);
       expect(ws.isOpen, isFalse);
       ws.dispose();
-    }, skip: windowsTodo);
+    });
 
     test('위험한 위치에는 git init 하지 않는다', () async {
       final ws = await _workspace(home: root.path);
@@ -223,10 +224,10 @@ void main() {
       expect(ws.notRepoInfo, isNotNull);
       expect(await ws.open('${r.path}/lib'), OpenOutcome.opened);
       expect(ws.root, r.path);
-      expect(ws.selectedDir, '${r.path}/lib');
+      expect(ws.selectedDir, paths.join(r.path, 'lib'));
       expect(ws.notRepoInfo, isNull);
       ws.dispose();
-    }, skip: windowsTodo);
+    });
   });
 
   group('시작 화면', () {
@@ -269,7 +270,7 @@ void main() {
       expect(opened, at('beta'));
       expect(tester.takeException(), isNull);
       ws.dispose();
-    }, skip: windowsTodoWidget);
+    });
 
     testWidgets('안전한 빈 폴더면 git init 단추가 있고, 누르면 확인 창에서 명령과 안내를 보인 뒤 만든다', (tester) async {
       final ws = await _workspace();
@@ -283,11 +284,15 @@ void main() {
       expect(find.textContaining('첫 커밋은 만들지 않습니다'), findsOneWidget);
       expect(find.byType(CheckboxListTile), findsNothing); // Flutter 프로젝트가 아니면 .gitignore 제안 없음
       await tester.tap(find.text('저장소 만들기'));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
-      await tester.pumpAndSettle();
+      // 창을 닫고 → 폴더를 살피고 → git init → 저장소 열기. 단계마다 실제 I/O를 기다리고 시간을 흘려야 한다
+      // (가짜 시계에서는 프로세스를 띄우는 타이머가 그때 돈다). 그동안 로딩 표시가 돌아 pumpAndSettle은 쓰지 않는다.
+      for (var i = 0; i < 100 && !ws.isOpen; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       expect(Directory(at('.git')).existsSync(), isTrue);
       ws.dispose();
-    }, skip: windowsTodoWidget);
+    });
 
     testWidgets('확인 창에서 취소하면 아무것도 만들지 않는다', (tester) async {
       final ws = await _workspace();
