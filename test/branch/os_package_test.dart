@@ -7,6 +7,7 @@ import 'package:daylight_taskbench/core/command_runner.dart';
 import 'package:daylight_taskbench/docks/branch/release/os_package.dart';
 import 'package:daylight_taskbench/docks/branch/repo/repo_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../os_screen.dart';
 
 late Directory tmp;
 late CommandRunner runner;
@@ -23,12 +24,13 @@ String slash(String p) => p.replaceAll('\\', '/');
 /// bare 원격 + 복제본. 가짜 package.sh는 실행된 폴더와 인자를 [out]에 적는다. v1.0.0 태그가 push되어 있다.
 Future<RepoController> setUpRepo(File out) async {
   await git(tmp.path, ['init', '-q', '--bare', '-b', 'main', 'remote.git']);
-  await git(tmp.path, ['clone', '-q', 'remote.git', 'a']);
+  await git(tmp.path, ['clone', '-q', '--config', 'core.autocrlf=false', 'remote.git', 'a']);
   final a = '${tmp.path}/a';
   for (final c in [
     ['user.email', 't@example.com'],
     ['user.name', 'Test'],
     ['commit.gpgsign', 'false'],
+    ['core.autocrlf', 'false'],
     ['tag.gpgsign', 'false'],
   ]) {
     await git(a, ['config', ...c]);
@@ -124,15 +126,7 @@ void main() {
         r.dispose();
       }
       opened.clear();
-      // Windows에서는 git이 잠시 파일을 잡고 있어 바로 지우지 못할 때가 있다. 임시 폴더라 남아도 괜찮다.
-      for (var i = 0; i < 5; i++) {
-        try {
-          await tmp.delete(recursive: true);
-          return;
-        } on FileSystemException {
-          await Future<void>.delayed(const Duration(milliseconds: 300));
-        }
-      }
+      deleteTemp(tmp);
     });
 
     test(

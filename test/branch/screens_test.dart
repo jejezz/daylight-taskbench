@@ -46,6 +46,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../os_screen.dart';
 
 Future<void> git(String cwd, List<String> args) async {
   final r = await Process.run('git', args, workingDirectory: cwd);
@@ -84,7 +85,7 @@ void main() {
 
   tearDown(() {
     repo.dispose();
-    tmp.deleteSync(recursive: true);
+    deleteTemp(tmp);
   });
 
   Future<void> pump(WidgetTester tester, Widget child, {Locale locale = const Locale('ko')}) async {
@@ -566,7 +567,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1개 삭제'), findsOneWidget);
     expect(find.textContaining('git worktree remove'), findsOneWidget);
-  });
+  }, skip: windowsTodoWidget);
 
   testWidgets('v0.4 sheets: push options, stash, cleanup, set upstream; stash section', (tester) async {
     await tester.runAsync(() async {

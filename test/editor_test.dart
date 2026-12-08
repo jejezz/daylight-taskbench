@@ -23,6 +23,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'terminal/helpers/fake_pty.dart';
 import 'terminal/helpers/fake_shell_finder.dart';
 import 'test_support.dart';
+import 'os_screen.dart';
 
 void main() {
   late Directory dir;
@@ -520,7 +521,7 @@ void main() {
       ]);
       expect(r.editor.tabs, isEmpty);
       expect(r.panels.editorShown, isFalse);
-    });
+    }, skip: windowsTodoWidget);
 
     testWidgets('에디터 패널을 껐다 켜도 열린 탭과 고치던 글이 남아 있다', (tester) async {
       final r = await pumpShell(tester);

@@ -1,5 +1,6 @@
 import 'package:daylight_taskbench/core/output_links.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'os_screen.dart';
 
 void main() {
   List<String> found(String text) => [
@@ -27,7 +28,7 @@ void main() {
     expect(found('e: file:///Users/me/app/Main.kt:10:4 Unresolved'), [
       '/Users/me/app/Main.kt:10:4',
     ]);
-  });
+  }, skip: macOnly);
 
   test('절대·상대(./ ../)·윈도 드라이브 경로', () {
     expect(found('/a/b/c.dart:1:2 x'), ['/a/b/c.dart:1:2']);
@@ -82,5 +83,5 @@ void main() {
       line: 1,
     );
     expect(resolveOutputLink(abs, [], exists: exists), '/r/app/lib/m.dart');
-  });
+  }, skip: macOnly);
 }

@@ -16,6 +16,7 @@ import 'package:daylight_taskbench/docks/branch/ui/tabs/history_tab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../os_screen.dart';
 
 Future<String> git(String cwd, List<String> args) async {
   final r = await Process.run('git', args, workingDirectory: cwd);
@@ -44,7 +45,7 @@ void main() {
     Directory(dir).createSync();
     n = 0;
     await git(dir, ['init', '-q', '-b', 'main']);
-    for (final c in [['user.email', 't@e.com'], ['user.name', 'T'], ['commit.gpgsign', 'false']]) {
+    for (final c in [['user.email', 't@e.com'], ['user.name', 'T'], ['commit.gpgsign', 'false'], ['core.autocrlf', 'false']]) {
       await git(dir, ['config', ...c]);
     }
     await commit('init');
@@ -68,7 +69,7 @@ void main() {
 
   tearDown(() {
     repo.dispose();
-    tmp.deleteSync(recursive: true);
+    deleteTemp(tmp);
   });
 
   /// 실제 git 실행(실제 시간)과 화면 갱신(가짜 시간)을 번갈아, 불러오기가 끝날 때까지 기다린다.

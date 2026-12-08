@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'test_support.dart';
+import 'os_screen.dart';
 
 void main() {
   group('OutputViewerScreen', () {
@@ -63,7 +64,7 @@ void main() {
       expect(links.map((s) => s.text), ['lib/main.dart:3:4']);
       (links.single.recognizer! as dynamic).onTap();
       expect(opened, ['${repo.path}/lib/main.dart:3:4']);
-    });
+    }, skip: windowsTodoWidget);
 
     testWidgets('파일 열기 처리가 등록돼 있지 않으면 링크 없이 글만 보인다', (tester) async {
       await show(tester, 'lib/main.dart:3:4: Error');

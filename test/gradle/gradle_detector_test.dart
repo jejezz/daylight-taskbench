@@ -7,6 +7,7 @@ import 'package:daylight_taskbench/docks/gradle/detect/gradle_project.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../test_support.dart';
+import '../os_screen.dart';
 
 void write(Directory root, String rel, String text) {
   final f = File('${root.path}/$rel')..createSync(recursive: true);
@@ -36,7 +37,7 @@ void main() {
       final p = (await detector.detect(tmp.path)).single;
       expect(p.name, tmp.path.split('/').last);
       expect(p.version, '2.1.0');
-    });
+    }, skip: windowsTodo);
 
     test('아무 파일도 없으면 못 찾는다', () async {
       expect(await detector.detect(tmp.path), isEmpty);

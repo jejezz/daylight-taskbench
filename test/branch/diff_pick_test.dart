@@ -9,6 +9,7 @@ import 'package:daylight_taskbench/docks/branch/git/diff.dart';
 import 'package:daylight_taskbench/docks/branch/git/history.dart';
 import 'package:daylight_taskbench/docks/branch/repo/repo_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../os_screen.dart';
 
 late Directory tmp;
 
@@ -27,7 +28,7 @@ Future<RepoController> setUpRepo() async {
   final dir = '${tmp.path}/a';
   Directory(dir).createSync();
   await git(dir, ['init', '-q', '-b', 'main']);
-  for (final c in [['user.email', 't@e.com'], ['user.name', 'T'], ['commit.gpgsign', 'false']]) {
+  for (final c in [['user.email', 't@e.com'], ['user.name', 'T'], ['commit.gpgsign', 'false'], ['core.autocrlf', 'false']]) {
     await git(dir, ['config', ...c]);
   }
   await commitFile(dir, 'f.txt', 'one\ntwo\nthree\n', 'chore: init');
@@ -38,7 +39,7 @@ Future<RepoController> setUpRepo() async {
 
 void main() {
   setUp(() => tmp = Directory.systemTemp.createTempSync('bd_v6'));
-  tearDown(() => tmp.deleteSync(recursive: true));
+  tearDown(() => deleteTemp(tmp));
 
   test('parse unified diff with line numbers', () {
     const out = 'diff --git a/f b/f\nindex 1..2 100644\n--- a/f\n+++ b/f\n'
