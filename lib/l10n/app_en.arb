@@ -3650,6 +3650,18 @@
       }
     }
   },
+  "bdPackageUploadedHere": "The {os} package is uploaded. Still missing: {missing}. Finish as draft, then upload from that computer.",
+  "@bdPackageUploadedHere": {
+    "placeholders": {
+      "os": {
+        "type": "String"
+      },
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
+  "bdPackageAllUploaded": "All required packages are uploaded. Publish the draft.",
   "bdOsUploaded": "Uploaded",
   "bdOsNotUploaded": "Not uploaded yet",
   "bdAddPackageTitle": "{tag} — packages per OS",

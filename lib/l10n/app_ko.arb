@@ -3702,6 +3702,18 @@
       }
     }
   },
+  "bdPackageUploadedHere": "{os} 패키지는 올라갔습니다. 남은 OS: {missing}. 초안으로 두고 마친 뒤 그 컴퓨터에서 올리세요.",
+  "@bdPackageUploadedHere": {
+    "placeholders": {
+      "os": {
+        "type": "String"
+      },
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
+  "bdPackageAllUploaded": "필수 OS 패키지가 모두 올라갔습니다. 초안을 게시하세요.",
   "bdOsUploaded": "올라감",
   "bdOsNotUploaded": "아직 없음",
   "bdAddPackageTitle": "{tag} — OS별 패키지",

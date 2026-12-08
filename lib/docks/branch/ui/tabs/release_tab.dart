@@ -977,6 +977,13 @@ class _PackageStep extends StatelessWidget {
     final busy = flow.repo.busy;
     final assets = flow.release?.assets ?? const [];
     final coverage = flow.release == null ? null : PackageCoverage.of(flow.release!);
+    final os = thisPackageOs;
+    void build() => _report(context, flow.buildPackage(), l10n.bdDonePackageUploaded);
+    Future<void> publish() async {
+      if (coverage != null && !await confirmPublishCoverage(context, coverage)) return;
+      if (context.mounted) await _report(context, flow.publishRelease(), l10n.bdDoneReleasePublished(flow.tag ?? ''));
+    }
+
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(l10n.bdPackageWhy, style: theme.textTheme.bodySmall),
       const SizedBox(height: AppSpacing.sm),
@@ -1004,11 +1011,30 @@ class _PackageStep extends StatelessWidget {
           Expanded(child: Text(l10n.bdPackageRunning, style: theme.textTheme.bodySmall)),
           TextButton(onPressed: flow.repo.cancel, child: Text(l10n.commonCancel)),
         ])
-      else ...[
+      else if (os != null && (flow.packaged || (coverage?.has(os) ?? false))) ...[
+        // 이 OS는 올라갔다 — 다음에 할 일(마치기 또는 게시)을 앞에 두고, 다시 올리기는 뒤로 물린다.
+        Text(
+          coverage == null || coverage.complete
+              ? l10n.bdPackageAllUploaded
+              : l10n.bdPackageUploadedHere(packageOsName(os), coverage.missing.map(packageOsName).join(', ')),
+          style: theme.textTheme.bodySmall,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Wrap(alignment: WrapAlignment.end, spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
+          TextButton(onPressed: busy ? null : build, child: Text(l10n.bdAddPackageAgain(packageOsName(os)))),
+          if (coverage?.complete ?? false) ...[
+            TextButton(onPressed: busy ? null : flow.finishPackaging, child: Text(l10n.bdPackageKeepDraft)),
+            FilledButton(onPressed: busy ? null : publish, child: Text(l10n.bdReleasePublishDraft)),
+          ] else ...[
+            OutlinedButton(onPressed: busy ? null : publish, child: Text(l10n.bdReleasePublishDraft)),
+            FilledButton(onPressed: busy ? null : flow.finishPackaging, child: Text(l10n.bdPackageKeepDraft)),
+          ],
+        ]),
+      ] else ...[
         Align(
           alignment: Alignment.centerRight,
           child: FilledButton.icon(
-            onPressed: busy ? null : () => _report(context, flow.buildPackage(), l10n.bdDonePackageUploaded),
+            onPressed: busy ? null : build,
             icon: const Icon(Icons.upload_rounded, size: 16),
             label: Text(l10n.bdPackageBuild),
           ),
@@ -1017,12 +1043,7 @@ class _PackageStep extends StatelessWidget {
         Wrap(alignment: WrapAlignment.end, spacing: AppSpacing.sm, children: [
           TextButton(onPressed: busy ? null : flow.finishPackaging, child: Text(l10n.bdPackageKeepDraft)),
           OutlinedButton(
-            onPressed: busy || assets.isEmpty && !flow.packaged
-                ? null
-                : () async {
-                    if (coverage != null && !await confirmPublishCoverage(context, coverage)) return;
-                    if (context.mounted) await _report(context, flow.publishRelease(), l10n.bdDoneReleasePublished(flow.tag ?? ''));
-                  },
+            onPressed: busy || assets.isEmpty && !flow.packaged ? null : publish,
             child: Text(l10n.bdReleasePublishDraft),
           ),
         ]),
