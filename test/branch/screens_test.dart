@@ -22,6 +22,7 @@ import 'package:daylight_taskbench/docks/branch/ui/tabs/changes_tab.dart';
 import 'package:daylight_taskbench/docks/branch/ui/tabs/remotes_tab.dart';
 import 'package:daylight_taskbench/docks/branch/github/models.dart';
 import 'package:daylight_taskbench/docks/branch/git/tags.dart';
+import 'package:daylight_taskbench/docks/branch/release/os_package.dart';
 import 'package:daylight_taskbench/docks/branch/release/release_flow.dart';
 import 'package:daylight_taskbench/docks/branch/release/repo_release_info.dart';
 import 'package:daylight_taskbench/docks/branch/ui/onboarding.dart';
@@ -425,6 +426,34 @@ void main() {
     await settleReal();
     expect(find.textContaining('다릅니다'), findsNothing);
     expect(await tester.runAsync(() => result!), isTrue);
+  });
+
+  testWidgets('after this OS is uploaded the package step offers finishing, not uploading again', (tester) async {
+    final flow = ReleaseFlow(repo, ghReady: true);
+    addTearDown(flow.dispose);
+    flow.packageScriptFound = true;
+    flow.step = ReleaseStep.ci;
+    flow.next = SemVer.tryParse('0.2.0');
+    GitHubRelease release(List<String> assets) => GitHubRelease(
+        tag: 'v0.2.0', name: 'v0.2.0', url: 'u', draft: true, assets: [for (final a in assets) ReleaseAsset(a, 1)]);
+    final mine = 'a-${thisPackageOs!.name}.bin';
+
+    flow.release = release(const []);
+    await pump(tester, ReleaseTab(flow: flow, onShowChanges: () {}));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('만들어 올리기'), findsOneWidget);
+
+    flow.release = release([mine]);
+    flow.notifyListeners();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('만들어 올리기'), findsNothing);
+    expect(find.textContaining('다시 올리기'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, '초안으로 두고 마치기'), findsOneWidget);
+
+    flow.release = release(['a-macos.dmg', 'a-windows-setup.exe']);
+    flow.notifyListeners();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.widgetWithText(FilledButton, '초안 게시'), findsOneWidget);
   });
 
   testWidgets('CI failure for a version mismatch offers retagging instead of re-running', (tester) async {

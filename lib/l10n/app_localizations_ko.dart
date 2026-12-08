@@ -5392,6 +5392,14 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String bdPackageUploadedHere(String os, String missing) {
+    return '$os 패키지는 올라갔습니다. 남은 OS: $missing. 초안으로 두고 마친 뒤 그 컴퓨터에서 올리세요.';
+  }
+
+  @override
+  String get bdPackageAllUploaded => '필수 OS 패키지가 모두 올라갔습니다. 초안을 게시하세요.';
+
+  @override
   String get bdOsUploaded => '올라감';
 
   @override

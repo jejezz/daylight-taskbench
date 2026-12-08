@@ -5673,6 +5673,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String bdPackageUploadedHere(String os, String missing) {
+    return 'The $os package is uploaded. Still missing: $missing. Finish as draft, then upload from that computer.';
+  }
+
+  @override
+  String get bdPackageAllUploaded =>
+      'All required packages are uploaded. Publish the draft.';
+
+  @override
   String get bdOsUploaded => 'Uploaded';
 
   @override
