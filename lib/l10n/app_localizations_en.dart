@@ -5647,6 +5647,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Building and signing takes several minutes. On the other OS, open the release tab in Taskbench there and use \"Upload this computer\'s package\" — it adds to this tag without a new version.';
 
   @override
+  String get bdReleaseOpenPage => 'Open release page';
+
+  @override
+  String get bdReleaseRunInstaller => 'Run installer';
+
+  @override
   String get bdPackageRunning =>
       'Building and uploading — output is in the command log.';
 

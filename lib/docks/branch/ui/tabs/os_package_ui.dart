@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:daylight_taskbench/core/command_runner.dart';
 import 'package:daylight_taskbench/l10n/app_localizations.dart';
@@ -58,6 +59,68 @@ class OsCoverageRow extends StatelessWidget {
                   ? l10n.bdOsUploaded
                   : l10n.bdOsNotUploaded,
             ),
+      ],
+    );
+  }
+}
+
+/// 올라간 릴리스에서 이어 할 일: GitHub의 릴리스 페이지 열기와, 이 OS의 설치 파일 실행.
+class ReleaseLinks extends StatefulWidget {
+  const ReleaseLinks({
+    super.key,
+    required this.repo,
+    required this.release,
+    this.open = launchUrl,
+  });
+
+  final RepoController repo;
+  final GitHubRelease release;
+
+  /// 주소·파일을 여는 방법 (테스트에서 바꾼다).
+  final Future<bool> Function(Uri) open;
+
+  @override
+  State<ReleaseLinks> createState() => _ReleaseLinksState();
+}
+
+class _ReleaseLinksState extends State<ReleaseLinks> {
+  bool _preparing = false;
+
+  Future<void> _runInstaller(ReleaseAsset asset) async {
+    setState(() => _preparing = true);
+    final got = await fetchInstaller(widget.repo, widget.release.tag, asset);
+    if (mounted) setState(() => _preparing = false);
+    if (!mounted) return;
+    final path = got.path;
+    if (path == null) {
+      showCommandError(context, got.result);
+    } else if (!await widget.open(Uri.file(path)) && mounted) {
+      showCommandError(context, CommandResult(1, '', path));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final os = thisPackageOs;
+    final asset = os == null ? null : installerFor(os, widget.release.assets);
+    final busy = RepoScope.of(context).busy;
+    return Wrap(
+      spacing: AppSpacing.sm,
+      children: [
+        TextButton.icon(
+          onPressed: () => widget.open(Uri.parse(widget.release.url)),
+          icon: const Icon(Icons.open_in_new_rounded, size: 14),
+          label: Text(l10n.bdReleaseOpenPage),
+        ),
+        if (asset != null)
+          TextButton.icon(
+            onPressed: busy || _preparing ? null : () => _runInstaller(asset),
+            icon: _preparing
+                ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.install_desktop_rounded, size: 14),
+            label: Text(l10n.bdReleaseRunInstaller),
+          ),
       ],
     );
   }
@@ -400,6 +463,7 @@ class _AddOsPackageCardState extends State<AddOsPackageCard> {
           Text(l10n.bdAddPackageWhy, style: theme.textTheme.bodySmall),
           const SizedBox(height: AppSpacing.sm),
           OsCoverageRow(coverage: coverage),
+          ReleaseLinks(repo: widget.repo, release: release),
           const SizedBox(height: AppSpacing.sm),
           if (_uploading)
             _progress(context)

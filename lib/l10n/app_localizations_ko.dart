@@ -5367,6 +5367,12 @@ class AppLocalizationsKo extends AppLocalizations {
       '서명·빌드까지 몇 분 걸립니다. 다른 OS는 그 컴퓨터의 Taskbench 릴리스 탭에서 \"이 컴퓨터 패키지 올리기\"를 누르세요 — 새 버전 없이 이 태그로 더합니다.';
 
   @override
+  String get bdReleaseOpenPage => '릴리스 페이지 열기';
+
+  @override
+  String get bdReleaseRunInstaller => '설치 파일 실행';
+
+  @override
   String get bdPackageRunning => '패키지를 만들어 올리는 중 — 출력은 명령 로그에서 볼 수 있습니다.';
 
   @override

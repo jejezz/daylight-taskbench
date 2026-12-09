@@ -41,6 +41,38 @@ PackageOs? packageOsOf(String assetName) {
   return null;
 }
 
+/// [os]에서 바로 실행해 설치하는 파일. 없으면(Linux의 tar.gz 등) null.
+ReleaseAsset? installerFor(PackageOs os, Iterable<ReleaseAsset> assets) {
+  final suffixes = switch (os) {
+    PackageOs.windows => ['.exe', '.msi', '.msix'],
+    PackageOs.macos => ['.dmg', '.pkg'],
+    PackageOs.linux => const <String>[],
+  };
+  return assets
+      .where((a) => packageOsOf(a.name) == os)
+      .where((a) => suffixes.any(a.name.toLowerCase().endsWith))
+      .firstOrNull;
+}
+
+/// 설치 파일을 이 컴퓨터에 준비한다. 방금 만든 `dist/`의 것이 올라간 것과 크기가 같으면 그것을,
+/// 아니면(CI·다른 컴퓨터·임시 worktree에서 만든 것) 릴리스에서 임시 폴더로 받는다.
+Future<({String? path, CommandResult result})> fetchInstaller(
+  RepoController repo,
+  String tag,
+  ReleaseAsset asset,
+) async {
+  final sep = Platform.pathSeparator;
+  final built = File('${repo.root}${sep}dist$sep${asset.name}');
+  if (built.existsSync() && built.lengthSync() == asset.size) {
+    return (path: built.path, result: const CommandResult(0, '', ''));
+  }
+  final dir = await Directory.systemTemp.createTemp('taskbench-install-');
+  final result = await repo.execute(
+    GhCommands.releaseDownload(tag, asset.name, dir.path),
+  );
+  return (path: result.ok ? '${dir.path}$sep${asset.name}' : null, result: result);
+}
+
 /// 한 릴리스에 어느 OS가 올라갔는가.
 class PackageCoverage {
   PackageCoverage(Iterable<String> assetNames)
