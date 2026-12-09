@@ -5781,4 +5781,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bdToolLinux => 'Linux desktop build tools are missing.';
+
+  @override
+  String get bdMethodPublicRepo =>
+      'This repository is public, so GitHub Actions is free. GitHub CI is the default.';
+
+  @override
+  String get bdMethodPublicNoWorkflow =>
+      'This repository is public but has no release workflow, so packages are built here. Add a release.yml with a publish input to use CI.';
+
+  @override
+  String get bdMethodPrivateRepo =>
+      'This repository is private, so Actions minutes are metered. This computer is the default.';
+
+  @override
+  String bdNoReleaseTitle(String tag) {
+    return '$tag — no release yet';
+  }
+
+  @override
+  String get bdNoReleaseLocal =>
+      'The tag exists but has no GitHub release. Uploading a package creates a draft release. No new version is made.';
+
+  @override
+  String get bdNoReleaseCi =>
+      'The tag exists but has no GitHub release. Running CI builds every OS and publishes it.';
+
+  @override
+  String get bdNoReleaseCiRunning =>
+      'CI is running for this tag. The release is published when it finishes.';
+
+  @override
+  String bdCiReleaseConfirmTitle(String tag) {
+    return 'Release $tag with CI?';
+  }
+
+  @override
+  String bdCiReleaseConfirmMessage(String file) {
+    return 'Runs $file. When every build succeeds the release is published right away.';
+  }
+
+  @override
+  String bdDoneCiRelease(String tag) {
+    return 'Started the CI release of $tag';
+  }
 }

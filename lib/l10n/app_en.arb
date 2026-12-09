@@ -3736,5 +3736,43 @@
   "bdToolNotary": "Notarization credentials are not stored (or no network). Fill in <...> and run it in a terminal; it asks for an app-specific password.",
   "bdToolVisualStudio": "Visual Studio with \"Desktop development with C++\" is not installed.",
   "bdToolInnoSetup": "Inno Setup 6 is not installed. It builds the installer.",
-  "bdToolLinux": "Linux desktop build tools are missing."
+  "bdToolLinux": "Linux desktop build tools are missing.",
+  "bdMethodPublicRepo": "This repository is public, so GitHub Actions is free. GitHub CI is the default.",
+  "bdMethodPublicNoWorkflow": "This repository is public but has no release workflow, so packages are built here. Add a release.yml with a publish input to use CI.",
+  "bdMethodPrivateRepo": "This repository is private, so Actions minutes are metered. This computer is the default.",
+  "bdNoReleaseTitle": "{tag} — no release yet",
+  "@bdNoReleaseTitle": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdNoReleaseLocal": "The tag exists but has no GitHub release. Uploading a package creates a draft release. No new version is made.",
+  "bdNoReleaseCi": "The tag exists but has no GitHub release. Running CI builds every OS and publishes it.",
+  "bdNoReleaseCiRunning": "CI is running for this tag. The release is published when it finishes.",
+  "bdCiReleaseConfirmTitle": "Release {tag} with CI?",
+  "@bdCiReleaseConfirmTitle": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdCiReleaseConfirmMessage": "Runs {file}. When every build succeeds the release is published right away.",
+  "@bdCiReleaseConfirmMessage": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "bdDoneCiRelease": "Started the CI release of {tag}",
+  "@bdDoneCiRelease": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  }
 }

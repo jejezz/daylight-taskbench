@@ -19,9 +19,6 @@ import 'version_files.dart';
 /// [ReleaseStep.ci]는 마지막 빌드 단계다: CI 방식은 워크플로를 지켜보고, 로컬 방식은 패키지를 만들어 올린다.
 enum ReleaseStep { check, version, pr, merge, tag, notes, ci, done }
 
-/// 릴리스 패키지를 만드는 곳. 로컬이 기본이고 GitHub CI는 선택이다.
-enum ReleaseMethod { local, ci }
-
 /// ① 점검 항목.
 enum ReleaseCheck { cleanTree, onDefaultBranch, synced, github, hasChanges, bash }
 
@@ -100,12 +97,16 @@ class ReleaseFlow extends ChangeNotifier {
   /// CI가 릴리스를 만드는 워크플로가 있는가.
   bool get ciAvailable => workflow != null;
 
-  /// 실제로 쓰는 방식. 스크립트도 워크플로도 없으면 로컬(앱이 릴리스만 만든다)이다.
-  ReleaseMethod get method {
-    if (!ciAvailable) return ReleaseMethod.local;
-    if (!packageScriptFound) return ReleaseMethod.ci;
-    return _chosenMethod ?? ReleaseMethod.local;
-  }
+  /// GitHub 저장소가 공개인가. 모르면 null.
+  bool? isPublic;
+
+  /// 실제로 쓰는 방식 ([releaseMethodFor]). 스크립트도 워크플로도 없으면 로컬(앱이 릴리스만 만든다)이다.
+  ReleaseMethod get method => releaseMethodFor(
+    ciAvailable: ciAvailable,
+    packageScriptFound: packageScriptFound,
+    chosen: _chosenMethod,
+    isPublic: isPublic,
+  );
 
   /// 로컬에서 패키지를 만들어 올리는 단계가 있는가.
   bool get packagesLocally => github && method == ReleaseMethod.local && packageScriptFound;
@@ -113,7 +114,7 @@ class ReleaseFlow extends ChangeNotifier {
   /// 로컬 방식인데 태그 push로도 CI가 돌아 릴리스를 만드는 저장소.
   bool get tagAlsoRunsCi => method == ReleaseMethod.local && (workflow?.onTags ?? false);
 
-  String get _methodKey => 'release_method:${repo.root}';
+  String get _methodKey => releaseMethodKey(repo.root);
 
   Future<void> setMethod(ReleaseMethod value) async {
     _chosenMethod = value;
@@ -146,6 +147,7 @@ class ReleaseFlow extends ChangeNotifier {
     packageScriptFound = hasPackageScript(repo.root);
     final prefs = await SharedPreferences.getInstance();
     _chosenMethod = ReleaseMethod.values.asNameMap()[prefs.getString(_methodKey)];
+    if (github) isPublic = await repo.loadVisibility() ?? isPublic;
   }
 
   /// 버전 파일을 직접 정하거나(null이면 자동 감지로) 되돌린다.
@@ -239,7 +241,7 @@ class ReleaseFlow extends ChangeNotifier {
     }
     await prefs.setString(
       _key,
-      jsonEncode({'step': step.name, 'next': next.toString(), 'pr': pr?.number, 'run': run?.id, 'lastTag': lastTag, 'direct': direct}),
+      jsonEncode({'step': step.name, 'next': next.toString(), 'pr': pr?.number, 'run': run?.id, 'lastTag': lastTag, 'direct': direct, 'public': isPublic}),
     );
   }
 
@@ -255,6 +257,8 @@ class ReleaseFlow extends ChangeNotifier {
       direct = (m['direct'] ?? false) as bool;
       step = ReleaseStep.values.asNameMap()[m['step']] ?? ReleaseStep.check;
       files = detectVersionFiles(repo.root, custom: customVersionFile);
+      // 진행 중에 방식이 바뀌지 않게, 네트워크가 안 되면 시작할 때 읽은 값을 쓴다.
+      isPublic = m['public'] as bool?;
       await _loadBuildSetup();
       final number = m['pr'] as int?;
       if (number != null) await refreshPr(number: number);

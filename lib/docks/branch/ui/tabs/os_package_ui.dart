@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:daylight_taskbench/core/command_runner.dart';
 import 'package:daylight_taskbench/l10n/app_localizations.dart';
@@ -169,13 +170,17 @@ Future<bool> publishDraftRelease(
 
 /// 두 번째 OS부터 쓰는 입구: 이미 있는 릴리스에 이 컴퓨터의 패키지를 더한다.
 ///
-/// [tag]가 없으면 가장 최근 초안(없으면 가장 최근 릴리스)을 본다. 초안이 아니고 이 OS도 이미
-/// 올라갔으면 아무것도 그리지 않는다.
+/// [tag]가 없으면 [latestTag]에 릴리스가 없을 때는 그 태그를, 아니면 가장 최근 초안(없으면 가장
+/// 최근 릴리스)을 본다. 초안이 아니고 이 OS도 이미 올라갔으면 아무것도 그리지 않는다.
+///
+/// 태그만 있고 릴리스가 없으면(마법사를 중간에 닫았거나 태그만 달았을 때) 방식에 맞춰 이 컴퓨터의
+/// 패키지 올리기(`package.sh`가 초안을 만든다) 또는 CI 릴리스 실행을 보인다.
 class AddOsPackageCard extends StatefulWidget {
   const AddOsPackageCard({
     super.key,
     required this.repo,
     this.tag,
+    this.latestTag,
     this.onChanged,
     this.margin = const EdgeInsets.fromLTRB(
       AppSpacing.lg,
@@ -187,6 +192,9 @@ class AddOsPackageCard extends StatefulWidget {
 
   final RepoController repo;
   final String? tag;
+
+  /// 가장 최근 버전 태그. 릴리스가 없는 태그를 알아보는 데 쓴다.
+  final String? latestTag;
   final VoidCallback? onChanged;
   final EdgeInsetsGeometry margin;
 
@@ -198,6 +206,15 @@ class _AddOsPackageCardState extends State<AddOsPackageCard> {
   GitHubRelease? _release;
   bool _uploading = false;
 
+  /// 릴리스가 없는 태그. 있으면 [_release]는 null이다.
+  String? _bareTag;
+
+  /// 릴리스가 없는 태그를 CI로 낼 때의 워크플로. null이면 이 컴퓨터에서 만든다.
+  ReleaseWorkflow? _ci;
+
+  /// 그 태그의 CI가 아직 도는 중인가.
+  bool _ciRunning = false;
+
   @override
   void initState() {
     super.initState();
@@ -207,27 +224,145 @@ class _AddOsPackageCardState extends State<AddOsPackageCard> {
   @override
   void didUpdateWidget(AddOsPackageCard old) {
     super.didUpdateWidget(old);
-    if (old.tag != widget.tag) _load();
+    if (old.tag != widget.tag || old.latestTag != widget.latestTag) _load();
   }
 
   Future<void> _load() async {
     final repo = widget.repo;
-    var tag = widget.tag;
-    if (tag == null) {
-      final list = await repo.read(GhCommands.releaseList(limit: 10));
-      final releases = list.ok
-          ? ReleaseSummary.parseList(list.stdout)
-          : const <ReleaseSummary>[];
-      tag = (releases.where((r) => r.draft).firstOrNull ?? releases.firstOrNull)
-          ?.tag;
-    }
+    final list = await repo.read(GhCommands.releaseList());
+    // 목록을 못 읽으면 "릴리스 없음"인지 알 수 없으므로 아무것도 바꾸지 않는다.
+    if (!list.ok) return;
+    final releases = ReleaseSummary.parseList(list.stdout);
+    bool released(String t) => releases.any((r) => r.tag == t);
+    final wanted = widget.tag ?? widget.latestTag;
+    final bare = wanted != null && !released(wanted) ? wanted : null;
+
     GitHubRelease? release;
-    if (tag != null) {
-      final view = await repo.read(GhCommands.releaseView(tag));
-      release = view.ok ? GitHubRelease.parse(view.stdout) : null;
+    ReleaseWorkflow? ci;
+    var running = false;
+    if (bare != null) {
+      ci = await _ciFor(repo);
+      if (ci != null) {
+        final runs = await repo.read(GhCommands.runList(branch: bare, workflow: ci.file, limit: 1));
+        final run = runs.ok ? WorkflowRun.parseList(runs.stdout).firstOrNull : null;
+        running = run != null && !run.done;
+      } else if (!hasPackageScript(repo.root)) {
+        return;
+      }
+    } else if (hasPackageScript(repo.root)) {
+      final tag = widget.tag ??
+          (releases.where((r) => r.draft).firstOrNull ?? releases.firstOrNull)?.tag;
+      if (tag != null) {
+        final view = await repo.read(GhCommands.releaseView(tag));
+        release = view.ok ? GitHubRelease.parse(view.stdout) : null;
+      }
     }
-    if (mounted) setState(() => _release = release);
+    if (mounted) {
+      setState(() {
+        _release = release;
+        _bareTag = bare;
+        _ci = ci;
+        _ciRunning = running;
+      });
+    }
   }
+
+  /// 이 저장소가 CI 방식이고 앱이 직접 실행할 수 있으면 그 워크플로. 태그 push로 도는 워크플로는
+  /// 태그가 이미 있으므로 다시 시작할 것이 없다.
+  Future<ReleaseWorkflow?> _ciFor(RepoController repo) async {
+    final workflow = detectReleaseWorkflows(repo.root).firstOrNull;
+    if (workflow == null || workflow.onTags) return null;
+    final prefs = await SharedPreferences.getInstance();
+    final method = releaseMethodFor(
+      ciAvailable: true,
+      packageScriptFound: hasPackageScript(repo.root),
+      chosen: ReleaseMethod.values.asNameMap()[prefs.getString(releaseMethodKey(repo.root))],
+      isPublic: await repo.loadVisibility(),
+    );
+    return method == ReleaseMethod.ci ? workflow : null;
+  }
+
+  Future<void> _startCi(BuildContext context, String tag, ReleaseWorkflow workflow) async {
+    final l10n = AppLocalizations.of(context);
+    final command = GhCommands.workflowRun(workflow.file, tag, publish: true);
+    final ok = await confirmDanger(
+      context,
+      title: l10n.bdCiReleaseConfirmTitle(tag),
+      message: l10n.bdCiReleaseConfirmMessage(workflow.file),
+      confirm: l10n.bdCiStart,
+      commands: [command],
+    );
+    if (!ok || !context.mounted) return;
+    final started = await RepoActions.report(
+      context,
+      widget.repo.execute(command),
+      done: l10n.bdDoneCiRelease(tag),
+    );
+    if (started && mounted) setState(() => _ciRunning = true);
+  }
+
+  /// 릴리스가 없는 태그의 카드.
+  Widget _bare(BuildContext context, String tag, PackageOs? os) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final busy = RepoScope.of(context).busy;
+    final ci = _ci;
+    return _frame(context, [
+      Text(l10n.bdNoReleaseTitle(tag), style: theme.textTheme.titleSmall),
+      const SizedBox(height: 4),
+      Text(
+        ci == null ? l10n.bdNoReleaseLocal : (_ciRunning ? l10n.bdNoReleaseCiRunning : l10n.bdNoReleaseCi),
+        style: theme.textTheme.bodySmall,
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      if (_uploading)
+        _progress(context)
+      else
+        Align(
+          alignment: Alignment.centerRight,
+          child: ci != null
+              ? FilledButton.icon(
+                  onPressed: busy || _ciRunning ? null : () => _startCi(context, tag, ci),
+                  icon: const Icon(Icons.rocket_launch_rounded, size: 16),
+                  label: Text(l10n.bdCiStart),
+                )
+              : os == null
+              ? const SizedBox.shrink()
+              : FilledButton.icon(
+                  onPressed: busy ? null : () => _upload(context, tag),
+                  icon: const Icon(Icons.upload_rounded, size: 16),
+                  label: Text(l10n.bdAddPackageThisOs(packageOsName(os))),
+                ),
+        ),
+    ]);
+  }
+
+  Widget _frame(BuildContext context, List<Widget> children) {
+    final theme = Theme.of(context);
+    return Container(
+      margin: widget.margin,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(AppRadius.tile),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+    );
+  }
+
+  Widget _progress(BuildContext context) => Row(
+    children: [
+      const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
+      const SizedBox(width: AppSpacing.sm),
+      Expanded(
+        child: Text(
+          AppLocalizations.of(context).bdPackageRunning,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ),
+    ],
+  );
 
   Future<void> _after(bool ok) async {
     if (!ok) return;
@@ -239,6 +374,8 @@ class _AddOsPackageCardState extends State<AddOsPackageCard> {
   Widget build(BuildContext context) {
     final release = _release;
     final os = thisPackageOs;
+    final bare = _bareTag;
+    if (bare != null) return _bare(context, bare, os);
     if (release == null || os == null) return const SizedBox.shrink();
     final coverage = PackageCoverage.of(release);
     if (!release.draft && coverage.has(os)) return const SizedBox.shrink();
@@ -247,17 +384,7 @@ class _AddOsPackageCardState extends State<AddOsPackageCard> {
     final theme = Theme.of(context);
     // RepoScope로 다시 그린다 — 불러오기가 늦게 끝나도 닫힌 저장소에 리스너를 붙이지 않는다.
     final busy = RepoScope.of(context).busy;
-    return Container(
-      margin: widget.margin,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(AppRadius.tile),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    return _frame(context, [
           Row(
             children: [
               Expanded(
@@ -275,22 +402,7 @@ class _AddOsPackageCardState extends State<AddOsPackageCard> {
           OsCoverageRow(coverage: coverage),
           const SizedBox(height: AppSpacing.sm),
           if (_uploading)
-            Row(
-              children: [
-                const SizedBox(
-                  width: 14,
-                  height: 14,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    l10n.bdPackageRunning,
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ),
-              ],
-            )
+            _progress(context)
           else
             Wrap(
               alignment: WrapAlignment.end,
@@ -328,9 +440,7 @@ class _AddOsPackageCardState extends State<AddOsPackageCard> {
                         ),
               ],
             ),
-        ],
-      ),
-    );
+    ]);
   }
 
   Future<void> _publish(BuildContext context, String tag) async =>

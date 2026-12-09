@@ -9337,6 +9337,66 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'Linux 데스크톱 빌드 도구가 없습니다.'**
   String get bdToolLinux;
+
+  /// No description provided for @bdMethodPublicRepo.
+  ///
+  /// In ko, this message translates to:
+  /// **'공개 저장소라 GitHub Actions가 무료입니다. 기본은 GitHub CI입니다.'**
+  String get bdMethodPublicRepo;
+
+  /// No description provided for @bdMethodPublicNoWorkflow.
+  ///
+  /// In ko, this message translates to:
+  /// **'공개 저장소지만 릴리스 워크플로가 없어 이 컴퓨터에서 만듭니다. publish 입력이 있는 release.yml을 넣으면 CI를 씁니다.'**
+  String get bdMethodPublicNoWorkflow;
+
+  /// No description provided for @bdMethodPrivateRepo.
+  ///
+  /// In ko, this message translates to:
+  /// **'비공개 저장소라 Actions 시간이 차감됩니다. 기본은 이 컴퓨터입니다.'**
+  String get bdMethodPrivateRepo;
+
+  /// No description provided for @bdNoReleaseTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag} — 릴리스 없음'**
+  String bdNoReleaseTitle(String tag);
+
+  /// No description provided for @bdNoReleaseLocal.
+  ///
+  /// In ko, this message translates to:
+  /// **'태그는 있는데 GitHub 릴리스가 없습니다. 패키지를 올리면 초안 릴리스가 만들어집니다. 새 버전은 만들지 않습니다.'**
+  String get bdNoReleaseLocal;
+
+  /// No description provided for @bdNoReleaseCi.
+  ///
+  /// In ko, this message translates to:
+  /// **'태그는 있는데 GitHub 릴리스가 없습니다. CI를 실행하면 모든 OS의 패키지를 만들어 게시합니다.'**
+  String get bdNoReleaseCi;
+
+  /// No description provided for @bdNoReleaseCiRunning.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 태그의 CI가 도는 중입니다. 끝나면 릴리스가 게시됩니다.'**
+  String get bdNoReleaseCiRunning;
+
+  /// No description provided for @bdCiReleaseConfirmTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag}을(를) CI로 릴리스할까요?'**
+  String bdCiReleaseConfirmTitle(String tag);
+
+  /// No description provided for @bdCiReleaseConfirmMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'{file}을(를) 실행합니다. 모든 빌드가 성공하면 릴리스가 바로 공개됩니다.'**
+  String bdCiReleaseConfirmMessage(String file);
+
+  /// No description provided for @bdDoneCiRelease.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag} CI 릴리스를 시작했습니다'**
+  String bdDoneCiRelease(String tag);
 }
 
 class _AppLocalizationsDelegate

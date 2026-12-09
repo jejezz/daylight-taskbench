@@ -428,6 +428,7 @@ abstract final class GhCommands {
 
   // --- 원격 (3.6 P1) ------------------------------------------------------
 
+  static const repoVisibility = ['gh', 'repo', 'view', '--json', 'visibility'];
   static const repoViewFork = ['gh', 'repo', 'view', '--json', 'nameWithOwner,isFork,parent'];
   static const setDefaultView = ['gh', 'repo', 'set-default', '--view'];
   static List<String> setDefault(String nameWithOwner) => ['gh', 'repo', 'set-default', nameWithOwner];
