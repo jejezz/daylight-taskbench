@@ -50,10 +50,10 @@ jobs:
     expect((wf.onTags, wf.publishInput), (false, true));
   });
 
-  test("this repository's workflow only runs by hand", () {
+  test('this repository releases from CI when a tag is pushed', () {
     final yaml = File('.github/workflows/release.yml').readAsStringSync();
-    expect(parseWorkflowTriggers(yaml), (false, true));
-    expect(hasPublishInput(yaml), isTrue);
+    expect(parseWorkflowTriggers(yaml), (true, true));
+    expect(hasPackageScript(Directory.current.path), isFalse);
   });
 
   test('local is the default, the CI choice is remembered per repository', () async {
@@ -132,10 +132,6 @@ jobs:
     await flow.checkTools();
     expect(flow.tools!.single.id, 'notary');
     flow.dispose();
-  });
-
-  test("this repository's package.sh knows --check", () {
-    expect(canCheckTools(Directory.current.path), isTrue);
   });
 
   test('local packaging: draft release, then the script uploads', () async {

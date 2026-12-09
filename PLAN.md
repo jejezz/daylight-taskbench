@@ -772,9 +772,17 @@ Daylight Commander를 Compose Desktop에서 Avalonia(.NET)로 옮기며, 눈으�
 - 준비물 점검: `scripts/package.sh --check`가 OS별로 빠진 것과 설치 명령을 한 번에 알려 주고, ① 점검에 목록으로 보인다(진행은 막지 않는다).
 - 남음: application-release-templates 규약(`workflow.md`, `tagging.md`, `packaging.md` §6)은 아직 CI 방식이다.
 
+### CI로 되돌림 (2026-12-09, 사용자 요청)
+
+규약이 "공개 저장소 → CI, 비공개 저장소 → 로컬"로 바뀌었다(공개 저장소의 Actions는 무료·무제한). 이 저장소는 공개라서 이 앱 자신의 릴리스는 CI로 되돌렸다.
+
+- `release.yml`: `push: tags` 트리거와 태그 push 때 게시하는 조건을 되살렸다 (로컬 전환 이전과 같다).
+- `scripts/package.sh`를 지웠다. 이 앱의 릴리스 마법사는 `scripts/package.sh`가 없는 저장소를 CI로 다루므로, 이 저장소를 릴리스할 때도 CI를 쓴다.
+- 앱의 로컬 패키징 기능(마법사의 "이 컴퓨터", OS별 패키지 카드)은 비공개 저장소를 위해 그대로 둔다.
+
 ### 공개 여부에 따른 릴리스 방식 (2026-12-09, 사용자 요청)
 
-위 "로컬 패키징"의 "기본은 이 컴퓨터"를 바꾼다.
+앱(릴리스 마법사)의 동작이다. 위 "로컬 패키징"의 "기본은 이 컴퓨터"를 바꾼다.
 
 - 공개 저장소는 Actions가 무료이므로 **CI가 기본**, 비공개·알 수 없으면 지금처럼 **이 컴퓨터가 기본**이다. 사용자가 저장소에서 직접 고른 값은 그보다 앞선다 (`releaseMethodFor`).
 - 공개 여부는 `gh repo view --json visibility`로 읽고, 진행 중인 릴리스에는 함께 저장해 중간에 방식이 바뀌지 않게 한다.
