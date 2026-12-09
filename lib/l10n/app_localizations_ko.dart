@@ -5543,4 +5543,91 @@ class AppLocalizationsKo extends AppLocalizations {
   String bdDoneCiRelease(String tag) {
     return '$tag CI 릴리스를 시작했습니다';
   }
+
+  @override
+  String get bdRetagMenu => '같은 버전으로 다시 릴리스';
+
+  @override
+  String bdRetagConfirmTitle(String tag) {
+    return '$tag을(를) 현재 커밋으로 다시 태그할까요?';
+  }
+
+  @override
+  String bdRetagMessage(String from, String to, String ref) {
+    return '게시된 적 없는 초안이라 태그를 옮길 수 있습니다.\n\n$from → $to ($ref)\n\n원격·로컬 태그를 지우고 새 커밋에 다시 달아 푸시합니다. 초안 릴리스와 올려 둔 파일은 그대로 둡니다. 원격 태그 삭제와 푸시는 되돌릴 수 없습니다.';
+  }
+
+  @override
+  String get bdRetagConfirm => '지우고 다시 태그';
+
+  @override
+  String bdDoneRetag(String tag) {
+    return '$tag을(를) 현재 커밋에 다시 달았습니다';
+  }
+
+  @override
+  String bdRetagPublished(String tag) {
+    return '$tag은(는) 이미 게시된 릴리스라 태그를 옮길 수 없습니다. 다음 번호로 새로 릴리스하세요.';
+  }
+
+  @override
+  String get bdRetagNoGithub =>
+      'GitHub 저장소와 gh 로그인이 있어야 릴리스가 게시된 적 있는지 확인할 수 있습니다.';
+
+  @override
+  String bdRetagUnknown(String tag) {
+    return '$tag 릴리스 상태를 확인하지 못해 막았습니다. 네트워크와 gh 로그인을 확인하고 다시 해 보세요.';
+  }
+
+  @override
+  String bdRetagTagMissing(String tag) {
+    return '$tag 태그가 로컬에도 원격에도 없습니다.';
+  }
+
+  @override
+  String bdRetagTargetMissing(String ref) {
+    return '옮길 커밋($ref)을 찾지 못했습니다.';
+  }
+
+  @override
+  String bdRetagAlreadyThere(String tag, String ref) {
+    return '$tag은(는) 이미 현재 커밋($ref)에 있어 옮길 필요가 없습니다.';
+  }
+
+  @override
+  String get bdRetagAssetsHeader => '초안에 남는 파일:';
+
+  @override
+  String get bdRetagAssetsNone => '초안에 올려 둔 파일이 없습니다.';
+
+  @override
+  String get bdRetagAssetsUnknown =>
+      '초안에 올려 둔 파일을 확인하지 못했습니다. 파일은 지워지지 않지만, 어느 OS가 올라가 있고 어느 것을 다시 올려야 하는지는 알 수 없습니다.';
+
+  @override
+  String bdRetagAssetsRedo(String os) {
+    return '남아 있는 설치 파일은 옛 커밋으로 만든 것일 수 있습니다. $os는 각 컴퓨터에서 새 태그로 다시 패키징해 올리세요 — 같은 이름은 덮어씁니다.';
+  }
+
+  @override
+  String get bdRetagChecksumNote => '체크섬 파일은 OS별 줄이 다시 올릴 때 갱신됩니다.';
+
+  @override
+  String bdDoneRetagRedo(String tag, String os) {
+    return '$tag을(를) 현재 커밋에 다시 달았습니다. 다시 올려야 할 OS: $os';
+  }
+
+  @override
+  String bdPackageTagFetchFailed(String tag, String detail) {
+    return '원격의 $tag 태그를 받지 못해 멈췄습니다. 이 컴퓨터의 옛 태그로 만들면 옛 코드가 올라갈 수 있습니다. 네트워크와 원격에 태그가 있는지 확인하세요.\n$detail';
+  }
+
+  @override
+  String bdPackageTagUpdated(String tag, String from, String to) {
+    return '이 컴퓨터의 $tag가 원격과 달라 원격에 맞췄습니다 ($from → $to). 다시 태그된 릴리스입니다.';
+  }
+
+  @override
+  String get bdRetagAssetsStale =>
+      '남아 있는 설치 파일은 옛 커밋으로 만든 것일 수 있습니다. 올릴 OS가 있으면 각 컴퓨터에서 새 태그로 다시 패키징하세요 — 같은 이름은 덮어씁니다.';
 }

@@ -95,20 +95,49 @@ class PackageCoverage {
   bool has(PackageOs os) => uploaded.contains(os);
 }
 
-/// 지금 체크아웃의 파일이 [tag]와 같은가. 태그가 로컬에 없으면 원격에서 받아 온다.
-/// 태그를 찾지 못하면 null.
-Future<bool?> checkoutMatchesTag(
-  RepoController repo,
-  String tag, {
-  required String remote,
-}) async {
+/// 로컬 [tag]를 원격과 같게 맞춘 결과.
+class TagSync {
+  const TagSync({required this.ok, this.from, this.to, this.error = ''});
+
+  /// 원격의 태그를 받아 로컬과 같아졌다. false면 옛 로컬 태그로 진행하면 안 된다.
+  final bool ok;
+
+  /// 로컬 태그가 원격과 달라 바꿨을 때만: 옛 커밋 → 새 커밋 (짧은 해시).
+  final String? from;
+  final String? to;
+  final String error;
+
+  bool get updated => from != null;
+}
+
+/// 원격의 [tag]를 강제로 받아 로컬 태그를 원격과 같게 맞춘다. 릴리스를 다시 태그(재태그)하면 다른
+/// 컴퓨터에는 옛 태그가 남는데, 보통의 fetch는 이미 있는 태그를 갱신하지 않기 때문이다.
+/// 받지 못하면(네트워크·원격에 태그 없음) 실패를 돌려준다 — 옛 로컬 태그로 조용히 진행하지 않는다.
+Future<TagSync> syncTagFromRemote(RepoController repo, String tag, {required String remote}) async {
   final ref = 'refs/tags/$tag';
-  var found = await repo.read(['git', 'rev-parse', '-q', '--verify', ref]);
-  if (!found.ok) {
-    await repo.read(['git', 'fetch', '-q', remote, '$ref:$ref']);
-    found = await repo.read(['git', 'rev-parse', '-q', '--verify', ref]);
-    if (!found.ok) return null;
+  // `^{commit}`은 Windows의 cmd가 `^`를 지워 쓰지 않는다 — rev-list가 주석 태그도 커밋까지 벗긴다.
+  Future<String?> commit() async {
+    final r = await repo.read(['git', 'rev-list', '-n', '1', ref]);
+    return r.ok && r.stdout.trim().isNotEmpty ? r.stdout.trim() : null;
   }
+
+  final before = await commit();
+  final fetched = await repo.execute(['git', 'fetch', '-q', remote, '+$ref:$ref']);
+  if (!fetched.ok) return TagSync(ok: false, error: fetched.combined);
+  final after = await commit();
+  if (after == null) return const TagSync(ok: false);
+  if (before != null && before != after) {
+    String short(String sha) => sha.length > 7 ? sha.substring(0, 7) : sha;
+    return TagSync(ok: true, from: short(before), to: short(after));
+  }
+  return const TagSync(ok: true);
+}
+
+/// 지금 체크아웃의 파일이 [tag]와 같은가. 로컬 태그를 읽을 뿐이니 먼저 [syncTagFromRemote]로 원격과
+/// 맞춰 둔다. 태그를 찾지 못하면 null.
+Future<bool?> checkoutMatchesTag(RepoController repo, String tag) async {
+  final found = await repo.read(['git', 'rev-parse', '-q', '--verify', 'refs/tags/$tag']);
+  if (!found.ok) return null;
   // 트리끼리 비교한다. `^{tree}`는 Windows의 cmd가 `^`를 지워 쓰지 않는다 — `<rev>:`가 같은 트리다.
   final head = await repo.read(['git', 'rev-parse', 'HEAD:']);
   final tagged = await repo.read(['git', 'rev-parse', '$tag:']);

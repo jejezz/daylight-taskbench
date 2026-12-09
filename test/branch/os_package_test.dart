@@ -134,30 +134,83 @@ void main() {
       () async {
         final repo = await setUpRepo(out);
         expect(
-          await checkoutMatchesTag(repo, 'v1.0.0', remote: 'origin'),
+          await checkoutMatchesTag(repo, 'v1.0.0'),
           isTrue,
         );
 
         File('${repo.root}/f.txt').writeAsStringSync('next\n');
         await git(repo.root, ['commit', '-q', '-am', 'feat: next']);
         expect(
-          await checkoutMatchesTag(repo, 'v1.0.0', remote: 'origin'),
+          await checkoutMatchesTag(repo, 'v1.0.0'),
           isFalse,
         );
         expect(
-          await checkoutMatchesTag(repo, 'v9.9.9', remote: 'origin'),
+          await checkoutMatchesTag(repo, 'v9.9.9'),
           isNull,
         );
       },
     );
 
-    test('a tag only on the remote is fetched first', () async {
+    test('a tag only on the remote is fetched by the sync', () async {
       final repo = await setUpRepo(out);
       await git(repo.root, ['tag', '-d', 'v1.0.0']);
-      expect(
-        await checkoutMatchesTag(repo, 'v1.0.0', remote: 'origin'),
-        isTrue,
-      );
+      expect(await checkoutMatchesTag(repo, 'v1.0.0'), isNull);
+      final sync = await syncTagFromRemote(repo, 'v1.0.0', remote: 'origin');
+      expect(sync.ok, isTrue);
+      expect(sync.updated, isFalse);
+      expect(await checkoutMatchesTag(repo, 'v1.0.0'), isTrue);
+    });
+
+    test('an old local tag is replaced by the re-tagged remote one (second computer)', () async {
+      final repo = await setUpRepo(out);
+      final a = repo.root;
+      final oldSha = await git(a, ['rev-list', '-n', '1', 'v1.0.0']);
+      // 다른 컴퓨터가 새 커밋에 다시 태그해 원격에 올린다.
+      await git(tmp.path, ['clone', '-q', 'remote.git', 'b']);
+      final b = '${tmp.path}/b';
+      for (final c in [
+        ['user.email', 't@example.com'],
+        ['user.name', 'Test'],
+        ['commit.gpgsign', 'false'],
+        ['tag.gpgsign', 'false'],
+      ]) {
+        await git(b, ['config', ...c]);
+      }
+      File('$b/f.txt').writeAsStringSync('fixed\n');
+      await git(b, ['commit', '-q', '-am', 'fix: signing']);
+      await git(b, ['push', '-q']);
+      final newSha = await git(b, ['rev-parse', 'HEAD']);
+      await git(b, ['push', '-q', 'origin', '--delete', 'refs/tags/v1.0.0']);
+      await git(b, ['tag', '-d', 'v1.0.0']);
+      await git(b, ['tag', '-a', 'v1.0.0', '-m', 'again']);
+      await git(b, ['push', '-q', 'origin', 'refs/tags/v1.0.0']);
+
+      // a는 옛 로컬 태그를 가졌고, 보통의 fetch는 태그를 갱신하지 않는다.
+      await git(a, ['fetch', '-q', 'origin']);
+      expect(await git(a, ['rev-list', '-n', '1', 'v1.0.0']), oldSha);
+
+      final sync = await syncTagFromRemote(repo, 'v1.0.0', remote: 'origin');
+      expect(sync.ok, isTrue, reason: sync.error);
+      expect(sync.updated, isTrue);
+      expect(sync.from, oldSha.substring(0, 7));
+      expect(sync.to, newSha.substring(0, 7));
+      expect(await git(a, ['rev-list', '-n', '1', 'v1.0.0']), newSha);
+
+      // 임시 worktree 빌드도 새 커밋으로 한다 (a의 체크아웃은 아직 옛 커밋).
+      expect(await checkoutMatchesTag(repo, 'v1.0.0'), isFalse);
+      final r = await uploadPackageForTag(repo, 'v1.0.0', inPlace: false);
+      expect(r.ok, isTrue, reason: r.combined);
+      expect(File('${tmp.path}/out.txt').existsSync(), isTrue);
+    });
+
+    test('a tag the remote does not have stops the sync instead of using the local one', () async {
+      final repo = await setUpRepo(out);
+      await git(repo.root, ['tag', 'v2.0.0']); // 로컬에만 있다
+      final sync = await syncTagFromRemote(repo, 'v2.0.0', remote: 'origin');
+      expect(sync.ok, isFalse);
+      expect(sync.error, isNotEmpty);
+      final bad = await syncTagFromRemote(repo, 'v1.0.0', remote: 'no-such-remote');
+      expect(bad.ok, isFalse);
     });
 
     test('builds in place when the checkout matches', () async {

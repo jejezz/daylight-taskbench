@@ -5831,4 +5831,92 @@ class AppLocalizationsEn extends AppLocalizations {
   String bdDoneCiRelease(String tag) {
     return 'Started the CI release of $tag';
   }
+
+  @override
+  String get bdRetagMenu => 'Re-release at the same version';
+
+  @override
+  String bdRetagConfirmTitle(String tag) {
+    return 'Move $tag to the current commit?';
+  }
+
+  @override
+  String bdRetagMessage(String from, String to, String ref) {
+    return 'This release was never published, so its tag can be moved.\n\n$from → $to ($ref)\n\nDeletes the remote and local tag, then tags the new commit again and pushes it. The draft release and its uploaded files are left as they are. Deleting the remote tag and pushing cannot be undone.';
+  }
+
+  @override
+  String get bdRetagConfirm => 'Delete and retag';
+
+  @override
+  String bdDoneRetag(String tag) {
+    return 'Moved $tag to the current commit';
+  }
+
+  @override
+  String bdRetagPublished(String tag) {
+    return '$tag is already published, so its tag can\'t be moved. Release the next version instead.';
+  }
+
+  @override
+  String get bdRetagNoGithub =>
+      'A GitHub repository and a gh login are needed to check that the release was never published.';
+
+  @override
+  String bdRetagUnknown(String tag) {
+    return 'Couldn\'t check the state of the $tag release, so this is blocked. Check the network and gh login and try again.';
+  }
+
+  @override
+  String bdRetagTagMissing(String tag) {
+    return 'The $tag tag exists neither locally nor on the remote.';
+  }
+
+  @override
+  String bdRetagTargetMissing(String ref) {
+    return 'Couldn\'t find the commit to move to ($ref).';
+  }
+
+  @override
+  String bdRetagAlreadyThere(String tag, String ref) {
+    return '$tag is already on the current commit ($ref); nothing to move.';
+  }
+
+  @override
+  String get bdRetagAssetsHeader => 'Files that stay on the draft:';
+
+  @override
+  String get bdRetagAssetsNone => 'No files are uploaded to the draft.';
+
+  @override
+  String get bdRetagAssetsUnknown =>
+      'Couldn\'t read the files uploaded to the draft. Nothing is deleted, but you can\'t tell which OSes are there or which to upload again.';
+
+  @override
+  String bdRetagAssetsRedo(String os) {
+    return 'Files that stay may have been built from the old commit. Package $os again from the new tag on each computer — files with the same name are overwritten.';
+  }
+
+  @override
+  String get bdRetagChecksumNote =>
+      'The checksum file\'s per-OS lines are refreshed when you upload again.';
+
+  @override
+  String bdDoneRetagRedo(String tag, String os) {
+    return 'Moved $tag to the current commit. Upload again for: $os';
+  }
+
+  @override
+  String bdPackageTagFetchFailed(String tag, String detail) {
+    return 'Couldn\'t fetch tag $tag from the remote, so this stopped. Building from this computer\'s old tag could upload old code. Check the network and that the tag is on the remote.\n$detail';
+  }
+
+  @override
+  String bdPackageTagUpdated(String tag, String from, String to) {
+    return '$tag on this computer differed from the remote, so it was updated ($from → $to). This release was re-tagged.';
+  }
+
+  @override
+  String get bdRetagAssetsStale =>
+      'Files that stay may have been built from the old commit. Package again from the new tag on each computer — files with the same name are overwritten.';
 }

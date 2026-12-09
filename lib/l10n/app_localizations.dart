@@ -9409,6 +9409,126 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{tag} CI 릴리스를 시작했습니다'**
   String bdDoneCiRelease(String tag);
+
+  /// No description provided for @bdRetagMenu.
+  ///
+  /// In ko, this message translates to:
+  /// **'같은 버전으로 다시 릴리스'**
+  String get bdRetagMenu;
+
+  /// No description provided for @bdRetagConfirmTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag}을(를) 현재 커밋으로 다시 태그할까요?'**
+  String bdRetagConfirmTitle(String tag);
+
+  /// No description provided for @bdRetagMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'게시된 적 없는 초안이라 태그를 옮길 수 있습니다.\n\n{from} → {to} ({ref})\n\n원격·로컬 태그를 지우고 새 커밋에 다시 달아 푸시합니다. 초안 릴리스와 올려 둔 파일은 그대로 둡니다. 원격 태그 삭제와 푸시는 되돌릴 수 없습니다.'**
+  String bdRetagMessage(String from, String to, String ref);
+
+  /// No description provided for @bdRetagConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'지우고 다시 태그'**
+  String get bdRetagConfirm;
+
+  /// No description provided for @bdDoneRetag.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag}을(를) 현재 커밋에 다시 달았습니다'**
+  String bdDoneRetag(String tag);
+
+  /// No description provided for @bdRetagPublished.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag}은(는) 이미 게시된 릴리스라 태그를 옮길 수 없습니다. 다음 번호로 새로 릴리스하세요.'**
+  String bdRetagPublished(String tag);
+
+  /// No description provided for @bdRetagNoGithub.
+  ///
+  /// In ko, this message translates to:
+  /// **'GitHub 저장소와 gh 로그인이 있어야 릴리스가 게시된 적 있는지 확인할 수 있습니다.'**
+  String get bdRetagNoGithub;
+
+  /// No description provided for @bdRetagUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag} 릴리스 상태를 확인하지 못해 막았습니다. 네트워크와 gh 로그인을 확인하고 다시 해 보세요.'**
+  String bdRetagUnknown(String tag);
+
+  /// No description provided for @bdRetagTagMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag} 태그가 로컬에도 원격에도 없습니다.'**
+  String bdRetagTagMissing(String tag);
+
+  /// No description provided for @bdRetagTargetMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'옮길 커밋({ref})을 찾지 못했습니다.'**
+  String bdRetagTargetMissing(String ref);
+
+  /// No description provided for @bdRetagAlreadyThere.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag}은(는) 이미 현재 커밋({ref})에 있어 옮길 필요가 없습니다.'**
+  String bdRetagAlreadyThere(String tag, String ref);
+
+  /// No description provided for @bdRetagAssetsHeader.
+  ///
+  /// In ko, this message translates to:
+  /// **'초안에 남는 파일:'**
+  String get bdRetagAssetsHeader;
+
+  /// No description provided for @bdRetagAssetsNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'초안에 올려 둔 파일이 없습니다.'**
+  String get bdRetagAssetsNone;
+
+  /// No description provided for @bdRetagAssetsUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'초안에 올려 둔 파일을 확인하지 못했습니다. 파일은 지워지지 않지만, 어느 OS가 올라가 있고 어느 것을 다시 올려야 하는지는 알 수 없습니다.'**
+  String get bdRetagAssetsUnknown;
+
+  /// No description provided for @bdRetagAssetsRedo.
+  ///
+  /// In ko, this message translates to:
+  /// **'남아 있는 설치 파일은 옛 커밋으로 만든 것일 수 있습니다. {os}는 각 컴퓨터에서 새 태그로 다시 패키징해 올리세요 — 같은 이름은 덮어씁니다.'**
+  String bdRetagAssetsRedo(String os);
+
+  /// No description provided for @bdRetagChecksumNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'체크섬 파일은 OS별 줄이 다시 올릴 때 갱신됩니다.'**
+  String get bdRetagChecksumNote;
+
+  /// No description provided for @bdDoneRetagRedo.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag}을(를) 현재 커밋에 다시 달았습니다. 다시 올려야 할 OS: {os}'**
+  String bdDoneRetagRedo(String tag, String os);
+
+  /// No description provided for @bdPackageTagFetchFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'원격의 {tag} 태그를 받지 못해 멈췄습니다. 이 컴퓨터의 옛 태그로 만들면 옛 코드가 올라갈 수 있습니다. 네트워크와 원격에 태그가 있는지 확인하세요.\n{detail}'**
+  String bdPackageTagFetchFailed(String tag, String detail);
+
+  /// No description provided for @bdPackageTagUpdated.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터의 {tag}가 원격과 달라 원격에 맞췄습니다 ({from} → {to}). 다시 태그된 릴리스입니다.'**
+  String bdPackageTagUpdated(String tag, String from, String to);
+
+  /// No description provided for @bdRetagAssetsStale.
+  ///
+  /// In ko, this message translates to:
+  /// **'남아 있는 설치 파일은 옛 커밋으로 만든 것일 수 있습니다. 올릴 OS가 있으면 각 컴퓨터에서 새 태그로 다시 패키징하세요 — 같은 이름은 덮어씁니다.'**
+  String get bdRetagAssetsStale;
 }
 
 class _AppLocalizationsDelegate
