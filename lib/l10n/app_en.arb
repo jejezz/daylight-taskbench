@@ -3786,7 +3786,7 @@
       }
     }
   },
-  "bdRetagMessage": "This release was never published, so its tag can be moved.\n\n{from} → {to} ({ref})\n\nDeletes the draft release and its uploaded installers ({count}), deletes the remote and local tag, then tags the new commit again and pushes it. A new draft with the same title and notes is created so you can upload packages next. Deleting the remote tag and pushing cannot be undone.",
+  "bdRetagMessage": "This release was never published, so its tag can be moved.\n\n{from} → {to} ({ref})\n\nDeletes the draft release and its uploaded files, deletes the remote and local tag, then tags the new commit again and pushes it. A new draft with the same title and notes is created so you can upload packages next. Deleting the remote tag and pushing cannot be undone.",
   "@bdRetagMessage": {
     "placeholders": {
       "from": {
@@ -3797,9 +3797,6 @@
       },
       "ref": {
         "type": "String"
-      },
-      "count": {
-        "type": "int"
       }
     }
   },
@@ -3852,6 +3849,29 @@
         "type": "String"
       },
       "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "bdRetagAssetsHeader": "Files that will be deleted:",
+  "bdRetagAssetsNone": "No files will be deleted.",
+  "bdRetagAssetsUnknown": "Couldn't read the uploaded files. Installers uploaded from other computers may be among them, and they will be deleted too.",
+  "bdRetagAssetsRedo": "{os} must be packaged again from the new tag and uploaded.",
+  "@bdRetagAssetsRedo": {
+    "placeholders": {
+      "os": {
+        "type": "String"
+      }
+    }
+  },
+  "bdRetagChecksumNote": "The checksum file's per-OS lines are refreshed when you upload again.",
+  "bdDoneRetagRedo": "Moved {tag} to the current commit. Upload again for: {os}",
+  "@bdDoneRetagRedo": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "os": {
         "type": "String"
       }
     }

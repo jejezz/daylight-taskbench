@@ -509,13 +509,42 @@ Future<bool> showRetagDialog(BuildContext context, RepoController repo, String t
   final ok = await confirmTyped(
     context,
     title: l10n.bdRetagConfirmTitle(tag),
-    message: l10n.bdRetagMessage(plan.fromLabel, plan.toLabel, plan.targetRef, plan.release?.assets.length ?? 0),
+    message: retagConfirmMessage(l10n, plan),
     expected: tag,
     confirm: l10n.bdRetagConfirm,
     commands: plan.previewCommands,
   );
   if (!ok || !context.mounted) return false;
-  return RepoActions.report(context, performRetag(repo, plan), done: l10n.bdDoneRetag(tag));
+  final redo = plan.assetSummary;
+  return RepoActions.report(
+    context,
+    performRetag(repo, plan),
+    done: redo.redo.isEmpty ? l10n.bdDoneRetag(tag) : l10n.bdDoneRetagRedo(tag, redo.redoLabel),
+  );
+}
+
+/// 확인 창 본문: 옮기는 커밋, 지워질 파일(이름 그대로, OS 표시), 다시 올려야 할 OS.
+/// 파일을 읽지 못했으면 그 사실을 알린다 — 조용히 넘기지 않는다.
+String retagConfirmMessage(AppLocalizations l10n, RetagPlan plan) {
+  final b = StringBuffer(l10n.bdRetagMessage(plan.fromLabel, plan.toLabel, plan.targetRef));
+  b.write('\n\n');
+  if (!plan.assetsKnown) {
+    b.write(l10n.bdRetagAssetsUnknown);
+    return b.toString();
+  }
+  final sum = plan.assetSummary;
+  if (sum.names.isEmpty) {
+    b.write(l10n.bdRetagAssetsNone);
+    return b.toString();
+  }
+  b.write(l10n.bdRetagAssetsHeader);
+  for (final n in sum.names) {
+    final os = sum.osOf(n);
+    b.write('\n• $n${os == null ? '' : ' (${retagOsLabel[os]})'}');
+  }
+  if (sum.redo.isNotEmpty) b.write('\n\n${l10n.bdRetagAssetsRedo(sum.redoLabel)}');
+  if (sum.hasChecksum) b.write('\n${l10n.bdRetagChecksumNote}');
+  return b.toString();
 }
 
 /// 잘못 단 릴리스 되돌리기 (PLAN.md 3.8.7 P1): GitHub 릴리스 → 원격 태그 →

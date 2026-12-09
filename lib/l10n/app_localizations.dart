@@ -62,7 +62,8 @@ import 'app_localizations_ko.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,7 +71,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -82,17 +84,18 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
-    Locale('ko')
+    Locale('ko'),
   ];
 
   /// No description provided for @aboutTooltip.
@@ -9422,8 +9425,8 @@ abstract class AppLocalizations {
   /// No description provided for @bdRetagMessage.
   ///
   /// In ko, this message translates to:
-  /// **'게시된 적 없는 초안이라 태그를 옮길 수 있습니다.\n\n{from} → {to} ({ref})\n\n초안 릴리스와 올려 둔 설치 파일({count}개)을 지우고, 원격·로컬 태그를 지운 뒤 새 커밋에 다시 달아 푸시합니다. 같은 제목·노트로 새 초안을 만들어 두니 이어서 패키지를 올리면 됩니다. 원격 태그 삭제와 푸시는 되돌릴 수 없습니다.'**
-  String bdRetagMessage(String from, String to, String ref, int count);
+  /// **'게시된 적 없는 초안이라 태그를 옮길 수 있습니다.\n\n{from} → {to} ({ref})\n\n초안 릴리스와 올려 둔 파일을 지우고, 원격·로컬 태그를 지운 뒤 새 커밋에 다시 달아 푸시합니다. 같은 제목·노트로 새 초안을 만들어 두니 이어서 패키지를 올리면 됩니다. 원격 태그 삭제와 푸시는 되돌릴 수 없습니다.'**
+  String bdRetagMessage(String from, String to, String ref);
 
   /// No description provided for @bdRetagConfirm.
   ///
@@ -9472,9 +9475,46 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{tag}은(는) 이미 현재 커밋({ref})에 있어 옮길 필요가 없습니다.'**
   String bdRetagAlreadyThere(String tag, String ref);
+
+  /// No description provided for @bdRetagAssetsHeader.
+  ///
+  /// In ko, this message translates to:
+  /// **'지워질 파일:'**
+  String get bdRetagAssetsHeader;
+
+  /// No description provided for @bdRetagAssetsNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'지워질 파일이 없습니다.'**
+  String get bdRetagAssetsNone;
+
+  /// No description provided for @bdRetagAssetsUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'올려 둔 파일을 확인하지 못했습니다. 다른 컴퓨터가 올린 설치 파일이 있어도 알 수 없고, 그대로 지워집니다.'**
+  String get bdRetagAssetsUnknown;
+
+  /// No description provided for @bdRetagAssetsRedo.
+  ///
+  /// In ko, this message translates to:
+  /// **'{os}용은 새 태그로 다시 패키징해서 올려야 합니다.'**
+  String bdRetagAssetsRedo(String os);
+
+  /// No description provided for @bdRetagChecksumNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'체크섬 파일은 OS별 줄이 다시 올릴 때 갱신됩니다.'**
+  String get bdRetagChecksumNote;
+
+  /// No description provided for @bdDoneRetagRedo.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag}을(를) 현재 커밋에 다시 달았습니다. 다시 올려야 할 OS: {os}'**
+  String bdDoneRetagRedo(String tag, String os);
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -9483,25 +9523,26 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'ko'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['en', 'ko'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-
-
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'en': return AppLocalizationsEn();
-    case 'ko': return AppLocalizationsKo();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'ko':
+      return AppLocalizationsKo();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
+    'that was used.',
   );
 }
