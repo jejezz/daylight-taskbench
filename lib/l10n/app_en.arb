@@ -3875,5 +3875,30 @@
         "type": "String"
       }
     }
+  },
+  "bdPackageTagFetchFailed": "Couldn't fetch tag {tag} from the remote, so this stopped. Building from this computer's old tag could upload old code. Check the network and that the tag is on the remote.\n{detail}",
+  "@bdPackageTagFetchFailed": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "bdPackageTagUpdated": "{tag} on this computer differed from the remote, so it was updated ({from} → {to}). This release was re-tagged.",
+  "@bdPackageTagUpdated": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
   }
 }

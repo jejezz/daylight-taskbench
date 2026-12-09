@@ -5905,4 +5905,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String bdDoneRetagRedo(String tag, String os) {
     return 'Moved $tag to the current commit. Upload again for: $os';
   }
+
+  @override
+  String bdPackageTagFetchFailed(String tag, String detail) {
+    return 'Couldn\'t fetch tag $tag from the remote, so this stopped. Building from this computer\'s old tag could upload old code. Check the network and that the tag is on the remote.\n$detail';
+  }
+
+  @override
+  String bdPackageTagUpdated(String tag, String from, String to) {
+    return '$tag on this computer differed from the remote, so it was updated ($from → $to). This release was re-tagged.';
+  }
 }

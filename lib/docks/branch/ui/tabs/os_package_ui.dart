@@ -161,11 +161,14 @@ Future<bool> uploadThisOsPackage(
       return false;
     }
   }
-  final inPlace = await checkoutMatchesTag(
-    repo,
-    tag,
-    remote: releaseRemote(repo),
-  );
+  // 다시 태그된 릴리스라면 이 컴퓨터에는 옛 태그가 남아 있을 수 있다 — 항상 원격과 맞춘 뒤 비교한다.
+  final sync = await syncTagFromRemote(repo, tag, remote: releaseRemote(repo));
+  if (!context.mounted) return false;
+  if (!sync.ok) {
+    showCommandError(context, CommandResult(1, '', l10n.bdPackageTagFetchFailed(tag, sync.error)));
+    return false;
+  }
+  final inPlace = await checkoutMatchesTag(repo, tag);
   if (!context.mounted) return false;
   if (inPlace == null) {
     showCommandError(
@@ -174,12 +177,13 @@ Future<bool> uploadThisOsPackage(
     );
     return false;
   }
+  final base = inPlace
+      ? l10n.bdPackageConfirmInPlace(tag)
+      : l10n.bdPackageConfirmWorktree(tag);
   final ok = await confirmDanger(
     context,
     title: l10n.bdPackageConfirmTitle(tag),
-    message: inPlace
-        ? l10n.bdPackageConfirmInPlace(tag)
-        : l10n.bdPackageConfirmWorktree(tag),
+    message: sync.updated ? '${l10n.bdPackageTagUpdated(tag, sync.from!, sync.to!)}\n\n$base' : base,
     confirm: l10n.bdPackageBuild,
     commands: packageCommandsFor(tag, inPlace: inPlace),
   );

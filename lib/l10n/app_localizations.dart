@@ -9511,6 +9511,18 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{tag}을(를) 현재 커밋에 다시 달았습니다. 다시 올려야 할 OS: {os}'**
   String bdDoneRetagRedo(String tag, String os);
+
+  /// No description provided for @bdPackageTagFetchFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'원격의 {tag} 태그를 받지 못해 멈췄습니다. 이 컴퓨터의 옛 태그로 만들면 옛 코드가 올라갈 수 있습니다. 네트워크와 원격에 태그가 있는지 확인하세요.\n{detail}'**
+  String bdPackageTagFetchFailed(String tag, String detail);
+
+  /// No description provided for @bdPackageTagUpdated.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터의 {tag}가 원격과 달라 원격에 맞췄습니다 ({from} → {to}). 다시 태그된 릴리스입니다.'**
+  String bdPackageTagUpdated(String tag, String from, String to);
 }
 
 class _AppLocalizationsDelegate

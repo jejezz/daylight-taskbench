@@ -5616,4 +5616,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String bdDoneRetagRedo(String tag, String os) {
     return '$tag을(를) 현재 커밋에 다시 달았습니다. 다시 올려야 할 OS: $os';
   }
+
+  @override
+  String bdPackageTagFetchFailed(String tag, String detail) {
+    return '원격의 $tag 태그를 받지 못해 멈췄습니다. 이 컴퓨터의 옛 태그로 만들면 옛 코드가 올라갈 수 있습니다. 네트워크와 원격에 태그가 있는지 확인하세요.\n$detail';
+  }
+
+  @override
+  String bdPackageTagUpdated(String tag, String from, String to) {
+    return '이 컴퓨터의 $tag가 원격과 달라 원격에 맞췄습니다 ($from → $to). 다시 태그된 릴리스입니다.';
+  }
 }
