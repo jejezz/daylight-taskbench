@@ -1,12 +1,14 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:daylight_taskbench/core/command_runner.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../git/commands.dart';
 import '../../git/tags.dart';
 import '../../github/models.dart';
 import '../../release/repo_release_info.dart';
+import '../../release/retag.dart';
 import 'package:daylight_taskbench/l10n/app_localizations.dart';
 import '../../repo/repo_controller.dart';
 import 'package:daylight_taskbench/theme/app_theme.dart';
@@ -82,7 +84,7 @@ class _ReleaseListState extends State<ReleaseList> {
   }
 }
 
-enum _ReleaseMenu { notes, package, open, togglePrerelease, publishDraft, rollback, delete }
+enum _ReleaseMenu { notes, package, open, togglePrerelease, publishDraft, retag, rollback, delete }
 
 class _ReleaseRow extends StatelessWidget {
   const _ReleaseRow({required this.release, required this.repo, required this.onChanged});
@@ -116,6 +118,8 @@ class _ReleaseRow extends StatelessWidget {
         );
       case _ReleaseMenu.publishDraft:
         if (await publishDraftRelease(context, repo, r.tag)) onChanged();
+      case _ReleaseMenu.retag:
+        if (await showRetagDialog(context, repo, r.tag)) onChanged();
       case _ReleaseMenu.rollback:
         if (await showRollbackDialog(context, repo, r.tag, hasRelease: true)) onChanged();
       case _ReleaseMenu.delete:
@@ -196,6 +200,8 @@ class _ReleaseRow extends StatelessWidget {
                   value: _ReleaseMenu.togglePrerelease,
                   child: Text(r.prerelease ? l10n.bdReleaseMakeFinal : l10n.bdReleaseMakePrerelease),
                 ),
+              // 게시된 적 없는 초안만. 게시 여부는 누를 때 gh로 다시 확인한다.
+              if (r.draft) PopupMenuItem(value: _ReleaseMenu.retag, child: Text(l10n.bdRetagMenu)),
               PopupMenuItem(
                 value: _ReleaseMenu.rollback,
                 child: Text(l10n.bdRollbackTitle, style: TextStyle(color: theme.colorScheme.error)),
@@ -476,6 +482,40 @@ String formatSize(int bytes) {
   if (bytes >= 1024 * 1024) return '${(bytes / 1024 / 1024).toStringAsFixed(1)} MB';
   if (bytes >= 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
   return '$bytes B';
+}
+
+/// 게시된 적 없는 릴리스를 같은 버전으로 다시 릴리스 (tagging.md의 예외): 초안과 태그를 지우고
+/// 원격 기본 브랜치 끝 커밋에 다시 단다. 게시된 릴리스이거나 상태를 확인하지 못하면 막는다.
+/// 옮겼으면 true.
+Future<bool> showRetagDialog(BuildContext context, RepoController repo, String tag) async {
+  final l10n = AppLocalizations.of(context);
+  final remote = releaseRemote(repo);
+  final (:plan, :refusal) =
+      await planRetag(repo, tag, remote: remote, displayName: displayNameFor(repo.root, repo.name));
+  if (!context.mounted) return false;
+  if (plan == null) {
+    final ref = '$remote/${repo.defaultBranch ?? 'main'}';
+    final message = switch (refusal!) {
+      RetagRefusal.noGithub => l10n.bdRetagNoGithub,
+      RetagRefusal.published => l10n.bdRetagPublished(tag),
+      RetagRefusal.unknownState => l10n.bdRetagUnknown(tag),
+      RetagRefusal.tagMissing => l10n.bdRetagTagMissing(tag),
+      RetagRefusal.targetMissing => l10n.bdRetagTargetMissing(ref),
+      RetagRefusal.alreadyThere => l10n.bdRetagAlreadyThere(tag, ref),
+    };
+    showCommandError(context, CommandResult(1, '', message));
+    return false;
+  }
+  final ok = await confirmTyped(
+    context,
+    title: l10n.bdRetagConfirmTitle(tag),
+    message: l10n.bdRetagMessage(plan.fromLabel, plan.toLabel, plan.targetRef, plan.release?.assets.length ?? 0),
+    expected: tag,
+    confirm: l10n.bdRetagConfirm,
+    commands: plan.previewCommands,
+  );
+  if (!ok || !context.mounted) return false;
+  return RepoActions.report(context, performRetag(repo, plan), done: l10n.bdDoneRetag(tag));
 }
 
 /// 잘못 단 릴리스 되돌리기 (PLAN.md 3.8.7 P1): GitHub 릴리스 → 원격 태그 →
