@@ -57,6 +57,18 @@ class RepoController extends ChangeNotifier {
   /// 브랜치가 다시 생기므로 게시 대신 기본 브랜치로 전환을 권한다.
   bool headMergedAndGone = false;
 
+  /// GitHub 저장소가 공개인가. 모르면 null. [loadVisibility]로만 읽는다.
+  bool? isPublic;
+
+  /// 네트워크를 쓴다. 읽지 못하면 앞에서 읽은 값을 그대로 둔다.
+  Future<bool?> loadVisibility() async {
+    if (githubRemote == null) return isPublic = null;
+    final r = await runner.run(GhCommands.repoVisibility, workingDirectory: root, quiet: true);
+    final found = r.ok ? RegExp(r'"visibility"\s*:\s*"([A-Za-z]+)"').firstMatch(r.stdout)?.group(1) : null;
+    if (found != null) isPublic = found.toUpperCase() == 'PUBLIC';
+    return isPublic;
+  }
+
   /// gh 설치·로그인 여부. 앱이 환경 점검 결과로 넣는다.
   bool ghReady = false;
 

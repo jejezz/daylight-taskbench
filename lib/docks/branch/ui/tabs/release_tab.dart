@@ -83,7 +83,8 @@ class _Overview extends StatelessWidget {
       children: [
         SectionHeader(title: l10n.bdReleaseTitle),
         // 두 번째 OS부터: 새 버전 없이 이미 있는 릴리스에 이 컴퓨터의 패키지를 더한다.
-        if (github && hasPackageScript(repo.root)) AddOsPackageCard(repo: repo),
+        if (github && (hasPackageScript(repo.root) || detectReleaseWorkflows(repo.root).isNotEmpty))
+          AddOsPackageCard(repo: repo, latestTag: latest?.name),
         EmptyState(
           icon: Icons.rocket_launch_outlined,
           title: latest == null ? l10n.bdReleaseNoTags : l10n.bdReleaseLatest(latest.name),
@@ -484,7 +485,10 @@ class _CheckStep extends StatelessWidget {
         label: flow.lastTag == null ? l10n.bdCheckFirstRelease : l10n.bdCheckChangesSince(flow.releaseCommits.length, flow.lastTag!),
       ),
       // 새 커밋이 없다 = 다른 OS 패키지를 더하러 왔을 수 있다. 마법사 대신 그 길을 보여 준다.
-      if (c(ReleaseCheck.hasChanges) == false && flow.lastTag != null && flow.github && flow.packageScriptFound)
+      if (c(ReleaseCheck.hasChanges) == false &&
+          flow.lastTag != null &&
+          flow.github &&
+          (flow.packageScriptFound || flow.ciAvailable))
         AddOsPackageCard(key: ValueKey(flow.lastTag), repo: repo, tag: flow.lastTag, margin: const EdgeInsets.only(top: AppSpacing.sm)),
       const SizedBox(height: AppSpacing.sm),
       // 고를 수 없어도 보여 준다. 숨기면 '이 컴퓨터'가 왜 없는지 알 수 없다.
@@ -508,6 +512,13 @@ class _CheckStep extends StatelessWidget {
           style: theme.textTheme.bodySmall,
         ),
       if (!flow.packageScriptFound) Text(l10n.bdMethodNoScript(packageScript), style: theme.textTheme.bodySmall),
+      if (flow.github && flow.isPublic != null)
+        Text(
+          !flow.isPublic!
+              ? l10n.bdMethodPrivateRepo
+              : (flow.ciAvailable ? l10n.bdMethodPublicRepo : l10n.bdMethodPublicNoWorkflow),
+          style: theme.textTheme.bodySmall,
+        ),
       if (flow.github && flow.tagAlsoRunsCi)
         Text(l10n.bdMethodTagRunsCi(wf!.file), style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
       if (flow.packagesLocally && (flow.checkingTools || flow.tools != null)) ...[

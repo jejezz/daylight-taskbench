@@ -5495,4 +5495,46 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get bdToolLinux => 'Linux 데스크톱 빌드 도구가 없습니다.';
+
+  @override
+  String get bdMethodPublicRepo =>
+      '공개 저장소라 GitHub Actions가 무료입니다. 기본은 GitHub CI입니다.';
+
+  @override
+  String get bdMethodPublicNoWorkflow =>
+      '공개 저장소지만 릴리스 워크플로가 없어 이 컴퓨터에서 만듭니다. publish 입력이 있는 release.yml을 넣으면 CI를 씁니다.';
+
+  @override
+  String get bdMethodPrivateRepo => '비공개 저장소라 Actions 시간이 차감됩니다. 기본은 이 컴퓨터입니다.';
+
+  @override
+  String bdNoReleaseTitle(String tag) {
+    return '$tag — 릴리스 없음';
+  }
+
+  @override
+  String get bdNoReleaseLocal =>
+      '태그는 있는데 GitHub 릴리스가 없습니다. 패키지를 올리면 초안 릴리스가 만들어집니다. 새 버전은 만들지 않습니다.';
+
+  @override
+  String get bdNoReleaseCi =>
+      '태그는 있는데 GitHub 릴리스가 없습니다. CI를 실행하면 모든 OS의 패키지를 만들어 게시합니다.';
+
+  @override
+  String get bdNoReleaseCiRunning => '이 태그의 CI가 도는 중입니다. 끝나면 릴리스가 게시됩니다.';
+
+  @override
+  String bdCiReleaseConfirmTitle(String tag) {
+    return '$tag을(를) CI로 릴리스할까요?';
+  }
+
+  @override
+  String bdCiReleaseConfirmMessage(String file) {
+    return '$file을(를) 실행합니다. 모든 빌드가 성공하면 릴리스가 바로 공개됩니다.';
+  }
+
+  @override
+  String bdDoneCiRelease(String tag) {
+    return '$tag CI 릴리스를 시작했습니다';
+  }
 }
