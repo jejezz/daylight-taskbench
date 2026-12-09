@@ -3629,6 +3629,8 @@
   },
   "bdCiStart": "Start CI",
   "bdPackageWhy": "Building and signing takes several minutes. On the other OS, open the release tab in Taskbench there and use \"Upload this computer's package\" — it adds to this tag without a new version.",
+  "bdReleaseOpenPage": "Open release page",
+  "bdReleaseRunInstaller": "Run installer",
   "bdPackageRunning": "Building and uploading — output is in the command log.",
   "bdPackageBuild": "Build and upload",
   "bdPackageKeepDraft": "Finish, keep as draft",

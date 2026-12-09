@@ -1010,6 +1010,7 @@ class _PackageStep extends StatelessWidget {
       ],
       for (final a in assets)
         Text('${a.name}  ${formatSize(a.size)}', style: AppFonts.mono.copyWith(fontSize: 11.5)),
+      if (flow.release != null && !flow.packaging) ReleaseLinks(repo: flow.repo, release: flow.release!),
       if (flow.failedLog.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.sm),
         _FailedLog(flow.failedLog),
@@ -1177,16 +1178,12 @@ class _DoneState extends State<_Done> {
         ]),
         if (r != null) ...[
           const SizedBox(height: AppSpacing.sm),
-          TextButton.icon(
-            style: TextButton.styleFrom(alignment: Alignment.centerLeft, padding: EdgeInsets.zero),
-            onPressed: () => launchUrl(Uri.parse(r.url)),
-            icon: const Icon(Icons.open_in_new_rounded, size: 14),
-            label: Text(r.name.isEmpty ? r.tag : r.name),
-          ),
+          Text(r.name.isEmpty ? r.tag : r.name, style: theme.textTheme.titleSmall),
           if (r.prerelease) StatusPill(label: l10n.bdReleasePrerelease, tone: Tone.warning),
           for (final a in r.assets)
             Text('${a.name}  ${(a.size / 1024 / 1024).toStringAsFixed(1)} MB',
                 style: AppFonts.mono.copyWith(fontSize: 11.5)),
+          ReleaseLinks(repo: flow.repo, release: r),
           // CI가 만든 릴리스의 노트 고치기 (PLAN.md 3.8.4).
           if (flow.ciMode) ...[
             const SizedBox(height: AppSpacing.md),
