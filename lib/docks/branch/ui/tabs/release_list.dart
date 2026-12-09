@@ -512,7 +512,7 @@ Future<bool> showRetagDialog(BuildContext context, RepoController repo, String t
     message: retagConfirmMessage(l10n, plan),
     expected: tag,
     confirm: l10n.bdRetagConfirm,
-    commands: plan.previewCommands,
+    commands: plan.commands,
   );
   if (!ok || !context.mounted) return false;
   final redo = plan.assetSummary;
@@ -542,7 +542,7 @@ String retagConfirmMessage(AppLocalizations l10n, RetagPlan plan) {
     final os = sum.osOf(n);
     b.write('\n• $n${os == null ? '' : ' (${retagOsLabel[os]})'}');
   }
-  if (sum.redo.isNotEmpty) b.write('\n\n${l10n.bdRetagAssetsRedo(sum.redoLabel)}');
+  b.write('\n\n${sum.redo.isEmpty ? l10n.bdRetagAssetsStale : l10n.bdRetagAssetsRedo(sum.redoLabel)}');
   if (sum.hasChecksum) b.write('\n${l10n.bdRetagChecksumNote}');
   return b.toString();
 }

@@ -5842,7 +5842,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String bdRetagMessage(String from, String to, String ref) {
-    return 'This release was never published, so its tag can be moved.\n\n$from → $to ($ref)\n\nDeletes the draft release and its uploaded files, deletes the remote and local tag, then tags the new commit again and pushes it. A new draft with the same title and notes is created so you can upload packages next. Deleting the remote tag and pushing cannot be undone.';
+    return 'This release was never published, so its tag can be moved.\n\n$from → $to ($ref)\n\nDeletes the remote and local tag, then tags the new commit again and pushes it. The draft release and its uploaded files are left as they are. Deleting the remote tag and pushing cannot be undone.';
   }
 
   @override
@@ -5883,18 +5883,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get bdRetagAssetsHeader => 'Files that will be deleted:';
+  String get bdRetagAssetsHeader => 'Files that stay on the draft:';
 
   @override
-  String get bdRetagAssetsNone => 'No files will be deleted.';
+  String get bdRetagAssetsNone => 'No files are uploaded to the draft.';
 
   @override
   String get bdRetagAssetsUnknown =>
-      'Couldn\'t read the uploaded files. Installers uploaded from other computers may be among them, and they will be deleted too.';
+      'Couldn\'t read the files uploaded to the draft. Nothing is deleted, but you can\'t tell which OSes are there or which to upload again.';
 
   @override
   String bdRetagAssetsRedo(String os) {
-    return '$os must be packaged again from the new tag and uploaded.';
+    return 'Files that stay may have been built from the old commit. Package $os again from the new tag on each computer — files with the same name are overwritten.';
   }
 
   @override
@@ -5915,4 +5915,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String bdPackageTagUpdated(String tag, String from, String to) {
     return '$tag on this computer differed from the remote, so it was updated ($from → $to). This release was re-tagged.';
   }
+
+  @override
+  String get bdRetagAssetsStale =>
+      'Files that stay may have been built from the old commit. Package again from the new tag on each computer — files with the same name are overwritten.';
 }

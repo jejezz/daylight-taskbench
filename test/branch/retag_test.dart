@@ -21,7 +21,7 @@ Future<String> git(String cwd, List<String> args) async {
 
 void main() {
   group('commands', () {
-    test('order: release → remote tag → local tag → annotated tag → push', () {
+    test('order: remote tag → local tag → annotated tag → push, the draft release is never touched', () {
       final c = retagCommands(
         tag: 'v0.5.0',
         remote: 'origin',
@@ -29,7 +29,6 @@ void main() {
         target: 'abc123',
       );
       expect(c, [
-        ['gh', 'release', 'delete', 'v0.5.0', '--yes'],
         ['git', 'push', 'origin', '--delete', 'refs/tags/v0.5.0'],
         ['git', 'tag', '-d', 'v0.5.0'],
         ['git', 'tag', '-a', 'v0.5.0', '-m', 'Tube 0.5.0', 'abc123'],
@@ -43,11 +42,11 @@ void main() {
         remote: 'origin',
         message: 'm',
         target: 'abc',
-        deleteRelease: false,
         deleteRemoteTag: false,
         deleteLocalTag: false,
       );
       expect(c.length, 2);
+      expect(c.expand((x) => x), isNot(contains('gh')));
       expect(c.first.take(3), ['git', 'tag', '-a']);
     });
 
@@ -72,7 +71,7 @@ void main() {
     });
   });
 
-  group('assets that get deleted', () {
+  group('assets that stay on the draft', () {
     RetagPlan plan(List<String>? names, {bool known = true}) => RetagPlan(
       tag: 'v0.5.0',
       remote: 'origin',
@@ -126,8 +125,10 @@ void main() {
       expect(m, contains('• Tube-0.5.0-windows-x64-setup.exe (Windows)'));
       expect(m, contains('• Tube-0.5.0-macos.dmg (macOS)'));
       expect(m, contains('• SHA256SUMS.txt\n'.trim()));
-      expect(m, contains('macOS, Windows용은 새 태그로 다시 패키징해서 올려야 합니다'));
+      expect(m, contains('macOS, Windows는 각 컴퓨터에서 새 태그로 다시 패키징해 올리세요'));
       expect(m, contains('체크섬'));
+      expect(m, contains('옛 커밋으로 만든 것일 수 있습니다'));
+      expect(m, contains('초안에 남는 파일'));
       expect(m, contains('9ce83bc old → c2193d1 new'));
     });
 
@@ -137,13 +138,13 @@ void main() {
         plan([], known: false),
       );
       expect(m, contains('확인하지 못했습니다'));
-      expect(m, isNot(contains('지워질 파일:')));
+      expect(m, isNot(contains('초안에 남는 파일:')));
     });
 
     test('no draft / no files says so', () {
       expect(
         retagConfirmMessage(AppLocalizationsKo(), plan(null)),
-        contains('지워질 파일이 없습니다'),
+        contains('올려 둔 파일이 없습니다'),
       );
     });
   });
@@ -208,7 +209,6 @@ void main() {
         remote: 'origin',
         message: 'Tube 0.5.0',
         target: head,
-        deleteRelease: false,
       );
       final r = await repo.executeAll(git_);
       expect(r.ok, isTrue, reason: r.combined);

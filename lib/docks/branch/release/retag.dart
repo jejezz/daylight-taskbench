@@ -1,4 +1,5 @@
-/// 게시된 적 없는 릴리스를 같은 버전으로 다시 릴리스하기 — 초안을 지우고 태그를 현재 커밋으로 옮긴다.
+/// 게시된 적 없는 릴리스를 같은 버전으로 다시 릴리스하기 — 초안(노트·올려 둔 파일)은 그대로 두고
+/// 태그만 현재 커밋으로 옮긴다.
 ///
 /// 규약(tagging.md): 이미 푸시한 태그는 옮기거나 지우지 않는다. 예외는 릴리스가 한 번도 게시되지
 /// 않은 경우(GitHub 릴리스가 없거나 초안)다. 게시된 릴리스는 이 파일의 어떤 경로로도 건드리지 않는다.
@@ -34,7 +35,7 @@ enum RetagRefusal {
   alreadyThere,
 }
 
-/// 지워지는 파일의 OS 구분. [PackageOs]에 없는 Android를 더한다.
+/// 초안에 남는 파일의 OS 구분. [PackageOs]에 없는 Android를 더한다.
 enum RetagOs { macos, windows, android, linux }
 
 const retagOsLabel = {
@@ -67,7 +68,7 @@ bool isChecksumFile(String name) {
       n.endsWith('.sha512');
 }
 
-/// 지워질 파일 이름들을 OS별로 나눈 것 — 확인 창과 완료 안내에 쓴다.
+/// 초안에 남는 파일 이름들을 OS별로 나눈 것 — 확인 창과 완료 안내에 쓴다.
 class RetagAssets {
   RetagAssets(Iterable<String> names) : names = names.toList();
 
@@ -129,43 +130,29 @@ class RetagPlan {
   /// 새 주석 태그의 메시지 (`<표시 이름> <버전>`).
   final String message;
 
-  /// 지울 초안. 릴리스가 없으면 null.
+  /// 태그를 옮겨도 그대로 두는 초안. 릴리스가 없으면 null.
   final GitHubRelease? release;
   final bool localTag;
   final bool remoteTag;
 
-  /// 릴리스의 파일 목록을 읽었는가. 읽지 못했으면 무엇이 지워지는지 알 수 없다.
+  /// 릴리스의 파일 목록을 읽었는가. 읽지 못했으면 어떤 OS가 올라가 있는지 알 수 없다.
   final bool assetsKnown;
 
-  /// 지워질 파일 (이름 그대로). 초안이 없으면 비어 있다.
+  /// 초안에 남는 파일 (이름 그대로). 초안이 없으면 비어 있다.
   List<ReleaseAsset> get assets => release?.assets ?? const [];
 
-  /// 지워질 파일을 OS별로 나눈 것.
+  /// 남는 파일을 OS별로 나눈 것.
   RetagAssets get assetSummary => RetagAssets(assets.map((a) => a.name));
 
-  /// 지우고 다시 달고 푸시하는 명령. 순서가 중요하다 — 릴리스 → 원격 태그 → 로컬 태그 → 새 태그 → 푸시.
+  /// 태그만 옮기는 명령. 순서가 중요하다 — 원격 태그 → 로컬 태그 → 새 태그 → 푸시. 초안 릴리스는 건드리지 않는다.
   List<List<String>> get commands => retagCommands(
     tag: tag,
     remote: remote,
     message: message,
     target: toCommit,
-    deleteRelease: release != null,
     deleteRemoteTag: remoteTag,
     deleteLocalTag: localTag,
   );
-
-  /// 초안이 있었다면 같은 제목·노트로 다시 만드는 명령 (노트는 stdin). 없으면 null.
-  List<String>? get recreateDraft => release == null
-      ? null
-      : GhCommands.releaseCreate(
-          tag,
-          title: release!.name.isEmpty ? tag : release!.name,
-          prerelease: release!.prerelease,
-          draft: true,
-        );
-
-  /// 확인 창에 보일 전체 명령 (다시 만들기 포함).
-  List<List<String>> get previewCommands => [...commands, ?recreateDraft];
 }
 
 List<List<String>> retagCommands({
@@ -173,11 +160,9 @@ List<List<String>> retagCommands({
   required String remote,
   required String message,
   required String target,
-  bool deleteRelease = true,
   bool deleteRemoteTag = true,
   bool deleteLocalTag = true,
 }) => [
-  if (deleteRelease) GhCommands.releaseDelete(tag),
   if (deleteRemoteTag) GitCommands.deleteRemoteTag(remote, tag),
   if (deleteLocalTag) GitCommands.deleteTag(tag),
   GitCommands.createTag(tag, message: message, target: target),
@@ -271,14 +256,21 @@ Future<({RetagPlan? plan, RetagRefusal? refusal})> planRetag(
   );
 }
 
-/// 계획을 실행한다. 지우기·푸시는 되돌릴 수 없으므로 호출 전에 확인을 받아야 한다.
-/// 초안이 있었으면 같은 제목·노트로 다시 만들어, 이어서 패키지를 올릴 수 있게 한다.
+/// 계획을 실행한다. 원격 태그 삭제와 푸시는 되돌릴 수 없으므로 호출 전에 확인을 받아야 한다.
+/// 초안 릴리스는 지우지 않는다. 옮긴 뒤 초안이 그대로(초안·파일 수)인지 다시 읽어, 달라졌으면
+/// 실패로 돌려준다 — 이미 올려 둔 설치 파일이 사라지는 일을 조용히 넘기지 않는다.
 Future<CommandResult> performRetag(RepoController repo, RetagPlan plan) async {
   var r = await repo.executeAll(plan.commands);
-  if (r.ok) {
-    final recreate = plan.recreateDraft;
-    if (recreate != null) {
-      r = await repo.execute(recreate, stdin: plan.release!.body);
+  if (r.ok && plan.release != null) {
+    final view = await repo.read(GhCommands.releaseView(plan.tag));
+    final now = view.ok ? GitHubRelease.parse(view.stdout) : null;
+    final before = plan.release!;
+    if (now == null || !now.draft || now.assets.length < before.assets.length) {
+      r = CommandResult(
+        1,
+        '',
+        'retag-release-changed: ${now == null ? 'release missing' : 'draft=${now.draft} assets=${now.assets.length}/${before.assets.length}'}',
+      );
     }
   }
   await repo.loadRemoteTags();

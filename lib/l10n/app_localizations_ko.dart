@@ -5554,7 +5554,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String bdRetagMessage(String from, String to, String ref) {
-    return '게시된 적 없는 초안이라 태그를 옮길 수 있습니다.\n\n$from → $to ($ref)\n\n초안 릴리스와 올려 둔 파일을 지우고, 원격·로컬 태그를 지운 뒤 새 커밋에 다시 달아 푸시합니다. 같은 제목·노트로 새 초안을 만들어 두니 이어서 패키지를 올리면 됩니다. 원격 태그 삭제와 푸시는 되돌릴 수 없습니다.';
+    return '게시된 적 없는 초안이라 태그를 옮길 수 있습니다.\n\n$from → $to ($ref)\n\n원격·로컬 태그를 지우고 새 커밋에 다시 달아 푸시합니다. 초안 릴리스와 올려 둔 파일은 그대로 둡니다. 원격 태그 삭제와 푸시는 되돌릴 수 없습니다.';
   }
 
   @override
@@ -5595,18 +5595,18 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get bdRetagAssetsHeader => '지워질 파일:';
+  String get bdRetagAssetsHeader => '초안에 남는 파일:';
 
   @override
-  String get bdRetagAssetsNone => '지워질 파일이 없습니다.';
+  String get bdRetagAssetsNone => '초안에 올려 둔 파일이 없습니다.';
 
   @override
   String get bdRetagAssetsUnknown =>
-      '올려 둔 파일을 확인하지 못했습니다. 다른 컴퓨터가 올린 설치 파일이 있어도 알 수 없고, 그대로 지워집니다.';
+      '초안에 올려 둔 파일을 확인하지 못했습니다. 파일은 지워지지 않지만, 어느 OS가 올라가 있고 어느 것을 다시 올려야 하는지는 알 수 없습니다.';
 
   @override
   String bdRetagAssetsRedo(String os) {
-    return '$os용은 새 태그로 다시 패키징해서 올려야 합니다.';
+    return '남아 있는 설치 파일은 옛 커밋으로 만든 것일 수 있습니다. $os는 각 컴퓨터에서 새 태그로 다시 패키징해 올리세요 — 같은 이름은 덮어씁니다.';
   }
 
   @override
@@ -5626,4 +5626,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String bdPackageTagUpdated(String tag, String from, String to) {
     return '이 컴퓨터의 $tag가 원격과 달라 원격에 맞췄습니다 ($from → $to). 다시 태그된 릴리스입니다.';
   }
+
+  @override
+  String get bdRetagAssetsStale =>
+      '남아 있는 설치 파일은 옛 커밋으로 만든 것일 수 있습니다. 올릴 OS가 있으면 각 컴퓨터에서 새 태그로 다시 패키징하세요 — 같은 이름은 덮어씁니다.';
 }
