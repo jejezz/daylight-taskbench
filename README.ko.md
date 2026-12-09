@@ -73,15 +73,7 @@ flutter run -d macos
 
 Flutter(stable)가 필요하고, Dock이 쓰는 `git`과 선택적으로 `gh`, `flutter`, `adb`가 PATH에 있어야 합니다 (경로는 설정 → 도구에서 지정할 수 있습니다). macOS와 Windows만 지원합니다. 설계와 결정: [PLAN.md](PLAN.md).
 
-릴리스: `scripts/bump-version.sh patch` → 병합 → `vX.Y.Z` 태그. 패키지는 로컬에서 만듭니다. Mac과 Windows PC(Git Bash)에서 각각 `scripts/package.sh --upload vX.Y.Z`를 실행하면 같은 초안 릴리스에 올라가고, 다 올린 뒤 게시합니다. Git & GitHub 칸의 릴리스 흐름에서 버튼으로도 할 수 있습니다. GitHub Actions는 선택 사항입니다: `gh workflow run release.yml --ref vX.Y.Z -f publish=true`. 규칙: [application-release-templates/conventions](https://github.com/jejezz/application-release-templates/tree/main/conventions).
-
-패키징하는 컴퓨터에 필요한 것 (`scripts/package.sh --check`가 빠진 것과 설치 명령을 알려 줍니다):
-
-| OS | 준비물 |
-|---|---|
-| 공통 | Flutter, `gh`(로그인) |
-| macOS | Xcode, CocoaPods, `create-dmg`, "Developer ID Application" 인증서, `daylight-notary`라는 이름의 notarytool 프로필 |
-| Windows | Git for Windows, Visual Studio(C++를 사용한 데스크톱 개발), Inno Setup 6 |
+릴리스: `scripts/bump-version.sh patch` → 병합 → `vX.Y.Z` 태그. CI가 모든 플랫폼을 빌드해서 올립니다. 규칙: [application-release-templates/conventions](https://github.com/jejezz/application-release-templates/tree/main/conventions).
 
 ## 크레딧
 
