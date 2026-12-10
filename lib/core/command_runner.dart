@@ -78,6 +78,24 @@ Future<void> killProcessTree(int pid) async {
   }
 }
 
+/// [CommandRunner.run] 의 `environment` 에서 이 접두어가 붙은 키는 "그 환경 변수를 자식에게서 뺀다"는 뜻이다
+/// (`{unsetEnvPrefix + 'ELECTRON_RUN_AS_NODE': ''}`). 부모에게서 물려받은 값만 뺄 수 있어서 값은 쓰지 않는다.
+const unsetEnvPrefix = '!unset:';
+
+/// 이 앱이 물려받은 환경에 [overrides] 를 얹고 [unsetEnvPrefix] 로 표시한 키를 뺀 환경. 빼는 것이 없으면 null (그대로 물려받는다).
+/// Windows 의 환경 변수 이름은 대소문자를 가리지 않아 그렇게 뺀다.
+Map<String, String>? environmentWithUnset(Map<String, String> overrides, {Map<String, String>? parent, bool? caseInsensitive}) {
+  final unset = [for (final k in overrides.keys) if (k.startsWith(unsetEnvPrefix)) k.substring(unsetEnvPrefix.length)];
+  if (unset.isEmpty) return null;
+  final ci = caseInsensitive ?? Platform.isWindows;
+  String norm(String k) => ci ? k.toUpperCase() : k;
+  final drop = {for (final k in unset) norm(k)};
+  return {
+    for (final e in {...(parent ?? Platform.environment), ...overrides}.entries)
+      if (!e.key.startsWith(unsetEnvPrefix) && !drop.contains(norm(e.key))) e.key: e.value,
+  };
+}
+
 /// Branch Dock 쪽 이름 — [RunHandle] 과 같다.
 typedef CancelToken = RunHandle;
 
@@ -246,11 +264,14 @@ class CommandRunner {
           viaShell = false;
         }
       }
+      final env = {..._env(args.first), ...environment};
+      final unsetApplied = environmentWithUnset(env);
       final process = await Process.start(
         executable,
         arguments,
         workingDirectory: workingDirectory ?? Directory.systemTemp.path,
-        environment: {..._env(args.first), ...environment},
+        environment: unsetApplied ?? env,
+        includeParentEnvironment: unsetApplied == null,
         runInShell: viaShell,
       );
       h?._process = process;
@@ -351,6 +372,9 @@ Future<String> resolvePath() async {
           if (local != null) '$local\\Android\\Sdk\\platform-tools',
           if (env['ANDROID_HOME'] != null) '${env['ANDROID_HOME']}\\platform-tools',
           if (env['ANDROID_SDK_ROOT'] != null) '${env['ANDROID_SDK_ROOT']}\\platform-tools',
+          // Node (Node Runner): 설치 폴더와 전역 npm 폴더. nvm·fnm 처럼 셸 초기화에 기대는 것은 넣지 않는다.
+          '$pf\\nodejs',
+          if (env['APPDATA'] != null) '${env['APPDATA']}\\npm',
         ]),
       ].join(sep),
     );
@@ -371,6 +395,7 @@ List<String> _commonToolDirs() {
       '$home/development/flutter/bin',
       '$home/flutter/bin',
       '$home/fvm/default/bin',
+      '$home/.volta/bin',
     ],
   ];
 }

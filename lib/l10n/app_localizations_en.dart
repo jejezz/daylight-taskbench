@@ -783,7 +783,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dockNoProjectBody =>
-      'No Flutter, Gradle or Avalonia project was found in this folder or the folders directly below it. Pick another folder.';
+      'No Flutter, Gradle, Avalonia or Node project was found in this folder or the folders directly below it. Pick another folder.';
 
   @override
   String dockProjects(int count) {
@@ -5544,6 +5544,257 @@ class AppLocalizationsEn extends AppLocalizations {
   String avSummaryDone(String action) {
     return '$action done';
   }
+
+  @override
+  String get dockNodeTitle => 'Node Runner';
+
+  @override
+  String ndReadFailed(String reason) {
+    return 'Couldn\'t read package.json: $reason';
+  }
+
+  @override
+  String get ndTabRun => 'Run';
+
+  @override
+  String get ndTabLog => 'Log';
+
+  @override
+  String ndPmChosen(String pm) {
+    return '$pm (chosen)';
+  }
+
+  @override
+  String ndPmLockfile(String pm, String file) {
+    return '$pm — $file';
+  }
+
+  @override
+  String ndPmField(String pm) {
+    return '$pm — packageManager field';
+  }
+
+  @override
+  String ndPmDefault(String pm) {
+    return '$pm (default)';
+  }
+
+  @override
+  String get ndActionRun => 'Run';
+
+  @override
+  String get ndActionBuild => 'Build';
+
+  @override
+  String get ndActionPackage => 'Package';
+
+  @override
+  String get ndActionTest => 'Test';
+
+  @override
+  String get ndActionLint => 'Check';
+
+  @override
+  String get ndActionInstall => 'Install';
+
+  @override
+  String get ndActionLabel => 'Action';
+
+  @override
+  String ndScriptsTitle(String count) {
+    return 'Scripts ($count)';
+  }
+
+  @override
+  String get ndScriptSearch => 'Search scripts';
+
+  @override
+  String get ndRoleGuessed => 'Role guessed from the command';
+
+  @override
+  String get ndHooks => 'incl. pre/post';
+
+  @override
+  String get ndRunScript => 'Run this script';
+
+  @override
+  String get ndOptionsTitle => 'Options';
+
+  @override
+  String get ndPmFieldLabel => 'Package manager';
+
+  @override
+  String get ndPmAuto => 'Auto';
+
+  @override
+  String get ndExtraArgs => 'Extra arguments';
+
+  @override
+  String get ndCommandsTitle => 'Command to run';
+
+  @override
+  String ndEnvRemoved(String names) {
+    return 'Removed from the environment: $names';
+  }
+
+  @override
+  String get ndStop => 'Stop';
+
+  @override
+  String get ndCancel => 'Cancel';
+
+  @override
+  String get ndInstallNeededBanner =>
+      'Dependencies need to be installed (node_modules is missing or older than the lock file). Nothing is installed automatically.';
+
+  @override
+  String ndDroppedTarget(String name) {
+    return 'The saved script “$name” isn\'t on this branch, so the default script was selected.';
+  }
+
+  @override
+  String get ndBlockNoScript => 'There is no script to run.';
+
+  @override
+  String get ndBlockReadFailed =>
+      'package.json couldn\'t be read, so nothing can run.';
+
+  @override
+  String get ndOpenOutputFolder => 'Open output folder';
+
+  @override
+  String ndOpenUrl(String url) {
+    return 'Open $url';
+  }
+
+  @override
+  String get ndHintToolMissing =>
+      'npm, pnpm, yarn, bun or node wasn\'t found. Check that Node.js is installed, or set node in the tool paths.';
+
+  @override
+  String get ndHintElectronInstall =>
+      'The Electron binary isn\'t installed. Delete node_modules/electron and install again.';
+
+  @override
+  String get ndHintMissingModules =>
+      'node_modules is missing or incomplete. Install the dependencies and try again.';
+
+  @override
+  String get ndHintPortInUse =>
+      'The port is already in use. Stop the other server or add an argument that changes the port.';
+
+  @override
+  String get ndHintOpenssl =>
+      'This is an old webpack with a newer Node. Use an older Node, or run with NODE_OPTIONS=--openssl-legacy-provider.';
+
+  @override
+  String get ndHintEngine =>
+      'The current Node version doesn\'t match engines.node in package.json. See the Doctor tab.';
+
+  @override
+  String get ndHintSymlink =>
+      'Windows can\'t create symbolic links. Turn on Developer Mode or run with administrator rights.';
+
+  @override
+  String get ndHintPermission =>
+      'No write permission. Check that it isn\'t trying a global install.';
+
+  @override
+  String ndHintMissingCommand(String name) {
+    return 'Couldn\'t find “$name”. Check that Node.js is installed, or set it in the tool paths.';
+  }
+
+  @override
+  String get ndChecksTitle => 'Environment check';
+
+  @override
+  String get ndChecksStale => 'The branch changed — check again.';
+
+  @override
+  String get ndRecheck => 'Check again';
+
+  @override
+  String ndCheckNodeOk(String version) {
+    return 'Node $version';
+  }
+
+  @override
+  String get ndCheckNodeFail => 'Couldn\'t find Node (node)';
+
+  @override
+  String ndCheckReqOk(String value, String source) {
+    return 'Node meets the $source requirement ($value)';
+  }
+
+  @override
+  String ndCheckReqWarn(String value, String source) {
+    return 'Node doesn\'t meet the $source requirement ($value) — with nvm, fnm or volta only apps opened from a terminal use that version';
+  }
+
+  @override
+  String ndCheckManagerOk(String pm, String version) {
+    return '$pm $version';
+  }
+
+  @override
+  String ndCheckManagerFail(String pm) {
+    return 'Couldn\'t find $pm (pnpm and yarn can be enabled with corepack enable)';
+  }
+
+  @override
+  String ndCheckFieldOk(String value) {
+    return 'Matches the packageManager field ($value)';
+  }
+
+  @override
+  String ndCheckFieldWarn(String value) {
+    return 'Differs from the packageManager field ($value)';
+  }
+
+  @override
+  String ndCheckLockfilesWarn(String files) {
+    return 'More than one lock file: $files';
+  }
+
+  @override
+  String get ndCheckModulesOk => 'node_modules is up to date';
+
+  @override
+  String get ndCheckModulesMissing =>
+      'node_modules is missing — install the dependencies';
+
+  @override
+  String get ndCheckModulesStale =>
+      'node_modules is older than the lock file — you may need to install';
+
+  @override
+  String get ndCheckElectronEnv =>
+      'ELECTRON_RUN_AS_NODE is set — it is removed from the child environment when running';
+
+  @override
+  String get ndCheckElectronBinOk => 'The Electron binary is installed';
+
+  @override
+  String get ndCheckElectronBinWarn =>
+      'The Electron binary is missing — delete node_modules/electron and install again';
+
+  @override
+  String ndCheckProjectFail(String reason) {
+    return 'package.json: $reason';
+  }
+
+  @override
+  String ndSummaryRunning(String name) {
+    return 'running $name';
+  }
+
+  @override
+  String ndSummaryFailed(String name) {
+    return '$name failed';
+  }
+
+  @override
+  String get ndSummaryInstallNeeded => 'install needed';
 
   @override
   String get settingsUiFont => 'Font';

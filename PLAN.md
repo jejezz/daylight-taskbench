@@ -623,6 +623,19 @@ Daylight Commander를 Compose Desktop에서 Avalonia(.NET)로 옮기며, 눈으�
 - 동작: 실행(`dotnet run -c Release --project`), 빌드, 테스트(`dotnet test <솔루션>`), AOT 게시, AOT 게시 후 실행, 정리.
 - 실제 앱(`daylight-commander-avalonia`)으로 확인: 테스트 10개 통과, `dotnet run` 창 구동·중지, NativeAOT 게시(약 50초)와 exe 실행·중지.
 
+### Node runner 추가 (2026-12-10)
+
+계획은 [docs/NODE_RUNNER.md](docs/NODE_RUNNER.md) (결정 26). 8a~8d를 한 번에 만들었다.
+
+- 칸 `node`(제목 `Node Runner`, ARB 접두어 `nd`, 설정 키 접두어 `node.`), `lib/docks/node/`, 테스트 `test/node/`. `keys_test`의 예약 접두어 `electron.`을 `node.`로 바꿨다.
+- 감지: `package.json`(스크립트 또는 알려진 의존성), Flutter 루트 제외. 종류 5가지, 패키지 매니저(사용자 > 잠금 파일 > `packageManager` > npm), 스크립트 역할(이름 → 값 추정, `pre`·`post` 숨김).
+- 실행: 동작 칩 + 스크립트 목록, 미리보기 = 실행, 중지는 자식까지, dev 서버 주소 링크, 패키징 뒤 산출물 폴더 열기. Electron이면 `ELECTRON_RUN_AS_NODE`를 자식 환경에서 뺀다.
+- 점검: Node·`engines`/`.nvmrc`·매니저·`packageManager`·잠금 파일·`node_modules`·Electron 바이너리. `node_modules`가 없거나 잠금 파일보다 오래되면 접힌 제목 `install needed`와 설치 강조 (자동 설치 없음).
+- `findWithDepth` 건너뛰기 폴더에 `out`·`release` 추가, Windows PATH 후보에 `Program Files
+odejs`·`%APPDATA%
+pm`, macOS에 `~/.volta/bin`.
+- **알려 둠**: 실제 Electron·Vite 앱으로 실행·중지·패키징을 해 본 적은 없다 (테스트는 순수 로직과 380px 화면). Windows에서 `npm.cmd` 아래 자식이 중지 뒤에 남지 않는지는 직접 확인이 필요하다.
+
 ### 단계 10 결과 (2026-11-01) — 확장 모드 통합 기준 정리
 
 비교 결과는 [docs/WORKBENCH_MERGE.md](docs/WORKBENCH_MERGE.md). 코드는 바꾸지 않았다.
