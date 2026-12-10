@@ -1,2 +1,6 @@
 # Git Bash on Windows cannot run scripts checked out with CRLF.
 *.sh text eol=lf
+# Flutter가 다시 만드는 생성 파일: autocrlf 때문에 빌드마다 '수정됨'이 되지 않게 LF로 고정한다.
+macos/Flutter/GeneratedPluginRegistrant.swift text eol=lf
+windows/flutter/generated_plugin_registrant.* text eol=lf
+windows/flutter/generated_plugins.cmake text eol=lf
