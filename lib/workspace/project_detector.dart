@@ -32,7 +32,7 @@ abstract class ProjectDetector {
   Future<List<DetectedProject>> detect(String dir) => findWithDepth(dir, detectAt);
 }
 
-const _skippedDirs = {'build', 'node_modules', 'target', 'dist'};
+const _skippedDirs = {'build', 'node_modules', 'target', 'dist', 'out', 'release'};
 
 Future<List<DetectedProject>> findWithDepth(String dir, Future<DetectedProject?> Function(String) detectAt) async {
   final here = await detectAt(dir);

@@ -1415,7 +1415,7 @@ abstract class AppLocalizations {
   /// No description provided for @dockNoProjectBody.
   ///
   /// In ko, this message translates to:
-  /// **'이 폴더와 한 단계 아래 폴더에서 Flutter·Gradle·Avalonia 프로젝트를 찾지 못했습니다. 폴더를 바꾸거나 프로젝트가 있는 폴더를 선택하세요.'**
+  /// **'이 폴더와 한 단계 아래 폴더에서 Flutter·Gradle·Avalonia·Node 프로젝트를 찾지 못했습니다. 폴더를 바꾸거나 프로젝트가 있는 폴더를 선택하세요.'**
   String get dockNoProjectBody;
 
   /// No description provided for @dockProjects.
@@ -8959,6 +8959,396 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{action} 완료'**
   String avSummaryDone(String action);
+
+  /// No description provided for @dockNodeTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'Node Runner'**
+  String get dockNodeTitle;
+
+  /// No description provided for @ndReadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'package.json을 읽지 못했습니다: {reason}'**
+  String ndReadFailed(String reason);
+
+  /// No description provided for @ndTabRun.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행'**
+  String get ndTabRun;
+
+  /// No description provided for @ndTabLog.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록'**
+  String get ndTabLog;
+
+  /// No description provided for @ndPmChosen.
+  ///
+  /// In ko, this message translates to:
+  /// **'{pm} (직접 고름)'**
+  String ndPmChosen(String pm);
+
+  /// No description provided for @ndPmLockfile.
+  ///
+  /// In ko, this message translates to:
+  /// **'{pm} — {file}'**
+  String ndPmLockfile(String pm, String file);
+
+  /// No description provided for @ndPmField.
+  ///
+  /// In ko, this message translates to:
+  /// **'{pm} — packageManager 필드'**
+  String ndPmField(String pm);
+
+  /// No description provided for @ndPmDefault.
+  ///
+  /// In ko, this message translates to:
+  /// **'{pm} (기본)'**
+  String ndPmDefault(String pm);
+
+  /// No description provided for @ndActionRun.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행'**
+  String get ndActionRun;
+
+  /// No description provided for @ndActionBuild.
+  ///
+  /// In ko, this message translates to:
+  /// **'빌드'**
+  String get ndActionBuild;
+
+  /// No description provided for @ndActionPackage.
+  ///
+  /// In ko, this message translates to:
+  /// **'패키징'**
+  String get ndActionPackage;
+
+  /// No description provided for @ndActionTest.
+  ///
+  /// In ko, this message translates to:
+  /// **'테스트'**
+  String get ndActionTest;
+
+  /// No description provided for @ndActionLint.
+  ///
+  /// In ko, this message translates to:
+  /// **'점검'**
+  String get ndActionLint;
+
+  /// No description provided for @ndActionInstall.
+  ///
+  /// In ko, this message translates to:
+  /// **'설치'**
+  String get ndActionInstall;
+
+  /// No description provided for @ndActionLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'동작'**
+  String get ndActionLabel;
+
+  /// No description provided for @ndScriptsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'스크립트 {count}개'**
+  String ndScriptsTitle(String count);
+
+  /// No description provided for @ndScriptSearch.
+  ///
+  /// In ko, this message translates to:
+  /// **'스크립트 검색'**
+  String get ndScriptSearch;
+
+  /// No description provided for @ndRoleGuessed.
+  ///
+  /// In ko, this message translates to:
+  /// **'명령 내용으로 짐작한 역할입니다'**
+  String get ndRoleGuessed;
+
+  /// No description provided for @ndHooks.
+  ///
+  /// In ko, this message translates to:
+  /// **'pre·post 포함'**
+  String get ndHooks;
+
+  /// No description provided for @ndRunScript.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 스크립트 실행'**
+  String get ndRunScript;
+
+  /// No description provided for @ndOptionsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'옵션'**
+  String get ndOptionsTitle;
+
+  /// No description provided for @ndPmFieldLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'패키지 매니저'**
+  String get ndPmFieldLabel;
+
+  /// No description provided for @ndPmAuto.
+  ///
+  /// In ko, this message translates to:
+  /// **'자동'**
+  String get ndPmAuto;
+
+  /// No description provided for @ndExtraArgs.
+  ///
+  /// In ko, this message translates to:
+  /// **'추가 인자'**
+  String get ndExtraArgs;
+
+  /// No description provided for @ndCommandsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행할 명령'**
+  String get ndCommandsTitle;
+
+  /// No description provided for @ndEnvRemoved.
+  ///
+  /// In ko, this message translates to:
+  /// **'환경에서 뺀 변수: {names}'**
+  String ndEnvRemoved(String names);
+
+  /// No description provided for @ndStop.
+  ///
+  /// In ko, this message translates to:
+  /// **'중지'**
+  String get ndStop;
+
+  /// No description provided for @ndCancel.
+  ///
+  /// In ko, this message translates to:
+  /// **'취소'**
+  String get ndCancel;
+
+  /// No description provided for @ndInstallNeededBanner.
+  ///
+  /// In ko, this message translates to:
+  /// **'의존성 설치가 필요합니다 (node_modules가 없거나 잠금 파일보다 오래됨). 자동으로 설치하지는 않습니다.'**
+  String get ndInstallNeededBanner;
+
+  /// No description provided for @ndDroppedTarget.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장해 둔 스크립트 “{name}”이(가) 이 브랜치에 없어 기본 스크립트로 바꿨습니다.'**
+  String ndDroppedTarget(String name);
+
+  /// No description provided for @ndBlockNoScript.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행할 스크립트가 없습니다.'**
+  String get ndBlockNoScript;
+
+  /// No description provided for @ndBlockReadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'package.json을 읽지 못해 실행할 수 없습니다.'**
+  String get ndBlockReadFailed;
+
+  /// No description provided for @ndOpenOutputFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'산출물 폴더 열기'**
+  String get ndOpenOutputFolder;
+
+  /// No description provided for @ndOpenUrl.
+  ///
+  /// In ko, this message translates to:
+  /// **'{url} 열기'**
+  String ndOpenUrl(String url);
+
+  /// No description provided for @ndHintToolMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'npm·pnpm·yarn·bun 또는 node를 찾지 못했습니다. Node.js가 설치되어 있는지 확인하고, 설정의 도구 경로에서 node를 지정하세요.'**
+  String get ndHintToolMissing;
+
+  /// No description provided for @ndHintElectronInstall.
+  ///
+  /// In ko, this message translates to:
+  /// **'Electron 바이너리가 설치되지 않았습니다. node_modules/electron 폴더를 지우고 설치를 다시 하세요.'**
+  String get ndHintElectronInstall;
+
+  /// No description provided for @ndHintMissingModules.
+  ///
+  /// In ko, this message translates to:
+  /// **'node_modules가 없거나 불완전합니다. 의존성을 설치한 뒤 다시 시도하세요.'**
+  String get ndHintMissingModules;
+
+  /// No description provided for @ndHintPortInUse.
+  ///
+  /// In ko, this message translates to:
+  /// **'포트가 이미 사용 중입니다. 같은 서버를 끄거나 포트를 바꾸는 인자를 추가하세요.'**
+  String get ndHintPortInUse;
+
+  /// No description provided for @ndHintOpenssl.
+  ///
+  /// In ko, this message translates to:
+  /// **'오래된 webpack과 새 Node의 조합 문제입니다. Node를 낮추거나 NODE_OPTIONS=--openssl-legacy-provider 로 실행하세요.'**
+  String get ndHintOpenssl;
+
+  /// No description provided for @ndHintEngine.
+  ///
+  /// In ko, this message translates to:
+  /// **'현재 Node 버전이 package.json의 engines.node와 맞지 않습니다. 점검 탭에서 확인하세요.'**
+  String get ndHintEngine;
+
+  /// No description provided for @ndHintSymlink.
+  ///
+  /// In ko, this message translates to:
+  /// **'Windows에서 심볼릭 링크를 만들 수 없습니다. 개발자 모드를 켜거나 관리자 권한으로 실행하세요.'**
+  String get ndHintSymlink;
+
+  /// No description provided for @ndHintPermission.
+  ///
+  /// In ko, this message translates to:
+  /// **'쓰기 권한이 없습니다. 전역 설치를 시도하지 않았는지 확인하세요.'**
+  String get ndHintPermission;
+
+  /// No description provided for @ndHintMissingCommand.
+  ///
+  /// In ko, this message translates to:
+  /// **'“{name}”을(를) 찾지 못했습니다. Node.js가 설치되어 있는지 확인하거나 도구 경로에서 지정하세요.'**
+  String ndHintMissingCommand(String name);
+
+  /// No description provided for @ndChecksTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'환경 점검'**
+  String get ndChecksTitle;
+
+  /// No description provided for @ndChecksStale.
+  ///
+  /// In ko, this message translates to:
+  /// **'브랜치가 바뀌었습니다 — 다시 점검하세요.'**
+  String get ndChecksStale;
+
+  /// No description provided for @ndRecheck.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 점검'**
+  String get ndRecheck;
+
+  /// No description provided for @ndCheckNodeOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'Node {version}'**
+  String ndCheckNodeOk(String version);
+
+  /// No description provided for @ndCheckNodeFail.
+  ///
+  /// In ko, this message translates to:
+  /// **'Node(node)를 찾지 못했습니다'**
+  String get ndCheckNodeFail;
+
+  /// No description provided for @ndCheckReqOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'Node 버전이 {source}의 요구({value})에 맞습니다'**
+  String ndCheckReqOk(String value, String source);
+
+  /// No description provided for @ndCheckReqWarn.
+  ///
+  /// In ko, this message translates to:
+  /// **'Node 버전이 {source}의 요구({value})와 다릅니다 — nvm·fnm·volta를 쓰면 터미널에서 연 앱만 그 버전을 씁니다'**
+  String ndCheckReqWarn(String value, String source);
+
+  /// No description provided for @ndCheckManagerOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'{pm} {version}'**
+  String ndCheckManagerOk(String pm, String version);
+
+  /// No description provided for @ndCheckManagerFail.
+  ///
+  /// In ko, this message translates to:
+  /// **'{pm}을(를) 찾지 못했습니다 (pnpm·yarn은 corepack enable 로 켤 수 있습니다)'**
+  String ndCheckManagerFail(String pm);
+
+  /// No description provided for @ndCheckFieldOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'packageManager 필드({value})와 같습니다'**
+  String ndCheckFieldOk(String value);
+
+  /// No description provided for @ndCheckFieldWarn.
+  ///
+  /// In ko, this message translates to:
+  /// **'packageManager 필드({value})와 쓰는 매니저가 다릅니다'**
+  String ndCheckFieldWarn(String value);
+
+  /// No description provided for @ndCheckLockfilesWarn.
+  ///
+  /// In ko, this message translates to:
+  /// **'잠금 파일이 여러 개입니다: {files}'**
+  String ndCheckLockfilesWarn(String files);
+
+  /// No description provided for @ndCheckModulesOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'node_modules가 최신입니다'**
+  String get ndCheckModulesOk;
+
+  /// No description provided for @ndCheckModulesMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'node_modules가 없습니다 — 설치가 필요합니다'**
+  String get ndCheckModulesMissing;
+
+  /// No description provided for @ndCheckModulesStale.
+  ///
+  /// In ko, this message translates to:
+  /// **'node_modules가 잠금 파일보다 오래되었습니다 — 설치가 필요할 수 있습니다'**
+  String get ndCheckModulesStale;
+
+  /// No description provided for @ndCheckElectronEnv.
+  ///
+  /// In ko, this message translates to:
+  /// **'ELECTRON_RUN_AS_NODE가 설정되어 있습니다 — 실행할 때 자식 환경에서 뺍니다'**
+  String get ndCheckElectronEnv;
+
+  /// No description provided for @ndCheckElectronBinOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'Electron 바이너리가 있습니다'**
+  String get ndCheckElectronBinOk;
+
+  /// No description provided for @ndCheckElectronBinWarn.
+  ///
+  /// In ko, this message translates to:
+  /// **'Electron 바이너리가 없습니다 — node_modules/electron을 지우고 다시 설치하세요'**
+  String get ndCheckElectronBinWarn;
+
+  /// No description provided for @ndCheckProjectFail.
+  ///
+  /// In ko, this message translates to:
+  /// **'package.json: {reason}'**
+  String ndCheckProjectFail(String reason);
+
+  /// No description provided for @ndSummaryRunning.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 중…'**
+  String ndSummaryRunning(String name);
+
+  /// No description provided for @ndSummaryFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 실패'**
+  String ndSummaryFailed(String name);
+
+  /// No description provided for @ndSummaryInstallNeeded.
+  ///
+  /// In ko, this message translates to:
+  /// **'설치 필요'**
+  String get ndSummaryInstallNeeded;
 
   /// No description provided for @settingsUiFont.
   ///

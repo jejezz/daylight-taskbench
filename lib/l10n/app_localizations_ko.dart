@@ -763,7 +763,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dockNoProjectBody =>
-      '이 폴더와 한 단계 아래 폴더에서 Flutter·Gradle·Avalonia 프로젝트를 찾지 못했습니다. 폴더를 바꾸거나 프로젝트가 있는 폴더를 선택하세요.';
+      '이 폴더와 한 단계 아래 폴더에서 Flutter·Gradle·Avalonia·Node 프로젝트를 찾지 못했습니다. 폴더를 바꾸거나 프로젝트가 있는 폴더를 선택하세요.';
 
   @override
   String dockProjects(int count) {
@@ -5264,6 +5264,253 @@ class AppLocalizationsKo extends AppLocalizations {
   String avSummaryDone(String action) {
     return '$action 완료';
   }
+
+  @override
+  String get dockNodeTitle => 'Node Runner';
+
+  @override
+  String ndReadFailed(String reason) {
+    return 'package.json을 읽지 못했습니다: $reason';
+  }
+
+  @override
+  String get ndTabRun => '실행';
+
+  @override
+  String get ndTabLog => '기록';
+
+  @override
+  String ndPmChosen(String pm) {
+    return '$pm (직접 고름)';
+  }
+
+  @override
+  String ndPmLockfile(String pm, String file) {
+    return '$pm — $file';
+  }
+
+  @override
+  String ndPmField(String pm) {
+    return '$pm — packageManager 필드';
+  }
+
+  @override
+  String ndPmDefault(String pm) {
+    return '$pm (기본)';
+  }
+
+  @override
+  String get ndActionRun => '실행';
+
+  @override
+  String get ndActionBuild => '빌드';
+
+  @override
+  String get ndActionPackage => '패키징';
+
+  @override
+  String get ndActionTest => '테스트';
+
+  @override
+  String get ndActionLint => '점검';
+
+  @override
+  String get ndActionInstall => '설치';
+
+  @override
+  String get ndActionLabel => '동작';
+
+  @override
+  String ndScriptsTitle(String count) {
+    return '스크립트 $count개';
+  }
+
+  @override
+  String get ndScriptSearch => '스크립트 검색';
+
+  @override
+  String get ndRoleGuessed => '명령 내용으로 짐작한 역할입니다';
+
+  @override
+  String get ndHooks => 'pre·post 포함';
+
+  @override
+  String get ndRunScript => '이 스크립트 실행';
+
+  @override
+  String get ndOptionsTitle => '옵션';
+
+  @override
+  String get ndPmFieldLabel => '패키지 매니저';
+
+  @override
+  String get ndPmAuto => '자동';
+
+  @override
+  String get ndExtraArgs => '추가 인자';
+
+  @override
+  String get ndCommandsTitle => '실행할 명령';
+
+  @override
+  String ndEnvRemoved(String names) {
+    return '환경에서 뺀 변수: $names';
+  }
+
+  @override
+  String get ndStop => '중지';
+
+  @override
+  String get ndCancel => '취소';
+
+  @override
+  String get ndInstallNeededBanner =>
+      '의존성 설치가 필요합니다 (node_modules가 없거나 잠금 파일보다 오래됨). 자동으로 설치하지는 않습니다.';
+
+  @override
+  String ndDroppedTarget(String name) {
+    return '저장해 둔 스크립트 “$name”이(가) 이 브랜치에 없어 기본 스크립트로 바꿨습니다.';
+  }
+
+  @override
+  String get ndBlockNoScript => '실행할 스크립트가 없습니다.';
+
+  @override
+  String get ndBlockReadFailed => 'package.json을 읽지 못해 실행할 수 없습니다.';
+
+  @override
+  String get ndOpenOutputFolder => '산출물 폴더 열기';
+
+  @override
+  String ndOpenUrl(String url) {
+    return '$url 열기';
+  }
+
+  @override
+  String get ndHintToolMissing =>
+      'npm·pnpm·yarn·bun 또는 node를 찾지 못했습니다. Node.js가 설치되어 있는지 확인하고, 설정의 도구 경로에서 node를 지정하세요.';
+
+  @override
+  String get ndHintElectronInstall =>
+      'Electron 바이너리가 설치되지 않았습니다. node_modules/electron 폴더를 지우고 설치를 다시 하세요.';
+
+  @override
+  String get ndHintMissingModules =>
+      'node_modules가 없거나 불완전합니다. 의존성을 설치한 뒤 다시 시도하세요.';
+
+  @override
+  String get ndHintPortInUse => '포트가 이미 사용 중입니다. 같은 서버를 끄거나 포트를 바꾸는 인자를 추가하세요.';
+
+  @override
+  String get ndHintOpenssl =>
+      '오래된 webpack과 새 Node의 조합 문제입니다. Node를 낮추거나 NODE_OPTIONS=--openssl-legacy-provider 로 실행하세요.';
+
+  @override
+  String get ndHintEngine =>
+      '현재 Node 버전이 package.json의 engines.node와 맞지 않습니다. 점검 탭에서 확인하세요.';
+
+  @override
+  String get ndHintSymlink =>
+      'Windows에서 심볼릭 링크를 만들 수 없습니다. 개발자 모드를 켜거나 관리자 권한으로 실행하세요.';
+
+  @override
+  String get ndHintPermission => '쓰기 권한이 없습니다. 전역 설치를 시도하지 않았는지 확인하세요.';
+
+  @override
+  String ndHintMissingCommand(String name) {
+    return '“$name”을(를) 찾지 못했습니다. Node.js가 설치되어 있는지 확인하거나 도구 경로에서 지정하세요.';
+  }
+
+  @override
+  String get ndChecksTitle => '환경 점검';
+
+  @override
+  String get ndChecksStale => '브랜치가 바뀌었습니다 — 다시 점검하세요.';
+
+  @override
+  String get ndRecheck => '다시 점검';
+
+  @override
+  String ndCheckNodeOk(String version) {
+    return 'Node $version';
+  }
+
+  @override
+  String get ndCheckNodeFail => 'Node(node)를 찾지 못했습니다';
+
+  @override
+  String ndCheckReqOk(String value, String source) {
+    return 'Node 버전이 $source의 요구($value)에 맞습니다';
+  }
+
+  @override
+  String ndCheckReqWarn(String value, String source) {
+    return 'Node 버전이 $source의 요구($value)와 다릅니다 — nvm·fnm·volta를 쓰면 터미널에서 연 앱만 그 버전을 씁니다';
+  }
+
+  @override
+  String ndCheckManagerOk(String pm, String version) {
+    return '$pm $version';
+  }
+
+  @override
+  String ndCheckManagerFail(String pm) {
+    return '$pm을(를) 찾지 못했습니다 (pnpm·yarn은 corepack enable 로 켤 수 있습니다)';
+  }
+
+  @override
+  String ndCheckFieldOk(String value) {
+    return 'packageManager 필드($value)와 같습니다';
+  }
+
+  @override
+  String ndCheckFieldWarn(String value) {
+    return 'packageManager 필드($value)와 쓰는 매니저가 다릅니다';
+  }
+
+  @override
+  String ndCheckLockfilesWarn(String files) {
+    return '잠금 파일이 여러 개입니다: $files';
+  }
+
+  @override
+  String get ndCheckModulesOk => 'node_modules가 최신입니다';
+
+  @override
+  String get ndCheckModulesMissing => 'node_modules가 없습니다 — 설치가 필요합니다';
+
+  @override
+  String get ndCheckModulesStale =>
+      'node_modules가 잠금 파일보다 오래되었습니다 — 설치가 필요할 수 있습니다';
+
+  @override
+  String get ndCheckElectronEnv =>
+      'ELECTRON_RUN_AS_NODE가 설정되어 있습니다 — 실행할 때 자식 환경에서 뺍니다';
+
+  @override
+  String get ndCheckElectronBinOk => 'Electron 바이너리가 있습니다';
+
+  @override
+  String get ndCheckElectronBinWarn =>
+      'Electron 바이너리가 없습니다 — node_modules/electron을 지우고 다시 설치하세요';
+
+  @override
+  String ndCheckProjectFail(String reason) {
+    return 'package.json: $reason';
+  }
+
+  @override
+  String ndSummaryRunning(String name) {
+    return '$name 중…';
+  }
+
+  @override
+  String ndSummaryFailed(String name) {
+    return '$name 실패';
+  }
+
+  @override
+  String get ndSummaryInstallNeeded => '설치 필요';
 
   @override
   String get settingsUiFont => '글꼴';

@@ -1,6 +1,7 @@
 # Node runner 계획 (단계 8)
 
-> 상태: **계획서만 있음. 코드는 없다.** §10 결정은 2026-11-20 확정, 구현은 보류.
+> 상태: **8a~8d 구현됨 (2026-12-10)** — 8e(스크린샷·릴리스 점검)는 남았다. §10 결정은 2026-11-20 확정.
+> 계획과 다르게 한 곳: ①동작 칩은 누르면 **고르기만** 하고 실행은 아래 큰 단추나 스크립트 목록의 ▶ 로 한다(Gradle·Avalonia 칸과 같고, dev 서버를 실수로 띄우지 않으며, 화면에 명령이 먼저 보인다). 같은 역할의 다른 스크립트는 ▾ 가 아니라 스크립트 목록에서 고른다. ②"첫 `install` 중 오래 조용하면 안내" 표시는 아직 없다. ③역할 지정 UI·`node` 외 도구 경로 줄은 만들지 않았다(npm 등은 `node` 폴더에서 찾는다). ④자식 환경에서 변수 빼기는 `CommandRunner.run`의 `environment`에 `unsetEnvPrefix`+이름 키를 넣는 방식으로 더했다 (`includeParentEnvironment`로는 뺄 수 없어서).
 > 기준 문서: [PLAN.md](../PLAN.md) §4, §1.10 / 같은 구조로 이미 만든 [Gradle Runner](GRADLE_RUNNER.md), [Avalonia Runner](AVALONIA_RUNNER.md) (겹치는 설명은 줄이고 그쪽을 가리킨다).
 > 이 문서는 PLAN.md §4의 "Electron runner"를 **Node runner**로 넓혀 대체한다 (PLAN.md 결정 26).
 

@@ -16,7 +16,7 @@ https://github.com/jejezz/application-release-templates/tree/main/conventions
 - 원본 앱 branch-dock-flutter, flutty-dock-flutter는 **수정하지 않는다.** 필요한 코드는 이 프로젝트로 복사해서
   쓴다 (daylight-workbench와 같은 방식). 달라진 곳은 코드에 `[Taskbench에서 달라진 곳]` 주석으로 표시한다.
 - **계획과 화면은 [PLAN.md](PLAN.md)가 기준이다.** 이어서 작업할 때 먼저 읽는다 (화면 §1, 합치기 §3, 확장 §4, 단계 §5, 결정 기록 §6).
-  확장 모드(탐색기·에디터/터미널) 구현은 PLAN.md §5 단계 10~17, 설계는 §1.13. 현재 단계: 0 완료(골격), 1 완료(셸: 시작 화면·공유 영역·아코디언·설정 창·장식) 2 완료(공통 코어: command_runner 합집합·도구 경로·키 검사) 3 완료(Branch Dock 이식) 4 완료(Flutty Dock 이식) 5 완료(연결) 6 완료(릴리스 준비) — v0.1.x 배포됨. 9 완료(Gradle Runner: 감지·실행·점검, 계획서 docs/GRADLE_RUNNER.md) → 다음 v0.2.0. Avalonia Runner(id `avalonia`, .NET: `dotnet run`·`dotnet test`·NativeAOT 게시 후 실행, docs/AVALONIA_RUNNER.md) 추가됨. 7(Rust runner)·8(Node runner, Electron 포함 — 결정 26, docs/NODE_RUNNER.md)은 계획서만 있고 보류.
+  확장 모드(탐색기·에디터/터미널) 구현은 PLAN.md §5 단계 10~17, 설계는 §1.13. 현재 단계: 0 완료(골격), 1 완료(셸: 시작 화면·공유 영역·아코디언·설정 창·장식) 2 완료(공통 코어: command_runner 합집합·도구 경로·키 검사) 3 완료(Branch Dock 이식) 4 완료(Flutty Dock 이식) 5 완료(연결) 6 완료(릴리스 준비) — v0.1.x 배포됨. 9 완료(Gradle Runner: 감지·실행·점검, 계획서 docs/GRADLE_RUNNER.md) → 다음 v0.2.0. Avalonia Runner(id `avalonia`, .NET: `dotnet run`·`dotnet test`·NativeAOT 게시 후 실행, docs/AVALONIA_RUNNER.md) 추가됨. 7(Rust runner)·Node Runner(id `node`, Electron 포함 — 결정 26, docs/NODE_RUNNER.md) 8a~8d 구현됨(스크린샷·릴리스 점검 8e 남음). 7(Rust runner)은 계획서만 있고 보류.
 - 플랫폼은 macOS + Windows (Linux 없음). 릴리스 워크플로에서도 build-linux 잡을 뺐다.
 - **릴리스는 CI 방식이다**: `vX.Y.Z` 태그를 push하면 `release.yml`이 검사·빌드·게시한다. 공개 저장소라서
   Actions가 무료·무제한이기 때문이다 (규약 `workflow.md`: 공개 → CI, 비공개 → 로컬. PLAN.md "CI로 되돌림").
