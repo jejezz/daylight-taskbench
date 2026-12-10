@@ -70,7 +70,34 @@ class RepoController extends ChangeNotifier {
   }
 
   /// gh 설치·로그인 여부. 앱이 환경 점검 결과로 넣는다.
-  bool ghReady = false;
+  bool get ghReady => _ghReady;
+  bool _ghReady = false;
+  set ghReady(bool v) {
+    _ghReady = v;
+    unawaited(_ensureVisibility());
+  }
+
+  /// [Taskbench에서 달라진 곳] 도크 머리글 배지용. 같은 GitHub 원격이면 한 번만 묻는다 (refresh 는 자주 돈다).
+  String? _visibilityFor;
+
+  Future<void> _ensureVisibility() async {
+    final remote = githubRemote;
+    if (_disposed || !_ghReady || remote == null) {
+      if (remote == null && isPublic != null) {
+        isPublic = null;
+        _visibilityFor = null;
+        if (!_disposed) notifyListeners();
+      }
+      return;
+    }
+    if (_visibilityFor == remote.fetchUrl) return;
+    _visibilityFor = remote.fetchUrl;
+    final before = isPublic;
+    final found = await loadVisibility();
+    // 읽지 못했으면 다음 refresh 에서 다시 시도한다.
+    if (found == null) _visibilityFor = null;
+    if (!_disposed && found != before) notifyListeners();
+  }
 
   /// 현재 브랜치의 PR. [headPrKnown]이 false면 아직 모른다(또는 알 수 없다).
   /// 추천 배너의 "PR 만들기"에 쓴다 (UI_UX.md §3 C 6번).
@@ -184,6 +211,7 @@ class RepoController extends ChangeNotifier {
       notifyListeners();
     } while (_refreshAgain && !_disposed);
     unawaited(loadHeadPr());
+    unawaited(_ensureVisibility());
   }
 
   List<Tag> _withPushed(List<Tag> list) {
