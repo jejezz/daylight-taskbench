@@ -5,20 +5,50 @@
 //  · **선택**이 있다: 한 번 누르면 선택(강조)되고, 파일은 **두 번 누르면** 열린다. 방향키로 선택을 옮긴다
 //    (↑↓ 이동 · → 펼치기/첫 자식 · ← 접기/부모 · Enter 파일 열기·폴더 접고 펼치기 · Home/End).
 //  · 줄 목록을 한 곳에서 쥐고 그린다(보이는 줄 목록) — 방향키 이동이 보이는 줄 순서를 알아야 해서다.
+//  · 파일 작업([FileTreeActions]): 오른쪽 단추 메뉴, F2 이름 바꾸기 · Delete 삭제 · Ctrl/⌘ + C·X·V, 끌어서 옮기기
+//    (앱 안, 앱 밖으로 끌어내기, 밖에서 끌어다 놓기).
 
 import 'dart:io';
 
+import 'package:desktop_drop/desktop_drop.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/app_localizations.dart';
 import 'file_icons.dart';
 import 'file_kind.dart';
+import 'native_files.dart';
 
 /// 한 줄의 높이. 고정이라서 선택을 옮길 때 화면 안으로 스크롤하는 계산이 단순하다.
 const double fileTreeRowHeight = 26;
 
 /// 이 시간 안에 같은 파일을 다시 누르면 더블클릭이다. 첫 클릭을 기다렸다가 처리하지 않으므로 선택은 바로 보인다.
 const Duration fileTreeDoubleTap = Duration(milliseconds: 350);
+
+/// 트리가 요청하는 파일 작업. 확인 대화상자·실제 작업·에디터 탭 정리는 구현하는 쪽(탐색기 패널)이 한다.
+abstract class FileTreeActions {
+  /// 붙여넣을 것이 있는가 (메뉴의 붙여넣기를 켠다).
+  bool get canPaste;
+
+  void copy(String path);
+  void cut(String path);
+
+  /// 복사·잘라낸 것을 [dir] 안에 붙인다.
+  Future<void> paste(String dir);
+  Future<void> rename(String path);
+  Future<void> delete(String path);
+  Future<void> newFile(String dir);
+  Future<void> newFolder(String dir);
+  void copyPath(String path);
+  Future<void> reveal(String path);
+
+  /// [paths]를 [dir] 위에 놓았다 (앱 안의 끌기든 밖에서 온 것이든).
+  Future<void> dropInto(List<String> paths, String dir);
+
+  /// 이 앱에서 시작한 운영체제 끌기가 끝났다 (다른 프로그램이 옮겨 갔을 수 있으니 다시 읽는다).
+  Future<void> dragEnded(List<String> paths);
+}
 
 class FileTree extends StatefulWidget {
   const FileTree({
@@ -28,7 +58,15 @@ class FileTree extends StatefulWidget {
     this.activePath,
     this.revision = 0,
     this.expandTo,
+    this.selectPath,
+    this.actions,
   });
+
+  /// 다시 읽은 뒤 이 경로를 골라 보여 준다 (방금 만든·옮긴·이름을 바꾼 파일). [revision]이 오를 때 적용한다.
+  final String? selectPath;
+
+  /// 파일 작업. null 이면 읽기 전용 트리다 (메뉴·끌기·작업 키가 없다).
+  final FileTreeActions? actions;
 
   final String root;
 
@@ -53,6 +91,18 @@ const _hidden = {'.git'};
 String _baseName(String p) =>
     p.split(RegExp(r'[/\\]')).where((s) => s.isNotEmpty).last;
 
+String _pathKey(String p) {
+  final n = p.replaceAll('\\', '/').replaceAll(RegExp(r'/+$'), '');
+  return Platform.isWindows ? n.toLowerCase() : n;
+}
+
+bool _samePath(String a, String? b) => b != null && _pathKey(a) == _pathKey(b);
+
+String _dirName(String p) {
+  final i = p.lastIndexOf(RegExp(r'[/\\]'));
+  return i <= 0 ? p : p.substring(0, i);
+}
+
 enum _Kind { dir, file, error }
 
 class _Row {
@@ -76,17 +126,30 @@ class _FileTreeState extends State<FileTree> {
   String? _selected;
   String? _lastTapPath;
   DateTime? _lastTapAt;
+  final _boxKey = GlobalKey();
+
+  /// 끌어서 놓을 폴더로 강조 중인 경로 (끌기가 트리 위에 있을 때만).
+  String? _dropDir;
+
+  /// 눌린 채 움직이는지 보려고 기억하는 시작점: 어느 줄에서, 어느 포인터가, 어디서 눌렸나.
+  String? _pressPath;
+  Offset? _pressAt;
+
+  /// 이 줄을 화면 안으로 스크롤할 차례를 기다린다 (그 폴더를 읽어 오면 줄이 생긴다).
+  bool _scrollPending = false;
 
   @override
   void initState() {
     super.initState();
     _focus.addListener(_onFocus);
+    ExplorerDropZone.register(() => _boxKey.currentContext?.findRenderObject() as RenderBox?);
     _reset();
   }
 
   @override
   void dispose() {
     _focus.removeListener(_onFocus);
+    ExplorerDropZone.unregister();
     _focus.dispose();
     _scroll.dispose();
     super.dispose();
@@ -121,6 +184,8 @@ class _FileTreeState extends State<FileTree> {
         }
       }
       if (old.revision != widget.revision) {
+        final target = widget.selectPath;
+        if (target != null) _revealAndSelect(target);
         for (final d in _expanded.toList()) {
           _load(d);
         }
@@ -143,6 +208,13 @@ class _FileTreeState extends State<FileTree> {
     }
   }
 
+  /// [path]의 상위 폴더들을 펼치고 [path]를 고른다. 줄은 폴더를 읽어 온 뒤에 생기므로 스크롤은 그때 한다.
+  void _revealAndSelect(String path) {
+    _expandPathTo(_dirName(path));
+    _selected = path;
+    _scrollPending = true;
+  }
+
   Future<void> _load(String dir) async {
     try {
       final list = await Directory(dir).list(followLinks: false).toList();
@@ -157,6 +229,10 @@ class _FileTreeState extends State<FileTree> {
         _children[dir] = list;
         _errors.remove(dir);
       });
+      if (_scrollPending && _rows().any((r) => _samePath(r.path, _selected))) {
+        _scrollPending = false;
+        _scrollToSelected();
+      }
     } on FileSystemException catch (e) {
       if (mounted) setState(() => _errors[dir] = e.message);
     }
@@ -196,7 +272,7 @@ class _FileTreeState extends State<FileTree> {
   void _scrollToSelected() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
-      final i = _rows().indexWhere((r) => r.path == _selected);
+      final i = _rows().indexWhere((r) => _samePath(r.path, _selected));
       if (i < 0) return;
       final top = i * fileTreeRowHeight;
       final bottom = top + fileTreeRowHeight;
@@ -227,16 +303,154 @@ class _FileTreeState extends State<FileTree> {
     }
   }
 
+  /// 파일 작업 키: F2 이름 바꾸기, Delete 삭제, Ctrl/⌘ + C 복사 · X 잘라내기 · V 붙여넣기. 처리했으면 true.
+  bool _onFileKey(LogicalKeyboardKey key, HardwareKeyboard keyboard) {
+    final actions = widget.actions;
+    final path = _selected;
+    if (actions == null || path == null) return false;
+    final isRoot = _samePath(widget.root, path);
+    final command = keyboard.isControlPressed || keyboard.isMetaPressed;
+    final plain = !command && !keyboard.isAltPressed;
+    final isDir = _rows().any((r) => _samePath(r.path, path) && r.isDir);
+    if (plain && key == LogicalKeyboardKey.f2 && !isRoot) {
+      actions.rename(path);
+    } else if (plain && key == LogicalKeyboardKey.delete && !isRoot) {
+      actions.delete(path);
+    } else if (command && !keyboard.isAltPressed && key == LogicalKeyboardKey.keyC && !isRoot) {
+      actions.copy(path);
+    } else if (command && !keyboard.isAltPressed && key == LogicalKeyboardKey.keyX && !isRoot) {
+      actions.cut(path);
+    } else if (command && !keyboard.isAltPressed && key == LogicalKeyboardKey.keyV && actions.canPaste) {
+      // 폴더가 골라져 있으면 그 안에, 파일이면 그 파일이 있는 폴더에 붙인다.
+      actions.paste(isDir ? path : _dirName(path));
+    } else {
+      return false;
+    }
+    return true;
+  }
+
+  // ── 오른쪽 단추 메뉴 ───────────────────────────────────────────────────────
+
+  Future<void> _showMenu(Offset global, String path, {required bool isDir}) async {
+    final actions = widget.actions;
+    if (actions == null) return;
+    final l10n = AppLocalizations.of(context);
+    final isRoot = _samePath(widget.root, path);
+    final dir = isDir ? path : _dirName(path);
+    final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
+    PopupMenuEntry<VoidCallback> item(String label, VoidCallback run, {String? hint, bool enabled = true}) =>
+        PopupMenuItem<VoidCallback>(
+          value: run,
+          enabled: enabled,
+          height: 34,
+          child: Row(
+            children: [
+              Expanded(child: Text(label)),
+              if (hint != null) ...[
+                const SizedBox(width: 24),
+                Text(hint, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ],
+          ),
+        );
+    final cmd = Platform.isMacOS ? '⌘' : 'Ctrl+';
+    final entries = <PopupMenuEntry<VoidCallback>>[
+      if (!isDir) item(l10n.explorerMenuOpen, () => widget.onOpenFile(path)),
+      if (isDir) ...[
+        item(l10n.explorerMenuNewFile, () => actions.newFile(dir)),
+        item(l10n.explorerMenuNewFolder, () => actions.newFolder(dir)),
+        const PopupMenuDivider(height: 8),
+      ] else
+        const PopupMenuDivider(height: 8),
+      if (!isRoot) ...[
+        item(l10n.explorerMenuCopy, () => actions.copy(path), hint: '${cmd}C'),
+        item(l10n.explorerMenuCut, () => actions.cut(path), hint: '${cmd}X'),
+      ],
+      item(l10n.explorerMenuPaste, () => actions.paste(dir), hint: '${cmd}V', enabled: actions.canPaste),
+      if (!isRoot) ...[
+        const PopupMenuDivider(height: 8),
+        item(l10n.explorerMenuRename, () => actions.rename(path), hint: 'F2'),
+        item(l10n.explorerMenuDelete, () => actions.delete(path), hint: 'Del'),
+      ],
+      const PopupMenuDivider(height: 8),
+      item(l10n.explorerMenuCopyPath, () => actions.copyPath(path)),
+      item(l10n.explorerMenuReveal, () => actions.reveal(path)),
+    ];
+    final run = await showMenu<VoidCallback>(
+      context: context,
+      position: RelativeRect.fromRect(global & const Size(1, 1), Offset.zero & overlay.size),
+      items: entries,
+    );
+    run?.call();
+  }
+
+  // ── 끌기 ─────────────────────────────────────────────────────────────────
+
+  /// 줄에서 누른 채 이만큼 움직이면 끌기가 시작된다.
+  static const _dragSlop = 8.0;
+
+  void _onPointerDown(PointerDownEvent e, _Row row) {
+    if (widget.actions == null || e.buttons != kPrimaryButton || _samePath(row.path, widget.root)) {
+      _pressPath = null;
+      return;
+    }
+    _pressPath = row.path;
+    _pressAt = e.position;
+  }
+
+  void _onPointerMove(PointerMoveEvent e) {
+    final path = _pressPath;
+    final from = _pressAt;
+    if (path == null || from == null || (e.position - from).distance < _dragSlop) return;
+    _pressPath = null;
+    _beginDrag(path);
+  }
+
+  Future<void> _beginDrag(String path) async {
+    final actions = widget.actions;
+    if (actions == null) return;
+    ExplorerDrag.begin([path]);
+    try {
+      await NativeFiles.startDrag([path]);
+    } finally {
+      // 놓기 알림이 끌기 종료 뒤에 도착할 수 있어서 잠깐 더 "우리 끌기"로 둔다.
+      Future<void>.delayed(const Duration(milliseconds: 400), ExplorerDrag.end);
+      if (mounted) setState(() => _dropDir = null);
+    }
+    await actions.dragEnded([path]);
+  }
+
+  void _onPointerEnd(PointerEvent e) => _pressPath = null;
+
+  // ── 놓기 ─────────────────────────────────────────────────────────────────
+
+  /// 트리 안의 위치(세로)가 가리키는 폴더: 폴더 줄이면 그 폴더, 파일 줄이면 그 파일의 폴더, 빈 곳이면 루트.
+  String _dropTargetAt(Offset local) {
+    final rows = _rows();
+    final y = local.dy - 4 + (_scroll.hasClients ? _scroll.offset : 0);
+    final i = (y / fileTreeRowHeight).floor();
+    if (i < 0 || i >= rows.length) return widget.root;
+    final r = rows[i];
+    if (!r.selectable) return widget.root;
+    return r.isDir ? r.path : _dirName(r.path);
+  }
+
+  void _hoverDrop(DropEventDetails d) {
+    final target = _dropTargetAt(d.localPosition);
+    if (target != _dropDir) setState(() => _dropDir = target);
+  }
+
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) return KeyEventResult.ignored;
     final keyboard = HardwareKeyboard.instance;
+    if (_onFileKey(event.logicalKey, keyboard)) return KeyEventResult.handled;
     // ⌘/Ctrl/Alt 가 눌린 조합은 셸의 단축키에 맡긴다.
     if (keyboard.isMetaPressed || keyboard.isControlPressed || keyboard.isAltPressed) {
       return KeyEventResult.ignored;
     }
     final rows = _rows().where((r) => r.selectable).toList();
     if (rows.isEmpty) return KeyEventResult.ignored;
-    final i = rows.indexWhere((r) => r.path == _selected);
+    final i = rows.indexWhere((r) => _samePath(r.path, _selected));
     final key = event.logicalKey;
 
     void move(int to) => _select(rows[to.clamp(0, rows.length - 1)].path, scroll: true);
@@ -291,42 +505,84 @@ class _FileTreeState extends State<FileTree> {
   @override
   Widget build(BuildContext context) {
     final rows = _rows();
-    return Focus(
+    final actions = widget.actions;
+    Widget tree = Focus(
       focusNode: _focus,
       onKeyEvent: _onKey,
-      child: ListView.builder(
-        controller: _scroll,
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        itemExtent: fileTreeRowHeight,
-        itemCount: rows.length,
-        itemBuilder: (context, i) {
-          final r = rows[i];
-          return _RowTile(
-            key: ValueKey('tree-row:${r.path}'),
-            row: r,
-            expanded: _expanded.contains(r.path),
-            selected: r.path == _selected,
-            focused: _focus.hasFocus,
-            active: r.path == widget.activePath,
-            onTap: r.selectable ? () => _tap(r) : null,
-          );
-        },
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        // 줄 밖의 빈 곳을 오른쪽으로 누르면 루트 폴더의 메뉴.
+        onSecondaryTapDown: actions == null
+            ? null
+            : (d) => _showMenu(d.globalPosition, widget.root, isDir: true),
+        child: ListView.builder(
+          key: _boxKey,
+          controller: _scroll,
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          itemExtent: fileTreeRowHeight,
+          itemCount: rows.length,
+          itemBuilder: (context, i) {
+            final r = rows[i];
+            return Listener(
+              key: ValueKey('tree-row:${r.path}'),
+              onPointerDown: (e) => _onPointerDown(e, r),
+              onPointerMove: _onPointerMove,
+              onPointerUp: _onPointerEnd,
+              onPointerCancel: _onPointerEnd,
+              child: GestureDetector(
+                behavior: HitTestBehavior.deferToChild,
+                onSecondaryTapDown: actions == null || !r.selectable
+                    ? null
+                    : (d) {
+                        _focus.requestFocus();
+                        _select(r.path);
+                        _showMenu(d.globalPosition, r.path, isDir: r.isDir);
+                      },
+                child: _RowTile(
+                  row: r,
+                  expanded: _expanded.contains(r.path),
+                  selected: _samePath(r.path, _selected),
+                  focused: _focus.hasFocus,
+                  active: r.path == widget.activePath,
+                  dropTarget: _dropDir != null && _samePath(r.path, _dropDir),
+                  onTap: r.selectable ? () => _tap(r) : null,
+                ),
+              ),
+            );
+          },
+        ),
       ),
     );
+    if (actions != null) {
+      tree = DropTarget(
+        onDragEntered: _hoverDrop,
+        onDragUpdated: _hoverDrop,
+        onDragExited: (_) => setState(() => _dropDir = null),
+        onDragDone: (d) {
+          final target = _dropTargetAt(d.localPosition);
+          setState(() => _dropDir = null);
+          actions.dropInto([for (final f in d.files) f.path], target);
+        },
+        child: tree,
+      );
+    }
+    return tree;
   }
 }
 
 class _RowTile extends StatelessWidget {
   const _RowTile({
-    super.key,
     required this.row,
     required this.expanded,
     required this.selected,
     required this.focused,
     required this.active,
     required this.onTap,
+    this.dropTarget = false,
   });
 
+  /// 끌어 온 것을 놓으면 들어갈 폴더인가 (강조).
+  final bool dropTarget;
   final _Row row;
   final bool expanded;
   final bool selected;
@@ -354,7 +610,9 @@ class _RowTile extends StatelessWidget {
       );
     }
 
-    final background = selected
+    final background = dropTarget
+        ? scheme.primary.withValues(alpha: 0.22)
+        : selected
         ? (focused ? scheme.primaryContainer : scheme.primaryContainer.withValues(alpha: 0.5))
         : null;
     final textStyle = active ? TextStyle(color: scheme.primary, fontWeight: FontWeight.w700) : null;

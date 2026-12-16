@@ -5877,4 +5877,109 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get bdRetagAssetsStale =>
       '남아 있는 설치 파일은 옛 커밋으로 만든 것일 수 있습니다. 올릴 OS가 있으면 각 컴퓨터에서 새 태그로 다시 패키징하세요 — 같은 이름은 덮어씁니다.';
+
+  @override
+  String editorUntitled(int n) {
+    return '제목 없음 $n';
+  }
+
+  @override
+  String get explorerSaveAsTitle => '새 파일 저장';
+
+  @override
+  String get explorerSaveAsHint => '저장할 파일 이름 (폴더/이름.확장자 도 가능)';
+
+  @override
+  String get explorerMenuOpen => '열기';
+
+  @override
+  String get explorerMenuNewFile => '새 파일…';
+
+  @override
+  String get explorerMenuNewFolder => '새 폴더…';
+
+  @override
+  String get explorerMenuRename => '이름 바꾸기';
+
+  @override
+  String get explorerMenuCopy => '복사';
+
+  @override
+  String get explorerMenuCut => '잘라내기';
+
+  @override
+  String get explorerMenuPaste => '붙여넣기';
+
+  @override
+  String get explorerMenuDelete => '삭제';
+
+  @override
+  String get explorerMenuCopyPath => '경로 복사';
+
+  @override
+  String get explorerMenuReveal => '파일 관리자에서 보기';
+
+  @override
+  String get explorerRenameTitle => '이름 바꾸기';
+
+  @override
+  String get explorerRenameConfirm => '바꾸기';
+
+  @override
+  String get explorerNewFolderTitle => '새 폴더 만들기';
+
+  @override
+  String get explorerNewFolderHint => '폴더 이름 (상위/하위 도 가능)';
+
+  @override
+  String get explorerNameInvalid => '이름이 올바르지 않습니다. 비어 있거나 쓸 수 없는 글자가 있습니다.';
+
+  @override
+  String get explorerNameExists => '같은 이름이 이미 있습니다.';
+
+  @override
+  String explorerDeleteTitle(String name) {
+    return '$name 삭제';
+  }
+
+  @override
+  String get explorerDeleteTrashBody => '휴지통으로 옮깁니다.';
+
+  @override
+  String get explorerDeleteForeverBody => '휴지통을 쓸 수 없어 완전히 삭제됩니다. 되돌릴 수 없습니다.';
+
+  @override
+  String get explorerDeleteFolderNote => '폴더 안의 모든 파일도 함께 삭제됩니다.';
+
+  @override
+  String get explorerDeleteDirtyNote =>
+      '열려 있는 파일에 저장하지 않은 수정이 있습니다. 탭은 남고 저장하면 파일이 다시 만들어집니다.';
+
+  @override
+  String get explorerDeleteConfirm => '삭제';
+
+  @override
+  String get explorerConflictTitle => '같은 이름이 이미 있습니다';
+
+  @override
+  String explorerConflictBody(String dir, String name) {
+    return '$dir 에 $name 이(가) 이미 있습니다. 어떻게 할까요?';
+  }
+
+  @override
+  String get explorerConflictReplace => '바꾸기';
+
+  @override
+  String get explorerConflictKeepBoth => '둘 다 두기';
+
+  @override
+  String get explorerIntoSelf => '폴더를 자기 자신 안으로 옮기거나 복사할 수 없습니다.';
+
+  @override
+  String get explorerSourceMissing => '원본을 찾을 수 없습니다.';
+
+  @override
+  String explorerOpFailed(String error) {
+    return '작업하지 못했습니다: $error';
+  }
 }

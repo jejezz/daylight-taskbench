@@ -6170,4 +6170,114 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bdRetagAssetsStale =>
       'Files that stay may have been built from the old commit. Package again from the new tag on each computer — files with the same name are overwritten.';
+
+  @override
+  String editorUntitled(int n) {
+    return 'Untitled $n';
+  }
+
+  @override
+  String get explorerSaveAsTitle => 'Save new file';
+
+  @override
+  String get explorerSaveAsHint =>
+      'File name to save as (folder/name.ext also works)';
+
+  @override
+  String get explorerMenuOpen => 'Open';
+
+  @override
+  String get explorerMenuNewFile => 'New file…';
+
+  @override
+  String get explorerMenuNewFolder => 'New folder…';
+
+  @override
+  String get explorerMenuRename => 'Rename';
+
+  @override
+  String get explorerMenuCopy => 'Copy';
+
+  @override
+  String get explorerMenuCut => 'Cut';
+
+  @override
+  String get explorerMenuPaste => 'Paste';
+
+  @override
+  String get explorerMenuDelete => 'Delete';
+
+  @override
+  String get explorerMenuCopyPath => 'Copy path';
+
+  @override
+  String get explorerMenuReveal => 'Show in file manager';
+
+  @override
+  String get explorerRenameTitle => 'Rename';
+
+  @override
+  String get explorerRenameConfirm => 'Rename';
+
+  @override
+  String get explorerNewFolderTitle => 'Create a new folder';
+
+  @override
+  String get explorerNewFolderHint => 'Folder name (parent/child also works)';
+
+  @override
+  String get explorerNameInvalid =>
+      'Invalid name. It is empty or contains characters that cannot be used.';
+
+  @override
+  String get explorerNameExists => 'That name already exists.';
+
+  @override
+  String explorerDeleteTitle(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String get explorerDeleteTrashBody => 'It will be moved to the trash.';
+
+  @override
+  String get explorerDeleteForeverBody =>
+      'The trash is not available, so it will be deleted permanently. This cannot be undone.';
+
+  @override
+  String get explorerDeleteFolderNote =>
+      'Everything inside the folder is deleted too.';
+
+  @override
+  String get explorerDeleteDirtyNote =>
+      'An open file has unsaved changes. Its tab stays open, and saving recreates the file.';
+
+  @override
+  String get explorerDeleteConfirm => 'Delete';
+
+  @override
+  String get explorerConflictTitle => 'That name already exists';
+
+  @override
+  String explorerConflictBody(String dir, String name) {
+    return '$name already exists in $dir. What do you want to do?';
+  }
+
+  @override
+  String get explorerConflictReplace => 'Replace';
+
+  @override
+  String get explorerConflictKeepBoth => 'Keep both';
+
+  @override
+  String get explorerIntoSelf =>
+      'A folder cannot be moved or copied into itself.';
+
+  @override
+  String get explorerSourceMissing => 'The source could not be found.';
+
+  @override
+  String explorerOpFailed(String error) {
+    return 'The operation failed: $error';
+  }
 }

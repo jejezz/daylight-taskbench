@@ -15,9 +15,13 @@ import '../../docks/branch/branch_dock.dart';
 import '../../docks/dock_module.dart';
 import '../../docks/registry.dart';
 import '../../editor/editor_controller.dart';
+import '../../editor/editor_pane.dart' show tabTitle;
+import '../../editor/editor_tab.dart';
 import '../../editor/editor_settings.dart';
 import '../../editor/formatters.dart';
 import '../../explorer/file_opener.dart';
+import '../../explorer/name_dialog.dart';
+import '../../explorer/native_files.dart';
 import '../../explorer/project_files.dart';
 import '../../explorer/quick_open.dart';
 import '../../l10n/app_localizations.dart';
@@ -120,7 +124,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
       (_ownEditor ??= EditorController(
         formatDart: DartFormatter(widget.workspace.runner).format,
         formatOnSave: () => _editorSettings.formatOnSave,
-      ));
+      )..pickSavePath = _pickSavePath);
   TerminalSettings? _ownTerminalSettings;
   TerminalSessionsController? _ownTerminals;
   TerminalSettings get _terminalSettings =>
@@ -168,6 +172,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     ws.pickFolderHandler = _pickAndOpen;
     ws.openFileHandler = _openFile;
     ws.openLocationHandler = _openLocation;
+    widget.editor?.pickSavePath = _pickSavePath;
     ws.addListener(_syncTitle);
     _syncTitle();
     widget.panels.addListener(_syncWindowMode);
@@ -240,7 +245,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
       final messenger = ScaffoldMessenger.maybeOf(context);
       final names = [
         for (final t in editor.tabs)
-          if (t.dirty) t.name,
+          if (t.dirty) tabTitle(l10n, t),
       ];
       final shown = names.length <= 5
           ? names.join(', ')
@@ -400,6 +405,22 @@ class _TaskbenchShellState extends State<TaskbenchShell>
 
   // ── 파일 열기 ───────────────────────────────────────────────────────────
 
+  /// 탐색기의 "새 파일": 에디터 패널을 켜고 제목 없는 탭을 연다. 이름은 처음 저장할 때 묻는다.
+  void _newUntitled() {
+    widget.panels.setEditor(true);
+    _editor.openUntitled();
+  }
+
+  /// 제목 없는 탭을 처음 저장할 때 이름을 묻는다 (고른 폴더 안에, 없으면 저장소 루트).
+  Future<String?> _pickSavePath(EditorTab tab) {
+    if (!mounted) return Future.value();
+    return pickSavePathFor(
+      context,
+      rootDir: ws.root,
+      baseDir: ws.selectedDir ?? ws.root,
+    );
+  }
+
   /// 탐색기·빠른 열기에서 고른 파일을 연다 (PLAN.md §1.13).
   /// 확장 모드(작업대)이고 "내장 에디터 사용"이 켜져 있으면 내장 에디터로 열고(에디터 패널이 꺼져 있으면 켠다),
   /// 도킹 모드이거나 내장 에디터를 껐으면 외부 편집기(설정의 편집기 명령, 없으면 VS Code)로 연다.
@@ -544,6 +565,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                       widths: widths,
                       onQuickOpen: _quickOpen,
                       quickOpenShortcut: _quickOpenShortcut,
+                      onNewUntitled: panels.embeddedEditor ? _newUntitled : null,
                     ),
                   ),
                   PanelDivider(
@@ -609,10 +631,18 @@ class _TaskbenchShellState extends State<TaskbenchShell>
       child: Focus(
         autofocus: true,
         child: DropTarget(
-          onDragEntered: (_) => setState(() => _dragging = true),
+          // 탐색기 위에 놓는 것은 탐색기가 받는다(복사·이동) — 여기서는 "폴더 열기"로 받지 않는다.
+          onDragEntered: (d) => setState(
+            () => _dragging = !ExplorerDrag.active && !ExplorerDropZone.contains(d.globalPosition),
+          ),
+          onDragUpdated: (d) {
+            final show = !ExplorerDrag.active && !ExplorerDropZone.contains(d.globalPosition);
+            if (show != _dragging) setState(() => _dragging = show);
+          },
           onDragExited: (_) => setState(() => _dragging = false),
           onDragDone: (d) {
             setState(() => _dragging = false);
+            if (ExplorerDrag.active || ExplorerDropZone.contains(d.globalPosition)) return;
             _onDrop([for (final f in d.files) f.path]);
           },
           child: ListenableBuilder(

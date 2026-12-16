@@ -73,6 +73,16 @@ class EditorController extends ChangeNotifier {
   final List<EditorTab> tabs = [];
   int activeIndex = -1;
 
+  /// 제목 없는 새 탭을 처음 저장할 때 파일 경로를 정한다 (이름을 묻고 파일을 만든다). 취소하면 null.
+  /// 화면(셸)이 대화상자를 띄우는 함수를 꽂는다. 없으면 제목 없는 탭은 저장할 수 없다.
+  Future<String?> Function(EditorTab tab)? pickSavePath;
+
+  /// 제목 없는 탭이 파일이 되는 등 디스크에 파일이 생기거나 옮겨질 때 올라간다 — 탐색기가 다시 읽는 신호.
+  int fileSystemRevision = 0;
+
+  /// 마지막으로 [fileSystemRevision]을 올린 파일 경로 (탐색기가 그 파일을 고르게 한다).
+  String? lastChangedPath;
+
   /// 마지막으로 낸 알림(열 수 없는 파일, 저장 실패 등). 화면이 보여 주고 [clearMessage]로 지운다.
   EditorMessage? message;
 
@@ -114,6 +124,69 @@ class EditorController extends ChangeNotifier {
       message = EditorMessage(EditorMessageKind.readFailed, e.message);
     }
     notifyListeners();
+  }
+
+  /// 파일이 아직 없는 새 탭을 연다 ("제목 없음 N"). 처음 저장할 때 이름을 묻는다.
+  EditorTab openUntitled() {
+    final used = {for (final t in tabs) t.untitledNumber};
+    var n = 1;
+    while (used.contains(n)) {
+      n++;
+    }
+    final tab = EditorTab('', '', untitledNumber: n);
+    _watch(tab);
+    tabs.add(tab);
+    activeIndex = tabs.length - 1;
+    notifyListeners();
+    return tab;
+  }
+
+  /// 탐색기에서 [from]이 [to]로 이름이 바뀌거나 옮겨졌다 (폴더면 그 안의 파일까지). 열린 탭의 경로를 따라 바꾼다.
+  Future<void> pathMoved(String from, String to) async {
+    final fromKey = pathKey(from);
+    var changed = false;
+    for (final tab in tabs) {
+      if (tab.isUntitled) continue;
+      final key = pathKey(tab.path);
+      String? newPath;
+      if (key == fromKey) {
+        newPath = to;
+      } else if (key.startsWith('$fromKey/')) {
+        // 폴더가 옮겨졌다: 앞부분만 바꾸고 나머지(하위 경로)는 원래 표기를 유지한다.
+        final rest = tab.path.substring(from.length);
+        newPath = '$to$rest';
+      }
+      if (newPath == null) continue;
+      tab.bindToPath(newPath);
+      tab.stamp = await _stampOf(newPath);
+      tab.external = ExternalChange.none;
+      changed = true;
+    }
+    if (changed) notifyListeners();
+  }
+
+  /// 탐색기에서 [path]가 지워졌다 (폴더면 그 안의 파일까지). 고치지 않은 탭은 닫고, 고치던 탭은 남겨 "파일이 사라졌다"로 표시한다.
+  void pathRemoved(String path) {
+    final key = pathKey(path);
+    var changed = false;
+    for (final tab in List.of(tabs)) {
+      if (tab.isUntitled) continue;
+      final k = pathKey(tab.path);
+      if (k != key && !k.startsWith('$key/')) continue;
+      changed = true;
+      if (tab.dirty) {
+        tab.external = ExternalChange.deleted;
+        tab.stamp = null;
+      } else {
+        final i = tabs.indexOf(tab);
+        final wasActive = i == activeIndex;
+        tabs.removeAt(i);
+        if (activeIndex > i || (wasActive && activeIndex >= tabs.length)) activeIndex -= 1;
+        Future<void>.microtask(tab.dispose);
+      }
+    }
+    if (tabs.isEmpty) activeIndex = -1;
+    if (changed) notifyListeners();
   }
 
   /// 파일을 열고 [line]/[column](1부터)에 커서를 두어 보여 준다. 오류 목록·검색 결과에서 이동할 때 쓴다.
@@ -200,6 +273,13 @@ class EditorController extends ChangeNotifier {
 
   /// 탭의 글을 파일에 쓴다. 디스크의 파일이 따로 바뀐 상태면 덮어쓰지 않고 false.
   Future<bool> save(EditorTab tab) async {
+    if (tab.isUntitled) {
+      final picked = await pickSavePath?.call(tab);
+      if (picked == null || !tabs.contains(tab)) return false; // 이름 묻기를 취소했다
+      tab.bindToPath(picked);
+      fileSystemRevision++;
+      lastChangedPath = picked;
+    }
     if (tab.external == ExternalChange.modified) {
       message = const EditorMessage(EditorMessageKind.diskChangedSaveBlocked);
       notifyListeners();
@@ -234,6 +314,16 @@ class EditorController extends ChangeNotifier {
   }
 
   bool get hasUnsaved => tabs.any((t) => t.dirty);
+
+  /// [path] (파일이거나 폴더) 안에 저장하지 않은 수정이 있는 탭이 있는가.
+  bool hasUnsavedUnder(String path) {
+    final key = pathKey(path);
+    return tabs.any((t) {
+      if (!t.dirty || t.isUntitled) return false;
+      final k = pathKey(t.path);
+      return k == key || k.startsWith('$key/');
+    });
+  }
 
   // --- 디스크 변경 감지 -------------------------------------------------------
   // Claude Code 가 같은 파일을 고치는 동안 그 파일이 열려 있으면 낡은 글이 보이고, 거기서 저장하면 그 수정을

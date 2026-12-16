@@ -85,15 +85,17 @@ class EditorPane extends StatelessWidget {
                   },
                   child: tab.language.isMarkdown && tab.preview
                       ? MarkdownView(
-                          key: ValueKey('${tab.path}#preview'),
+                          key: ValueKey('${tab.id}#preview'),
                           text: tab.controller.text,
-                          baseDir: tab.path.substring(
-                            0,
-                            tab.path.lastIndexOf(RegExp(r'[/\\]')),
-                          ),
+                          baseDir: tab.path.isEmpty
+                              ? ''
+                              : tab.path.substring(
+                                  0,
+                                  tab.path.lastIndexOf(RegExp(r'[/\\]')),
+                                ),
                         )
                       : _CodeView(
-                          key: ValueKey(tab.path),
+                          key: ValueKey(tab.id),
                           tab: tab,
                           onSave: () => controller.save(tab),
                         ),
@@ -381,7 +383,9 @@ class _Toolbar extends StatelessWidget {
                     IconButton(
                       tooltip: l10n.editorSaveTooltip,
                       icon: const Icon(Icons.save_outlined, size: 18),
-                      onPressed: tab.dirty ? () => controller.save(tab) : null,
+                      onPressed: tab.dirty || tab.isUntitled
+                          ? () => controller.save(tab)
+                          : null,
                     ),
                   ],
                 ),
@@ -418,10 +422,10 @@ class _TabBar extends StatelessWidget {
           final active = i == controller.activeIndex;
           final icon = context.fileIcon(fileKindOf(t.path));
           return ReorderableDragStartListener(
-            key: ValueKey(t.path),
+            key: ValueKey(t.id),
             index: i,
             child: Tooltip(
-              message: t.path,
+              message: t.isUntitled ? tabTitle(l10n, t) : t.path,
               child: InkWell(
                 onTap: () => controller.selectTab(i),
                 child: Container(
@@ -443,7 +447,7 @@ class _TabBar extends StatelessWidget {
                     children: [
                       Icon(icon.icon, size: 16, color: icon.color),
                       const SizedBox(width: 6),
-                      Text(t.dirty ? '● ${t.name}' : t.name),
+                      Text(t.dirty ? '● ${tabTitle(l10n, t)}' : tabTitle(l10n, t)),
                       IconButton(
                         iconSize: 14,
                         visualDensity: VisualDensity.compact,
@@ -464,6 +468,10 @@ class _TabBar extends StatelessWidget {
   }
 }
 
+/// 탭에 보일 이름. 아직 파일이 없는 새 탭은 "제목 없음 N".
+String tabTitle(AppLocalizations l10n, EditorTab tab) =>
+    tab.isUntitled ? l10n.editorUntitled(tab.untitledNumber) : tab.name;
+
 /// 탭을 닫는다. 고친 내용이 있으면 저장할지 묻는다.
 Future<void> closeTabWithPrompt(
   BuildContext context,
@@ -476,7 +484,7 @@ Future<void> closeTabWithPrompt(
   final choice = await showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text(l10n.editorSavePromptTitle(t.name)),
+      title: Text(l10n.editorSavePromptTitle(tabTitle(l10n, t))),
       content: Text(l10n.editorSavePromptBody),
       actions: [
         TextButton(

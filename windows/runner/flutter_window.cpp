@@ -2,6 +2,7 @@
 
 #include <optional>
 
+#include "file_channel.h"
 #include "flutter/generated_plugin_registrant.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
@@ -26,6 +27,8 @@ bool FlutterWindow::OnCreate() {
   }
   RegisterPlugins(flutter_controller_->engine());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
+  RegisterFileChannel(flutter_controller_->engine(), GetHandle(),
+                      flutter_controller_->view()->GetNativeWindow());
 
   // 창을 여기서 보이지 않는다. Dart(lib/main.dart)가 첫 프레임을 그리고 크기·위치를 정한 뒤
   // windowManager.show() 로 보인다. 첫 프레임 때 바로 Show() 하면 1280×720 기본 창이 먼저 보였다가 옮겨져 깜빡인다.
