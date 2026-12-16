@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -9919,6 +9916,198 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'남아 있는 설치 파일은 옛 커밋으로 만든 것일 수 있습니다. 올릴 OS가 있으면 각 컴퓨터에서 새 태그로 다시 패키징하세요 — 같은 이름은 덮어씁니다.'**
   String get bdRetagAssetsStale;
+
+  /// No description provided for @editorUntitled.
+  ///
+  /// In ko, this message translates to:
+  /// **'제목 없음 {n}'**
+  String editorUntitled(int n);
+
+  /// No description provided for @explorerSaveAsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 파일 저장'**
+  String get explorerSaveAsTitle;
+
+  /// No description provided for @explorerSaveAsHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장할 파일 이름 (폴더/이름.확장자 도 가능)'**
+  String get explorerSaveAsHint;
+
+  /// No description provided for @explorerMenuOpen.
+  ///
+  /// In ko, this message translates to:
+  /// **'열기'**
+  String get explorerMenuOpen;
+
+  /// No description provided for @explorerMenuNewFile.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 파일…'**
+  String get explorerMenuNewFile;
+
+  /// No description provided for @explorerMenuNewFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 폴더…'**
+  String get explorerMenuNewFolder;
+
+  /// No description provided for @explorerMenuRename.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 바꾸기'**
+  String get explorerMenuRename;
+
+  /// No description provided for @explorerMenuCopy.
+  ///
+  /// In ko, this message translates to:
+  /// **'복사'**
+  String get explorerMenuCopy;
+
+  /// No description provided for @explorerMenuCut.
+  ///
+  /// In ko, this message translates to:
+  /// **'잘라내기'**
+  String get explorerMenuCut;
+
+  /// No description provided for @explorerMenuPaste.
+  ///
+  /// In ko, this message translates to:
+  /// **'붙여넣기'**
+  String get explorerMenuPaste;
+
+  /// No description provided for @explorerMenuDelete.
+  ///
+  /// In ko, this message translates to:
+  /// **'삭제'**
+  String get explorerMenuDelete;
+
+  /// No description provided for @explorerMenuCopyPath.
+  ///
+  /// In ko, this message translates to:
+  /// **'경로 복사'**
+  String get explorerMenuCopyPath;
+
+  /// No description provided for @explorerMenuReveal.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일 관리자에서 보기'**
+  String get explorerMenuReveal;
+
+  /// No description provided for @explorerRenameTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 바꾸기'**
+  String get explorerRenameTitle;
+
+  /// No description provided for @explorerRenameConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾸기'**
+  String get explorerRenameConfirm;
+
+  /// No description provided for @explorerNewFolderTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 폴더 만들기'**
+  String get explorerNewFolderTitle;
+
+  /// No description provided for @explorerNewFolderHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더 이름 (상위/하위 도 가능)'**
+  String get explorerNewFolderHint;
+
+  /// No description provided for @explorerNameInvalid.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름이 올바르지 않습니다. 비어 있거나 쓸 수 없는 글자가 있습니다.'**
+  String get explorerNameInvalid;
+
+  /// No description provided for @explorerNameExists.
+  ///
+  /// In ko, this message translates to:
+  /// **'같은 이름이 이미 있습니다.'**
+  String get explorerNameExists;
+
+  /// No description provided for @explorerDeleteTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 삭제'**
+  String explorerDeleteTitle(String name);
+
+  /// No description provided for @explorerDeleteTrashBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'휴지통으로 옮깁니다.'**
+  String get explorerDeleteTrashBody;
+
+  /// No description provided for @explorerDeleteForeverBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'휴지통을 쓸 수 없어 완전히 삭제됩니다. 되돌릴 수 없습니다.'**
+  String get explorerDeleteForeverBody;
+
+  /// No description provided for @explorerDeleteFolderNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더 안의 모든 파일도 함께 삭제됩니다.'**
+  String get explorerDeleteFolderNote;
+
+  /// No description provided for @explorerDeleteDirtyNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'열려 있는 파일에 저장하지 않은 수정이 있습니다. 탭은 남고 저장하면 파일이 다시 만들어집니다.'**
+  String get explorerDeleteDirtyNote;
+
+  /// No description provided for @explorerDeleteConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'삭제'**
+  String get explorerDeleteConfirm;
+
+  /// No description provided for @explorerConflictTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'같은 이름이 이미 있습니다'**
+  String get explorerConflictTitle;
+
+  /// No description provided for @explorerConflictBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'{dir} 에 {name} 이(가) 이미 있습니다. 어떻게 할까요?'**
+  String explorerConflictBody(String dir, String name);
+
+  /// No description provided for @explorerConflictReplace.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾸기'**
+  String get explorerConflictReplace;
+
+  /// No description provided for @explorerConflictKeepBoth.
+  ///
+  /// In ko, this message translates to:
+  /// **'둘 다 두기'**
+  String get explorerConflictKeepBoth;
+
+  /// No description provided for @explorerIntoSelf.
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더를 자기 자신 안으로 옮기거나 복사할 수 없습니다.'**
+  String get explorerIntoSelf;
+
+  /// No description provided for @explorerSourceMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'원본을 찾을 수 없습니다.'**
+  String get explorerSourceMissing;
+
+  /// No description provided for @explorerOpFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'작업하지 못했습니다: {error}'**
+  String explorerOpFailed(String error);
 }
 
 class _AppLocalizationsDelegate

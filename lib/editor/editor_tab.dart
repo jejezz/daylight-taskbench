@@ -34,8 +34,10 @@ enum ExternalChange {
 
 /// 저장된 글과 지금 글을 비교해 수정 여부를 아는 탭.
 class EditorTab {
-  EditorTab(this.path, String text)
-    : language = FileLanguage.of(path),
+  EditorTab(String path, String text, {this.untitledNumber = 0})
+    : path = path,
+      id = _nextId++,
+      language = FileLanguage.of(path),
       controller = CodeLineEditingController.fromText(
         text,
         CodeLineOptions(
@@ -48,8 +50,17 @@ class EditorTab {
     savedText = controller.text;
   }
 
-  final String path;
-  final FileLanguage language;
+  static int _nextId = 0;
+
+  /// 탭을 구별하는 번호. 경로는 처음 저장할 때 생기거나 이름을 바꾸면 달라지므로 위젯 키로 쓰지 않는다.
+  final int id;
+
+  /// 저장하지 않은 새 파일이면 1부터의 번호(탭 이름 "제목 없음 N"), 아니면 0. 이 탭은 아직 [path]가 없다.
+  int untitledNumber;
+
+  /// 파일 경로. 새 파일(제목 없음)은 처음 저장하기 전까지 빈 문자열.
+  String path;
+  FileLanguage language;
   late String savedText;
   final CodeLineEditingController controller;
 
@@ -71,9 +82,23 @@ class EditorTab {
   /// 편집기의 포커스. 다른 곳(탐색기·오류 목록)에서 이 탭으로 이동했을 때 커서가 보이게 포커스를 옮기는 데 쓴다.
   final FocusNode focusNode = FocusNode(debugLabel: 'editor');
 
-  bool get dirty => controller.text != savedText;
+  /// 아직 파일이 없는 새 탭인가.
+  bool get isUntitled => untitledNumber > 0;
 
-  String get name => path.split(RegExp(r'[/\\]')).last;
+  /// 저장하지 않은 수정이 있는가. 제목 없는 탭은 글이 있을 때만 — 빈 새 탭은 잃을 것이 없다.
+  bool get dirty => isUntitled
+      ? controller.text.isNotEmpty
+      : controller.text != savedText;
+
+  /// 파일 이름. 제목 없는 탭은 영어 임시 이름이다 — 화면에는 번역된 이름(`tabTitle`)을 보인다.
+  String get name => isUntitled ? 'Untitled-$untitledNumber' : path.split(RegExp(r'[/\\]')).last;
+
+  /// 처음 저장되어 파일이 생겼다 — 경로와 언어를 정하고 제목 없음 표시를 뗀다.
+  void bindToPath(String newPath) {
+    path = newPath;
+    language = FileLanguage.of(newPath);
+    untitledNumber = 0;
+  }
 
   void dispose() {
     find.dispose();
