@@ -66,6 +66,9 @@ class UsageApi {
     return [for (final m in _items(pages)) RepoInfo.fromJson(m)];
   }
 
+  /// 저장소 하나의 정보.
+  Future<RepoInfo> repo(String fullName) async => RepoInfo.fromJson(await _get('repos/$fullName') as Map<String, dynamic>);
+
   Future<int> artifactBytes(String repo) async {
     final pages = await _get('repos/$repo/actions/artifacts', query: {'per_page': '100'}, paginate: true);
     var sum = 0;

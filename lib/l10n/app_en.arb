@@ -4060,5 +4060,12 @@
   "ghAdminFootnote": "● Billable (artifacts in private repositories). Sizes are what is stored now, not a bill. Packages are not included.",
   "ghAdminCacheOver": "Over the included 10 GB. If the cache limit was raised, the excess is billed.",
   "ghAdminOpenOnGithub": "{repo} — open on GitHub",
-  "@ghAdminOpenOnGithub": {"placeholders": {"repo": {"type": "String"}}}
+  "@ghAdminOpenOnGithub": {"placeholders": {"repo": {"type": "String"}}},
+  "ghAdminLine": "Storage {total}",
+  "@ghAdminLine": {"placeholders": {"total": {"type": "String"}}},
+  "ghAdminLineBilled": "Storage {total} · billable {billed}",
+  "@ghAdminLineBilled": {"placeholders": {"total": {"type": "String"}, "billed": {"type": "String"}}},
+  "ghAdminManage": "Manage",
+  "ghAdminNotOwned": "This repository isn't in your own list (organization repositories aren't supported yet)",
+  "ghAdminShowAll": "Show all"
 }

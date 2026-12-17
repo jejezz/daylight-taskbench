@@ -10294,6 +10294,36 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{repo} — GitHub에서 열기'**
   String ghAdminOpenOnGithub(String repo);
+
+  /// No description provided for @ghAdminLine.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장 공간 {total}'**
+  String ghAdminLine(String total);
+
+  /// No description provided for @ghAdminLineBilled.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장 공간 {total} · 과금 대상 {billed}'**
+  String ghAdminLineBilled(String total, String billed);
+
+  /// No description provided for @ghAdminManage.
+  ///
+  /// In ko, this message translates to:
+  /// **'관리'**
+  String get ghAdminManage;
+
+  /// No description provided for @ghAdminNotOwned.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 저장소는 내 저장소 목록에 없습니다 (조직 저장소는 아직 지원하지 않습니다)'**
+  String get ghAdminNotOwned;
+
+  /// No description provided for @ghAdminShowAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'전체 보기'**
+  String get ghAdminShowAll;
 }
 
 class _AppLocalizationsDelegate

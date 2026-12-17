@@ -14,7 +14,10 @@ enum _Filter { all, private, public, archived }
 enum _Column { name, visibility, pushed, artifacts, assets, cache }
 
 class StorageSection extends StatefulWidget {
-  const StorageSection({super.key, required this.store});
+  const StorageSection({super.key, required this.store, this.focusRepo});
+
+  /// 처음에 이 저장소(`owner/name`)만 보인다. 걸러내기를 풀면 전체가 보인다.
+  final String? focusRepo;
 
   final UsageStore store;
 
@@ -23,6 +26,7 @@ class StorageSection extends StatefulWidget {
 }
 
 class _StorageSectionState extends State<StorageSection> {
+  late String? _focus = widget.focusRepo?.toLowerCase();
   _Filter _filter = _Filter.all;
   bool _billedOnly = false;
   String _query = '';
@@ -35,7 +39,8 @@ class _StorageSectionState extends State<StorageSection> {
     final q = _query.trim().toLowerCase();
     final rows = [
       for (final r in widget.store.rows)
-        if (switch (_filter) {
+        if ((_focus == null || r.repo.fullName.toLowerCase() == _focus) &&
+            switch (_filter) {
               _Filter.all => true,
               _Filter.private => r.repo.isPrivate,
               _Filter.public => !r.repo.isPrivate,
@@ -124,6 +129,12 @@ class _StorageSectionState extends State<StorageSection> {
                   spacing: AppSpacing.sm,
                   runSpacing: AppSpacing.xs,
                   children: [
+                    if (_focus != null)
+                      InputChip(
+                        label: Text(widget.focusRepo!),
+                        onDeleted: () => setState(() => _focus = null),
+                        deleteButtonTooltipMessage: l10n.ghAdminShowAll,
+                      ),
                     for (final (f, label) in [
                       (_Filter.all, l10n.ghAdminFilterAll),
                       (_Filter.private, l10n.ghAdminPrivate),
@@ -165,7 +176,14 @@ class _StorageSectionState extends State<StorageSection> {
           const Divider(height: 1),
           Expanded(
             child: rows.isEmpty
-                ? Center(child: Text(l10n.ghAdminNoMatch, style: theme.textTheme.bodySmall))
+                ? Center(
+                    child: Text(
+                      _focus != null && !store.loading && !store.rows.any((r) => r.repo.fullName.toLowerCase() == _focus)
+                          ? l10n.ghAdminNotOwned
+                          : l10n.ghAdminNoMatch,
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  )
                 : ListView.builder(itemCount: rows.length, itemBuilder: (context, i) => _row(context, rows[i])),
           ),
           const SizedBox(height: AppSpacing.xs),

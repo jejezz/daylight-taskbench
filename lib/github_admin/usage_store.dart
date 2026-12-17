@@ -23,6 +23,48 @@ class UsageStore extends ChangeNotifier {
   bool _rateLimited = false;
   DateTime? _rateLimitReset;
 
+  /// 하나씩 읽은 저장소 (원격 탭). 키는 소문자 `owner/name`.
+  final _single = <String, RepoUsage>{};
+  final _reading = <String>{};
+  final _errors = <String, String>{};
+
+  RepoUsage? usageFor(String repo) {
+    final key = repo.toLowerCase();
+    for (final r in _rows) {
+      if (r.repo.fullName.toLowerCase() == key && r.sizes != null) return r;
+    }
+    return _single[key];
+  }
+
+  bool isReading(String repo) => _reading.contains(repo.toLowerCase());
+
+  /// 저장소 정보를 읽지 못한 이유.
+  String? errorFor(String repo) => _errors[repo.toLowerCase()];
+
+  /// 저장소 하나만 읽는다. 이미 읽은 값이 온전하면 [force]가 아닐 때는 다시 읽지 않는다.
+  Future<void> loadRepo(String repo, {bool force = false}) async {
+    final key = repo.toLowerCase();
+    if (_reading.contains(key) || _disposed) return;
+    if (!force && (usageFor(repo)?.sizes?.complete ?? false)) return;
+    _reading.add(key);
+    _errors.remove(key);
+    if (!_loading) _rateLimited = false;
+    _notify();
+    try {
+      final info = await api.repo(repo);
+      final usage = RepoUsage(info, await _load(info.fullName));
+      _single[key] = usage;
+      _rows = [for (final r in _rows) r.repo.fullName.toLowerCase() == key ? usage : r];
+    } on GhApiException catch (e) {
+      _errors[key] = e.message;
+    } on Object catch (e) {
+      _errors[key] = '$e';
+    } finally {
+      _reading.remove(key);
+      _notify();
+    }
+  }
+
   List<RepoUsage> get rows => _rows;
   bool get loading => _loading;
 
@@ -55,7 +97,7 @@ class UsageStore extends ChangeNotifier {
     _notify();
     try {
       final repos = await api.repos();
-      _rows = [for (final r in repos) RepoUsage(r)];
+      _rows = [for (final r in repos) RepoUsage(r, _single[r.fullName.toLowerCase()]?.sizes)];
       _notify();
       var next = 0;
       Future<void> worker() async {

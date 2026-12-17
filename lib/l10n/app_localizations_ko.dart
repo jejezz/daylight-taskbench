@@ -6088,4 +6088,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String ghAdminOpenOnGithub(String repo) {
     return '$repo — GitHub에서 열기';
   }
+
+  @override
+  String ghAdminLine(String total) {
+    return '저장 공간 $total';
+  }
+
+  @override
+  String ghAdminLineBilled(String total, String billed) {
+    return '저장 공간 $total · 과금 대상 $billed';
+  }
+
+  @override
+  String get ghAdminManage => '관리';
+
+  @override
+  String get ghAdminNotOwned => '이 저장소는 내 저장소 목록에 없습니다 (조직 저장소는 아직 지원하지 않습니다)';
+
+  @override
+  String get ghAdminShowAll => '전체 보기';
 }
