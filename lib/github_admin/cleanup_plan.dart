@@ -119,6 +119,10 @@ List<CleanupItem> planAssets(
   ];
 }
 
+/// 목록을 만드는 중인 저장소. [index]는 0 부터, [found]는 지금까지 찾은 항목 수.
+/// [checkingRuns]는 지울 artifact 가 있어 실행 중인 워크플로를 확인하는 중.
+typedef PlanProgress = ({int index, int total, String repo, int found, bool checkingRuns});
+
 /// 지금 상태를 다시 읽어 지울 목록을 확정한다.
 Future<CleanupPlan> buildCleanupPlan(
   UsageApi api,
@@ -129,14 +133,19 @@ Future<CleanupPlan> buildCleanupPlan(
   bool allowUnarchive = false,
   DateTime? now,
   bool Function()? isCancelled,
+  void Function(PlanProgress progress)? onProgress,
 }) async {
   final items = <CleanupItem>[];
   final errors = <String, String>{};
   final archived = <String>[];
   final unarchive = <String>{};
   var skippedRunning = 0;
-  for (final repo in repos) {
+  for (final (index, repo) in repos.indexed) {
     if (isCancelled?.call() ?? false) break;
+    void report({bool checkingRuns = false}) => onProgress?.call(
+      (index: index, total: repos.length, repo: repo.fullName, found: items.length, checkingRuns: checkingRuns),
+    );
+    report();
     if (kind == CleanupKind.assets && repo.isArchived && !allowUnarchive) {
       archived.add(repo.fullName);
       continue;
@@ -147,8 +156,13 @@ Future<CleanupPlan> buildCleanupPlan(
       if (kind == CleanupKind.artifacts) {
         // artifact 를 먼저 읽고 run 을 나중에 읽는다 — 그 사이에 시작한 run 의 것이 섞이지 않는다.
         final artifacts = await api.artifacts(repo.fullName);
-        final result = planArtifacts(repo, artifacts, await api.activeRunIds(repo.fullName),
-            olderThanDays: olderThanDays, now: now ?? DateTime.now());
+        final at = now ?? DateTime.now();
+        var result = planArtifacts(repo, artifacts, const {}, olderThanDays: olderThanDays, now: at);
+        // 지울 것이 없으면 run 을 묻지 않는다 — 상태마다 한 번씩이라 저장소당 5번이다.
+        if (result.items.isNotEmpty) {
+          report(checkingRuns: true);
+          result = planArtifacts(repo, artifacts, await api.activeRunIds(repo.fullName), olderThanDays: olderThanDays, now: at);
+        }
         items.addAll(result.items);
         skippedRunning += result.skippedRunning;
       } else {

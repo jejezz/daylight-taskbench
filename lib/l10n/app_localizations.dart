@@ -10600,6 +10600,42 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'확인하려면 {name} 입력'**
   String ghAdminTypeName(String name);
+
+  /// No description provided for @ghAdminChecking.
+  ///
+  /// In ko, this message translates to:
+  /// **'{repo} 검사 중…'**
+  String ghAdminChecking(String repo);
+
+  /// No description provided for @ghAdminCheckingRuns.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행 중인 워크플로 확인'**
+  String get ghAdminCheckingRuns;
+
+  /// No description provided for @ghAdminReadingArtifacts.
+  ///
+  /// In ko, this message translates to:
+  /// **'artifact 목록 읽기'**
+  String get ghAdminReadingArtifacts;
+
+  /// No description provided for @ghAdminReadingReleases.
+  ///
+  /// In ko, this message translates to:
+  /// **'릴리스 목록 읽기'**
+  String get ghAdminReadingReleases;
+
+  /// No description provided for @ghAdminCheckProgress.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장소 {n} / {total} · 지울 항목 {found}개'**
+  String ghAdminCheckProgress(int n, int total, int found);
+
+  /// No description provided for @ghAdminDeleting.
+  ///
+  /// In ko, this message translates to:
+  /// **'{repo} · {name} 삭제 중…'**
+  String ghAdminDeleting(String repo, String name);
 }
 
 class _AppLocalizationsDelegate

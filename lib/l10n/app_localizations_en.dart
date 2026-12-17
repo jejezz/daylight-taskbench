@@ -6584,4 +6584,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String ghAdminTypeName(String name) {
     return 'Type $name to confirm';
   }
+
+  @override
+  String ghAdminChecking(String repo) {
+    return 'Checking $repo…';
+  }
+
+  @override
+  String get ghAdminCheckingRuns => 'Checking running workflows';
+
+  @override
+  String get ghAdminReadingArtifacts => 'Reading artifacts';
+
+  @override
+  String get ghAdminReadingReleases => 'Reading releases';
+
+  @override
+  String ghAdminCheckProgress(int n, int total, int found) {
+    return 'Repository $n of $total · $found items found';
+  }
+
+  @override
+  String ghAdminDeleting(String repo, String name) {
+    return 'Deleting $repo · $name…';
+  }
 }

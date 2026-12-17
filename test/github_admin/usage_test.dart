@@ -297,6 +297,16 @@ void main() {
     expect(store.pendingRearchive, isEmpty);
   });
 
+  test('목록을 만드는 동안 저장소를 알리고, 지울 것이 없으면 run 을 묻지 않는다', () async {
+    final gh = _FakeGh();
+    final seen = <PlanProgress>[];
+    await buildCleanupPlan(UsageApi(gh), [info()], CleanupKind.artifacts, onProgress: seen.add);
+    expect(seen.map((p) => (p.repo, p.index, p.total, p.checkingRuns)), [('me/secret', 0, 1, false), ('me/secret', 0, 1, true)]);
+    gh.calls.clear();
+    await buildCleanupPlan(UsageApi(gh), [info()], CleanupKind.artifacts, olderThanDays: 100000);
+    expect(gh.calls.any((c) => c.join(' ').contains('actions/runs')), isFalse);
+  });
+
   test('읽지 못한 값은 0 이 아니라 null 이다', () async {
     final store = UsageStore(UsageApi(_FakeGh(failPath: 'repos/me/secret/releases')));
     await store.refresh();

@@ -4128,5 +4128,14 @@
   "ghAdminPublicForks": "Private forks are detached and stay private",
   "ghAdminPublicNoRecall": "Making it private again can't take back copies already made.",
   "ghAdminTypeName": "Type {name} to confirm",
-  "@ghAdminTypeName": {"placeholders": {"name": {"type": "String"}}}
+  "@ghAdminTypeName": {"placeholders": {"name": {"type": "String"}}},
+  "ghAdminChecking": "Checking {repo}…",
+  "@ghAdminChecking": {"placeholders": {"repo": {"type": "String"}}},
+  "ghAdminCheckingRuns": "Checking running workflows",
+  "ghAdminReadingArtifacts": "Reading artifacts",
+  "ghAdminReadingReleases": "Reading releases",
+  "ghAdminCheckProgress": "Repository {n} of {total} · {found} items found",
+  "@ghAdminCheckProgress": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}, "found": {"type": "int"}}},
+  "ghAdminDeleting": "Deleting {repo} · {name}…",
+  "@ghAdminDeleting": {"placeholders": {"repo": {"type": "String"}, "name": {"type": "String"}}}
 }
