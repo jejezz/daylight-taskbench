@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:daylight_taskbench/core/command_log.dart';
 import 'package:daylight_taskbench/core/command_runner.dart';
 import 'package:daylight_taskbench/docks/branch/repo/environment.dart';
+import 'package:daylight_taskbench/github_admin/cleanup_plan.dart';
 import 'package:daylight_taskbench/github_admin/ui/admin_screen.dart';
 import 'package:daylight_taskbench/github_admin/ui/usage_line.dart';
 import 'package:daylight_taskbench/github_admin/usage_api.dart';
@@ -52,8 +53,8 @@ class _FakeGh extends CommandRunner {
       body = [
         {
           'artifacts': [
-            {'size_in_bytes': _gb, 'expired': false},
-            {'size_in_bytes': 7 * _gb, 'expired': true},
+            {'id': 7, 'name': 'build', 'size_in_bytes': _gb, 'expired': false},
+            {'id': 8, 'name': 'old', 'size_in_bytes': 7 * _gb, 'expired': true},
           ],
         },
       ];
@@ -72,6 +73,10 @@ class _FakeGh extends CommandRunner {
       body = {'active_caches_size_in_bytes': 12 * _gb};
     } else if (path == 'repos/me/secret') {
       body = _repo('me/secret', private: true);
+    } else if (path.endsWith('/actions/runs')) {
+      body = [
+        {'workflow_runs': <Object>[]},
+      ];
     } else if (path == 'rate_limit') {
       body = {
         'resources': {
@@ -87,6 +92,8 @@ class _FakeGh extends CommandRunner {
 }
 
 void main() {
+  const ready = EnvironmentStatus(ghVersion: '2.90.0', ghLogins: {'github.com': 'me'}, checked: true);
+
   test('과금 대상은 비공개 artifact 뿐이고, 만료된 artifact 는 빼며, 캐시는 10 GB까지만 무료 합계에 넣는다', () async {
     final gh = _FakeGh();
     final store = UsageStore(UsageApi(gh));
@@ -104,6 +111,100 @@ void main() {
       expect(args.sublist(0, 4), ['gh', 'api', '--method', 'GET']);
       expect(args.join(' '), isNot(anyOf(contains('&'), contains('|'))));
     }
+  });
+
+  RepoInfo info({bool private = true, bool archived = false}) =>
+      RepoInfo(fullName: 'me/secret', isPrivate: private, isArchived: archived, url: '');
+
+  test('artifact 계획: 만료·실행 중 run·기간 미만은 뺀다', () {
+    final now = DateTime.utc(2026, 12, 31);
+    Map<String, dynamic> a(int id, {String at = '2026-01-01T00:00:00Z', bool expired = false, int? run}) =>
+        {'id': id, 'name': 'a$id', 'created_at': at, 'expired': expired, 'size_in_bytes': 1, 'workflow_run': {'id': run ?? 0}};
+    final r = planArtifacts(info(), [a(1), a(2, expired: true), a(3, run: 9), a(4, at: '2026-12-30T00:00:00Z')], {9}, olderThanDays: 30, now: now);
+    expect(r.items.map((i) => i.id), [1]);
+    expect(r.items.single.billed, isTrue);
+    expect(r.skippedRunning, 1);
+    expect(planArtifacts(info(), [a(1), a(4, at: '2026-12-30T00:00:00Z')], {}, now: now).items, hasLength(2));
+  });
+
+  test('asset 계획: 최신 N개·Latest·초안은 남긴다', () {
+    Map<String, dynamic> r(int id, int month, {bool draft = false}) => {
+          'id': id,
+          'tag_name': 'v$id',
+          'draft': draft,
+          'published_at': draft ? null : '2026-${month.toString().padLeft(2, '0')}-01T00:00:00Z',
+          'created_at': '2026-12-01T00:00:00Z',
+          'assets': [
+            {'id': id * 10, 'name': 'f$id', 'size': 5},
+          ],
+        };
+    final releases = [r(1, 1), r(2, 2), r(3, 3), r(4, 4), r(5, 5, draft: true)];
+    expect(planAssets(info(), releases, null, keep: 2).map((i) => i.id), [20, 10]);
+    expect(planAssets(info(), releases, 1, keep: 2).map((i) => i.id), [20]);
+    expect(planAssets(info(), releases, null, keep: 4), isEmpty);
+  });
+
+  test('판단에 필요한 조회가 실패한 저장소는 아무것도 지우지 않고, archive 는 asset 에서 뺀다', () async {
+    final api = UsageApi(_FakeGh(failPath: 'repos/me/secret/actions/runs'));
+    final plan = await buildCleanupPlan(api, [info()], CleanupKind.artifacts);
+    expect(plan.items, isEmpty);
+    expect(plan.errors.keys, ['me/secret']);
+    final assets = await buildCleanupPlan(api, [info(archived: true)], CleanupKind.assets);
+    expect(assets.skippedArchived, ['me/secret']);
+  });
+
+  CleanupItem item(int id, [CleanupKind kind = CleanupKind.artifacts]) =>
+      CleanupItem(kind: kind, repo: 'me/secret', id: id, name: 'f$id', group: '', bytes: 10, billed: true);
+
+  test('삭제는 계획의 id 만, 두 종류의 경로로만 부른다', () async {
+    final gh = _FakeGh(failPath: 'repos/me/secret/actions/artifacts/2');
+    final r = await runCleanup(UsageApi(gh), [item(1), item(2), item(3, CleanupKind.assets)], pause: Duration.zero);
+    expect(gh.calls.map((c) => c.join(' ')), [
+      'gh api --method DELETE repos/me/secret/actions/artifacts/1',
+      'gh api --method DELETE repos/me/secret/actions/artifacts/2',
+      'gh api --method DELETE repos/me/secret/releases/assets/3',
+    ]);
+    expect(r.deleted, 2);
+    expect(r.gone, 1); // 404
+    expect(r.deletedBytes, 20);
+  });
+
+  test('호출 한도에 걸리거나 중단하면 남은 것은 부르지 않는다', () async {
+    final gh = _FakeGh(failPath: 'repos/me/secret/actions/artifacts/1', failText: 'gh: API rate limit exceeded (HTTP 403)');
+    final limited = await runCleanup(UsageApi(gh), [item(1), item(2)], pause: Duration.zero);
+    expect(gh.calls, hasLength(1));
+    expect(limited.remaining, 1);
+    expect(limited.failed, hasLength(1));
+    final stopped = await runCleanup(UsageApi(_FakeGh()), [item(1), item(2)], pause: Duration.zero, isCancelled: () => true);
+    expect(stopped.remaining, 2);
+  });
+
+  testWidgets('고른 저장소의 정리는 목록을 확인해야 지운다', (tester) async {
+    tester.view.physicalSize = const Size(960, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final gh = _FakeGh();
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light(),
+      locale: const Locale('ko'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: GithubAdminScreen(store: UsageStore(UsageApi(gh)), environment: () => ready, focusRepo: 'me/secret'),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('1개 선택'), findsOneWidget);
+    await tester.tap(find.widgetWithText(OutlinedButton, 'artifact 정리'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('지울 목록 보기'));
+    await tester.pumpAndSettle();
+    bool deleted() => gh.calls.any((c) => c.contains('DELETE'));
+    expect(find.text('삭제 1개 · 1.0 GB'), findsOneWidget);
+    expect(deleted(), isFalse);
+    await tester.tap(find.text('삭제 1개 · 1.0 GB'));
+    await tester.pumpAndSettle();
+    expect(deleted(), isTrue);
+    expect(find.text('1개 삭제 · 1.0 GB'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   test('읽지 못한 값은 0 이 아니라 null 이다', () async {
@@ -166,8 +267,6 @@ void main() {
     ));
     await tester.pumpAndSettle();
   }
-
-  const ready = EnvironmentStatus(ghVersion: '2.90.0', ghLogins: {'github.com': 'me'}, checked: true);
 
   testWidgets('960px 에서 넘치지 않고, 저장소와 과금 표시가 보이며, 걸러낼 수 있다', (tester) async {
     await pumpScreen(tester, UsageStore(UsageApi(_FakeGh())), ready);

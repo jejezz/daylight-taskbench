@@ -10324,6 +10324,168 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'전체 보기'**
   String get ghAdminShowAll;
+
+  /// No description provided for @ghAdminPicked.
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}개 선택'**
+  String ghAdminPicked(int n);
+
+  /// No description provided for @ghAdminCleanArtifacts.
+  ///
+  /// In ko, this message translates to:
+  /// **'artifact 정리'**
+  String get ghAdminCleanArtifacts;
+
+  /// No description provided for @ghAdminCleanAssets.
+  ///
+  /// In ko, this message translates to:
+  /// **'릴리스 asset 정리'**
+  String get ghAdminCleanAssets;
+
+  /// No description provided for @ghAdminMakeList.
+  ///
+  /// In ko, this message translates to:
+  /// **'지울 목록 보기'**
+  String get ghAdminMakeList;
+
+  /// No description provided for @ghAdminBack.
+  ///
+  /// In ko, this message translates to:
+  /// **'옵션 다시'**
+  String get ghAdminBack;
+
+  /// No description provided for @ghAdminDelete.
+  ///
+  /// In ko, this message translates to:
+  /// **'삭제 {n}개 · {size}'**
+  String ghAdminDelete(int n, String size);
+
+  /// No description provided for @ghAdminStopDelete.
+  ///
+  /// In ko, this message translates to:
+  /// **'중단'**
+  String get ghAdminStopDelete;
+
+  /// No description provided for @ghAdminRepoCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장소 {n}개'**
+  String ghAdminRepoCount(int n);
+
+  /// No description provided for @ghAdminAllArtifacts.
+  ///
+  /// In ko, this message translates to:
+  /// **'전부'**
+  String get ghAdminAllArtifacts;
+
+  /// No description provided for @ghAdminOldArtifacts.
+  ///
+  /// In ko, this message translates to:
+  /// **'오래된 것만'**
+  String get ghAdminOldArtifacts;
+
+  /// No description provided for @ghAdminDays.
+  ///
+  /// In ko, this message translates to:
+  /// **'며칠 지난 것'**
+  String get ghAdminDays;
+
+  /// No description provided for @ghAdminKeepReleases.
+  ///
+  /// In ko, this message translates to:
+  /// **'남길 최신 릴리스 수'**
+  String get ghAdminKeepReleases;
+
+  /// No description provided for @ghAdminKeepLess.
+  ///
+  /// In ko, this message translates to:
+  /// **'줄이기'**
+  String get ghAdminKeepLess;
+
+  /// No description provided for @ghAdminKeepMore.
+  ///
+  /// In ko, this message translates to:
+  /// **'늘리기'**
+  String get ghAdminKeepMore;
+
+  /// No description provided for @ghAdminKeepNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'GitHub의 Latest 릴리스와 초안은 항상 남깁니다. 릴리스·태그·노트는 지우지 않습니다.'**
+  String get ghAdminKeepNote;
+
+  /// No description provided for @ghAdminPlanFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'{repo}: 목록을 만들지 못해 건너뜁니다. {error}'**
+  String ghAdminPlanFailed(String repo, String error);
+
+  /// No description provided for @ghAdminSkippedRunning.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행 중인 워크플로의 artifact {n}개는 뺐습니다.'**
+  String ghAdminSkippedRunning(int n);
+
+  /// No description provided for @ghAdminSkippedArchived.
+  ///
+  /// In ko, this message translates to:
+  /// **'archive된 저장소는 asset을 지울 수 없어 뺐습니다: {repos}'**
+  String ghAdminSkippedArchived(String repos);
+
+  /// No description provided for @ghAdminNothing.
+  ///
+  /// In ko, this message translates to:
+  /// **'지울 것이 없습니다'**
+  String get ghAdminNothing;
+
+  /// No description provided for @ghAdminIrreversible.
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌릴 수 없습니다.'**
+  String get ghAdminIrreversible;
+
+  /// No description provided for @ghAdminBilledRemoved.
+  ///
+  /// In ko, this message translates to:
+  /// **'과금 대상이 {size} 줄어듭니다.'**
+  String ghAdminBilledRemoved(String size);
+
+  /// No description provided for @ghAdminAccrued.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 결제 주기에 이미 쌓인 요금은 그대로 청구됩니다.'**
+  String get ghAdminAccrued;
+
+  /// No description provided for @ghAdminLinksBreak.
+  ///
+  /// In ko, this message translates to:
+  /// **'옛 버전 다운로드 링크(README, 패키지 관리자, 업데이트 피드)가 깨집니다.'**
+  String get ghAdminLinksBreak;
+
+  /// No description provided for @ghAdminDeleted.
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}개 삭제 · {size}'**
+  String ghAdminDeleted(int n, String size);
+
+  /// No description provided for @ghAdminGone.
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}개는 이미 없었습니다'**
+  String ghAdminGone(int n);
+
+  /// No description provided for @ghAdminRemaining.
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}개는 지우지 않고 남았습니다'**
+  String ghAdminRemaining(int n);
+
+  /// No description provided for @ghAdminFailedCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}개는 지우지 못했습니다'**
+  String ghAdminFailedCount(int n);
 }
 
 class _AppLocalizationsDelegate

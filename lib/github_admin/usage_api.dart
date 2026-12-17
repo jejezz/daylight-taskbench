@@ -1,10 +1,11 @@
-// `gh api` 읽기 호출과 응답 해석 (docs/GITHUB_USAGE.md §4). 인증은 gh 만 쓴다.
+// `gh api` 호출과 응답 해석 (docs/GITHUB_USAGE.md §4). 인증은 gh 만 쓴다. 지우는 호출은 [UsageApi.delete] 하나뿐이다.
 //
 // Windows 는 명령이 cmd 를 거치므로 인자에 `&`·`|` 를 넣지 않는다: 쿼리는 `-f 이름=값`, 걸러내기는 여기서 한다.
 
 import 'dart:convert';
 
 import '../core/command_runner.dart';
+import 'cleanup_plan.dart' show CleanupKind;
 import 'usage_models.dart';
 
 class GhApiException implements Exception {
@@ -26,6 +27,13 @@ class UsageApi {
 
   static final _connectionError = RegExp(r'error connecting to|wsarecv|wsasend|connection (reset|aborted|refused)|TLS handshake|i/o timeout|unexpected EOF', caseSensitive: false);
 
+  static final _repoName = RegExp(r'^[\w.-]+/[\w.-]+$');
+
+  static GhApiException _error(String text) => GhApiException(
+    text.split('\n').first,
+    rateLimited: text.toLowerCase().contains('rate limit') || text.contains('HTTP 429'),
+  );
+
   Future<dynamic> _get(String path, {Map<String, String> query = const {}, bool paginate = false}) async {
     final args = [
       'gh', 'api', '--method', 'GET',
@@ -40,10 +48,7 @@ class UsageApi {
     }
     if (!r.ok) {
       final text = r.stderr.trim().isNotEmpty ? r.stderr.trim() : r.stdout.trim();
-      throw GhApiException(
-        text.split('\n').first,
-        rateLimited: text.toLowerCase().contains('rate limit') || text.contains('HTTP 429'),
-      );
+      throw _error(text);
     }
     try {
       return jsonDecode(r.stdout);
@@ -92,6 +97,51 @@ class UsageApi {
   Future<int> cacheBytes(String repo) async {
     final m = await _get('repos/$repo/actions/cache/usage') as Map<String, dynamic>;
     return m['active_caches_size_in_bytes'] as int? ?? 0;
+  }
+
+  Future<List<Map<String, dynamic>>> artifacts(String repo) async {
+    final pages = await _get('repos/$repo/actions/artifacts', query: {'per_page': '100'}, paginate: true);
+    return _items(pages, 'artifacts').toList();
+  }
+
+  Future<List<Map<String, dynamic>>> releases(String repo) async {
+    final pages = await _get('repos/$repo/releases', query: {'per_page': '100'}, paginate: true);
+    return _items(pages).toList();
+  }
+
+  /// 끝나지 않은 워크플로 run.
+  Future<Set<int>> activeRunIds(String repo) async {
+    final ids = <int>{};
+    for (final status in const ['queued', 'in_progress', 'waiting', 'pending', 'requested']) {
+      final pages = await _get('repos/$repo/actions/runs', query: {'status': status, 'per_page': '100'}, paginate: true);
+      ids.addAll(_items(pages, 'workflow_runs').map((r) => r['id'] as int));
+    }
+    return ids;
+  }
+
+  /// GitHub 가 "Latest"로 표시하는 릴리스. 없으면 null.
+  Future<int?> latestReleaseId(String repo) async {
+    try {
+      final m = await _get('repos/$repo/releases/latest') as Map<String, dynamic>;
+      return m['id'] as int;
+    } on GhApiException catch (e) {
+      if (e.message.contains('HTTP 404')) return null;
+      rethrow;
+    }
+  }
+
+  /// artifact 또는 릴리스 asset 하나를 지운다. 이미 없으면 false. 명령 로그에 남고, 실패해도 다시 부르지 않는다.
+  Future<bool> delete(CleanupKind kind, String repo, int id) async {
+    if (!_repoName.hasMatch(repo)) throw GhApiException('invalid repository name: $repo');
+    final path = switch (kind) {
+      CleanupKind.artifacts => 'repos/$repo/actions/artifacts/$id',
+      CleanupKind.assets => 'repos/$repo/releases/assets/$id',
+    };
+    final r = await runner.run(['gh', 'api', '--method', 'DELETE', path]);
+    if (r.ok) return true;
+    final text = r.stderr.trim().isNotEmpty ? r.stderr.trim() : r.stdout.trim();
+    if (text.contains('HTTP 404')) return false;
+    throw _error(text);
   }
 
   /// 호출 한도가 풀리는 시각. 못 읽으면 null (이 조회는 한도를 쓰지 않는다).

@@ -6407,4 +6407,110 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ghAdminShowAll => 'Show all';
+
+  @override
+  String ghAdminPicked(int n) {
+    return '$n selected';
+  }
+
+  @override
+  String get ghAdminCleanArtifacts => 'Clean up artifacts';
+
+  @override
+  String get ghAdminCleanAssets => 'Clean up release assets';
+
+  @override
+  String get ghAdminMakeList => 'Show what will be deleted';
+
+  @override
+  String get ghAdminBack => 'Change options';
+
+  @override
+  String ghAdminDelete(int n, String size) {
+    return 'Delete $n · $size';
+  }
+
+  @override
+  String get ghAdminStopDelete => 'Stop';
+
+  @override
+  String ghAdminRepoCount(int n) {
+    return '$n repositories';
+  }
+
+  @override
+  String get ghAdminAllArtifacts => 'All';
+
+  @override
+  String get ghAdminOldArtifacts => 'Old ones only';
+
+  @override
+  String get ghAdminDays => 'Older than (days)';
+
+  @override
+  String get ghAdminKeepReleases => 'Latest releases to keep';
+
+  @override
+  String get ghAdminKeepLess => 'Fewer';
+
+  @override
+  String get ghAdminKeepMore => 'More';
+
+  @override
+  String get ghAdminKeepNote =>
+      'GitHub\'s Latest release and drafts are always kept. Releases, tags and notes are not deleted.';
+
+  @override
+  String ghAdminPlanFailed(String repo, String error) {
+    return '$repo: skipped, the list could not be built. $error';
+  }
+
+  @override
+  String ghAdminSkippedRunning(int n) {
+    return 'Left out $n artifacts from running workflows.';
+  }
+
+  @override
+  String ghAdminSkippedArchived(String repos) {
+    return 'Left out archived repositories, their assets can\'t be deleted: $repos';
+  }
+
+  @override
+  String get ghAdminNothing => 'Nothing to delete';
+
+  @override
+  String get ghAdminIrreversible => 'This can\'t be undone.';
+
+  @override
+  String ghAdminBilledRemoved(String size) {
+    return 'Billable storage goes down by $size.';
+  }
+
+  @override
+  String get ghAdminAccrued =>
+      'Charges already accrued this billing cycle remain.';
+
+  @override
+  String get ghAdminLinksBreak =>
+      'Download links to old versions (README, package managers, update feeds) will break.';
+
+  @override
+  String ghAdminDeleted(int n, String size) {
+    return 'Deleted $n · $size';
+  }
+
+  @override
+  String ghAdminGone(int n) {
+    return '$n were already gone';
+  }
+
+  @override
+  String ghAdminRemaining(int n) {
+    return '$n were left undeleted';
+  }
+
+  @override
+  String ghAdminFailedCount(int n) {
+    return '$n could not be deleted';
+  }
 }
