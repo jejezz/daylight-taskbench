@@ -6513,4 +6513,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String ghAdminFailedCount(int n) {
     return '$n could not be deleted';
   }
+
+  @override
+  String get ghAdminAllowUnarchive =>
+      'Unarchive temporarily, clean up, then archive again';
+
+  @override
+  String ghAdminWillUnarchive(String repos) {
+    return 'Will unarchive and archive again: $repos';
+  }
+
+  @override
+  String ghAdminRearchiveFailed(String repos) {
+    return 'Couldn\'t archive again. These are currently unarchived: $repos';
+  }
+
+  @override
+  String get ghAdminRepos => 'Repositories';
+
+  @override
+  String get ghAdminArchive => 'Archive';
+
+  @override
+  String get ghAdminUnarchive => 'Unarchive';
+
+  @override
+  String get ghAdminArchiveNote =>
+      'Archiving makes a repository read-only, releases included. Clean up first if you need to.';
+
+  @override
+  String get ghAdminRearchiveTitle => 'Archive again';
+
+  @override
+  String get ghAdminRearchiveNote =>
+      'These were unarchived for a cleanup and are still unarchived.';
+
+  @override
+  String get ghAdminLeave => 'Leave as is';
+
+  @override
+  String get ghAdminMakePublic => 'Make public';
+
+  @override
+  String ghAdminMakePublicTitle(String repo) {
+    return 'Make $repo public';
+  }
+
+  @override
+  String get ghAdminPublicCode =>
+      'Anyone can see and fork the code and its whole history, including keys or passwords committed in the past';
+
+  @override
+  String get ghAdminPublicLogs => 'Actions history and logs become public';
+
+  @override
+  String get ghAdminPublicRules => 'Push rulesets are turned off';
+
+  @override
+  String get ghAdminPublicStars => 'Stars and watchers are erased';
+
+  @override
+  String get ghAdminPublicForks =>
+      'Private forks are detached and stay private';
+
+  @override
+  String get ghAdminPublicNoRecall =>
+      'Making it private again can\'t take back copies already made.';
+
+  @override
+  String ghAdminTypeName(String name) {
+    return 'Type $name to confirm';
+  }
 }

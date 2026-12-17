@@ -39,7 +39,11 @@ class CleanupPlan {
     this.errors = const {},
     this.skippedRunning = 0,
     this.skippedArchived = const [],
+    this.unarchive = const {},
   });
+
+  /// 지우려면 archive 를 해제했다가 다시 해야 하는 저장소 (사용자가 동의한 경우만).
+  final Set<String> unarchive;
 
   final List<CleanupItem> items;
 
@@ -122,20 +126,24 @@ Future<CleanupPlan> buildCleanupPlan(
   CleanupKind kind, {
   int? olderThanDays,
   int keep = 3,
+  bool allowUnarchive = false,
   DateTime? now,
   bool Function()? isCancelled,
 }) async {
   final items = <CleanupItem>[];
   final errors = <String, String>{};
   final archived = <String>[];
+  final unarchive = <String>{};
   var skippedRunning = 0;
   for (final repo in repos) {
     if (isCancelled?.call() ?? false) break;
-    if (kind == CleanupKind.assets && repo.isArchived) {
+    if (kind == CleanupKind.assets && repo.isArchived && !allowUnarchive) {
       archived.add(repo.fullName);
       continue;
     }
     try {
+      // 지금도 archive 인지 다시 확인한다 — 그 사이에 해제한 저장소를 다시 archive 하지 않게.
+      if (repo.isArchived && allowUnarchive && (await api.repo(repo.fullName)).isArchived) unarchive.add(repo.fullName);
       if (kind == CleanupKind.artifacts) {
         // artifact 를 먼저 읽고 run 을 나중에 읽는다 — 그 사이에 시작한 run 의 것이 섞이지 않는다.
         final artifacts = await api.artifacts(repo.fullName);
@@ -151,7 +159,13 @@ Future<CleanupPlan> buildCleanupPlan(
       errors[repo.fullName] = '$e';
     }
   }
-  return CleanupPlan(items: items, errors: errors, skippedRunning: skippedRunning, skippedArchived: archived);
+  return CleanupPlan(
+    items: items,
+    errors: errors,
+    skippedRunning: skippedRunning,
+    skippedArchived: archived,
+    unarchive: {for (final r in unarchive) if (items.any((i) => i.repo == r)) r},
+  );
 }
 
 class CleanupResult {
@@ -165,38 +179,76 @@ class CleanupResult {
   /// 중단·호출 한도로 시도하지 않은 것.
   int remaining = 0;
   bool rateLimited = false;
+
+  /// 해제한 뒤 다시 archive 하지 못한 저장소.
+  final rearchiveFailed = <String>[];
 }
 
 /// [items]에 있는 것만 하나씩 지운다. GitHub 권장대로 변경 호출 사이에 [pause]를 둔다.
+///
+/// [unarchive]의 저장소는 해제 → 삭제 → 다시 archive 한다. 중단·실패해도 다시 archive 를 시도하며,
+/// 도중에 앱이 꺼질 수 있어 해제하기 **전에** [onPending]으로 적어 둔다.
 Future<CleanupResult> runCleanup(
   UsageApi api,
   List<CleanupItem> items, {
+  Set<String> unarchive = const {},
+  Future<void> Function(String repo, bool pending)? onPending,
   Duration pause = const Duration(seconds: 1),
   bool Function()? isCancelled,
   void Function(int done)? onProgress,
 }) async {
   final result = CleanupResult();
-  for (var i = 0; i < items.length; i++) {
-    if (result.rateLimited || (isCancelled?.call() ?? false)) {
-      result.remaining = items.length - i;
-      break;
-    }
-    if (i > 0) await Future<void>.delayed(pause);
-    final item = items[i];
-    try {
-      if (await api.delete(item.kind, item.repo, item.id)) {
-        result.deleted++;
-        result.deletedBytes += item.bytes;
-      } else {
-        result.gone++;
+  var done = 0;
+  bool stopped() => result.rateLimited || (isCancelled?.call() ?? false);
+  final byRepo = <String, List<CleanupItem>>{};
+  for (final i in items) {
+    (byRepo[i.repo] ??= []).add(i);
+  }
+
+  Future<void> deleteAll(List<CleanupItem> list) async {
+    for (final item in list) {
+      if (stopped()) {
+        result.remaining++;
+        continue;
       }
-    } on GhApiException catch (e) {
-      result.failed.add((item: item, error: e.message));
-      result.rateLimited = e.rateLimited;
-    } on Object catch (e) {
-      result.failed.add((item: item, error: '$e'));
+      if (done > 0) await Future<void>.delayed(pause);
+      try {
+        if (await api.delete(item.kind, item.repo, item.id)) {
+          result.deleted++;
+          result.deletedBytes += item.bytes;
+        } else {
+          result.gone++;
+        }
+      } on GhApiException catch (e) {
+        result.failed.add((item: item, error: e.message));
+        result.rateLimited = e.rateLimited;
+      } on Object catch (e) {
+        result.failed.add((item: item, error: '$e'));
+      }
+      onProgress?.call(++done);
     }
-    onProgress?.call(i + 1);
+  }
+
+  for (final MapEntry(key: repo, value: list) in byRepo.entries) {
+    if (!unarchive.contains(repo) || stopped()) {
+      await deleteAll(list);
+      continue;
+    }
+    await onPending?.call(repo, true);
+    try {
+      await api.setArchived(repo, false);
+      await deleteAll(list);
+    } on Object catch (e) {
+      result.failed.addAll([for (final item in list) (item: item, error: '$e')]);
+    } finally {
+      // 해제가 실패했어도 부른다 — 응답만 못 받았을 수 있고, 이미 archive 면 그대로다.
+      try {
+        await api.setArchived(repo, true);
+        await onPending?.call(repo, false);
+      } on Object {
+        result.rearchiveFailed.add(repo);
+      }
+    }
   }
   return result;
 }

@@ -10486,6 +10486,120 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{n}개는 지우지 못했습니다'**
   String ghAdminFailedCount(int n);
+
+  /// No description provided for @ghAdminAllowUnarchive.
+  ///
+  /// In ko, this message translates to:
+  /// **'archive를 잠시 해제하고 정리한 뒤 다시 archive'**
+  String get ghAdminAllowUnarchive;
+
+  /// No description provided for @ghAdminWillUnarchive.
+  ///
+  /// In ko, this message translates to:
+  /// **'archive를 해제했다가 다시 겁니다: {repos}'**
+  String ghAdminWillUnarchive(String repos);
+
+  /// No description provided for @ghAdminRearchiveFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 archive하지 못했습니다. 지금 해제된 상태입니다: {repos}'**
+  String ghAdminRearchiveFailed(String repos);
+
+  /// No description provided for @ghAdminRepos.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장소'**
+  String get ghAdminRepos;
+
+  /// No description provided for @ghAdminArchive.
+  ///
+  /// In ko, this message translates to:
+  /// **'archive'**
+  String get ghAdminArchive;
+
+  /// No description provided for @ghAdminUnarchive.
+  ///
+  /// In ko, this message translates to:
+  /// **'archive 해제'**
+  String get ghAdminUnarchive;
+
+  /// No description provided for @ghAdminArchiveNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'archive하면 릴리스를 포함해 읽기 전용이 됩니다. 정리할 것이 있으면 먼저 정리하세요.'**
+  String get ghAdminArchiveNote;
+
+  /// No description provided for @ghAdminRearchiveTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 archive'**
+  String get ghAdminRearchiveTitle;
+
+  /// No description provided for @ghAdminRearchiveNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'정리하려고 archive를 해제한 저장소가 그대로 남아 있습니다.'**
+  String get ghAdminRearchiveNote;
+
+  /// No description provided for @ghAdminLeave.
+  ///
+  /// In ko, this message translates to:
+  /// **'그대로 두기'**
+  String get ghAdminLeave;
+
+  /// No description provided for @ghAdminMakePublic.
+  ///
+  /// In ko, this message translates to:
+  /// **'공개로 전환'**
+  String get ghAdminMakePublic;
+
+  /// No description provided for @ghAdminMakePublicTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{repo} 공개로 전환'**
+  String ghAdminMakePublicTitle(String repo);
+
+  /// No description provided for @ghAdminPublicCode.
+  ///
+  /// In ko, this message translates to:
+  /// **'코드와 전체 커밋 기록을 누구나 보고 fork할 수 있습니다 (과거에 커밋한 키·비밀번호 포함)'**
+  String get ghAdminPublicCode;
+
+  /// No description provided for @ghAdminPublicLogs.
+  ///
+  /// In ko, this message translates to:
+  /// **'Actions 실행 기록과 로그가 공개됩니다'**
+  String get ghAdminPublicLogs;
+
+  /// No description provided for @ghAdminPublicRules.
+  ///
+  /// In ko, this message translates to:
+  /// **'push 규칙 세트가 꺼집니다'**
+  String get ghAdminPublicRules;
+
+  /// No description provided for @ghAdminPublicStars.
+  ///
+  /// In ko, this message translates to:
+  /// **'star와 watcher가 지워집니다'**
+  String get ghAdminPublicStars;
+
+  /// No description provided for @ghAdminPublicForks.
+  ///
+  /// In ko, this message translates to:
+  /// **'비공개 fork는 분리되어 비공개 저장소로 남습니다'**
+  String get ghAdminPublicForks;
+
+  /// No description provided for @ghAdminPublicNoRecall.
+  ///
+  /// In ko, this message translates to:
+  /// **'나중에 비공개로 돌려도 이미 복제된 것은 회수할 수 없습니다.'**
+  String get ghAdminPublicNoRecall;
+
+  /// No description provided for @ghAdminTypeName.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인하려면 {name} 입력'**
+  String ghAdminTypeName(String name);
 }
 
 class _AppLocalizationsDelegate

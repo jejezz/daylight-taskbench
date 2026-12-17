@@ -28,6 +28,14 @@ class RepoInfo {
   final DateTime? pushedAt;
 
   String get name => fullName.substring(fullName.indexOf('/') + 1);
+
+  RepoInfo copyWith({bool? isPrivate, bool? isArchived}) => RepoInfo(
+    fullName: fullName,
+    isPrivate: isPrivate ?? this.isPrivate,
+    isArchived: isArchived ?? this.isArchived,
+    url: url,
+    pushedAt: pushedAt,
+  );
 }
 
 /// 저장소 하나의 크기. 읽지 못한 값은 null 이다 (0 과 다르다).

@@ -16,13 +16,17 @@ import 'package:daylight_taskbench/l10n/app_localizations.dart';
 import 'package:daylight_taskbench/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test_support.dart';
 
 const _gb = 1024 * 1024 * 1024;
 
 class _FakeGh extends CommandRunner {
-  _FakeGh({this.failPath, this.failText = 'gh: Not Found (HTTP 404)'}) : super(log: CommandLog(), path: '');
+  _FakeGh({this.failPath, this.failField, this.failText = 'gh: Not Found (HTTP 404)'}) : super(log: CommandLog(), path: '');
+
+  /// 이 `-F` 값으로 바꾸는 호출은 실패한다.
+  final String? failField;
 
   final String? failPath;
   final String failText;
@@ -41,7 +45,9 @@ class _FakeGh extends CommandRunner {
     void Function(String chunk)? onOutput,
   }) async {
     calls.add(args);
-    final path = args.last;
+    // PATCH 는 끝이 `-F 값`이라 경로가 뒤에서 세 번째다.
+    final path = args.contains('PATCH') ? args[args.length - 3] : args.last;
+    if (failField != null && args.last == failField) return CommandResult(1, '', failText);
     if (path == failPath) return CommandResult(1, '', failText);
     Object body = {};
     if (path == 'user/repos') {
@@ -72,7 +78,7 @@ class _FakeGh extends CommandRunner {
     } else if (path.endsWith('/cache/usage')) {
       body = {'active_caches_size_in_bytes': 12 * _gb};
     } else if (path == 'repos/me/secret') {
-      body = _repo('me/secret', private: true);
+      body = _repo('me/secret', private: true, archived: true);
     } else if (path.endsWith('/actions/runs')) {
       body = [
         {'workflow_runs': <Object>[]},
@@ -93,6 +99,20 @@ class _FakeGh extends CommandRunner {
 
 void main() {
   const ready = EnvironmentStatus(ghVersion: '2.90.0', ghLogins: {'github.com': 'me'}, checked: true);
+
+  Future<void> pumpScreen(WidgetTester tester, UsageStore store, [EnvironmentStatus env = ready]) async {
+    tester.view.physicalSize = const Size(960, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light(),
+      locale: const Locale('ko'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: GithubAdminScreen(store: store, environment: () => env),
+    ));
+    await tester.pumpAndSettle();
+  }
 
   test('과금 대상은 비공개 artifact 뿐이고, 만료된 artifact 는 빼며, 캐시는 10 GB까지만 무료 합계에 넣는다', () async {
     final gh = _FakeGh();
@@ -207,6 +227,76 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  CleanupItem asset(int id) => CleanupItem(kind: CleanupKind.assets, repo: 'me/secret', id: id, name: 'f$id', group: 'v1', bytes: 1, billed: false);
+
+  test('archive 저장소는 동의해야 계획에 넣고, 해제 → 삭제 → 다시 archive 순서다', () async {
+    final gh = _FakeGh();
+    final api = UsageApi(gh);
+    final plan = await buildCleanupPlan(api, [info(archived: true)], CleanupKind.assets, allowUnarchive: true, keep: 1);
+    expect(plan.skippedArchived, isEmpty);
+    gh.calls.clear();
+    final pending = <(String, bool)>[];
+    await runCleanup(api, [asset(1)], unarchive: {'me/secret'}, pause: Duration.zero, onPending: (r, p) async => pending.add((r, p)));
+    expect(gh.calls.map((c) => c.skip(3).join(' ')), [
+      'PATCH repos/me/secret -F archived=false',
+      'DELETE repos/me/secret/releases/assets/1',
+      'PATCH repos/me/secret -F archived=true',
+    ]);
+    expect(pending, [('me/secret', true), ('me/secret', false)]);
+  });
+
+  test('삭제가 실패해도 다시 archive 하고, 다시 archive 하지 못하면 적어 둔 것을 남긴다', () async {
+    final failing = _FakeGh(failPath: 'repos/me/secret/releases/assets/1', failText: 'gh: boom (HTTP 500)');
+    await runCleanup(UsageApi(failing), [asset(1)], unarchive: {'me/secret'}, pause: Duration.zero);
+    expect(failing.calls.last.join(' '), endsWith('archived=true'));
+
+    final stuck = _FakeGh(failField: 'archived=true');
+    final pending = <(String, bool)>[];
+    final r = await runCleanup(UsageApi(stuck), [asset(1)], unarchive: {'me/secret'}, pause: Duration.zero, onPending: (r, p) async => pending.add((r, p)));
+    expect(r.rearchiveFailed, ['me/secret']);
+    expect(pending, [('me/secret', true)]);
+  });
+
+  Future<void> pumpRepos(WidgetTester tester, UsageStore store) async {
+    await pumpScreen(tester, store);
+    await tester.tap(find.text('저장소').first);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('공개 전환은 저장소 이름을 정확히 입력해야 부른다', (tester) async {
+    final gh = _FakeGh();
+    await pumpRepos(tester, UsageStore(UsageApi(gh)));
+    await tester.tap(find.widgetWithText(TextButton, '공개로 전환'));
+    await tester.pumpAndSettle();
+    bool patched() => gh.calls.any((c) => c.contains('PATCH'));
+    final button = find.widgetWithText(FilledButton, '공개로 전환');
+    await tester.enterText(find.byType(TextField).last, 'secre');
+    await tester.pump();
+    expect(tester.widget<FilledButton>(button).onPressed, isNull);
+    expect(patched(), isFalse);
+    await tester.enterText(find.byType(TextField).last, 'secret');
+    await tester.pump();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(gh.calls.last.skip(3).join(' '), 'PATCH repos/me/secret -F private=false');
+    expect(find.widgetWithText(TextButton, '공개로 전환'), findsNothing);
+  });
+
+  testWidgets('해제해 둔 채 남은 저장소는 다음에 열 때 다시 archive 할지 묻는다', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      UsageStore.rearchiveKey: ['me/secret'],
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final gh = _FakeGh();
+    final store = UsageStore(UsageApi(gh), prefs: prefs);
+    await pumpScreen(tester, store);
+    expect(find.text('그대로 두기'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, '다시 archive'));
+    await tester.pumpAndSettle();
+    expect(gh.calls.any((c) => c.join(' ').endsWith('repos/me/secret -F archived=true')), isTrue);
+    expect(store.pendingRearchive, isEmpty);
+  });
+
   test('읽지 못한 값은 0 이 아니라 null 이다', () async {
     final store = UsageStore(UsageApi(_FakeGh(failPath: 'repos/me/secret/releases')));
     await store.refresh();
@@ -253,20 +343,6 @@ void main() {
     expect(r.ok, isTrue);
     expect(r.stdout, text);
   });
-
-  Future<void> pumpScreen(WidgetTester tester, UsageStore store, EnvironmentStatus env) async {
-    tester.view.physicalSize = const Size(960, 600);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.light(),
-      locale: const Locale('ko'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: GithubAdminScreen(store: store, environment: () => env),
-    ));
-    await tester.pumpAndSettle();
-  }
 
   testWidgets('960px 에서 넘치지 않고, 저장소와 과금 표시가 보이며, 걸러낼 수 있다', (tester) async {
     await pumpScreen(tester, UsageStore(UsageApi(_FakeGh())), ready);

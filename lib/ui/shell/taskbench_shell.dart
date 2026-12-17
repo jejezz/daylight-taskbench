@@ -147,7 +147,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
 
   /// GitHub 관리의 조회 결과 — 화면을 닫았다 열어도 남는다 (앱을 끄면 버린다).
   UsageStore? _usage;
-  UsageStore get _usageStore => _usage ??= UsageStore(UsageApi(ws.runner));
+  UsageStore get _usageStore => _usage ??= UsageStore(UsageApi(ws.runner), prefs: ws.prefs);
 
   /// 도크 열은 도킹↔확장 전환에서 같은 State 를 유지한다 (펼친 칸·스크롤·실행 중 빌드가 그대로).
   final _topKey = GlobalKey(debugLabel: 'top');

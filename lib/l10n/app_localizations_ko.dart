@@ -6212,4 +6212,71 @@ class AppLocalizationsKo extends AppLocalizations {
   String ghAdminFailedCount(int n) {
     return '$n개는 지우지 못했습니다';
   }
+
+  @override
+  String get ghAdminAllowUnarchive => 'archive를 잠시 해제하고 정리한 뒤 다시 archive';
+
+  @override
+  String ghAdminWillUnarchive(String repos) {
+    return 'archive를 해제했다가 다시 겁니다: $repos';
+  }
+
+  @override
+  String ghAdminRearchiveFailed(String repos) {
+    return '다시 archive하지 못했습니다. 지금 해제된 상태입니다: $repos';
+  }
+
+  @override
+  String get ghAdminRepos => '저장소';
+
+  @override
+  String get ghAdminArchive => 'archive';
+
+  @override
+  String get ghAdminUnarchive => 'archive 해제';
+
+  @override
+  String get ghAdminArchiveNote =>
+      'archive하면 릴리스를 포함해 읽기 전용이 됩니다. 정리할 것이 있으면 먼저 정리하세요.';
+
+  @override
+  String get ghAdminRearchiveTitle => '다시 archive';
+
+  @override
+  String get ghAdminRearchiveNote => '정리하려고 archive를 해제한 저장소가 그대로 남아 있습니다.';
+
+  @override
+  String get ghAdminLeave => '그대로 두기';
+
+  @override
+  String get ghAdminMakePublic => '공개로 전환';
+
+  @override
+  String ghAdminMakePublicTitle(String repo) {
+    return '$repo 공개로 전환';
+  }
+
+  @override
+  String get ghAdminPublicCode =>
+      '코드와 전체 커밋 기록을 누구나 보고 fork할 수 있습니다 (과거에 커밋한 키·비밀번호 포함)';
+
+  @override
+  String get ghAdminPublicLogs => 'Actions 실행 기록과 로그가 공개됩니다';
+
+  @override
+  String get ghAdminPublicRules => 'push 규칙 세트가 꺼집니다';
+
+  @override
+  String get ghAdminPublicStars => 'star와 watcher가 지워집니다';
+
+  @override
+  String get ghAdminPublicForks => '비공개 fork는 분리되어 비공개 저장소로 남습니다';
+
+  @override
+  String get ghAdminPublicNoRecall => '나중에 비공개로 돌려도 이미 복제된 것은 회수할 수 없습니다.';
+
+  @override
+  String ghAdminTypeName(String name) {
+    return '확인하려면 $name 입력';
+  }
 }
