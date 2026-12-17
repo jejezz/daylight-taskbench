@@ -24,6 +24,9 @@ import '../../explorer/name_dialog.dart';
 import '../../explorer/native_files.dart';
 import '../../explorer/project_files.dart';
 import '../../explorer/quick_open.dart';
+import '../../github_admin/ui/admin_screen.dart';
+import '../../github_admin/usage_api.dart';
+import '../../github_admin/usage_store.dart';
 import '../../l10n/app_localizations.dart';
 import '../../terminal/terminal_sessions_controller.dart';
 import '../../terminal/terminal_settings.dart';
@@ -139,6 +142,10 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   String? _expandedId;
   bool _dragging = false;
   bool _pinned = false;
+  bool _adminOpen = false;
+
+  /// GitHub 관리의 조회 결과 — 화면을 닫았다 열어도 남는다 (앱을 끄면 버린다).
+  UsageStore? _usage;
 
   /// 도크 열은 도킹↔확장 전환에서 같은 State 를 유지한다 (펼친 칸·스크롤·실행 중 빌드가 그대로).
   final _topKey = GlobalKey(debugLabel: 'top');
@@ -228,6 +235,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     _ownEditorSettings?.dispose();
     _ownTerminals?.dispose();
     _ownTerminalSettings?.dispose();
+    _usage?.dispose();
     super.dispose();
   }
 
@@ -403,6 +411,33 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     );
   }
 
+  // ── GitHub 관리 ─────────────────────────────────────────────────────────
+
+  /// 창 전체를 덮는 화면으로 연다. 여는 동안 창은 확장 크기, 닫으면 패널에서 파생한 크기로 돌아간다.
+  Future<void> _openGithubAdmin() async {
+    if (_adminOpen) return;
+    setState(() => _adminOpen = true);
+    widget.windowMode?.switchTo(WindowMode.expanded);
+    final store = _usage ??= UsageStore(UsageApi(ws.runner));
+    try {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (_) => GithubAdminScreen(
+            store: store,
+            environment: () => ws.environment,
+            onLogin: (context) => showLoginSheet(context, ws.environment, onChanged: ws.checkEnvironment),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _adminOpen = false);
+        widget.windowMode?.switchTo(widget.panels.windowMode);
+      }
+    }
+  }
+
   // ── 파일 열기 ───────────────────────────────────────────────────────────
 
   /// 탐색기의 "새 파일": 에디터 패널을 켜고 제목 없는 탭을 연다. 이름은 처음 저장할 때 묻는다.
@@ -511,6 +546,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
         onOpenRecent: _openPath,
         onSettings: () => showSettingsDialog(context),
         onAbout: widget.onAbout,
+        onGithubAdmin: _openGithubAdmin,
         panels: widget.panels,
         alwaysOnTop: _pinned,
         // 확장 모드에서는 "항상 위"를 숨긴다 (큰 작업창은 다른 창 위에 고정할 일이 없다). 도킹으로 돌아오면 다시 보인다.
@@ -631,6 +667,8 @@ class _TaskbenchShellState extends State<TaskbenchShell>
       child: Focus(
         autofocus: true,
         child: DropTarget(
+          // 덮은 화면이 있는 동안에는 폴더 끌어놓기를 받지 않는다.
+          enable: !_adminOpen,
           // 탐색기 위에 놓는 것은 탐색기가 받는다(복사·이동) — 여기서는 "폴더 열기"로 받지 않는다.
           onDragEntered: (d) => setState(
             () => _dragging = !ExplorerDrag.active && !ExplorerDropZone.contains(d.globalPosition),

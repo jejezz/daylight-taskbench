@@ -6280,4 +6280,111 @@ class AppLocalizationsEn extends AppLocalizations {
   String explorerOpFailed(String error) {
     return 'The operation failed: $error';
   }
+
+  @override
+  String get ghAdminTitle => 'GitHub management';
+
+  @override
+  String get ghAdminStorage => 'Storage';
+
+  @override
+  String ghAdminUpdatedAt(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get ghAdminStop => 'Stop loading';
+
+  @override
+  String get ghAdminNeedLogin => 'Log in to GitHub first';
+
+  @override
+  String get ghAdminNeedGh => 'Install gh (GitHub CLI) first';
+
+  @override
+  String get ghAdminLogin => 'Log in';
+
+  @override
+  String get ghAdminEmpty => 'No repositories';
+
+  @override
+  String get ghAdminListFailed => 'Couldn\'t read the repository list.';
+
+  @override
+  String ghAdminRateLimited(String time) {
+    return 'Stopped at the GitHub rate limit. Try again after $time.';
+  }
+
+  @override
+  String ghAdminPartial(int n) {
+    return 'Some values could not be read for $n repositories. Hover a dash to see why.';
+  }
+
+  @override
+  String get ghAdminBilled => 'Billable';
+
+  @override
+  String get ghAdminFree => 'Not billed';
+
+  @override
+  String ghAdminProgress(int done, int total) {
+    return 'Loading $done/$total';
+  }
+
+  @override
+  String ghAdminExcluded(int n) {
+    return 'Totals are missing values for $n repositories';
+  }
+
+  @override
+  String get ghAdminFilterAll => 'All';
+
+  @override
+  String get ghAdminPrivate => 'Private';
+
+  @override
+  String get ghAdminPublic => 'Public';
+
+  @override
+  String get ghAdminArchived => 'Archived';
+
+  @override
+  String get ghAdminBilledOnly => 'Billable only';
+
+  @override
+  String get ghAdminSearch => 'Search repositories';
+
+  @override
+  String get ghAdminColRepo => 'Repository';
+
+  @override
+  String get ghAdminColVisibility => 'Visibility';
+
+  @override
+  String get ghAdminColPushed => 'Last push';
+
+  @override
+  String get ghAdminColArtifacts => 'Artifacts';
+
+  @override
+  String get ghAdminColAssets => 'Release assets';
+
+  @override
+  String get ghAdminColCache => 'Caches';
+
+  @override
+  String get ghAdminNoMatch => 'No repositories match';
+
+  @override
+  String get ghAdminFootnote =>
+      '● Billable (artifacts in private repositories). Sizes are what is stored now, not a bill. Packages are not included.';
+
+  @override
+  String get ghAdminCacheOver =>
+      'Over the included 10 GB. If the cache limit was raised, the excess is billed.';
+
+  @override
+  String ghAdminOpenOnGithub(String repo) {
+    return '$repo — open on GitHub';
+  }
 }

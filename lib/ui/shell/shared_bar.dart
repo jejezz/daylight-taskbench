@@ -37,6 +37,7 @@ class WorkspaceBar extends StatelessWidget {
     required this.onOpenRecent,
     required this.onSettings,
     required this.onAbout,
+    this.onGithubAdmin,
     this.alwaysOnTop,
     this.onToggleAlwaysOnTop,
     this.panels,
@@ -49,6 +50,9 @@ class WorkspaceBar extends StatelessWidget {
   final ValueChanged<String> onOpenRecent;
   final VoidCallback onSettings;
   final VoidCallback onAbout;
+
+  /// "GitHub 관리" 열기. 저장소를 열지 않아도 보인다.
+  final VoidCallback? onGithubAdmin;
   final bool? alwaysOnTop;
   final VoidCallback? onToggleAlwaysOnTop;
 
@@ -63,6 +67,8 @@ class WorkspaceBar extends StatelessWidget {
     //    나눠 가져서 이름이 절반으로 잘렸다. ② 좁으면 오른쪽 아이콘 단추의 간격을 줄인다.
     return LayoutBuilder(builder: (context, constraints) {
     final narrow = constraints.maxWidth < _narrowBelow;
+    // 좁은 막대에서는 "더 보기" 메뉴가 있으면 GitHub 관리도 그 안에 둔다 — 폴더 이름이 먼저다.
+    final overflow = narrow && (root != null || onToggleAlwaysOnTop != null);
     return SizedBox(
       height: sharedBarHeight,
       child: Row(
@@ -152,7 +158,7 @@ class WorkspaceBar extends StatelessWidget {
           if (root != null) EditorOpenButton(workspace: workspace),
             ]),
           ),
-          if (narrow && (root != null || onToggleAlwaysOnTop != null))
+          if (overflow)
             // 좁으면 새로 고침·항상 위를 한 메뉴로 묶어 폴더 이름에 자리를 준다.
             PopupMenuButton<String>(
               tooltip: l10n.moreTooltip,
@@ -161,6 +167,8 @@ class WorkspaceBar extends StatelessWidget {
               onSelected: (v) {
                 if (v == 'refresh') {
                   workspace.refresh();
+                } else if (v == 'github') {
+                  onGithubAdmin?.call();
                 } else {
                   onToggleAlwaysOnTop?.call();
                 }
@@ -173,6 +181,15 @@ class WorkspaceBar extends StatelessWidget {
                       const Icon(Icons.refresh_rounded, size: 18),
                       const SizedBox(width: AppSpacing.sm),
                       Text(l10n.refreshTooltip),
+                    ]),
+                  ),
+                if (onGithubAdmin != null)
+                  PopupMenuItem(
+                    value: 'github',
+                    child: Row(children: [
+                      const Icon(Icons.data_usage_rounded, size: 18),
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(l10n.ghAdminTitle),
                     ]),
                   ),
                 // 체크 표시 대신 넓은 막대의 압정 아이콘과 같은 아이콘(꺼짐 = 윤곽선, 켜짐 = 채움)을 둔다.
@@ -216,6 +233,15 @@ class WorkspaceBar extends StatelessWidget {
             ListenableBuilder(
               listenable: panels!,
               builder: (_, _) => ExpandButton(panels: panels!, compact: narrow),
+            ),
+          if (onGithubAdmin != null && !overflow)
+            IconButton(
+              padding: narrow ? EdgeInsets.zero : null,
+              style: narrow ? IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
+              constraints: narrow ? const BoxConstraints.tightFor(width: _narrowIconWidth, height: sharedBarHeight) : null,
+              tooltip: l10n.ghAdminTitle,
+              icon: const Icon(Icons.data_usage_rounded),
+              onPressed: onGithubAdmin,
             ),
           IconButton(
             padding: narrow ? EdgeInsets.zero : null,

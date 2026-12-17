@@ -43,6 +43,7 @@ Future<(Workspace, FakeGitStateSource, List<DockModule>)> _pump(WidgetTester tes
 
 void main() {
   flutterDockTests();
+  githubAdminShellTests();
   testWidgets('저장소가 안 열렸으면 시작 화면만 보이고 아코디언·브랜치 줄은 없다 (§1.0)', (tester) async {
     await _pump(tester, open: false);
     expect(find.text('저장소를 열어 시작하세요'), findsOneWidget);
@@ -194,5 +195,19 @@ void flutterDockTests() {
     dock.detach(ws);
     dock.dispose();
     ws.dispose();
+  });
+}
+
+// 파일 끝에 덧붙인다: GitHub 관리 (docs/GITHUB_USAGE.md §3.1).
+void githubAdminShellTests() {
+  testWidgets('GitHub 관리는 저장소 없이도 열리고, 닫으면 원래 화면으로 돌아온다', (tester) async {
+    await _pump(tester, open: false, size: const Size(960, 700));
+    await tester.tap(find.byTooltip('GitHub 관리'));
+    await tester.pumpAndSettle();
+    expect(find.text('저장 공간'), findsOneWidget);
+    await tester.tap(find.byTooltip('닫기'));
+    await tester.pumpAndSettle();
+    expect(find.text('저장소를 열어 시작하세요'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

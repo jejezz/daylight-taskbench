@@ -7,6 +7,7 @@
 import 'dart:math' as math;
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../core/tool_paths.dart';
@@ -124,23 +125,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final s in _sections)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: ChoiceChip(
-                              selected: s == _section,
-                              showCheckmark: false,
-                              avatar: Icon(s.icon, size: 16),
-                              label: Text(s.label(l10n)),
-                              onSelected: (_) => setState(() => _section = s),
-                            ),
-                          ),
-                      ],
-                    ),
+                  _SectionChips(
+                    sections: _sections,
+                    selected: _section,
+                    onSelected: (s) => setState(() => _section = s),
                   ),
                   const Divider(height: 16),
                   Expanded(child: _Content(section: _section, leftPadding: 0)),
@@ -153,6 +141,63 @@ class _SettingsDialogState extends State<SettingsDialog> {
           child: Text(l10n.commonClose),
         ),
       ],
+    );
+  }
+}
+
+/// 좁은 배치의 구역 칩 한 줄. 마우스 세로 휠로도 좌우로 넘긴다 (가로 휠·Shift+휠·터치패드는 원래 된다).
+class _SectionChips extends StatefulWidget {
+  const _SectionChips({required this.sections, required this.selected, required this.onSelected});
+
+  final List<SettingsSection> sections;
+  final SettingsSection selected;
+  final ValueChanged<SettingsSection> onSelected;
+
+  @override
+  State<_SectionChips> createState() => _SectionChipsState();
+}
+
+class _SectionChipsState extends State<_SectionChips> {
+  final _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onSignal(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent || event.scrollDelta.dx != 0 || !_controller.hasClients) return;
+    final position = _controller.position;
+    final target = (position.pixels + event.scrollDelta.dy).clamp(position.minScrollExtent, position.maxScrollExtent);
+    if (target == position.pixels) return;
+    GestureBinding.instance.pointerSignalResolver.register(event, (_) => _controller.jumpTo(target));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Listener(
+      onPointerSignal: _onSignal,
+      child: SingleChildScrollView(
+        controller: _controller,
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final s in widget.sections)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  selected: s == widget.selected,
+                  showCheckmark: false,
+                  avatar: Icon(s.icon, size: 16),
+                  label: Text(s.label(l10n)),
+                  onSelected: (_) => widget.onSelected(s),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

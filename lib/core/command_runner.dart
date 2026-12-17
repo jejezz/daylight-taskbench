@@ -12,6 +12,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'command_log.dart';
 
@@ -281,21 +282,24 @@ class CommandRunner {
       } else if (!keepStdinOpen) {
         await process.stdin.close();
       }
-      final out = StringBuffer();
-      final err = StringBuffer();
-      void tee(StringBuffer to, String chunk) {
-        to.write(chunk);
+      // [Taskbench에서 달라진 곳] 결과는 바이트를 모아 한 번에 해석한다 — 조각마다 해석하면 여러 바이트
+      // 글자가 조각 경계에서 잘려 깨진다 (Windows 에서는 CP949 로 잘못 읽혀 큰 JSON 이 망가진다).
+      final out = BytesBuilder();
+      final err = BytesBuilder();
+      void tee(BytesBuilder to, List<int> bytes) {
+        to.add(bytes);
+        final chunk = decodeProcessOutput(bytes);
         entry?.append(chunk);
         onOutput?.call(chunk);
         if (entry != null) log.updateThrottled();
       }
 
-      final outDone = process.stdout.map(decodeProcessOutput).listen((c) => tee(out, c)).asFuture<void>();
-      final errDone = process.stderr.map(decodeProcessOutput).listen((c) => tee(err, c)).asFuture<void>();
+      final outDone = process.stdout.listen((b) => tee(out, b)).asFuture<void>();
+      final errDone = process.stderr.listen((b) => tee(err, b)).asFuture<void>();
       final code = await process.exitCode;
       await Future.wait([outDone, errDone]);
       finish(code);
-      return CommandResult(code, out.toString(), err.toString());
+      return CommandResult(code, decodeProcessOutput(out.takeBytes()), decodeProcessOutput(err.takeBytes()));
     } on ProcessException catch (e) {
       entry?.append(e.message);
       finish(127);

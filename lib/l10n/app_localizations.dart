@@ -10108,6 +10108,192 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'작업하지 못했습니다: {error}'**
   String explorerOpFailed(String error);
+
+  /// No description provided for @ghAdminTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'GitHub 관리'**
+  String get ghAdminTitle;
+
+  /// No description provided for @ghAdminStorage.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장 공간'**
+  String get ghAdminStorage;
+
+  /// No description provided for @ghAdminUpdatedAt.
+  ///
+  /// In ko, this message translates to:
+  /// **'{time} 갱신'**
+  String ghAdminUpdatedAt(String time);
+
+  /// No description provided for @ghAdminStop.
+  ///
+  /// In ko, this message translates to:
+  /// **'조회 중단'**
+  String get ghAdminStop;
+
+  /// No description provided for @ghAdminNeedLogin.
+  ///
+  /// In ko, this message translates to:
+  /// **'GitHub에 로그인해야 합니다'**
+  String get ghAdminNeedLogin;
+
+  /// No description provided for @ghAdminNeedGh.
+  ///
+  /// In ko, this message translates to:
+  /// **'gh (GitHub CLI)를 설치해야 합니다'**
+  String get ghAdminNeedGh;
+
+  /// No description provided for @ghAdminLogin.
+  ///
+  /// In ko, this message translates to:
+  /// **'로그인'**
+  String get ghAdminLogin;
+
+  /// No description provided for @ghAdminEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장소가 없습니다'**
+  String get ghAdminEmpty;
+
+  /// No description provided for @ghAdminListFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장소 목록을 읽지 못했습니다.'**
+  String get ghAdminListFailed;
+
+  /// No description provided for @ghAdminRateLimited.
+  ///
+  /// In ko, this message translates to:
+  /// **'GitHub 호출 한도에 걸려 조회를 멈췄습니다. {time} 이후에 다시 시도하세요.'**
+  String ghAdminRateLimited(String time);
+
+  /// No description provided for @ghAdminPartial.
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}개 저장소는 일부를 읽지 못했습니다. — 표시에 마우스를 올리면 이유가 보입니다.'**
+  String ghAdminPartial(int n);
+
+  /// No description provided for @ghAdminBilled.
+  ///
+  /// In ko, this message translates to:
+  /// **'과금 대상'**
+  String get ghAdminBilled;
+
+  /// No description provided for @ghAdminFree.
+  ///
+  /// In ko, this message translates to:
+  /// **'과금 안 함'**
+  String get ghAdminFree;
+
+  /// No description provided for @ghAdminProgress.
+  ///
+  /// In ko, this message translates to:
+  /// **'{done}/{total} 조회 중'**
+  String ghAdminProgress(int done, int total);
+
+  /// No description provided for @ghAdminExcluded.
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}개 저장소는 합계에 일부가 빠져 있습니다'**
+  String ghAdminExcluded(int n);
+
+  /// No description provided for @ghAdminFilterAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'전체'**
+  String get ghAdminFilterAll;
+
+  /// No description provided for @ghAdminPrivate.
+  ///
+  /// In ko, this message translates to:
+  /// **'비공개'**
+  String get ghAdminPrivate;
+
+  /// No description provided for @ghAdminPublic.
+  ///
+  /// In ko, this message translates to:
+  /// **'공개'**
+  String get ghAdminPublic;
+
+  /// No description provided for @ghAdminArchived.
+  ///
+  /// In ko, this message translates to:
+  /// **'archive'**
+  String get ghAdminArchived;
+
+  /// No description provided for @ghAdminBilledOnly.
+  ///
+  /// In ko, this message translates to:
+  /// **'과금 대상만'**
+  String get ghAdminBilledOnly;
+
+  /// No description provided for @ghAdminSearch.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장소 검색'**
+  String get ghAdminSearch;
+
+  /// No description provided for @ghAdminColRepo.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장소'**
+  String get ghAdminColRepo;
+
+  /// No description provided for @ghAdminColVisibility.
+  ///
+  /// In ko, this message translates to:
+  /// **'공개'**
+  String get ghAdminColVisibility;
+
+  /// No description provided for @ghAdminColPushed.
+  ///
+  /// In ko, this message translates to:
+  /// **'마지막 push'**
+  String get ghAdminColPushed;
+
+  /// No description provided for @ghAdminColArtifacts.
+  ///
+  /// In ko, this message translates to:
+  /// **'artifact'**
+  String get ghAdminColArtifacts;
+
+  /// No description provided for @ghAdminColAssets.
+  ///
+  /// In ko, this message translates to:
+  /// **'릴리스 asset'**
+  String get ghAdminColAssets;
+
+  /// No description provided for @ghAdminColCache.
+  ///
+  /// In ko, this message translates to:
+  /// **'캐시'**
+  String get ghAdminColCache;
+
+  /// No description provided for @ghAdminNoMatch.
+  ///
+  /// In ko, this message translates to:
+  /// **'조건에 맞는 저장소가 없습니다'**
+  String get ghAdminNoMatch;
+
+  /// No description provided for @ghAdminFootnote.
+  ///
+  /// In ko, this message translates to:
+  /// **'● 과금 대상 (비공개 저장소의 artifact). 크기는 지금 저장된 양이며 청구 금액이 아닙니다. Packages는 포함하지 않습니다.'**
+  String get ghAdminFootnote;
+
+  /// No description provided for @ghAdminCacheOver.
+  ///
+  /// In ko, this message translates to:
+  /// **'포함분 10 GB를 넘었습니다. 캐시 한도를 올려 두었다면 초과분이 과금됩니다.'**
+  String get ghAdminCacheOver;
+
+  /// No description provided for @ghAdminOpenOnGithub.
+  ///
+  /// In ko, this message translates to:
+  /// **'{repo} — GitHub에서 열기'**
+  String ghAdminOpenOnGithub(String repo);
 }
 
 class _AppLocalizationsDelegate
