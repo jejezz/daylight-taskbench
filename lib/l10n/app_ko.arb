@@ -4180,5 +4180,14 @@
   "ghAdminPublicForks": "비공개 fork는 분리되어 비공개 저장소로 남습니다",
   "ghAdminPublicNoRecall": "나중에 비공개로 돌려도 이미 복제된 것은 회수할 수 없습니다.",
   "ghAdminTypeName": "확인하려면 {name} 입력",
-  "@ghAdminTypeName": {"placeholders": {"name": {"type": "String"}}}
+  "@ghAdminTypeName": {"placeholders": {"name": {"type": "String"}}},
+  "ghAdminChecking": "{repo} 검사 중…",
+  "@ghAdminChecking": {"placeholders": {"repo": {"type": "String"}}},
+  "ghAdminCheckingRuns": "실행 중인 워크플로 확인",
+  "ghAdminReadingArtifacts": "artifact 목록 읽기",
+  "ghAdminReadingReleases": "릴리스 목록 읽기",
+  "ghAdminCheckProgress": "저장소 {n} / {total} · 지울 항목 {found}개",
+  "@ghAdminCheckProgress": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}, "found": {"type": "int"}}},
+  "ghAdminDeleting": "{repo} · {name} 삭제 중…",
+  "@ghAdminDeleting": {"placeholders": {"repo": {"type": "String"}, "name": {"type": "String"}}}
 }

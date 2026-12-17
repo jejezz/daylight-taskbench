@@ -6279,4 +6279,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String ghAdminTypeName(String name) {
     return '확인하려면 $name 입력';
   }
+
+  @override
+  String ghAdminChecking(String repo) {
+    return '$repo 검사 중…';
+  }
+
+  @override
+  String get ghAdminCheckingRuns => '실행 중인 워크플로 확인';
+
+  @override
+  String get ghAdminReadingArtifacts => 'artifact 목록 읽기';
+
+  @override
+  String get ghAdminReadingReleases => '릴리스 목록 읽기';
+
+  @override
+  String ghAdminCheckProgress(int n, int total, int found) {
+    return '저장소 $n / $total · 지울 항목 $found개';
+  }
+
+  @override
+  String ghAdminDeleting(String repo, String name) {
+    return '$repo · $name 삭제 중…';
+  }
 }

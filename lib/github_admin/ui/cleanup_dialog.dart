@@ -49,6 +49,9 @@ class _CleanupDialogState extends State<CleanupDialog> {
   /// 체크를 푼 항목.
   final _excluded = <CleanupItem>{};
   int _progress = 0;
+
+  /// 목록을 만드는 중의 진행.
+  PlanProgress? _planning;
   bool _stop = false;
   CleanupResult? _result;
 
@@ -72,11 +75,16 @@ class _CleanupDialogState extends State<CleanupDialog> {
     if (_olderOnly && (days == null || days < 1)) return;
     setState(() {
       _phase = _Phase.planning;
+      _planning = null;
       _stop = false;
       _excluded.clear();
     });
     final plan = await buildCleanupPlan(widget.store.api, widget.repos, widget.kind,
-        olderThanDays: days, keep: _keep, allowUnarchive: _unarchive, isCancelled: () => _stop);
+        olderThanDays: days, keep: _keep, allowUnarchive: _unarchive,
+        isCancelled: () => _stop,
+        onProgress: (p) {
+          if (mounted) setState(() => _planning = p);
+        });
     if (!mounted) return;
     setState(() {
       _plan = plan;
@@ -145,7 +153,7 @@ class _CleanupDialogState extends State<CleanupDialog> {
           height: (screen.height - 200).clamp(200.0, 440.0),
           child: switch (_phase) {
             _Phase.options => _options(context),
-            _Phase.planning => const Center(child: CircularProgressIndicator()),
+            _Phase.planning => _planningView(context),
             _Phase.review => _review(context),
             _Phase.running => _running(context),
             _Phase.done => _done(context),
@@ -212,6 +220,28 @@ class _CleanupDialogState extends State<CleanupDialog> {
             ),
         ],
       ),
+    );
+  }
+
+  Widget _planningView(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final p = _planning;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        LinearProgressIndicator(value: p == null ? null : p.index / p.total),
+        if (p != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(l10n.ghAdminChecking(p.repo), textAlign: TextAlign.center, style: theme.textTheme.titleSmall),
+          Text(
+            p.checkingRuns ? l10n.ghAdminCheckingRuns : (_artifacts ? l10n.ghAdminReadingArtifacts : l10n.ghAdminReadingReleases),
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(l10n.ghAdminCheckProgress(p.index + 1, p.total, p.found), style: theme.textTheme.bodySmall),
+        ],
+      ],
     );
   }
 
@@ -285,13 +315,26 @@ class _CleanupDialogState extends State<CleanupDialog> {
   }
 
   Widget _running(BuildContext context) {
-    final total = _selected.length;
+    // 실행과 같은 순서(저장소별로 묶음)라 [_progress]번째가 지금 지우는 것이다.
+    final byRepo = <String, List<CleanupItem>>{};
+    for (final i in _selected) {
+      (byRepo[i.repo] ??= []).add(i);
+    }
+    final ordered = [for (final list in byRepo.values) ...list];
+    final total = ordered.length;
+    final current = _progress < total ? ordered[_progress] : null;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         LinearProgressIndicator(value: total == 0 ? 0 : _progress / total),
         const SizedBox(height: AppSpacing.md),
         Text('$_progress / $total'),
+        if (current != null)
+          Text(
+            AppLocalizations.of(context).ghAdminDeleting(current.repo, current.name),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
       ],
     );
   }
