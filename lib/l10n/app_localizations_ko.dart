@@ -5982,4 +5982,110 @@ class AppLocalizationsKo extends AppLocalizations {
   String explorerOpFailed(String error) {
     return '작업하지 못했습니다: $error';
   }
+
+  @override
+  String get ghAdminTitle => 'GitHub 관리';
+
+  @override
+  String get ghAdminStorage => '저장 공간';
+
+  @override
+  String ghAdminUpdatedAt(String time) {
+    return '$time 갱신';
+  }
+
+  @override
+  String get ghAdminStop => '조회 중단';
+
+  @override
+  String get ghAdminNeedLogin => 'GitHub에 로그인해야 합니다';
+
+  @override
+  String get ghAdminNeedGh => 'gh (GitHub CLI)를 설치해야 합니다';
+
+  @override
+  String get ghAdminLogin => '로그인';
+
+  @override
+  String get ghAdminEmpty => '저장소가 없습니다';
+
+  @override
+  String get ghAdminListFailed => '저장소 목록을 읽지 못했습니다.';
+
+  @override
+  String ghAdminRateLimited(String time) {
+    return 'GitHub 호출 한도에 걸려 조회를 멈췄습니다. $time 이후에 다시 시도하세요.';
+  }
+
+  @override
+  String ghAdminPartial(int n) {
+    return '$n개 저장소는 일부를 읽지 못했습니다. — 표시에 마우스를 올리면 이유가 보입니다.';
+  }
+
+  @override
+  String get ghAdminBilled => '과금 대상';
+
+  @override
+  String get ghAdminFree => '과금 안 함';
+
+  @override
+  String ghAdminProgress(int done, int total) {
+    return '$done/$total 조회 중';
+  }
+
+  @override
+  String ghAdminExcluded(int n) {
+    return '$n개 저장소는 합계에 일부가 빠져 있습니다';
+  }
+
+  @override
+  String get ghAdminFilterAll => '전체';
+
+  @override
+  String get ghAdminPrivate => '비공개';
+
+  @override
+  String get ghAdminPublic => '공개';
+
+  @override
+  String get ghAdminArchived => 'archive';
+
+  @override
+  String get ghAdminBilledOnly => '과금 대상만';
+
+  @override
+  String get ghAdminSearch => '저장소 검색';
+
+  @override
+  String get ghAdminColRepo => '저장소';
+
+  @override
+  String get ghAdminColVisibility => '공개';
+
+  @override
+  String get ghAdminColPushed => '마지막 push';
+
+  @override
+  String get ghAdminColArtifacts => 'artifact';
+
+  @override
+  String get ghAdminColAssets => '릴리스 asset';
+
+  @override
+  String get ghAdminColCache => '캐시';
+
+  @override
+  String get ghAdminNoMatch => '조건에 맞는 저장소가 없습니다';
+
+  @override
+  String get ghAdminFootnote =>
+      '● 과금 대상 (비공개 저장소의 artifact). 크기는 지금 저장된 양이며 청구 금액이 아닙니다. Packages는 포함하지 않습니다.';
+
+  @override
+  String get ghAdminCacheOver => '포함분 10 GB를 넘었습니다. 캐시 한도를 올려 두었다면 초과분이 과금됩니다.';
+
+  @override
+  String ghAdminOpenOnGithub(String repo) {
+    return '$repo — GitHub에서 열기';
+  }
 }
