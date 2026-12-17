@@ -39,6 +39,9 @@ class CleanupDialog extends StatefulWidget {
 class _CleanupDialogState extends State<CleanupDialog> {
   _Phase _phase = _Phase.options;
   bool _olderOnly = false;
+
+  /// archive 된 저장소를 해제해서 정리하는 데 동의했는가. 기본은 아니오.
+  bool _unarchive = false;
   final _days = TextEditingController(text: '30');
   int _keep = 3;
   CleanupPlan? _plan;
@@ -73,7 +76,7 @@ class _CleanupDialogState extends State<CleanupDialog> {
       _excluded.clear();
     });
     final plan = await buildCleanupPlan(widget.store.api, widget.repos, widget.kind,
-        olderThanDays: days, keep: _keep, isCancelled: () => _stop);
+        olderThanDays: days, keep: _keep, allowUnarchive: _unarchive, isCancelled: () => _stop);
     if (!mounted) return;
     setState(() {
       _plan = plan;
@@ -88,7 +91,11 @@ class _CleanupDialogState extends State<CleanupDialog> {
       _progress = 0;
       _stop = false;
     });
-    final result = await runCleanup(widget.store.api, items, pause: widget.pause, isCancelled: () => _stop, onProgress: (n) {
+    final result = await runCleanup(widget.store.api, items,
+        unarchive: _plan!.unarchive,
+        onPending: widget.store.setPendingRearchive,
+        pause: widget.pause,
+        isCancelled: () => _stop, onProgress: (n) {
       if (mounted) setState(() => _progress = n);
     });
     // 바뀐 저장소만 다시 읽는다 (기다리지 않는다).
@@ -194,6 +201,15 @@ class _CleanupDialogState extends State<CleanupDialog> {
             ),
             Text(l10n.ghAdminKeepNote, style: theme.textTheme.bodySmall),
           ],
+          if (widget.repos.any((r) => r.isArchived))
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _unarchive,
+              onChanged: (v) => setState(() => _unarchive = v ?? false),
+              title: Text(l10n.ghAdminAllowUnarchive),
+              subtitle: Text(widget.repos.where((r) => r.isArchived).map((r) => r.fullName).join(', ')),
+            ),
         ],
       ),
     );
@@ -216,6 +232,7 @@ class _CleanupDialogState extends State<CleanupDialog> {
     final notes = [
       for (final e in plan.errors.entries) l10n.ghAdminPlanFailed(e.key, e.value),
       if (plan.skippedRunning > 0) l10n.ghAdminSkippedRunning(plan.skippedRunning),
+      if (plan.unarchive.isNotEmpty) l10n.ghAdminWillUnarchive(plan.unarchive.join(', ')),
       if (plan.skippedArchived.isNotEmpty) l10n.ghAdminSkippedArchived(plan.skippedArchived.join(', ')),
     ];
     return Column(
@@ -286,6 +303,8 @@ class _CleanupDialogState extends State<CleanupDialog> {
     return ListView(
       children: [
         Text(l10n.ghAdminDeleted(r.deleted, formatBytes(r.deletedBytes)), style: theme.textTheme.titleSmall),
+        if (r.rearchiveFailed.isNotEmpty)
+          Text(l10n.ghAdminRearchiveFailed(r.rearchiveFailed.join(', ')), style: TextStyle(color: theme.colorScheme.error)),
         if (r.gone > 0) Text(l10n.ghAdminGone(r.gone)),
         if (r.remaining > 0) Text(l10n.ghAdminRemaining(r.remaining)),
         if (r.failed.isNotEmpty) ...[

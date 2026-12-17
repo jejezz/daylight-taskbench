@@ -1,4 +1,4 @@
-// `gh api` 호출과 응답 해석 (docs/GITHUB_USAGE.md §4). 인증은 gh 만 쓴다. 지우는 호출은 [UsageApi.delete] 하나뿐이다.
+// `gh api` 호출과 응답 해석 (docs/GITHUB_USAGE.md §4). 인증은 gh 만 쓴다. 지우는 호출은 [UsageApi.delete], 설정 변경은 [UsageApi.setArchived]·[UsageApi.makePublic] 뿐이다.
 //
 // Windows 는 명령이 cmd 를 거치므로 인자에 `&`·`|` 를 넣지 않는다: 쿼리는 `-f 이름=값`, 걸러내기는 여기서 한다.
 
@@ -142,6 +142,17 @@ class UsageApi {
     final text = r.stderr.trim().isNotEmpty ? r.stderr.trim() : r.stdout.trim();
     if (text.contains('HTTP 404')) return false;
     throw _error(text);
+  }
+
+  Future<void> setArchived(String repo, bool archived) => _patch(repo, 'archived=$archived');
+
+  /// 비공개 → 공개. 반대 방향은 만들지 않는다.
+  Future<void> makePublic(String repo) => _patch(repo, 'private=false');
+
+  Future<void> _patch(String repo, String field) async {
+    if (!_repoName.hasMatch(repo)) throw GhApiException('invalid repository name: $repo');
+    final r = await runner.run(['gh', 'api', '--method', 'PATCH', 'repos/$repo', '-F', field]);
+    if (!r.ok) throw _error(r.stderr.trim().isNotEmpty ? r.stderr.trim() : r.stdout.trim());
   }
 
   /// 호출 한도가 풀리는 시각. 못 읽으면 null (이 조회는 한도를 쓰지 않는다).

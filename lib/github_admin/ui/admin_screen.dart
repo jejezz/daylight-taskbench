@@ -9,6 +9,8 @@ import '../../docks/branch/ui/widgets.dart' show EmptyState;
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../usage_store.dart';
+import 'repo_dialogs.dart';
+import 'repos_section.dart';
 import 'storage_section.dart';
 
 /// 구역 목록의 폭.
@@ -39,10 +41,19 @@ class GithubAdminScreen extends StatefulWidget {
 }
 
 class _GithubAdminScreenState extends State<GithubAdminScreen> {
+  /// 0 저장 공간, 1 저장소.
+  int _section = 0;
+
   @override
   void initState() {
     super.initState();
     _loadOnce();
+    // 지난번에 archive 를 해제해 둔 채 끝난 저장소가 있으면 먼저 묻는다.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.environment().ghReady && widget.store.pendingRearchive.isNotEmpty) {
+        showRearchiveDialog(context, store: widget.store);
+      }
+    });
   }
 
   void _loadOnce() {
@@ -114,12 +125,27 @@ class _GithubAdminScreenState extends State<GithubAdminScreen> {
                         children: [
                           SizedBox(
                             width: _railWidth,
-                            child: ListView(children: [_RailTile(icon: Icons.data_usage_rounded, label: l10n.ghAdminStorage)]),
+                            child: ListView(
+                              children: [
+                                for (final (i, icon, label) in [
+                                  (0, Icons.data_usage_rounded, l10n.ghAdminStorage),
+                                  (1, Icons.inventory_2_outlined, l10n.ghAdminRepos),
+                                ])
+                                  _RailTile(icon: icon, label: label, selected: i == _section, onTap: () => setState(() => _section = i)),
+                              ],
+                            ),
                           ),
                           const VerticalDivider(width: 1),
                           Expanded(
                             child: env.ghReady
-                                ? StorageSection(store: store, focusRepo: widget.focusRepo)
+                                // 구역을 오가도 고른 것과 걸러내기가 남는다.
+                                ? IndexedStack(
+                                    index: _section,
+                                    children: [
+                                      StorageSection(store: store, focusRepo: widget.focusRepo),
+                                      ReposSection(store: store),
+                                    ],
+                                  )
                                 : Center(
                                     child: EmptyState(
                                       icon: Icons.lock_outline_rounded,
@@ -144,25 +170,33 @@ class _GithubAdminScreenState extends State<GithubAdminScreen> {
   }
 }
 
-/// 지금 보는 구역 — 설정 창과 같이 왼쪽 굵은 선으로 표시한다.
+/// 구역 하나 — 고른 것은 설정 창과 같이 왼쪽 굵은 선으로 표시한다.
 class _RailTile extends StatelessWidget {
-  const _RailTile({required this.icon, required this.label});
+  const _RailTile({required this.icon, required this.label, required this.selected, required this.onTap});
 
   final IconData icon;
   final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-      decoration: BoxDecoration(border: Border(left: BorderSide(color: scheme.primary, width: 3))),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: scheme.primary),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(child: Text(label, overflow: TextOverflow.ellipsis)),
-        ],
+    final color = selected ? scheme.primary : scheme.onSurfaceVariant;
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+        decoration: BoxDecoration(
+          border: Border(left: BorderSide(color: selected ? scheme.primary : Colors.transparent, width: 3)),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: color),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(child: Text(label, overflow: TextOverflow.ellipsis)),
+          ],
+        ),
       ),
     );
   }

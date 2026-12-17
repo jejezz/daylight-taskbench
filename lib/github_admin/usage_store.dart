@@ -1,12 +1,45 @@
 // 조회 결과와 진행 상태 (docs/GITHUB_USAGE.md §4). 메모리에만 두고 앱을 끄면 버린다.
 
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'usage_api.dart';
 import 'usage_models.dart';
 
 class UsageStore extends ChangeNotifier {
-  UsageStore(this.api);
+  UsageStore(this.api, {this.prefs});
+
+  /// 정리하려고 archive 를 해제해 둔 저장소 — 앱이 도중에 꺼져도 다시 archive 할 수 있게 적어 둔다.
+  static const rearchiveKey = 'github_rearchive';
+
+  final SharedPreferences? prefs;
+
+  List<String> get pendingRearchive => prefs?.getStringList(rearchiveKey) ?? const [];
+
+  Future<void> setPendingRearchive(String repo, bool pending) async {
+    final list = [...pendingRearchive]..remove(repo);
+    if (pending) list.add(repo);
+    await prefs?.setStringList(rearchiveKey, list);
+  }
+
+  /// archive 켜기/끄기. 실패하면 던진다.
+  Future<void> setArchived(String repo, bool archived) async {
+    await api.setArchived(repo, archived);
+    _replaceInfo(repo, (r) => r.copyWith(isArchived: archived));
+  }
+
+  Future<void> makePublic(String repo) async {
+    await api.makePublic(repo);
+    _replaceInfo(repo, (r) => r.copyWith(isPrivate: false));
+  }
+
+  void _replaceInfo(String repo, RepoInfo Function(RepoInfo) change) {
+    final key = repo.toLowerCase();
+    _rows = [for (final r in _rows) r.repo.fullName.toLowerCase() == key ? RepoUsage(change(r.repo), r.sizes) : r];
+    final single = _single[key];
+    if (single != null) _single[key] = RepoUsage(change(single.repo), single.sizes);
+    _notify();
+  }
 
   /// 동시에 읽는 저장소 수.
   static const concurrency = 4;
