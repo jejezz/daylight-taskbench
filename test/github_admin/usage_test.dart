@@ -7,6 +7,7 @@ import 'package:daylight_taskbench/core/command_log.dart';
 import 'package:daylight_taskbench/core/command_runner.dart';
 import 'package:daylight_taskbench/docks/branch/repo/environment.dart';
 import 'package:daylight_taskbench/github_admin/ui/admin_screen.dart';
+import 'package:daylight_taskbench/github_admin/ui/usage_line.dart';
 import 'package:daylight_taskbench/github_admin/usage_api.dart';
 import 'package:daylight_taskbench/github_admin/usage_models.dart';
 import 'package:daylight_taskbench/github_admin/usage_store.dart';
@@ -69,6 +70,8 @@ class _FakeGh extends CommandRunner {
       ];
     } else if (path.endsWith('/cache/usage')) {
       body = {'active_caches_size_in_bytes': 12 * _gb};
+    } else if (path == 'repos/me/secret') {
+      body = _repo('me/secret', private: true);
     } else if (path == 'rate_limit') {
       body = {
         'resources': {
@@ -176,6 +179,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('open'), findsNothing);
     expect(find.text('secret'), findsOneWidget);
+  });
+
+  testWidgets('원격 탭 한 줄은 그 저장소만 읽고, 관리는 그 저장소를 넘긴다 (380px)', (tester) async {
+    tester.view.physicalSize = const Size(380, 560);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final gh = _FakeGh();
+    String? opened;
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light(),
+      locale: const Locale('ko'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: GithubAdminScope(store: UsageStore(UsageApi(gh)), open: (r) => opened = r, child: const UsageLine(repo: 'me/secret')),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    // artifact 1 + asset 3 + 캐시 12
+    expect(find.text('저장 공간 16.0 GB · 과금 대상 1.0 GB'), findsOneWidget);
+    expect(gh.calls.map((c) => c.last), everyElement(startsWith('repos/me/secret')));
+    await tester.tap(find.text('관리'));
+    expect(opened, 'me/secret');
+  });
+
+  testWidgets('저장소를 걸러서 열고, 걸러내기를 풀면 전체가 보인다', (tester) async {
+    tester.view.physicalSize = const Size(960, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light(),
+      locale: const Locale('ko'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: GithubAdminScreen(store: UsageStore(UsageApi(_FakeGh())), environment: () => ready, focusRepo: 'me/secret'),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('secret'), findsOneWidget);
+    expect(find.text('open'), findsNothing);
+    await tester.tap(find.byTooltip('전체 보기'));
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget);
   });
 
   testWidgets('로그인하지 않았으면 조회하지 않고 안내한다', (tester) async {

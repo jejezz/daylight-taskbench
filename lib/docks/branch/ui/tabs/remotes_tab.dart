@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../github_admin/ui/usage_line.dart';
 import '../../git/commands.dart';
 import '../../git/remotes.dart';
 import '../../github/onboarding.dart';
@@ -28,6 +29,9 @@ class _RemotesTabState extends State<RemotesTab> {
   String? _ghDefault;
   String? _loadedFor;
 
+  /// gh 기본 저장소까지 읽은 저장소 — 그 뒤에 저장 공간을 읽어야 대상이 바뀌지 않는다.
+  String? _readyFor;
+
   Future<void> _load(RepoController repo) async {
     _loadedFor = repo.root;
     final results = await Future.wait([repo.read(GhCommands.repoViewFork), repo.read(GhCommands.setDefaultView)]);
@@ -35,7 +39,15 @@ class _RemotesTabState extends State<RemotesTab> {
     setState(() {
       _fork = results[0].ok ? ForkInfo.parse(results[0].stdout) : null;
       _ghDefault = results[1].ok ? results[1].stdout.trim() : null;
+      _readyFor = repo.root;
     });
+  }
+
+  /// 저장 공간을 볼 저장소: `gh repo set-default` 값, 없으면 GitHub 원격(origin).
+  String? _usageTarget(RepoController repo) {
+    final picked = _ghDefault;
+    if (picked != null && RegExp(r'^[\w.-]+/[\w.-]+$').hasMatch(picked)) return picked;
+    return repo.githubRemote?.location?.path;
   }
 
   @override
@@ -92,6 +104,8 @@ class _RemotesTabState extends State<RemotesTab> {
                 label: Text(l10n.bdRemotesPublishAlsoToGitHub),
               ),
             ),
+          if (hasGitHub && env.ghReady && _readyFor == repo.root)
+            if (_usageTarget(repo) case final target?) UsageLine(key: ValueKey(target), repo: target),
         ],
       ],
     );

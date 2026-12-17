@@ -6387,4 +6387,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String ghAdminOpenOnGithub(String repo) {
     return '$repo — open on GitHub';
   }
+
+  @override
+  String ghAdminLine(String total) {
+    return 'Storage $total';
+  }
+
+  @override
+  String ghAdminLineBilled(String total, String billed) {
+    return 'Storage $total · billable $billed';
+  }
+
+  @override
+  String get ghAdminManage => 'Manage';
+
+  @override
+  String get ghAdminNotOwned =>
+      'This repository isn\'t in your own list (organization repositories aren\'t supported yet)';
+
+  @override
+  String get ghAdminShowAll => 'Show all';
 }

@@ -4112,5 +4112,12 @@
   "ghAdminFootnote": "● 과금 대상 (비공개 저장소의 artifact). 크기는 지금 저장된 양이며 청구 금액이 아닙니다. Packages는 포함하지 않습니다.",
   "ghAdminCacheOver": "포함분 10 GB를 넘었습니다. 캐시 한도를 올려 두었다면 초과분이 과금됩니다.",
   "ghAdminOpenOnGithub": "{repo} — GitHub에서 열기",
-  "@ghAdminOpenOnGithub": {"placeholders": {"repo": {"type": "String"}}}
+  "@ghAdminOpenOnGithub": {"placeholders": {"repo": {"type": "String"}}},
+  "ghAdminLine": "저장 공간 {total}",
+  "@ghAdminLine": {"placeholders": {"total": {"type": "String"}}},
+  "ghAdminLineBilled": "저장 공간 {total} · 과금 대상 {billed}",
+  "@ghAdminLineBilled": {"placeholders": {"total": {"type": "String"}, "billed": {"type": "String"}}},
+  "ghAdminManage": "관리",
+  "ghAdminNotOwned": "이 저장소는 내 저장소 목록에 없습니다 (조직 저장소는 아직 지원하지 않습니다)",
+  "ghAdminShowAll": "전체 보기"
 }

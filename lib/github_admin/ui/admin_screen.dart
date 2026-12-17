@@ -20,7 +20,11 @@ class GithubAdminScreen extends StatefulWidget {
     required this.store,
     required this.environment,
     this.onLogin,
+    this.focusRepo,
   });
+
+  /// 이 저장소(`owner/name`)만 걸러서 연다 (원격 탭의 `관리`).
+  final String? focusRepo;
 
   final UsageStore store;
 
@@ -115,7 +119,7 @@ class _GithubAdminScreenState extends State<GithubAdminScreen> {
                           const VerticalDivider(width: 1),
                           Expanded(
                             child: env.ghReady
-                                ? StorageSection(store: store)
+                                ? StorageSection(store: store, focusRepo: widget.focusRepo)
                                 : Center(
                                     child: EmptyState(
                                       icon: Icons.lock_outline_rounded,
