@@ -6107,4 +6107,109 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ghAdminShowAll => '전체 보기';
+
+  @override
+  String ghAdminPicked(int n) {
+    return '$n개 선택';
+  }
+
+  @override
+  String get ghAdminCleanArtifacts => 'artifact 정리';
+
+  @override
+  String get ghAdminCleanAssets => '릴리스 asset 정리';
+
+  @override
+  String get ghAdminMakeList => '지울 목록 보기';
+
+  @override
+  String get ghAdminBack => '옵션 다시';
+
+  @override
+  String ghAdminDelete(int n, String size) {
+    return '삭제 $n개 · $size';
+  }
+
+  @override
+  String get ghAdminStopDelete => '중단';
+
+  @override
+  String ghAdminRepoCount(int n) {
+    return '저장소 $n개';
+  }
+
+  @override
+  String get ghAdminAllArtifacts => '전부';
+
+  @override
+  String get ghAdminOldArtifacts => '오래된 것만';
+
+  @override
+  String get ghAdminDays => '며칠 지난 것';
+
+  @override
+  String get ghAdminKeepReleases => '남길 최신 릴리스 수';
+
+  @override
+  String get ghAdminKeepLess => '줄이기';
+
+  @override
+  String get ghAdminKeepMore => '늘리기';
+
+  @override
+  String get ghAdminKeepNote =>
+      'GitHub의 Latest 릴리스와 초안은 항상 남깁니다. 릴리스·태그·노트는 지우지 않습니다.';
+
+  @override
+  String ghAdminPlanFailed(String repo, String error) {
+    return '$repo: 목록을 만들지 못해 건너뜁니다. $error';
+  }
+
+  @override
+  String ghAdminSkippedRunning(int n) {
+    return '실행 중인 워크플로의 artifact $n개는 뺐습니다.';
+  }
+
+  @override
+  String ghAdminSkippedArchived(String repos) {
+    return 'archive된 저장소는 asset을 지울 수 없어 뺐습니다: $repos';
+  }
+
+  @override
+  String get ghAdminNothing => '지울 것이 없습니다';
+
+  @override
+  String get ghAdminIrreversible => '되돌릴 수 없습니다.';
+
+  @override
+  String ghAdminBilledRemoved(String size) {
+    return '과금 대상이 $size 줄어듭니다.';
+  }
+
+  @override
+  String get ghAdminAccrued => '이번 결제 주기에 이미 쌓인 요금은 그대로 청구됩니다.';
+
+  @override
+  String get ghAdminLinksBreak =>
+      '옛 버전 다운로드 링크(README, 패키지 관리자, 업데이트 피드)가 깨집니다.';
+
+  @override
+  String ghAdminDeleted(int n, String size) {
+    return '$n개 삭제 · $size';
+  }
+
+  @override
+  String ghAdminGone(int n) {
+    return '$n개는 이미 없었습니다';
+  }
+
+  @override
+  String ghAdminRemaining(int n) {
+    return '$n개는 지우지 않고 남았습니다';
+  }
+
+  @override
+  String ghAdminFailedCount(int n) {
+    return '$n개는 지우지 못했습니다';
+  }
 }

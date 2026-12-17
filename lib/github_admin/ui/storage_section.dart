@@ -1,4 +1,4 @@
-// 저장 공간 구역: 합계, 걸러내기, 전체 저장소 표 (docs/GITHUB_USAGE.md §3.1). U1 은 읽기만 한다.
+// 저장 공간 구역: 합계, 걸러내기, 전체 저장소 표, 고른 저장소의 정리 (docs/GITHUB_USAGE.md §3.1, §5).
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -6,8 +6,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../docks/branch/ui/widgets.dart' show EmptyState, relativeTime;
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
+import '../cleanup_plan.dart';
 import '../usage_models.dart';
 import '../usage_store.dart';
+import 'cleanup_dialog.dart';
 
 enum _Filter { all, private, public, archived }
 
@@ -27,6 +29,9 @@ class StorageSection extends StatefulWidget {
 
 class _StorageSectionState extends State<StorageSection> {
   late String? _focus = widget.focusRepo?.toLowerCase();
+
+  /// 고른 저장소 (소문자 `owner/name`). `관리`로 열면 그 저장소를 고른 채 시작한다.
+  late final _picked = <String>{?_focus};
   _Filter _filter = _Filter.all;
   bool _billedOnly = false;
   String _query = '';
@@ -166,6 +171,18 @@ class _StorageSectionState extends State<StorageSection> {
           ),
           const SizedBox(height: AppSpacing.sm),
           _Line(
+            check: Checkbox(
+              value: _checkedState(rows),
+              tristate: true,
+              onChanged: rows.isEmpty
+                  ? null
+                  : (_) => setState(() {
+                      final all = _checkedState(rows) == true;
+                      for (final r in rows) {
+                        all ? _picked.remove(_key(r)) : _picked.add(_key(r));
+                      }
+                    }),
+            ),
             name: _header(l10n.ghAdminColRepo, _Column.name),
             visibility: _header(l10n.ghAdminColVisibility, _Column.visibility),
             pushed: _header(l10n.ghAdminColPushed, _Column.pushed, end: true),
@@ -187,7 +204,37 @@ class _StorageSectionState extends State<StorageSection> {
                 : ListView.builder(itemCount: rows.length, itemBuilder: (context, i) => _row(context, rows[i])),
           ),
           const SizedBox(height: AppSpacing.xs),
+          _actions(context, rows),
           Text(l10n.ghAdminFootnote, style: theme.textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+
+  static String _key(RepoUsage r) => r.repo.fullName.toLowerCase();
+
+  bool? _checkedState(List<RepoUsage> rows) {
+    final n = rows.where((r) => _picked.contains(_key(r))).length;
+    return n == 0 ? false : (n == rows.length ? true : null);
+  }
+
+  /// 고른 것 가운데 **지금 보이는** 저장소에만 적용한다 — 걸러내기에 가려진 것은 건드리지 않는다.
+  Widget _actions(BuildContext context, List<RepoUsage> rows) {
+    final l10n = AppLocalizations.of(context);
+    final repos = [
+      for (final r in rows)
+        if (_picked.contains(_key(r))) r.repo,
+    ];
+    void open(CleanupKind kind) => showCleanupDialog(context, store: widget.store, repos: repos, kind: kind);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: Wrap(
+        spacing: AppSpacing.sm,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(l10n.ghAdminPicked(repos.length), style: Theme.of(context).textTheme.bodySmall),
+          OutlinedButton(onPressed: repos.isEmpty ? null : () => open(CleanupKind.artifacts), child: Text(l10n.ghAdminCleanArtifacts)),
+          OutlinedButton(onPressed: repos.isEmpty ? null : () => open(CleanupKind.assets), child: Text(l10n.ghAdminCleanAssets)),
         ],
       ),
     );
@@ -242,6 +289,11 @@ class _StorageSectionState extends State<StorageSection> {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: _Line(
+          check: Checkbox(
+            value: _picked.contains(_key(r)),
+            visualDensity: VisualDensity.compact,
+            onChanged: (v) => setState(() => v == true ? _picked.add(_key(r)) : _picked.remove(_key(r))),
+          ),
           name: Row(
             children: [
               Flexible(child: Tooltip(message: l10n.ghAdminOpenOnGithub(r.repo.fullName), child: Text(r.repo.name, overflow: TextOverflow.ellipsis))),
@@ -291,6 +343,7 @@ class _Total extends StatelessWidget {
 /// 표의 한 줄 — 머리글과 내용이 같은 폭을 쓴다.
 class _Line extends StatelessWidget {
   const _Line({
+    required this.check,
     required this.name,
     required this.visibility,
     required this.pushed,
@@ -299,7 +352,7 @@ class _Line extends StatelessWidget {
     required this.cache,
   });
 
-  final Widget name, visibility, pushed, artifacts, assets, cache;
+  final Widget check, name, visibility, pushed, artifacts, assets, cache;
 
   @override
   Widget build(BuildContext context) {
@@ -309,6 +362,7 @@ class _Line extends StatelessWidget {
     );
     return Row(
       children: [
+        SizedBox(width: 40, child: check),
         cell(6, name),
         cell(2, visibility),
         cell(3, pushed),
