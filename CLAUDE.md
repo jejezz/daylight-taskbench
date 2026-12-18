@@ -9,6 +9,8 @@ daylight-commander 계열 앱. 처음 작업 이름은 Fig(Flutter in GitHub)였
 https://github.com/jejezz/application-release-templates/tree/main/conventions
 규약을 따른다. 이 앱에 적용된 규약 버전: conventions-v1
 
+- 아이콘은 연두 카드 + 흰 git 브랜치 + 오른쪽 아래 고양이 발자국 도장이다(2026-12-18, 규약 icons.md의 "도장 방식"). `python3 tool/icon/make_taskbench_icon.py`가 직접 그려 `assets/icon/source_glyph.png`와 macOS·Windows 아이콘을 만든다. 판은 크림색 단색, Windows는 판 없이 모양만. 도장은 모든 앱이 같은 크기(마스터 1024px에서 388px)이고 높이는 약 91%다. 손으로 고치지 않는다. `generate_icons.py`는 공통 파일 사본이라 건드리지 않는다. 고양이 원본·`cat.json`은 쓰지 않는다.
+
 - 표시 이름 `Daylight Taskbench`, 파일 이름 `DaylightTaskbench`, 패키지 `daylight_taskbench`,
   식별자 `art.zoomon.daylighttaskbench` (macOS Debug 빌드는 `.dev`), 저장소 `daylight-taskbench`.
   식별자와 `installer/windows/app.iss`의 `AppId`는 릴리스 후 바꾸지 않는다.
