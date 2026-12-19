@@ -142,7 +142,6 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   StreamSubscription<HeadChange>? _heads;
   String? _expandedId;
   bool _dragging = false;
-  bool _pinned = false;
   bool _adminOpen = false;
 
   /// GitHub 관리의 조회 결과 — 화면을 닫았다 열어도 남는다 (앱을 끄면 버린다).
@@ -523,13 +522,6 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     ws.prefs.setString(_expandedKey, id);
   }
 
-  Future<void> _togglePin() async {
-    if (!_desktop) return;
-    final next = !_pinned;
-    await windowManager.setAlwaysOnTop(next);
-    if (mounted) setState(() => _pinned = next);
-  }
-
   TaskbenchMood _mood(List<DockModule> shown) {
     if (shown.any((d) => d.mood(ws) == TaskbenchMood.failed)) {
       return TaskbenchMood.failed;
@@ -551,11 +543,6 @@ class _TaskbenchShellState extends State<TaskbenchShell>
         onAbout: widget.onAbout,
         onGithubAdmin: () => _openGithubAdmin(),
         panels: widget.panels,
-        alwaysOnTop: _pinned,
-        // 확장 모드에서는 "항상 위"를 숨긴다 (큰 작업창은 다른 창 위에 고정할 일이 없다). 도킹으로 돌아오면 다시 보인다.
-        onToggleAlwaysOnTop: _desktop && !widget.panels.expanded
-            ? _togglePin
-            : null,
       ),
     ],
   );

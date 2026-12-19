@@ -17,3 +17,10 @@ String gradleActionLabel(AppLocalizations l10n, GradleAction a) => switch (a) {
       GradleAction.bootRun => l10n.grActionBootRun,
       GradleAction.task => l10n.grActionTask,
     };
+
+/// 한 줄로 이어 붙인 동작 단추에 쓰는 짧은 이름. 전체 이름은 툴팁과 시작 단추가 보인다.
+String gradleActionShortLabel(AppLocalizations l10n, GradleAction a) => switch (a) {
+      GradleAction.bootRun => l10n.grActionRun,
+      GradleAction.task => l10n.grActionTaskShort,
+      _ => gradleActionLabel(l10n, a),
+    };

@@ -623,12 +623,6 @@ abstract class AppLocalizations {
   /// **'새로 고침'**
   String get refreshTooltip;
 
-  /// No description provided for @alwaysOnTopTooltip.
-  ///
-  /// In ko, this message translates to:
-  /// **'항상 위에 표시'**
-  String get alwaysOnTopTooltip;
-
   /// No description provided for @branchChipTooltip.
   ///
   /// In ko, this message translates to:
@@ -677,16 +671,10 @@ abstract class AppLocalizations {
   /// **'최신'**
   String get stateUpToDate;
 
-  /// No description provided for @editorOpenTooltip.
-  ///
-  /// In ko, this message translates to:
-  /// **'편집기에서 열기 ({command})'**
-  String editorOpenTooltip(String command);
-
   /// No description provided for @editorOpenNoEditor.
   ///
   /// In ko, this message translates to:
-  /// **'편집기를 찾지 못했습니다. VS Code를 설치하면 이 단추로 폴더를 열 수 있어요.'**
+  /// **'편집기를 찾지 못했습니다. VS Code를 설치하거나 설정에서 편집기 명령을 정하세요.'**
   String get editorOpenNoEditor;
 
   /// No description provided for @editorOpenFailed.
@@ -910,6 +898,12 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'다른 작업…'**
   String get grActionTask;
+
+  /// No description provided for @grActionTaskShort.
+  ///
+  /// In ko, this message translates to:
+  /// **'기타…'**
+  String get grActionTaskShort;
 
   /// No description provided for @grOptionsTitle.
   ///
@@ -2444,7 +2438,7 @@ abstract class AppLocalizations {
   /// No description provided for @bdEditorMessage.
   ///
   /// In ko, this message translates to:
-  /// **'편집기 명령을 적으면 파일과 저장소 폴더를 그 편집기로 엽니다. 비워 두면 파일은 OS 기본 앱으로, 폴더는 VS Code로 엽니다.'**
+  /// **'편집기 명령을 적으면 파일을 그 편집기로 엽니다. 비워 두면 VS Code로 엽니다.'**
   String get bdEditorMessage;
 
   /// No description provided for @bdEditorLabel.
@@ -8752,6 +8746,18 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'AOT 게시 후 실행'**
   String get avActionAotRun;
+
+  /// No description provided for @avActionPublishAotShort.
+  ///
+  /// In ko, this message translates to:
+  /// **'AOT'**
+  String get avActionPublishAotShort;
+
+  /// No description provided for @avActionAotRunShort.
+  ///
+  /// In ko, this message translates to:
+  /// **'AOT 실행'**
+  String get avActionAotRunShort;
 
   /// No description provided for @avActionClean.
   ///

@@ -90,14 +90,14 @@ class Workspace extends ChangeNotifier {
   /// 칸이 디렉터리별 선택(예: 프로젝트 드롭다운)을 기억하는 데 쓴다 — 키는 `<칸 id>.…` 접두어.
   SharedPreferences get prefs => _prefs;
 
-  /// 편집기에서 열기에 쓸 명령(예: `code`). 비어 있으면 VS Code 를 찾는다. 공통 설정 키 `editor_command`.
+  /// 파일을 외부 편집기로 열 때 쓸 명령(예: `code`). 비어 있으면 VS Code 를 찾는다. 공통 설정 키 `editor_command`.
   String get editorCommand => _prefs.getString('editor_command') ?? '';
   Future<void> setEditorCommand(String command) async {
     await _prefs.setString('editor_command', command.trim());
     notifyListeners();
   }
 
-  /// [root] 폴더를 편집기로 여는 명령. 편집기를 못 찾으면 null.
+  /// [root] 폴더나 파일을 편집기로 여는 명령. 편집기를 못 찾으면 null.
   Future<List<String>?> folderEditorCommand(String root) async {
     final editor = editorCommand;
     if (editor.isNotEmpty) return [...editor.split(RegExp(r'\s+')), root];

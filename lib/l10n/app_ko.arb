@@ -206,7 +206,6 @@
   "workspaceRecent": "최근 저장소",
   "moreTooltip": "더 보기",
   "refreshTooltip": "새로 고침",
-  "alwaysOnTopTooltip": "항상 위에 표시",
   "branchChipTooltip": "브랜치 {branch}",
   "@branchChipTooltip": {
     "placeholders": {
@@ -243,15 +242,7 @@
     }
   },
   "stateUpToDate": "최신",
-  "editorOpenTooltip": "편집기에서 열기 ({command})",
-  "@editorOpenTooltip": {
-    "placeholders": {
-      "command": {
-        "type": "String"
-      }
-    }
-  },
-  "editorOpenNoEditor": "편집기를 찾지 못했습니다. VS Code를 설치하면 이 단추로 폴더를 열 수 있어요.",
+  "editorOpenNoEditor": "편집기를 찾지 못했습니다. VS Code를 설치하거나 설정에서 편집기 명령을 정하세요.",
   "editorOpenFailed": "편집기를 열지 못했습니다",
   "dockBranchTitle": "Git & GitHub",
   "dockFluttyTitle": "Flutter Runner",
@@ -294,6 +285,7 @@
   "grActionRun": "실행",
   "grActionBootRun": "실행 (Spring Boot)",
   "grActionTask": "다른 작업…",
+  "grActionTaskShort": "기타…",
   "grOptionsTitle": "옵션",
   "grOptOffline": "오프라인 (--offline)",
   "grOptStacktrace": "스택 트레이스 (--stacktrace)",
@@ -831,7 +823,7 @@
   "bdPublishPublic": "공개",
   "bdPublishNoCommitsNote": "아직 커밋이 없어서 저장소만 만듭니다. 첫 커밋 뒤에 Push하세요.",
   "bdEditorTitle": "파일을 열 편집기",
-  "bdEditorMessage": "편집기 명령을 적으면 파일과 저장소 폴더를 그 편집기로 엽니다. 비워 두면 파일은 OS 기본 앱으로, 폴더는 VS Code로 엽니다.",
+  "bdEditorMessage": "편집기 명령을 적으면 파일을 그 편집기로 엽니다. 비워 두면 VS Code로 엽니다.",
   "bdEditorLabel": "편집기 명령",
   "bdLogTitle": "명령 기록",
   "bdLogClear": "지우기",
@@ -3588,6 +3580,8 @@
   "avActionTest": "테스트",
   "avActionPublishAot": "AOT 게시",
   "avActionAotRun": "AOT 게시 후 실행",
+  "avActionPublishAotShort": "AOT",
+  "avActionAotRunShort": "AOT 실행",
   "avActionClean": "정리",
   "avOptionsTitle": "옵션",
   "avOptDebug": "Debug 로 빌드 (끄면 Release)",

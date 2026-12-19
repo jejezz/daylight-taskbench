@@ -318,9 +318,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refreshTooltip => 'Refresh';
 
   @override
-  String get alwaysOnTopTooltip => 'Always on top';
-
-  @override
   String branchChipTooltip(String branch) {
     return 'Branch $branch';
   }
@@ -353,13 +350,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stateUpToDate => 'Up to date';
 
   @override
-  String editorOpenTooltip(String command) {
-    return 'Open in editor ($command)';
-  }
-
-  @override
   String get editorOpenNoEditor =>
-      'No editor found. Install VS Code to open the folder with this button.';
+      'No editor found. Install VS Code or set an editor command in Settings.';
 
   @override
   String get editorOpenFailed => 'Could not open the editor';
@@ -476,6 +468,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get grActionTask => 'Other task…';
+
+  @override
+  String get grActionTaskShort => 'Other…';
 
   @override
   String get grOptionsTitle => 'Options';
@@ -1407,7 +1402,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bdEditorMessage =>
-      'Enter an editor command to open files and the repository folder with it. Leave it empty to open files with the system default app and the folder with VS Code.';
+      'Enter an editor command to open files with it. Leave it empty to open files with VS Code.';
 
   @override
   String get bdEditorLabel => 'Editor command';
@@ -5419,6 +5414,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get avActionAotRun => 'Publish AOT and run';
+
+  @override
+  String get avActionPublishAotShort => 'AOT';
+
+  @override
+  String get avActionAotRunShort => 'AOT run';
 
   @override
   String get avActionClean => 'Clean';

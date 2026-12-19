@@ -11,3 +11,10 @@ String avaloniaActionLabel(AppLocalizations l10n, AvaloniaAction a) => switch (a
       AvaloniaAction.aotRun => l10n.avActionAotRun,
       AvaloniaAction.clean => l10n.avActionClean,
     };
+
+/// 한 줄로 이어 붙인 동작 단추에 쓰는 짧은 이름. 전체 이름은 툴팁과 시작 단추가 보인다.
+String avaloniaActionShortLabel(AppLocalizations l10n, AvaloniaAction a) => switch (a) {
+      AvaloniaAction.publishAot => l10n.avActionPublishAotShort,
+      AvaloniaAction.aotRun => l10n.avActionAotRunShort,
+      _ => avaloniaActionLabel(l10n, a),
+    };

@@ -563,8 +563,8 @@ class _ToolRowState extends State<_ToolRow> {
   }
 }
 
-/// Branch Dock 설정 — 자동 fetch(5분마다·창으로 돌아올 때)와 파일·폴더를 여는 편집기 명령.
-/// 편집기 명령은 공유 영역의 "편집기에서 열기"와 변경 파일 열기가 함께 쓴다 (공통 키 `editor_command`).
+/// Branch Dock 설정 — 자동 fetch(5분마다·창으로 돌아올 때)와 파일을 여는 편집기 명령.
+/// 편집기 명령은 탐색기와 변경 파일 열기가 함께 쓴다 (공통 키 `editor_command`).
 class _BranchSection extends StatefulWidget {
   const _BranchSection();
 

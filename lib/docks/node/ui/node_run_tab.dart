@@ -1,4 +1,4 @@
-// 실행 탭: 동작 칩 → 스크립트 목록·옵션 → 실행할 명령 → 시작/중지 → 출력 (docs/NODE_RUNNER.md §5.1).
+// 실행 탭: 동작 단추 → 스크립트 목록·옵션 → 실행할 명령 → 시작/중지 → 출력 (docs/NODE_RUNNER.md §5.1).
 // Gradle·Avalonia Run 탭과 같은 틀이다: 화면에 보이는 명령이 곧 실제로 실행되는 명령이다.
 
 import 'dart:io';
@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/command_log.dart';
 import '../../../core/run_session.dart';
+import '../../../core/ui/action_picker.dart';
 import '../../../core/ui/command_text.dart';
 import '../../../core/ui/output_section.dart';
 import '../../../core/ui/section_widgets.dart';
@@ -83,25 +84,18 @@ class _NodeRunTabState extends State<NodeRunTab> {
           const SizedBox(height: AppSpacing.sm),
         ],
         Text(l10n.ndActionLabel, style: theme.textTheme.labelMedium),
-        Wrap(
-          spacing: AppSpacing.xs,
-          runSpacing: AppSpacing.xs,
-          children: [
-            for (final r in c.roles)
-              ChoiceChip(
-                label: Text(nodeRoleLabel(l10n, r)),
-                selected: c.targetRole == r,
-                visualDensity: VisualDensity.compact,
-                onSelected: c.running ? null : (_) => c.selectRole(r),
-              ),
-            ChoiceChip(
-              label: Text(l10n.ndActionInstall),
-              selected: c.target == nodeInstallTarget,
-              avatar: project?.installNeeded ?? false ? const Icon(Icons.priority_high_rounded, size: 14) : null,
-              visualDensity: VisualDensity.compact,
-              onSelected: c.running ? null : (_) => c.selectTarget(nodeInstallTarget),
+        ActionPicker<String>(
+          choices: [
+            for (final r in c.roles) ActionChoice(value: r.name, label: nodeRoleLabel(l10n, r)),
+            ActionChoice(
+              value: nodeInstallTarget,
+              label: l10n.ndActionInstall,
+              icon: project?.installNeeded ?? false ? Icons.priority_high_rounded : null,
             ),
           ],
+          // 역할이 없는 스크립트를 목록에서 골랐으면 어느 단추도 켜지지 않는다.
+          selected: c.target == nodeInstallTarget ? nodeInstallTarget : c.targetRole?.name,
+          onSelected: c.running ? null : (v) => v == nodeInstallTarget ? c.selectTarget(v) : c.selectRole(ScriptRole.values.byName(v)),
         ),
         const SizedBox(height: AppSpacing.sm),
         _scripts(l10n, theme),

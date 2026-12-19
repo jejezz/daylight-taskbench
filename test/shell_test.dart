@@ -7,7 +7,6 @@ import 'package:daylight_taskbench/l10n/app_localizations.dart';
 import 'package:daylight_taskbench/settings/app_settings.dart';
 import 'package:daylight_taskbench/theme/app_theme.dart';
 import 'package:daylight_taskbench/ui/shell/panels/panel_layout.dart';
-import 'package:daylight_taskbench/ui/shell/shared_bar.dart';
 import 'package:daylight_taskbench/ui/shell/taskbench_shell.dart';
 import 'package:daylight_taskbench/workspace/git_state.dart';
 import 'package:daylight_taskbench/workspace/workspace.dart';
@@ -48,16 +47,17 @@ void main() {
     await _pump(tester, open: false);
     expect(find.text('저장소를 열어 시작하세요'), findsOneWidget);
     expect(find.text('Git & GitHub'), findsNothing);
-    expect(find.byIcon(Icons.description_outlined), findsNothing);
   });
 
-  testWidgets('열리면 공유 영역(디렉터리·브랜치·편집기)과 Branch 칸이 보인다 (§1.1)', (tester) async {
+  testWidgets('열리면 공유 영역(디렉터리·브랜치)과 Branch 칸이 보인다 (§1.1)', (tester) async {
     await _pump(tester);
     expect(find.text('r'), findsWidgets); // 디렉터리 이름
     expect(find.text('main'), findsOneWidget); // 브랜치 칩
     expect(find.text('↑2'), findsOneWidget); // 공유 줄에만 (칸 제목 요약은 "다음 행동")
     expect(find.text('Push ↑2 가능'), findsOneWidget);
-    expect(find.byIcon(Icons.description_outlined), findsOneWidget);
+    // "편집기에서 열기"·"항상 위에 표시" 단추는 없앴다 (결정 27)
+    expect(find.byIcon(Icons.description_outlined), findsNothing);
+    expect(find.byIcon(Icons.push_pin_outlined), findsNothing);
     expect(find.text('Git & GitHub'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -100,20 +100,16 @@ void main() {
   testWidgets('380×560(최소 창)에서 오버플로 없이 제목과 공유 영역이 모두 보인다 (§1.7)', (tester) async {
     await _pump(tester, size: const Size(380, 560));
     expect(tester.takeException(), isNull);
-    expect(find.byIcon(Icons.description_outlined), findsOneWidget);
+    expect(find.text('r'), findsWidgets);
     expect(find.text('Run'), findsOneWidget);
   });
 
-  testWidgets('긴 브랜치 이름에도 편집기 단추는 디렉터리 이름 옆에 그대로 있다', (tester) async {
+  testWidgets('긴 브랜치 이름에도 디렉터리 바와 브랜치 줄이 넘치지 않는다', (tester) async {
     final (_, source, _) = await _pump(tester, size: const Size(380, 560));
     source.set(GitState(root: '/r', branch: 'feature/${'very-long-branch-name-' * 5}', sha: 'c'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    final rect = tester.getRect(find.byIcon(Icons.description_outlined));
-    expect(rect.right, lessThanOrEqualTo(380));
-    expect(rect.top, lessThan(44)); // 디렉터리 바(첫 줄)에 있다
-    // 디렉터리 이름 바로 옆: 이름 끝에서 멀지 않다
-    expect(rect.left - tester.getRect(find.byIcon(Icons.arrow_drop_down_rounded)).right, lessThan(32));
+    expect(tester.getRect(find.byIcon(Icons.arrow_drop_down_rounded)).right, lessThanOrEqualTo(380));
   });
 
   testWidgets('최소 창(380)에서도 폴더 이름이 먼저 읽힌다: 아이콘 단추에 밀려 "andr…"로 잘리지 않는다', (tester) async {
@@ -124,40 +120,16 @@ void main() {
     // 이름이 차지하는 폭. 전에는 남는 폭을 Spacer 와 반씩 나눠 약 60px 만 받았다.
     // 확장 단추(32px)가 좁은 막대에도 보이게 되면서 이름 몫이 128px 로 줄었다 — 약 60px 이던 때보다는 충분히 크다.
     expect(tester.getSize(name).width, greaterThan(120));
-    // 편집기 단추는 이름 바로 옆에 그대로 있다 (오른쪽 끝으로 밀리지 않는다).
-    expect(tester.getRect(find.byIcon(Icons.description_outlined)).left - tester.getRect(name).right, lessThan(40));
   });
 
-  for (final pinned in const [false, true]) {
-    testWidgets('좁은 막대의 더 보기 메뉴: 항상 위 항목은 켜짐/꺼짐과 상관없이 같은 자리에 압정 아이콘 (pinned: $pinned)', (tester) async {
-      tester.view.physicalSize = const Size(380, 560);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      SharedPreferences.setMockInitialValues({});
-      final ws = await makeWorkspace();
-      ws.attachForTest(FakeGitStateSource(const GitState(root: '/r', branch: 'main', sha: 'a')), selectedDir: '/r');
-      await tester.pumpWidget(AppSettingsScope(
-        settings: await AppSettings.load(),
-        child: MaterialApp(
-          theme: AppTheme.light(),
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: WorkspaceBar(workspace: ws, onOpenFolder: () {}, onOpenRecent: (_) {}, onSettings: () {}, onAbout: () {}, alwaysOnTop: pinned, onToggleAlwaysOnTop: () {}),
-          ),
-        ),
-      ));
-      await tester.tap(find.byIcon(Icons.more_horiz_rounded));
-      await tester.pumpAndSettle();
-      expect(find.byIcon(pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined), findsOneWidget);
-      expect(find.byIcon(pinned ? Icons.push_pin_outlined : Icons.push_pin_rounded), findsNothing);
-      expect(find.byIcon(Icons.check), findsNothing, reason: '체크 표시는 쓰지 않는다');
-      // 새로 고침 항목과 같은 줄 구조라 아이콘·글자의 왼쪽이 맞는다.
-      expect(tester.getRect(find.byIcon(pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined)).left, tester.getRect(find.byIcon(Icons.refresh_rounded).last).left);
-      ws.dispose();
-    });
-  }
+  testWidgets('좁은 막대의 더 보기 메뉴: 새로 고침과 GitHub 관리만 있다', (tester) async {
+    await _pump(tester, size: const Size(380, 560));
+    await tester.tap(find.byIcon(Icons.more_horiz_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byWidgetPredicate((w) => w is PopupMenuItem), findsNWidgets(2));
+    expect(find.text('GitHub 관리'), findsOneWidget);
+    expect(find.text('항상 위에 표시'), findsNothing);
+  });
 
   testWidgets('끌어다 놓기 규칙: 파일만 → 안내, 비-git 폴더 → 열린 저장소 유지 (§1.11)', (tester) async {
     final (ws, _, _) = await _pump(tester);

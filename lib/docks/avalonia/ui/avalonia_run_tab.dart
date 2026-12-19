@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/command_log.dart';
+import '../../../core/ui/action_picker.dart';
 import '../../../core/ui/command_text.dart';
 import '../../../core/ui/output_section.dart';
 import '../../../core/ui/section_widgets.dart';
@@ -83,19 +84,11 @@ class _AvaloniaRunTabState extends State<AvaloniaRunTab> {
         ],
         _Labeled(
           l10n.avActionLabel,
-          // 동작이 여섯 개뿐이고 닫힌 드롭다운에서는 `실행` 이 있다는 것조차 보이지 않아, 전부 펼쳐 보이는 칩으로 둔다 (Gradle 칸과 같다).
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: [
-              for (final a in c.actions)
-                ChoiceChip(
-                  label: Text(avaloniaActionLabel(l10n, a)),
-                  selected: c.action == a,
-                  visualDensity: VisualDensity.compact,
-                  onSelected: c.running ? null : (_) => c.selectAction(a),
-                ),
-            ],
+          // 동작이 여섯 개뿐이고 닫힌 드롭다운에서는 `실행` 이 있다는 것조차 보이지 않아, 전부 한 줄로 이어 붙여 보인다.
+          ActionPicker<AvaloniaAction>(
+            choices: [for (final a in c.actions) ActionChoice(value: a, label: avaloniaActionShortLabel(l10n, a), fullLabel: avaloniaActionLabel(l10n, a))],
+            selected: c.action,
+            onSelected: c.running ? null : c.selectAction,
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
