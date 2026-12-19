@@ -30,7 +30,7 @@
 
 ## Features
 
-- **One folder, many docks** — pick or drop a Git folder once; the shared bar shows the folder, the current branch and an "open in editor" button, and every dock follows. Switch the branch (in the app or in a terminal) and all docks refresh together.
+- **One folder, many docks** — pick or drop a Git folder once; the shared bar shows the folder and the current branch, and every dock follows. Switch the branch (in the app or in a terminal) and all docks refresh together.
 - **Git & GitHub** — changes and commit box, branches, tags, remotes, a guided release flow, pull requests, CI runs and a history graph, with conflict and stash recovery. Everything runs the real `git` and `gh`; each command is shown.
 - **Flutter Runner: build and install on real devices** — finds the Flutter project in the folder (or one level below), then builds and installs to a USB iPhone, an Android phone or this computer, with hot reload while running. A doctor tab checks Flutter, Xcode, adb, signing certificates and profiles.
 - **Node Runner: `package.json` projects** — finds a Node project in the folder (or one level below), works out whether it is Electron, a web front end, a server or plain Node, and groups its `scripts` into Run, Build, Package (Electron), Test, Check and Install. Any script can also be picked from a searchable list. It follows your lock file (npm, pnpm, yarn or bun), shows the exact command before running it, stops the dev server together with its child processes, and offers a link to the local address the server prints. A doctor tab checks Node, the package manager, `engines`, `node_modules` and the Electron binary.

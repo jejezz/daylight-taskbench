@@ -308,9 +308,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get refreshTooltip => '새로 고침';
 
   @override
-  String get alwaysOnTopTooltip => '항상 위에 표시';
-
-  @override
   String branchChipTooltip(String branch) {
     return '브랜치 $branch';
   }
@@ -343,13 +340,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get stateUpToDate => '최신';
 
   @override
-  String editorOpenTooltip(String command) {
-    return '편집기에서 열기 ($command)';
-  }
-
-  @override
   String get editorOpenNoEditor =>
-      '편집기를 찾지 못했습니다. VS Code를 설치하면 이 단추로 폴더를 열 수 있어요.';
+      '편집기를 찾지 못했습니다. VS Code를 설치하거나 설정에서 편집기 명령을 정하세요.';
 
   @override
   String get editorOpenFailed => '편집기를 열지 못했습니다';
@@ -1345,7 +1337,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get bdEditorMessage =>
-      '편집기 명령을 적으면 파일과 저장소 폴더를 그 편집기로 엽니다. 비워 두면 파일은 OS 기본 앱으로, 폴더는 VS Code로 엽니다.';
+      '편집기 명령을 적으면 파일을 그 편집기로 엽니다. 비워 두면 VS Code로 엽니다.';
 
   @override
   String get bdEditorLabel => '편집기 명령';

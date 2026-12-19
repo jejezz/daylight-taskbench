@@ -362,16 +362,4 @@ void main() {
     expect(panels.expanded, isTrue);
     expect(tester.takeException(), isNull);
   });
-
-  testWidgets('확장 모드에서는 "항상 위" 단추가 숨고, 도킹으로 돌아오면 다시 보인다', (tester) async {
-    final panels = await _pump(tester);
-    final pin = find.byTooltip('항상 위에 표시');
-    expect(pin, findsOneWidget);
-    panels.setExplorer(true);
-    await tester.pumpAndSettle();
-    expect(pin, findsNothing);
-    panels.setExplorer(false);
-    await tester.pumpAndSettle();
-    expect(pin, findsOneWidget);
-  });
 }

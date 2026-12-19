@@ -1,12 +1,8 @@
 // 모든 칸 위에 고정되는 공유 영역 두 줄 (PLAN.md §1.9): 디렉터리 바(44) + 브랜치 줄(32).
 // 상태의 주인은 Workspace 하나이고 여기서는 읽기만 한다.
 
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/vscode.dart' show vscodeDownloadUrl;
 import '../../docks/branch/git/refs.dart' show Branch;
 import '../../docks/branch/ui/repo_actions.dart';
 import '../../l10n/app_localizations.dart';
@@ -21,7 +17,7 @@ import '../style/status_pill.dart';
 const double sharedBarHeight = 44;
 const double branchBarHeight = 36;
 
-/// 이 폭보다 좁으면 새로 고침·항상 위를 "더 보기" 메뉴로 묶고 아이콘 단추를 좁혀 폴더 이름에 자리를 준다.
+/// 이 폭보다 좁으면 새로 고침·GitHub 관리를 "더 보기" 메뉴로 묶고 아이콘 단추를 좁혀 폴더 이름에 자리를 준다.
 const double _narrowBelow = 420;
 const double _narrowIconWidth = 32;
 
@@ -38,8 +34,6 @@ class WorkspaceBar extends StatelessWidget {
     required this.onSettings,
     required this.onAbout,
     this.onGithubAdmin,
-    this.alwaysOnTop,
-    this.onToggleAlwaysOnTop,
     this.panels,
   });
 
@@ -53,8 +47,6 @@ class WorkspaceBar extends StatelessWidget {
 
   /// "GitHub 관리" 열기. 저장소를 열지 않아도 보인다.
   final VoidCallback? onGithubAdmin;
-  final bool? alwaysOnTop;
-  final VoidCallback? onToggleAlwaysOnTop;
 
   @override
   Widget build(BuildContext context) {
@@ -63,12 +55,12 @@ class WorkspaceBar extends StatelessWidget {
     final root = workspace.root;
     final sel = workspace.selectedDir;
     // [Taskbench에서 달라진 곳] 폴더 이름이 이 줄에서 가장 중요하다 (최소 창 380에서도 읽혀야 한다).
-    // ① 이름 + 편집기 단추를 한 덩어리로 묶어 남는 폭을 모두 받게 했다. 전에는 Spacer 와 남는 폭을 반씩
+    // ① 이름이 남는 폭을 모두 받게 했다. 전에는 Spacer 와 남는 폭을 반씩
     //    나눠 가져서 이름이 절반으로 잘렸다. ② 좁으면 오른쪽 아이콘 단추의 간격을 줄인다.
     return LayoutBuilder(builder: (context, constraints) {
     final narrow = constraints.maxWidth < _narrowBelow;
     // 좁은 막대에서는 "더 보기" 메뉴가 있으면 GitHub 관리도 그 안에 둔다 — 폴더 이름이 먼저다.
-    final overflow = narrow && (root != null || onToggleAlwaysOnTop != null);
+    final overflow = narrow && root != null;
     return SizedBox(
       height: sharedBarHeight,
       child: Row(
@@ -154,12 +146,10 @@ class WorkspaceBar extends StatelessWidget {
                     ),
                   ),
           ),
-          // 편집기에서 열기는 "이 폴더" 옆에 둔다 — 폴더에 하는 동작이라 폴더 이름과 붙어 있어야 한다.
-          if (root != null) EditorOpenButton(workspace: workspace),
             ]),
           ),
           if (overflow)
-            // 좁으면 새로 고침·항상 위를 한 메뉴로 묶어 폴더 이름에 자리를 준다.
+            // 좁으면 새로 고침·GitHub 관리를 한 메뉴로 묶어 폴더 이름에 자리를 준다.
             PopupMenuButton<String>(
               tooltip: l10n.moreTooltip,
               position: PopupMenuPosition.under,
@@ -167,22 +157,19 @@ class WorkspaceBar extends StatelessWidget {
               onSelected: (v) {
                 if (v == 'refresh') {
                   workspace.refresh();
-                } else if (v == 'github') {
-                  onGithubAdmin?.call();
                 } else {
-                  onToggleAlwaysOnTop?.call();
+                  onGithubAdmin?.call();
                 }
               },
               itemBuilder: (_) => [
-                if (root != null)
-                  PopupMenuItem(
-                    value: 'refresh',
-                    child: Row(children: [
-                      const Icon(Icons.refresh_rounded, size: 18),
-                      const SizedBox(width: AppSpacing.sm),
-                      Text(l10n.refreshTooltip),
-                    ]),
-                  ),
+                PopupMenuItem(
+                  value: 'refresh',
+                  child: Row(children: [
+                    const Icon(Icons.refresh_rounded, size: 18),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(l10n.refreshTooltip),
+                  ]),
+                ),
                 if (onGithubAdmin != null)
                   PopupMenuItem(
                     value: 'github',
@@ -192,17 +179,6 @@ class WorkspaceBar extends StatelessWidget {
                       Text(l10n.ghAdminTitle),
                     ]),
                   ),
-                // 체크 표시 대신 넓은 막대의 압정 아이콘과 같은 아이콘(꺼짐 = 윤곽선, 켜짐 = 채움)을 둔다.
-                // 체크는 켜졌을 때만 나타나 글자 위치가 흔들렸다.
-                if (onToggleAlwaysOnTop != null)
-                  PopupMenuItem(
-                    value: 'pin',
-                    child: Row(children: [
-                      Icon((alwaysOnTop ?? false) ? Icons.push_pin_rounded : Icons.push_pin_outlined, size: 18),
-                      const SizedBox(width: AppSpacing.sm),
-                      Text(l10n.alwaysOnTopTooltip),
-                    ]),
-                  ),
               ],
               child: SizedBox(
                 width: _narrowIconWidth,
@@ -210,22 +186,12 @@ class WorkspaceBar extends StatelessWidget {
                 child: Icon(Icons.more_horiz_rounded, size: 20, color: theme.colorScheme.onSurfaceVariant),
               ),
             )
-          else ...[
-            if (root != null)
-              IconButton(
-                tooltip: l10n.refreshTooltip,
-                icon: const Icon(Icons.refresh_rounded),
-                onPressed: workspace.refresh,
-              ),
-            if (onToggleAlwaysOnTop != null)
-              IconButton(
-                tooltip: l10n.alwaysOnTopTooltip,
-                isSelected: alwaysOnTop ?? false,
-                icon: const Icon(Icons.push_pin_outlined),
-                selectedIcon: const Icon(Icons.push_pin_rounded),
-                onPressed: onToggleAlwaysOnTop,
-              ),
-          ],
+          else if (root != null)
+            IconButton(
+              tooltip: l10n.refreshTooltip,
+              icon: const Icon(Icons.refresh_rounded),
+              onPressed: workspace.refresh,
+            ),
           // 확장(탐색기·에디터·터미널 모두 켜기/끄기) — 도킹 모드에서도 보여야 해서 앱 바에 둔다 (§1.13).
           // 좁은 막대(도킹 최소 폭)에서는 폴더 이름에 자리를 주려고 "더 보기" 메뉴 안에 넣는다.
           // 좁아도 가리지 않는다 — 가장 자주 쓰는 단추라 "더 보기" 메뉴에 넣지 않는다.
@@ -267,7 +233,7 @@ class WorkspaceBar extends StatelessWidget {
   }
 }
 
-/// ② 브랜치 줄: 브랜치 칩 + 상태 pill. (편집기에서 열기는 ① 디렉터리 이름 옆)
+/// ② 브랜치 줄: 브랜치 칩 + 상태 pill.
 class BranchBar extends StatelessWidget {
   const BranchBar({super.key, required this.workspace, this.onBranchTap});
 
@@ -430,67 +396,5 @@ class BranchBar extends StatelessWidget {
       if (g.clean && g.ahead == 0 && g.behind == 0)
         p('✓ ${l10n.stateUpToDate}', Tone.success),
     ];
-  }
-}
-
-/// 편집기에서 열기 — 툴팁에 실제로 실행될 명령을 보인다. 편집기를 못 찾으면 설치 링크만 연다 (Branch 동작).
-class EditorOpenButton extends StatefulWidget {
-  const EditorOpenButton({super.key, required this.workspace});
-
-  final Workspace workspace;
-
-  @override
-  State<EditorOpenButton> createState() => _EditorOpenButtonState();
-}
-
-class _EditorOpenButtonState extends State<EditorOpenButton> {
-  Future<List<String>?>? _command;
-  String? _forRoot;
-
-  @override
-  Widget build(BuildContext context) {
-    final root = widget.workspace.root;
-    if (root == null) return const SizedBox.shrink();
-    if (_forRoot != root) {
-      _forRoot = root;
-      _command = widget.workspace.folderEditorCommand(root);
-    }
-    final l10n = AppLocalizations.of(context);
-    return FutureBuilder<List<String>?>(
-      future: _command,
-      builder: (context, snap) {
-        final cmd = snap.data;
-        return IconButton(
-          tooltip: !snap.hasData && snap.connectionState != ConnectionState.done
-              ? ''
-              : cmd == null
-              ? l10n.editorOpenNoEditor
-              : l10n.editorOpenTooltip(cmd.join(' ')),
-          icon: const Icon(Icons.description_outlined),
-          onPressed: snap.connectionState != ConnectionState.done
-              ? null
-              : () => _open(context, cmd),
-        );
-      },
-    );
-  }
-
-  Future<void> _open(BuildContext context, List<String>? cmd) async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    if (cmd == null) {
-      await launchUrl(vscodeDownloadUrl);
-      return;
-    }
-    try {
-      await Process.start(
-        cmd.first,
-        cmd.sublist(1),
-        mode: ProcessStartMode.detached,
-        runInShell: Platform.isWindows,
-      );
-    } on Object {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.editorOpenFailed)));
-    }
   }
 }

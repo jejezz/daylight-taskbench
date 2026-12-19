@@ -189,7 +189,6 @@
   "workspaceRecent": "Recent repositories",
   "moreTooltip": "More",
   "refreshTooltip": "Refresh",
-  "alwaysOnTopTooltip": "Always on top",
   "branchChipTooltip": "Branch {branch}",
   "@branchChipTooltip": {
     "placeholders": {
@@ -226,15 +225,7 @@
     }
   },
   "stateUpToDate": "Up to date",
-  "editorOpenTooltip": "Open in editor ({command})",
-  "@editorOpenTooltip": {
-    "placeholders": {
-      "command": {
-        "type": "String"
-      }
-    }
-  },
-  "editorOpenNoEditor": "No editor found. Install VS Code to open the folder with this button.",
+  "editorOpenNoEditor": "No editor found. Install VS Code or set an editor command in Settings.",
   "editorOpenFailed": "Could not open the editor",
   "dockBranchTitle": "Git & GitHub",
   "dockFluttyTitle": "Flutter Runner",
@@ -814,7 +805,7 @@
   "bdPublishPublic": "Public",
   "bdPublishNoCommitsNote": "There are no commits yet, so this only creates the repository. Push after your first commit.",
   "bdEditorTitle": "Editor for opening files",
-  "bdEditorMessage": "Enter an editor command to open files and the repository folder with it. Leave it empty to open files with the system default app and the folder with VS Code.",
+  "bdEditorMessage": "Enter an editor command to open files with it. Leave it empty to open files with VS Code.",
   "bdEditorLabel": "Editor command",
   "bdLogTitle": "Command log",
   "bdLogClear": "Clear",
