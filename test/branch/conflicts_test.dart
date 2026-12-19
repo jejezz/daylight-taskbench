@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:daylight_taskbench/docks/branch/git/conflicts.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../os_screen.dart';
 
 Future<void> git(String cwd, List<String> args, {bool allowFail = false}) async {
   final r = await Process.run('git', args, workingDirectory: cwd);
@@ -83,12 +84,12 @@ void main() {
   group('with real git', () {
     late Directory tmp;
     setUp(() => tmp = Directory.systemTemp.createTempSync('bd_conflict'));
-    tearDown(() => tmp.deleteSync(recursive: true));
+    tearDown(() => deleteTemp(tmp));
 
     Future<String> conflictedFile({String? style}) async {
       final d = tmp.path;
       await git(d, ['init', '-q', '-b', 'main']);
-      for (final c in [['user.email', 't@e.com'], ['user.name', 'T'], ['commit.gpgsign', 'false']]) {
+      for (final c in [['user.email', 't@e.com'], ['user.name', 'T'], ['commit.gpgsign', 'false'], ['core.autocrlf', 'false']]) {
         await git(d, ['config', ...c]);
       }
       if (style != null) await git(d, ['config', 'merge.conflictStyle', style]);

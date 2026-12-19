@@ -9,6 +9,7 @@ import 'package:daylight_taskbench/docks/branch/release/release_flow.dart';
 import 'package:daylight_taskbench/docks/branch/release/repo_release_info.dart';
 import 'package:daylight_taskbench/docks/branch/release/version_files.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../os_screen.dart';
 
 Commit c(String subject, {String body = ''}) => Commit(hash: 'h', shortHash: 'abc1234', subject: subject, body: body);
 
@@ -186,7 +187,7 @@ void main() {
 
     test('detectDispatchWorkflows', () {
       final dir = Directory.systemTemp.createTempSync('bd_wf');
-      addTearDown(() => dir.deleteSync(recursive: true));
+      addTearDown(() => deleteTemp(dir));
       Directory('${dir.path}/.github/workflows').createSync(recursive: true);
       File('${dir.path}/.github/workflows/release.yml').writeAsStringSync('on:\n  push:\n    tags: ["v*"]\n  workflow_dispatch:\n');
       File('${dir.path}/.github/workflows/ci.yml').writeAsStringSync('on:\n  pull_request:\n');
@@ -217,7 +218,7 @@ void _missingReleaseFilesTests() {
   group('missingReleaseFiles', () {
     late Directory root;
     setUp(() => root = Directory.systemTemp.createTempSync('bd_missing'));
-    tearDown(() => root.deleteSync(recursive: true));
+    tearDown(() => deleteTemp(root));
 
     void write(String rel, String text) {
       File('${root.path}/$rel')

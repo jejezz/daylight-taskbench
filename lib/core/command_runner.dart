@@ -12,6 +12,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'command_log.dart';
 
@@ -76,6 +77,24 @@ Future<void> killProcessTree(int pid) async {
   } on ProcessException {
     // pgrep/taskkill 이 없는 환경 — 부모만 끝난다.
   }
+}
+
+/// [CommandRunner.run] 의 `environment` 에서 이 접두어가 붙은 키는 "그 환경 변수를 자식에게서 뺀다"는 뜻이다
+/// (`{unsetEnvPrefix + 'ELECTRON_RUN_AS_NODE': ''}`). 부모에게서 물려받은 값만 뺄 수 있어서 값은 쓰지 않는다.
+const unsetEnvPrefix = '!unset:';
+
+/// 이 앱이 물려받은 환경에 [overrides] 를 얹고 [unsetEnvPrefix] 로 표시한 키를 뺀 환경. 빼는 것이 없으면 null (그대로 물려받는다).
+/// Windows 의 환경 변수 이름은 대소문자를 가리지 않아 그렇게 뺀다.
+Map<String, String>? environmentWithUnset(Map<String, String> overrides, {Map<String, String>? parent, bool? caseInsensitive}) {
+  final unset = [for (final k in overrides.keys) if (k.startsWith(unsetEnvPrefix)) k.substring(unsetEnvPrefix.length)];
+  if (unset.isEmpty) return null;
+  final ci = caseInsensitive ?? Platform.isWindows;
+  String norm(String k) => ci ? k.toUpperCase() : k;
+  final drop = {for (final k in unset) norm(k)};
+  return {
+    for (final e in {...(parent ?? Platform.environment), ...overrides}.entries)
+      if (!e.key.startsWith(unsetEnvPrefix) && !drop.contains(norm(e.key))) e.key: e.value,
+  };
 }
 
 /// Branch Dock 쪽 이름 — [RunHandle] 과 같다.
@@ -246,11 +265,14 @@ class CommandRunner {
           viaShell = false;
         }
       }
+      final env = {..._env(args.first), ...environment};
+      final unsetApplied = environmentWithUnset(env);
       final process = await Process.start(
         executable,
         arguments,
         workingDirectory: workingDirectory ?? Directory.systemTemp.path,
-        environment: {..._env(args.first), ...environment},
+        environment: unsetApplied ?? env,
+        includeParentEnvironment: unsetApplied == null,
         runInShell: viaShell,
       );
       h?._process = process;
@@ -260,21 +282,24 @@ class CommandRunner {
       } else if (!keepStdinOpen) {
         await process.stdin.close();
       }
-      final out = StringBuffer();
-      final err = StringBuffer();
-      void tee(StringBuffer to, String chunk) {
-        to.write(chunk);
+      // [Taskbench에서 달라진 곳] 결과는 바이트를 모아 한 번에 해석한다 — 조각마다 해석하면 여러 바이트
+      // 글자가 조각 경계에서 잘려 깨진다 (Windows 에서는 CP949 로 잘못 읽혀 큰 JSON 이 망가진다).
+      final out = BytesBuilder();
+      final err = BytesBuilder();
+      void tee(BytesBuilder to, List<int> bytes) {
+        to.add(bytes);
+        final chunk = decodeProcessOutput(bytes);
         entry?.append(chunk);
         onOutput?.call(chunk);
         if (entry != null) log.updateThrottled();
       }
 
-      final outDone = process.stdout.map(decodeProcessOutput).listen((c) => tee(out, c)).asFuture<void>();
-      final errDone = process.stderr.map(decodeProcessOutput).listen((c) => tee(err, c)).asFuture<void>();
+      final outDone = process.stdout.listen((b) => tee(out, b)).asFuture<void>();
+      final errDone = process.stderr.listen((b) => tee(err, b)).asFuture<void>();
       final code = await process.exitCode;
       await Future.wait([outDone, errDone]);
       finish(code);
-      return CommandResult(code, out.toString(), err.toString());
+      return CommandResult(code, decodeProcessOutput(out.takeBytes()), decodeProcessOutput(err.takeBytes()));
     } on ProcessException catch (e) {
       entry?.append(e.message);
       finish(127);
@@ -351,6 +376,9 @@ Future<String> resolvePath() async {
           if (local != null) '$local\\Android\\Sdk\\platform-tools',
           if (env['ANDROID_HOME'] != null) '${env['ANDROID_HOME']}\\platform-tools',
           if (env['ANDROID_SDK_ROOT'] != null) '${env['ANDROID_SDK_ROOT']}\\platform-tools',
+          // Node (Node Runner): 설치 폴더와 전역 npm 폴더. nvm·fnm 처럼 셸 초기화에 기대는 것은 넣지 않는다.
+          '$pf\\nodejs',
+          if (env['APPDATA'] != null) '${env['APPDATA']}\\npm',
         ]),
       ].join(sep),
     );
@@ -371,6 +399,7 @@ List<String> _commonToolDirs() {
       '$home/development/flutter/bin',
       '$home/flutter/bin',
       '$home/fvm/default/bin',
+      '$home/.volta/bin',
     ],
   ];
 }

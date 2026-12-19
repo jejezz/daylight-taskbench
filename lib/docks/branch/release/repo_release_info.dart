@@ -22,6 +22,25 @@ class ReleaseWorkflow {
   final bool publishInput;
 }
 
+/// 릴리스 패키지를 만드는 곳.
+enum ReleaseMethod { local, ci }
+
+/// 실제로 쓸 방식. CI 워크플로나 패키지 스크립트 중 하나만 있으면 그쪽이다. 둘 다 있으면 사용자가
+/// 고른 것, 고른 적이 없으면 공개 저장소는 CI(Actions가 무료), 비공개·알 수 없으면 이 컴퓨터다.
+ReleaseMethod releaseMethodFor({
+  required bool ciAvailable,
+  required bool packageScriptFound,
+  ReleaseMethod? chosen,
+  bool? isPublic,
+}) {
+  if (!ciAvailable) return ReleaseMethod.local;
+  if (!packageScriptFound) return ReleaseMethod.ci;
+  return chosen ?? (isPublic == true ? ReleaseMethod.ci : ReleaseMethod.local);
+}
+
+/// 저장소별로 고른 방식을 저장하는 설정 키.
+String releaseMethodKey(String root) => 'release_method:$root';
+
 /// 로컬에서 이 OS의 패키지를 만들어 릴리스에 올리는 스크립트 (`--upload vX.Y.Z`).
 const packageScript = 'scripts/package.sh';
 

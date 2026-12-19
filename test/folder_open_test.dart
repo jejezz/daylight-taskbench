@@ -15,6 +15,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_support.dart';
+import 'os_screen.dart';
+import 'package:path/path.dart' as paths;
 
 /// [home]을 홈 폴더로 삼는 작업 영역.
 Future<Workspace> _workspace({String? home}) async {
@@ -36,7 +38,7 @@ void main() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
 
-  String at(String rel) => '${root.path}/$rel';
+  String at(String rel) => paths.joinAll([root.path, ...rel.split('/')]);
 
   group('FolderScanner.findChildRepos', () {
     test('바로 아래와 그 아래 한 단계까지 찾고 이름순으로 돌려준다', () async {
@@ -104,7 +106,7 @@ void main() {
       for (final p in ['/', '/usr', '/usr/local/bin', '/System/Library', '/etc', '/Applications']) {
         expect(s.isUnsafeInitLocation(p), isTrue, reason: p);
       }
-    });
+    }, skip: macOnly);
 
     test('끝의 구분자가 있어도 같다', () {
       expect(s.isUnsafeInitLocation('/Users/me/'), isTrue);
@@ -222,7 +224,7 @@ void main() {
       expect(ws.notRepoInfo, isNotNull);
       expect(await ws.open('${r.path}/lib'), OpenOutcome.opened);
       expect(ws.root, r.path);
-      expect(ws.selectedDir, '${r.path}/lib');
+      expect(ws.selectedDir, paths.join(r.path, 'lib'));
       expect(ws.notRepoInfo, isNull);
       ws.dispose();
     });
@@ -282,8 +284,12 @@ void main() {
       expect(find.textContaining('첫 커밋은 만들지 않습니다'), findsOneWidget);
       expect(find.byType(CheckboxListTile), findsNothing); // Flutter 프로젝트가 아니면 .gitignore 제안 없음
       await tester.tap(find.text('저장소 만들기'));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
-      await tester.pumpAndSettle();
+      // 창을 닫고 → 폴더를 살피고 → git init → 저장소 열기. 단계마다 실제 I/O를 기다리고 시간을 흘려야 한다
+      // (가짜 시계에서는 프로세스를 띄우는 타이머가 그때 돈다). 그동안 로딩 표시가 돌아 pumpAndSettle은 쓰지 않는다.
+      for (var i = 0; i < 100 && !ws.isOpen; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       expect(Directory(at('.git')).existsSync(), isTrue);
       ws.dispose();
     });

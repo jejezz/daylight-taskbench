@@ -11,13 +11,15 @@ import 'branch/branch_dock.dart';
 import 'dock_module.dart';
 import 'flutty/flutty_dock.dart';
 import 'gradle/gradle_dock.dart';
+import 'node/node_dock.dart';
 
 List<DockModule> createDocks({ToolPaths? tools}) => [
       BranchDock(),
       FluttyDock(tools: tools),
       GradleDock(tools: tools),
       AvaloniaDock(tools: tools),
-      // 나중에: RustDock(), ElectronDock() …
+      NodeDock(tools: tools),
+      // 나중에: RustDock() …
     ];
 
 /// 아무 실행기도 감지되지 않았을 때 Flutty 자리에 놓는 안내 칸. 지원 종류와 다음 행동을 보여 준다.

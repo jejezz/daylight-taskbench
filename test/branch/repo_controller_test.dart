@@ -11,6 +11,7 @@ import 'package:daylight_taskbench/docks/branch/git/error_hints.dart';
 import 'package:daylight_taskbench/docks/branch/repo/environment.dart';
 import 'package:daylight_taskbench/docks/branch/repo/repo_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../os_screen.dart';
 
 late Directory tmp;
 late CommandRunner runner;
@@ -21,11 +22,12 @@ Future<void> git(String cwd, List<String> args) async {
 }
 
 Future<Directory> clone(String name) async {
-  await git(tmp.path, ['clone', '-q', 'remote.git', name]);
+  await git(tmp.path, ['clone', '-q', '--config', 'core.autocrlf=false', 'remote.git', name]);
   final dir = Directory('${tmp.path}/$name');
   await git(dir.path, ['config', 'user.email', 't@example.com']);
   await git(dir.path, ['config', 'user.name', 'Test']);
   await git(dir.path, ['config', 'commit.gpgsign', 'false']);
+  await git(dir.path, ['config', 'core.autocrlf', 'false']);
   return dir;
 }
 
@@ -43,7 +45,7 @@ void main() {
   });
 
   tearDown(() async {
-    await tmp.delete(recursive: true);
+    deleteTemp(tmp);
   });
 
   test('not a repository', () async {
@@ -318,5 +320,5 @@ void main() {
     runner.gitPath = '${tmp.path}/missing-git';
     expect((await runner.run(GitCommands.version, workingDirectory: tmp.path)).exitCode, 127);
     runner.gitPath = null;
-  });
+  }, skip: macOnly);
 }

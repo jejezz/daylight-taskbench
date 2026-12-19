@@ -47,6 +47,3 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 docs/screenshots/raw/*.mov
-
-# Release packages (scripts/package.sh, installer/windows/app.iss)
-/dist/

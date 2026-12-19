@@ -454,7 +454,7 @@
     }
   },
   "dockNoProject": "No project to run",
-  "dockNoProjectBody": "No Flutter, Gradle or Avalonia project was found in this folder or the folders directly below it. Pick another folder.",
+  "dockNoProjectBody": "No Flutter, Gradle, Avalonia or Node project was found in this folder or the folders directly below it. Pick another folder.",
   "dockProjects": "{count} projects",
   "@dockProjects": {
     "placeholders": {
@@ -3577,6 +3577,92 @@
   "@avSummaryFailed": {"placeholders": {"action": {"type": "String"}}},
   "avSummaryDone": "{action} done",
   "@avSummaryDone": {"placeholders": {"action": {"type": "String"}}},
+  "dockNodeTitle": "Node Runner",
+  "ndReadFailed": "Couldn't read package.json: {reason}",
+  "@ndReadFailed": {"placeholders": {"reason": {"type": "String"}}},
+  "ndTabRun": "Run",
+  "ndTabLog": "Log",
+  "ndPmChosen": "{pm} (chosen)",
+  "@ndPmChosen": {"placeholders": {"pm": {"type": "String"}}},
+  "ndPmLockfile": "{pm} — {file}",
+  "@ndPmLockfile": {"placeholders": {"pm": {"type": "String"}, "file": {"type": "String"}}},
+  "ndPmField": "{pm} — packageManager field",
+  "@ndPmField": {"placeholders": {"pm": {"type": "String"}}},
+  "ndPmDefault": "{pm} (default)",
+  "@ndPmDefault": {"placeholders": {"pm": {"type": "String"}}},
+  "ndActionRun": "Run",
+  "ndActionBuild": "Build",
+  "ndActionPackage": "Package",
+  "ndActionTest": "Test",
+  "ndActionLint": "Check",
+  "ndActionInstall": "Install",
+  "ndActionLabel": "Action",
+  "ndScriptsTitle": "Scripts ({count})",
+  "@ndScriptsTitle": {"placeholders": {"count": {"type": "String"}}},
+  "ndScriptSearch": "Search scripts",
+  "ndRoleGuessed": "Role guessed from the command",
+  "ndHooks": "incl. pre/post",
+  "ndRunScript": "Run this script",
+  "ndOptionsTitle": "Options",
+  "ndPmFieldLabel": "Package manager",
+  "ndPmAuto": "Auto",
+  "ndExtraArgs": "Extra arguments",
+  "ndCommandsTitle": "Command to run",
+  "ndEnvRemoved": "Removed from the environment: {names}",
+  "@ndEnvRemoved": {"placeholders": {"names": {"type": "String"}}},
+  "ndStop": "Stop",
+  "ndCancel": "Cancel",
+  "ndInstallNeededBanner": "Dependencies need to be installed (node_modules is missing or older than the lock file). Nothing is installed automatically.",
+  "ndDroppedTarget": "The saved script “{name}” isn't on this branch, so the default script was selected.",
+  "@ndDroppedTarget": {"placeholders": {"name": {"type": "String"}}},
+  "ndBlockNoScript": "There is no script to run.",
+  "ndBlockReadFailed": "package.json couldn't be read, so nothing can run.",
+  "ndOpenOutputFolder": "Open output folder",
+  "ndOpenUrl": "Open {url}",
+  "@ndOpenUrl": {"placeholders": {"url": {"type": "String"}}},
+  "ndHintToolMissing": "npm, pnpm, yarn, bun or node wasn't found. Check that Node.js is installed, or set node in the tool paths.",
+  "ndHintElectronInstall": "The Electron binary isn't installed. Delete node_modules/electron and install again.",
+  "ndHintMissingModules": "node_modules is missing or incomplete. Install the dependencies and try again.",
+  "ndHintPortInUse": "The port is already in use. Stop the other server or add an argument that changes the port.",
+  "ndHintOpenssl": "This is an old webpack with a newer Node. Use an older Node, or run with NODE_OPTIONS=--openssl-legacy-provider.",
+  "ndHintEngine": "The current Node version doesn't match engines.node in package.json. See the Doctor tab.",
+  "ndHintSymlink": "Windows can't create symbolic links. Turn on Developer Mode or run with administrator rights.",
+  "ndHintPermission": "No write permission. Check that it isn't trying a global install.",
+  "ndHintMissingCommand": "Couldn't find “{name}”. Check that Node.js is installed, or set it in the tool paths.",
+  "@ndHintMissingCommand": {"placeholders": {"name": {"type": "String"}}},
+  "ndChecksTitle": "Environment check",
+  "ndChecksStale": "The branch changed — check again.",
+  "ndRecheck": "Check again",
+  "ndCheckNodeOk": "Node {version}",
+  "@ndCheckNodeOk": {"placeholders": {"version": {"type": "String"}}},
+  "ndCheckNodeFail": "Couldn't find Node (node)",
+  "ndCheckReqOk": "Node meets the {source} requirement ({value})",
+  "@ndCheckReqOk": {"placeholders": {"value": {"type": "String"}, "source": {"type": "String"}}},
+  "ndCheckReqWarn": "Node doesn't meet the {source} requirement ({value}) — with nvm, fnm or volta only apps opened from a terminal use that version",
+  "@ndCheckReqWarn": {"placeholders": {"value": {"type": "String"}, "source": {"type": "String"}}},
+  "ndCheckManagerOk": "{pm} {version}",
+  "@ndCheckManagerOk": {"placeholders": {"pm": {"type": "String"}, "version": {"type": "String"}}},
+  "ndCheckManagerFail": "Couldn't find {pm} (pnpm and yarn can be enabled with corepack enable)",
+  "@ndCheckManagerFail": {"placeholders": {"pm": {"type": "String"}}},
+  "ndCheckFieldOk": "Matches the packageManager field ({value})",
+  "@ndCheckFieldOk": {"placeholders": {"value": {"type": "String"}}},
+  "ndCheckFieldWarn": "Differs from the packageManager field ({value})",
+  "@ndCheckFieldWarn": {"placeholders": {"value": {"type": "String"}}},
+  "ndCheckLockfilesWarn": "More than one lock file: {files}",
+  "@ndCheckLockfilesWarn": {"placeholders": {"files": {"type": "String"}}},
+  "ndCheckModulesOk": "node_modules is up to date",
+  "ndCheckModulesMissing": "node_modules is missing — install the dependencies",
+  "ndCheckModulesStale": "node_modules is older than the lock file — you may need to install",
+  "ndCheckElectronEnv": "ELECTRON_RUN_AS_NODE is set — it is removed from the child environment when running",
+  "ndCheckElectronBinOk": "The Electron binary is installed",
+  "ndCheckElectronBinWarn": "The Electron binary is missing — delete node_modules/electron and install again",
+  "ndCheckProjectFail": "package.json: {reason}",
+  "@ndCheckProjectFail": {"placeholders": {"reason": {"type": "String"}}},
+  "ndSummaryRunning": "running {name}",
+  "@ndSummaryRunning": {"placeholders": {"name": {"type": "String"}}},
+  "ndSummaryFailed": "{name} failed",
+  "@ndSummaryFailed": {"placeholders": {"name": {"type": "String"}}},
+  "ndSummaryInstallNeeded": "install needed",
   "settingsUiFont": "Font",
   "settingsFontDefault": "{name} (default)",
   "@settingsFontDefault": {"placeholders": {"name": {"type": "String"}}},
@@ -3628,7 +3714,9 @@
     }
   },
   "bdCiStart": "Start CI",
-  "bdPackageWhy": "Building and signing takes several minutes. On the other OS, open Taskbench there and use the release list → ⋯ → \"Build and upload package\".",
+  "bdPackageWhy": "Building and signing takes several minutes. On the other OS, open the release tab in Taskbench there and use \"Upload this computer's package\" — it adds to this tag without a new version.",
+  "bdReleaseOpenPage": "Open release page",
+  "bdReleaseRunInstaller": "Run installer",
   "bdPackageRunning": "Building and uploading — output is in the command log.",
   "bdPackageBuild": "Build and upload",
   "bdPackageKeepDraft": "Finish, keep as draft",
@@ -3641,15 +3729,87 @@
       }
     }
   },
-  "bdPackageConfirmMessage": "The checkout must match {tag}. An asset with the same name is replaced.",
-  "@bdPackageConfirmMessage": {
+  "bdDonePackageUploaded": "Package uploaded",
+  "bdOsOptional": "{os} (optional)",
+  "@bdOsOptional": {
+    "placeholders": {
+      "os": {
+        "type": "String"
+      }
+    }
+  },
+  "bdPackageUploadedHere": "The {os} package is uploaded. Still missing: {missing}. Finish as draft, then upload from that computer.",
+  "@bdPackageUploadedHere": {
+    "placeholders": {
+      "os": {
+        "type": "String"
+      },
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
+  "bdPackageAllUploaded": "All required packages are uploaded. Publish the draft.",
+  "bdOsUploaded": "Uploaded",
+  "bdOsNotUploaded": "Not uploaded yet",
+  "bdAddPackageTitle": "{tag} — packages per OS",
+  "@bdAddPackageTitle": {
     "placeholders": {
       "tag": {
         "type": "String"
       }
     }
   },
-  "bdDonePackageUploaded": "Package uploaded",
+  "bdAddPackageWhy": "The version and tag already exist. Other OSes add only their package from this tag — no new version. Linux is optional.",
+  "bdAddPackageThisOs": "Upload this computer's ({os}) package",
+  "@bdAddPackageThisOs": {
+    "placeholders": {
+      "os": {
+        "type": "String"
+      }
+    }
+  },
+  "bdAddPackageAgain": "Upload {os} package again",
+  "@bdAddPackageAgain": {
+    "placeholders": {
+      "os": {
+        "type": "String"
+      }
+    }
+  },
+  "bdPackageConfirmInPlace": "The checkout matches {tag}, so the package is built here. An asset with the same name is replaced.",
+  "@bdPackageConfirmInPlace": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdPackageConfirmWorktree": "The checkout differs from {tag}. {tag} is checked out into a temporary folder, built there and removed — your branch and changes stay as they are. It builds from scratch, so it takes longer. An asset with the same name is replaced.",
+  "@bdPackageConfirmWorktree": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdPackageTagMissing": "Tag {tag} was not found. Check that it is pushed.",
+  "@bdPackageTagMissing": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdPublishIncompleteTitle": "Some OSes are not uploaded yet",
+  "bdPublishIncompleteMessage": "No package for {missing}. Publish anyway? You can still add packages after publishing.",
+  "@bdPublishIncompleteMessage": {
+    "placeholders": {
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
   "bdToolsTitle": "Needed on this computer",
   "bdToolsReady": "This computer is ready to package",
   "bdToolsChecking": "Checking what packaging needs",
@@ -3664,5 +3824,318 @@
   "bdToolNotary": "Notarization credentials are not stored (or no network). Fill in <...> and run it in a terminal; it asks for an app-specific password.",
   "bdToolVisualStudio": "Visual Studio with \"Desktop development with C++\" is not installed.",
   "bdToolInnoSetup": "Inno Setup 6 is not installed. It builds the installer.",
-  "bdToolLinux": "Linux desktop build tools are missing."
+  "bdToolLinux": "Linux desktop build tools are missing.",
+  "bdMethodPublicRepo": "This repository is public, so GitHub Actions is free. GitHub CI is the default.",
+  "bdMethodPublicNoWorkflow": "This repository is public but has no release workflow, so packages are built here. Add a release.yml with a publish input to use CI.",
+  "bdMethodPrivateRepo": "This repository is private, so Actions minutes are metered. This computer is the default.",
+  "bdNoReleaseTitle": "{tag} — no release yet",
+  "@bdNoReleaseTitle": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdNoReleaseLocal": "The tag exists but has no GitHub release. Uploading a package creates a draft release. No new version is made.",
+  "bdNoReleaseCi": "The tag exists but has no GitHub release. Running CI builds every OS and publishes it.",
+  "bdNoReleaseCiRunning": "CI is running for this tag. The release is published when it finishes.",
+  "bdCiReleaseConfirmTitle": "Release {tag} with CI?",
+  "@bdCiReleaseConfirmTitle": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdCiReleaseConfirmMessage": "Runs {file}. When every build succeeds the release is published right away.",
+  "@bdCiReleaseConfirmMessage": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "bdDoneCiRelease": "Started the CI release of {tag}",
+  "@bdDoneCiRelease": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdRetagMenu": "Re-release at the same version",
+  "bdRetagConfirmTitle": "Move {tag} to the current commit?",
+  "@bdRetagConfirmTitle": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdRetagMessage": "This release was never published, so its tag can be moved.\n\n{from} → {to} ({ref})\n\nDeletes the remote and local tag, then tags the new commit again and pushes it. The draft release and its uploaded files are left as they are. Deleting the remote tag and pushing cannot be undone.",
+  "@bdRetagMessage": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "bdRetagConfirm": "Delete and retag",
+  "bdDoneRetag": "Moved {tag} to the current commit",
+  "@bdDoneRetag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdRetagPublished": "{tag} is already published, so its tag can't be moved. Release the next version instead.",
+  "@bdRetagPublished": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdRetagNoGithub": "A GitHub repository and a gh login are needed to check that the release was never published.",
+  "bdRetagUnknown": "Couldn't check the state of the {tag} release, so this is blocked. Check the network and gh login and try again.",
+  "@bdRetagUnknown": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdRetagTagMissing": "The {tag} tag exists neither locally nor on the remote.",
+  "@bdRetagTagMissing": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdRetagTargetMissing": "Couldn't find the commit to move to ({ref}).",
+  "@bdRetagTargetMissing": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "bdRetagAlreadyThere": "{tag} is already on the current commit ({ref}); nothing to move.",
+  "@bdRetagAlreadyThere": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "bdRetagAssetsHeader": "Files that stay on the draft:",
+  "bdRetagAssetsNone": "No files are uploaded to the draft.",
+  "bdRetagAssetsUnknown": "Couldn't read the files uploaded to the draft. Nothing is deleted, but you can't tell which OSes are there or which to upload again.",
+  "bdRetagAssetsRedo": "Files that stay may have been built from the old commit. Package {os} again from the new tag on each computer — files with the same name are overwritten.",
+  "@bdRetagAssetsRedo": {
+    "placeholders": {
+      "os": {
+        "type": "String"
+      }
+    }
+  },
+  "bdRetagChecksumNote": "The checksum file's per-OS lines are refreshed when you upload again.",
+  "bdDoneRetagRedo": "Moved {tag} to the current commit. Upload again for: {os}",
+  "@bdDoneRetagRedo": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "os": {
+        "type": "String"
+      }
+    }
+  },
+  "bdPackageTagFetchFailed": "Couldn't fetch tag {tag} from the remote, so this stopped. Building from this computer's old tag could upload old code. Check the network and that the tag is on the remote.\n{detail}",
+  "@bdPackageTagFetchFailed": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "bdPackageTagUpdated": "{tag} on this computer differed from the remote, so it was updated ({from} → {to}). This release was re-tagged.",
+  "@bdPackageTagUpdated": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "bdRetagAssetsStale": "Files that stay may have been built from the old commit. Package again from the new tag on each computer — files with the same name are overwritten.",
+  "editorUntitled": "Untitled {n}",
+  "@editorUntitled": {"placeholders": {"n": {"type": "int"}}},
+  "explorerSaveAsTitle": "Save new file",
+  "explorerSaveAsHint": "File name to save as (folder/name.ext also works)",
+  "explorerMenuOpen": "Open",
+  "explorerMenuNewFile": "New file…",
+  "explorerMenuNewFolder": "New folder…",
+  "explorerMenuRename": "Rename",
+  "explorerMenuCopy": "Copy",
+  "explorerMenuCut": "Cut",
+  "explorerMenuPaste": "Paste",
+  "explorerMenuDelete": "Delete",
+  "explorerMenuCopyPath": "Copy path",
+  "explorerMenuReveal": "Show in file manager",
+  "explorerRenameTitle": "Rename",
+  "explorerRenameConfirm": "Rename",
+  "explorerNewFolderTitle": "Create a new folder",
+  "explorerNewFolderHint": "Folder name (parent/child also works)",
+  "explorerNameInvalid": "Invalid name. It is empty or contains characters that cannot be used.",
+  "explorerNameExists": "That name already exists.",
+  "explorerDeleteTitle": "Delete {name}",
+  "@explorerDeleteTitle": {"placeholders": {"name": {"type": "String"}}},
+  "explorerDeleteTrashBody": "It will be moved to the trash.",
+  "explorerDeleteForeverBody": "The trash is not available, so it will be deleted permanently. This cannot be undone.",
+  "explorerDeleteFolderNote": "Everything inside the folder is deleted too.",
+  "explorerDeleteDirtyNote": "An open file has unsaved changes. Its tab stays open, and saving recreates the file.",
+  "explorerDeleteConfirm": "Delete",
+  "explorerConflictTitle": "That name already exists",
+  "explorerConflictBody": "{name} already exists in {dir}. What do you want to do?",
+  "@explorerConflictBody": {"placeholders": {"dir": {"type": "String"}, "name": {"type": "String"}}},
+  "explorerConflictReplace": "Replace",
+  "explorerConflictKeepBoth": "Keep both",
+  "explorerIntoSelf": "A folder cannot be moved or copied into itself.",
+  "explorerSourceMissing": "The source could not be found.",
+  "explorerOpFailed": "The operation failed: {error}",
+  "@explorerOpFailed": {"placeholders": {"error": {"type": "String"}}},
+  "ghAdminTitle": "GitHub management",
+  "ghAdminStorage": "Storage",
+  "ghAdminUpdatedAt": "Updated {time}",
+  "@ghAdminUpdatedAt": {"placeholders": {"time": {"type": "String"}}},
+  "ghAdminStop": "Stop loading",
+  "ghAdminNeedLogin": "Log in to GitHub first",
+  "ghAdminNeedGh": "Install gh (GitHub CLI) first",
+  "ghAdminLogin": "Log in",
+  "ghAdminEmpty": "No repositories",
+  "ghAdminListFailed": "Couldn't read the repository list.",
+  "ghAdminRateLimited": "Stopped at the GitHub rate limit. Try again after {time}.",
+  "@ghAdminRateLimited": {"placeholders": {"time": {"type": "String"}}},
+  "ghAdminPartial": "Some values could not be read for {n} repositories. Hover a dash to see why.",
+  "@ghAdminPartial": {"placeholders": {"n": {"type": "int"}}},
+  "ghAdminBilled": "Billable",
+  "ghAdminFree": "Not billed",
+  "ghAdminProgress": "Loading {done}/{total}",
+  "@ghAdminProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "ghAdminExcluded": "Totals are missing values for {n} repositories",
+  "@ghAdminExcluded": {"placeholders": {"n": {"type": "int"}}},
+  "ghAdminFilterAll": "All",
+  "ghAdminPrivate": "Private",
+  "ghAdminPublic": "Public",
+  "ghAdminArchived": "Archived",
+  "ghAdminBilledOnly": "Billable only",
+  "ghAdminSearch": "Search repositories",
+  "ghAdminColRepo": "Repository",
+  "ghAdminColVisibility": "Visibility",
+  "ghAdminColPushed": "Last push",
+  "ghAdminColArtifacts": "Artifacts",
+  "ghAdminColAssets": "Release assets",
+  "ghAdminColCache": "Caches",
+  "ghAdminNoMatch": "No repositories match",
+  "ghAdminFootnote": "● Billable (artifacts in private repositories). Sizes are what is stored now, not a bill. Packages are not included.",
+  "ghAdminCacheOver": "Over the included 10 GB. If the cache limit was raised, the excess is billed.",
+  "ghAdminOpenOnGithub": "{repo} — open on GitHub",
+  "@ghAdminOpenOnGithub": {"placeholders": {"repo": {"type": "String"}}},
+  "ghAdminLine": "Storage {total}",
+  "@ghAdminLine": {"placeholders": {"total": {"type": "String"}}},
+  "ghAdminLineBilled": "Storage {total} · billable {billed}",
+  "@ghAdminLineBilled": {"placeholders": {"total": {"type": "String"}, "billed": {"type": "String"}}},
+  "ghAdminManage": "Manage",
+  "ghAdminNotOwned": "This repository isn't in your own list (organization repositories aren't supported yet)",
+  "ghAdminShowAll": "Show all",
+  "ghAdminPicked": "{n} selected",
+  "@ghAdminPicked": {"placeholders": {"n": {"type": "int"}}},
+  "ghAdminCleanArtifacts": "Clean up artifacts",
+  "ghAdminCleanAssets": "Clean up release assets",
+  "ghAdminMakeList": "Show what will be deleted",
+  "ghAdminBack": "Change options",
+  "ghAdminDelete": "Delete {n} · {size}",
+  "@ghAdminDelete": {"placeholders": {"n": {"type": "int"}, "size": {"type": "String"}}},
+  "ghAdminStopDelete": "Stop",
+  "ghAdminRepoCount": "{n} repositories",
+  "@ghAdminRepoCount": {"placeholders": {"n": {"type": "int"}}},
+  "ghAdminAllArtifacts": "All",
+  "ghAdminOldArtifacts": "Old ones only",
+  "ghAdminDays": "Older than (days)",
+  "ghAdminKeepReleases": "Latest releases to keep",
+  "ghAdminKeepLess": "Fewer",
+  "ghAdminKeepMore": "More",
+  "ghAdminKeepNote": "GitHub's Latest release and drafts are always kept. Releases, tags and notes are not deleted.",
+  "ghAdminPlanFailed": "{repo}: skipped, the list could not be built. {error}",
+  "@ghAdminPlanFailed": {"placeholders": {"repo": {"type": "String"}, "error": {"type": "String"}}},
+  "ghAdminSkippedRunning": "Left out {n} artifacts from running workflows.",
+  "@ghAdminSkippedRunning": {"placeholders": {"n": {"type": "int"}}},
+  "ghAdminSkippedArchived": "Left out archived repositories, their assets can't be deleted: {repos}",
+  "@ghAdminSkippedArchived": {"placeholders": {"repos": {"type": "String"}}},
+  "ghAdminNothing": "Nothing to delete",
+  "ghAdminIrreversible": "This can't be undone.",
+  "ghAdminBilledRemoved": "Billable storage goes down by {size}.",
+  "@ghAdminBilledRemoved": {"placeholders": {"size": {"type": "String"}}},
+  "ghAdminAccrued": "Charges already accrued this billing cycle remain.",
+  "ghAdminLinksBreak": "Download links to old versions (README, package managers, update feeds) will break.",
+  "ghAdminDeleted": "Deleted {n} · {size}",
+  "@ghAdminDeleted": {"placeholders": {"n": {"type": "int"}, "size": {"type": "String"}}},
+  "ghAdminGone": "{n} were already gone",
+  "@ghAdminGone": {"placeholders": {"n": {"type": "int"}}},
+  "ghAdminRemaining": "{n} were left undeleted",
+  "@ghAdminRemaining": {"placeholders": {"n": {"type": "int"}}},
+  "ghAdminFailedCount": "{n} could not be deleted",
+  "@ghAdminFailedCount": {"placeholders": {"n": {"type": "int"}}},
+  "ghAdminAllowUnarchive": "Unarchive temporarily, clean up, then archive again",
+  "ghAdminWillUnarchive": "Will unarchive and archive again: {repos}",
+  "@ghAdminWillUnarchive": {"placeholders": {"repos": {"type": "String"}}},
+  "ghAdminRearchiveFailed": "Couldn't archive again. These are currently unarchived: {repos}",
+  "@ghAdminRearchiveFailed": {"placeholders": {"repos": {"type": "String"}}},
+  "ghAdminRepos": "Repositories",
+  "ghAdminArchive": "Archive",
+  "ghAdminUnarchive": "Unarchive",
+  "ghAdminArchiveNote": "Archiving makes a repository read-only, releases included. Clean up first if you need to.",
+  "ghAdminRearchiveTitle": "Archive again",
+  "ghAdminRearchiveNote": "These were unarchived for a cleanup and are still unarchived.",
+  "ghAdminLeave": "Leave as is",
+  "ghAdminMakePublic": "Make public",
+  "ghAdminMakePublicTitle": "Make {repo} public",
+  "@ghAdminMakePublicTitle": {"placeholders": {"repo": {"type": "String"}}},
+  "ghAdminPublicCode": "Anyone can see and fork the code and its whole history, including keys or passwords committed in the past",
+  "ghAdminPublicLogs": "Actions history and logs become public",
+  "ghAdminPublicRules": "Push rulesets are turned off",
+  "ghAdminPublicStars": "Stars and watchers are erased",
+  "ghAdminPublicForks": "Private forks are detached and stay private",
+  "ghAdminPublicNoRecall": "Making it private again can't take back copies already made.",
+  "ghAdminTypeName": "Type {name} to confirm",
+  "@ghAdminTypeName": {"placeholders": {"name": {"type": "String"}}},
+  "ghAdminChecking": "Checking {repo}…",
+  "@ghAdminChecking": {"placeholders": {"repo": {"type": "String"}}},
+  "ghAdminCheckingRuns": "Checking running workflows",
+  "ghAdminReadingArtifacts": "Reading artifacts",
+  "ghAdminReadingReleases": "Reading releases",
+  "ghAdminCheckProgress": "Repository {n} of {total} · {found} items found",
+  "@ghAdminCheckProgress": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}, "found": {"type": "int"}}},
+  "ghAdminDeleting": "Deleting {repo} · {name}…",
+  "@ghAdminDeleting": {"placeholders": {"repo": {"type": "String"}, "name": {"type": "String"}}}
 }

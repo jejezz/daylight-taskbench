@@ -33,6 +33,7 @@
 - **One folder, many docks** — pick or drop a Git folder once; the shared bar shows the folder, the current branch and an "open in editor" button, and every dock follows. Switch the branch (in the app or in a terminal) and all docks refresh together.
 - **Git & GitHub** — changes and commit box, branches, tags, remotes, a guided release flow, pull requests, CI runs and a history graph, with conflict and stash recovery. Everything runs the real `git` and `gh`; each command is shown.
 - **Flutter Runner: build and install on real devices** — finds the Flutter project in the folder (or one level below), then builds and installs to a USB iPhone, an Android phone or this computer, with hot reload while running. A doctor tab checks Flutter, Xcode, adb, signing certificates and profiles.
+- **Node Runner: `package.json` projects** — finds a Node project in the folder (or one level below), works out whether it is Electron, a web front end, a server or plain Node, and groups its `scripts` into Run, Build, Package (Electron), Test, Check and Install. Any script can also be picked from a searchable list. It follows your lock file (npm, pnpm, yarn or bun), shows the exact command before running it, stops the dev server together with its child processes, and offers a link to the local address the server prints. A doctor tab checks Node, the package manager, `engines`, `node_modules` and the Electron binary.
 - **Gradle Runner: Android apps and JVM projects** — finds a Gradle project in the folder (or one level below; the `android/` folder of a Flutter project stays with Flutter Runner). For an Android app it builds an APK or bundle, installs to a USB device or running emulator and opens the app; for any other Gradle project it offers build, test, run and a searchable task list. A doctor tab checks the JDK, Android SDK, licences, adb and release signing, and passes the JDK and SDK it found to Gradle as `JAVA_HOME` and `ANDROID_HOME`.
 - **Made to dock** — a 440×960 window (380×560 minimum) that stands beside your editor and remembers its place. Adding more runner docks (Rust, Electron) is one line in a registry.
 - **Expands into a workbench** — the **Expand** button (top bar) opens a **file explorer**, a **code editor** and a **terminal** to the left of the same dock column; the window widens, the dock column stays as it was. Press it again to close them all and go back to the docked window; each panel also has its own close button and a draggable width, and the editor and terminal share the centre (switch with a toggle). The app always starts docked.
@@ -73,15 +74,7 @@ flutter run -d macos
 
 Needs Flutter (stable) and, for the docks, `git`, and optionally `gh`, `flutter` and `adb` on your PATH (paths can be set in Settings → Tools). macOS and Windows only. Design and decisions: [PLAN.md](PLAN.md).
 
-Releasing: `scripts/bump-version.sh patch`, merge, then tag `vX.Y.Z`. Packages are built locally: run `scripts/package.sh --upload vX.Y.Z` on a Mac and on a Windows PC (Git Bash) — each uploads to the same draft release — then publish it. The Git & GitHub release flow does the same with buttons. GitHub Actions is the optional alternative: `gh workflow run release.yml --ref vX.Y.Z -f publish=true`. Rules: [application-release-templates/conventions](https://github.com/jejezz/application-release-templates/tree/main/conventions).
-
-What the packaging machine needs (`scripts/package.sh --check` lists what is missing, with install commands):
-
-| OS | Needs |
-|---|---|
-| Both | Flutter, `gh` (logged in) |
-| macOS | Xcode, CocoaPods, `create-dmg`, a "Developer ID Application" certificate, a notarytool profile named `daylight-notary` |
-| Windows | Git for Windows, Visual Studio (Desktop development with C++), Inno Setup 6 |
+Releasing: `scripts/bump-version.sh patch`, merge, then tag `vX.Y.Z` — CI builds and publishes every platform. Rules: [application-release-templates/conventions](https://github.com/jejezz/application-release-templates/tree/main/conventions).
 
 ## Credits
 

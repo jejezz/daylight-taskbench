@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../test_support.dart';
+import '../os_screen.dart';
 
 void main() {
   testWidgets('작업이 0.5초를 넘으면 진행 표시줄이 나타나고, 끝나면 상태가 그대로여도 사라진다', (tester) async {
@@ -33,7 +34,7 @@ void main() {
       dock.dispose();
       ws.dispose();
       await Future<void>.delayed(const Duration(milliseconds: 300));
-      dir.deleteSync(recursive: true);
+      deleteTemp(dir);
     });
     await tester.pumpWidget(AppSettingsScope(
       settings: await AppSettings.load(),

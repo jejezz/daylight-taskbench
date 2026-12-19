@@ -8,6 +8,7 @@ import 'package:daylight_taskbench/docks/branch/git/commands.dart';
 import 'package:daylight_taskbench/docks/branch/git/history.dart';
 import 'package:daylight_taskbench/docks/branch/repo/repo_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../os_screen.dart';
 
 late Directory tmp;
 late CommandRunner runner;
@@ -24,12 +25,13 @@ Future<void> commitFile(String dir, String file, String content, String message)
 }
 
 Future<Directory> clone(String name) async {
-  await git(tmp.path, ['clone', '-q', 'remote.git', name]);
+  await git(tmp.path, ['clone', '-q', '--config', 'core.autocrlf=false', 'remote.git', name]);
   final dir = Directory('${tmp.path}/$name');
   for (final c in [
     ['user.email', 't@example.com'],
     ['user.name', 'Test'],
     ['commit.gpgsign', 'false'],
+    ['core.autocrlf', 'false'],
     ['tag.gpgsign', 'false'],
   ]) {
     await git(dir.path, ['config', ...c]);
@@ -53,7 +55,7 @@ void main() {
     tmp = await Directory.systemTemp.createTemp('branch_dock_v4');
     runner = CommandRunner(log: CommandLog(), path: Platform.environment['PATH'] ?? '');
   });
-  tearDown(() => tmp.delete(recursive: true));
+  tearDown(() => deleteTemp(tmp));
 
   test('parse history decorations and stash list', () {
     final log = LogEntry.parse('H1\x00h1\x00feat: a\x00HEAD -> main, tag: v1.0.0, origin/main, origin/HEAD\x001700000000\x00Me\x1e\n'

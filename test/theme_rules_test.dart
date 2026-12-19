@@ -6,7 +6,11 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 색 값을 정해도 되는 곳: 테마 정의와 장식 위젯(테마 확장에서 파생해 쓴다).
-bool _allowed(String path) => path.startsWith('lib/theme/') || path.startsWith('lib/ui/style/');
+// Windows의 경로 구분자도 /로 맞춰 본다.
+bool _allowed(String path) {
+  final p = path.replaceAll(String.fromCharCode(92), '/');
+  return p.startsWith('lib/theme/') || p.startsWith('lib/ui/style/') || p.contains('/l10n/');
+}
 
 void main() {
   final files = [

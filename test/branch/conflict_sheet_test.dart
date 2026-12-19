@@ -16,6 +16,7 @@ import 'package:daylight_taskbench/docks/branch/ui/tabs/changes_tab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../os_screen.dart';
 
 Future<void> git(String cwd, List<String> args, {bool allowFail = false}) async {
   final r = await Process.run('git', args, workingDirectory: cwd);
@@ -34,7 +35,7 @@ void main() {
     dir = '${tmp.path}/repo';
     Directory(dir).createSync();
     await git(dir, ['init', '-q', '-b', 'main']);
-    for (final c in [['user.email', 't@e.com'], ['user.name', 'T'], ['commit.gpgsign', 'false']]) {
+    for (final c in [['user.email', 't@e.com'], ['user.name', 'T'], ['commit.gpgsign', 'false'], ['core.autocrlf', 'false']]) {
       await git(dir, ['config', ...c]);
     }
     File('$dir/f.txt').writeAsStringSync('one\ntwo\n3\n4\n5\n6\n7\n8\nfive\n');
@@ -57,7 +58,7 @@ void main() {
 
   tearDown(() {
     repo.dispose();
-    tmp.deleteSync(recursive: true);
+    deleteTemp(tmp);
   });
 
   testWidgets('marking a file resolved warns while conflict markers are left', (tester) async {

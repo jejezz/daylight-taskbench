@@ -623,6 +623,19 @@ Daylight Commander를 Compose Desktop에서 Avalonia(.NET)로 옮기며, 눈으�
 - 동작: 실행(`dotnet run -c Release --project`), 빌드, 테스트(`dotnet test <솔루션>`), AOT 게시, AOT 게시 후 실행, 정리.
 - 실제 앱(`daylight-commander-avalonia`)으로 확인: 테스트 10개 통과, `dotnet run` 창 구동·중지, NativeAOT 게시(약 50초)와 exe 실행·중지.
 
+### Node runner 추가 (2026-12-10)
+
+계획은 [docs/NODE_RUNNER.md](docs/NODE_RUNNER.md) (결정 26). 8a~8d를 한 번에 만들었다.
+
+- 칸 `node`(제목 `Node Runner`, ARB 접두어 `nd`, 설정 키 접두어 `node.`), `lib/docks/node/`, 테스트 `test/node/`. `keys_test`의 예약 접두어 `electron.`을 `node.`로 바꿨다.
+- 감지: `package.json`(스크립트 또는 알려진 의존성), Flutter 루트 제외. 종류 5가지, 패키지 매니저(사용자 > 잠금 파일 > `packageManager` > npm), 스크립트 역할(이름 → 값 추정, `pre`·`post` 숨김).
+- 실행: 동작 칩 + 스크립트 목록, 미리보기 = 실행, 중지는 자식까지, dev 서버 주소 링크, 패키징 뒤 산출물 폴더 열기. Electron이면 `ELECTRON_RUN_AS_NODE`를 자식 환경에서 뺀다.
+- 점검: Node·`engines`/`.nvmrc`·매니저·`packageManager`·잠금 파일·`node_modules`·Electron 바이너리. `node_modules`가 없거나 잠금 파일보다 오래되면 접힌 제목 `install needed`와 설치 강조 (자동 설치 없음).
+- `findWithDepth` 건너뛰기 폴더에 `out`·`release` 추가, Windows PATH 후보에 `Program Files
+odejs`·`%APPDATA%
+pm`, macOS에 `~/.volta/bin`.
+- **알려 둠**: 실제 Electron·Vite 앱으로 실행·중지·패키징을 해 본 적은 없다 (테스트는 순수 로직과 380px 화면). Windows에서 `npm.cmd` 아래 자식이 중지 뒤에 남지 않는지는 직접 확인이 필요하다.
+
 ### 단계 10 결과 (2026-11-01) — 확장 모드 통합 기준 정리
 
 비교 결과는 [docs/WORKBENCH_MERGE.md](docs/WORKBENCH_MERGE.md). 코드는 바꾸지 않았다.
@@ -768,9 +781,26 @@ Daylight Commander를 Compose Desktop에서 Avalonia(.NET)로 옮기며, 눈으�
 - `scripts/package.sh`: 이 OS의 패키지를 `dist/`에 만든다. `--upload vX.Y.Z`면 릴리스(없으면 초안)에 올리고 `SHA256SUMS.txt`에서 이 파일의 줄만 갱신한다. macOS 공증은 키체인의 notarytool 프로필(`daylight-notary`)을 쓴다.
 - `release.yml`: `push: tags` 트리거를 없앴다. `publish=true`로 태그에서 직접 실행할 때만 릴리스를 만든다.
 - 릴리스 마법사: ① 점검에서 "이 컴퓨터 / GitHub CI"를 고른다(저장소별 저장, 기본은 이 컴퓨터). `scripts/package.sh`가 없는 저장소는 CI가 있으면 CI, 없으면 릴리스만 만든다. 태그 push로 도는 워크플로를 가진 저장소도 그대로 지원한다.
-- 로컬 방식은 초안 릴리스를 만든다 — 한 OS만 올라간 릴리스가 업데이트 확인에 잡히지 않게 한다. 다른 OS는 릴리스 목록 → ⋯ → "패키지 만들어 올리기".
+- 로컬 방식은 초안 릴리스를 만든다 — 한 OS만 올라간 릴리스가 업데이트 확인에 잡히지 않게 한다. 다른 OS는 버전 올림·커밋·태그 없이 릴리스 탭 시작 화면의 "OS별 패키지" 카드(또는 릴리스 목록 → ⋯)로 이미 있는 태그에 패키지만 더한다. ① 점검에서 새 커밋이 없을 때도 같은 카드를 보인다. 체크아웃이 태그와 다르면 임시 worktree에서 빌드한다. 게시 전 필수 OS는 macOS·Windows이고 Linux는 선택이다 (`release/os_package.dart`).
 - 준비물 점검: `scripts/package.sh --check`가 OS별로 빠진 것과 설치 명령을 한 번에 알려 주고, ① 점검에 목록으로 보인다(진행은 막지 않는다).
 - 남음: application-release-templates 규약(`workflow.md`, `tagging.md`, `packaging.md` §6)은 아직 CI 방식이다.
+
+### CI로 되돌림 (2026-12-09, 사용자 요청)
+
+규약이 "공개 저장소 → CI, 비공개 저장소 → 로컬"로 바뀌었다(공개 저장소의 Actions는 무료·무제한). 이 저장소는 공개라서 이 앱 자신의 릴리스는 CI로 되돌렸다.
+
+- `release.yml`: `push: tags` 트리거와 태그 push 때 게시하는 조건을 되살렸다 (로컬 전환 이전과 같다).
+- `scripts/package.sh`를 지웠다. 이 앱의 릴리스 마법사는 `scripts/package.sh`가 없는 저장소를 CI로 다루므로, 이 저장소를 릴리스할 때도 CI를 쓴다.
+- 앱의 로컬 패키징 기능(마법사의 "이 컴퓨터", OS별 패키지 카드)은 비공개 저장소를 위해 그대로 둔다.
+
+### 공개 여부에 따른 릴리스 방식 (2026-12-09, 사용자 요청)
+
+앱(릴리스 마법사)의 동작이다. 위 "로컬 패키징"의 "기본은 이 컴퓨터"를 바꾼다.
+
+- 공개 저장소는 Actions가 무료이므로 **CI가 기본**, 비공개·알 수 없으면 지금처럼 **이 컴퓨터가 기본**이다. 사용자가 저장소에서 직접 고른 값은 그보다 앞선다 (`releaseMethodFor`).
+- 공개 여부는 `gh repo view --json visibility`로 읽고, 진행 중인 릴리스에는 함께 저장해 중간에 방식이 바뀌지 않게 한다.
+- CI를 쓰려면 릴리스를 만드는 워크플로(`publish` 입력, 또는 태그 push)가 있어야 한다. 공개 저장소에 없으면 ① 점검에 알린다.
+- 태그는 있는데 릴리스가 없으면 릴리스 탭 카드에 "이 컴퓨터 패키지 올리기"(비공개) 또는 CI 실행(공개) 버튼을 보인다. 전에는 아무것도 보이지 않아 다른 컴퓨터에서 이어 갈 수 없었다.
 
 ## 6. 위험과 결정이 필요한 것
 

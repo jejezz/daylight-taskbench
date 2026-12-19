@@ -763,7 +763,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dockNoProjectBody =>
-      '이 폴더와 한 단계 아래 폴더에서 Flutter·Gradle·Avalonia 프로젝트를 찾지 못했습니다. 폴더를 바꾸거나 프로젝트가 있는 폴더를 선택하세요.';
+      '이 폴더와 한 단계 아래 폴더에서 Flutter·Gradle·Avalonia·Node 프로젝트를 찾지 못했습니다. 폴더를 바꾸거나 프로젝트가 있는 폴더를 선택하세요.';
 
   @override
   String dockProjects(int count) {
@@ -5266,6 +5266,253 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get dockNodeTitle => 'Node Runner';
+
+  @override
+  String ndReadFailed(String reason) {
+    return 'package.json을 읽지 못했습니다: $reason';
+  }
+
+  @override
+  String get ndTabRun => '실행';
+
+  @override
+  String get ndTabLog => '기록';
+
+  @override
+  String ndPmChosen(String pm) {
+    return '$pm (직접 고름)';
+  }
+
+  @override
+  String ndPmLockfile(String pm, String file) {
+    return '$pm — $file';
+  }
+
+  @override
+  String ndPmField(String pm) {
+    return '$pm — packageManager 필드';
+  }
+
+  @override
+  String ndPmDefault(String pm) {
+    return '$pm (기본)';
+  }
+
+  @override
+  String get ndActionRun => '실행';
+
+  @override
+  String get ndActionBuild => '빌드';
+
+  @override
+  String get ndActionPackage => '패키징';
+
+  @override
+  String get ndActionTest => '테스트';
+
+  @override
+  String get ndActionLint => '점검';
+
+  @override
+  String get ndActionInstall => '설치';
+
+  @override
+  String get ndActionLabel => '동작';
+
+  @override
+  String ndScriptsTitle(String count) {
+    return '스크립트 $count개';
+  }
+
+  @override
+  String get ndScriptSearch => '스크립트 검색';
+
+  @override
+  String get ndRoleGuessed => '명령 내용으로 짐작한 역할입니다';
+
+  @override
+  String get ndHooks => 'pre·post 포함';
+
+  @override
+  String get ndRunScript => '이 스크립트 실행';
+
+  @override
+  String get ndOptionsTitle => '옵션';
+
+  @override
+  String get ndPmFieldLabel => '패키지 매니저';
+
+  @override
+  String get ndPmAuto => '자동';
+
+  @override
+  String get ndExtraArgs => '추가 인자';
+
+  @override
+  String get ndCommandsTitle => '실행할 명령';
+
+  @override
+  String ndEnvRemoved(String names) {
+    return '환경에서 뺀 변수: $names';
+  }
+
+  @override
+  String get ndStop => '중지';
+
+  @override
+  String get ndCancel => '취소';
+
+  @override
+  String get ndInstallNeededBanner =>
+      '의존성 설치가 필요합니다 (node_modules가 없거나 잠금 파일보다 오래됨). 자동으로 설치하지는 않습니다.';
+
+  @override
+  String ndDroppedTarget(String name) {
+    return '저장해 둔 스크립트 “$name”이(가) 이 브랜치에 없어 기본 스크립트로 바꿨습니다.';
+  }
+
+  @override
+  String get ndBlockNoScript => '실행할 스크립트가 없습니다.';
+
+  @override
+  String get ndBlockReadFailed => 'package.json을 읽지 못해 실행할 수 없습니다.';
+
+  @override
+  String get ndOpenOutputFolder => '산출물 폴더 열기';
+
+  @override
+  String ndOpenUrl(String url) {
+    return '$url 열기';
+  }
+
+  @override
+  String get ndHintToolMissing =>
+      'npm·pnpm·yarn·bun 또는 node를 찾지 못했습니다. Node.js가 설치되어 있는지 확인하고, 설정의 도구 경로에서 node를 지정하세요.';
+
+  @override
+  String get ndHintElectronInstall =>
+      'Electron 바이너리가 설치되지 않았습니다. node_modules/electron 폴더를 지우고 설치를 다시 하세요.';
+
+  @override
+  String get ndHintMissingModules =>
+      'node_modules가 없거나 불완전합니다. 의존성을 설치한 뒤 다시 시도하세요.';
+
+  @override
+  String get ndHintPortInUse => '포트가 이미 사용 중입니다. 같은 서버를 끄거나 포트를 바꾸는 인자를 추가하세요.';
+
+  @override
+  String get ndHintOpenssl =>
+      '오래된 webpack과 새 Node의 조합 문제입니다. Node를 낮추거나 NODE_OPTIONS=--openssl-legacy-provider 로 실행하세요.';
+
+  @override
+  String get ndHintEngine =>
+      '현재 Node 버전이 package.json의 engines.node와 맞지 않습니다. 점검 탭에서 확인하세요.';
+
+  @override
+  String get ndHintSymlink =>
+      'Windows에서 심볼릭 링크를 만들 수 없습니다. 개발자 모드를 켜거나 관리자 권한으로 실행하세요.';
+
+  @override
+  String get ndHintPermission => '쓰기 권한이 없습니다. 전역 설치를 시도하지 않았는지 확인하세요.';
+
+  @override
+  String ndHintMissingCommand(String name) {
+    return '“$name”을(를) 찾지 못했습니다. Node.js가 설치되어 있는지 확인하거나 도구 경로에서 지정하세요.';
+  }
+
+  @override
+  String get ndChecksTitle => '환경 점검';
+
+  @override
+  String get ndChecksStale => '브랜치가 바뀌었습니다 — 다시 점검하세요.';
+
+  @override
+  String get ndRecheck => '다시 점검';
+
+  @override
+  String ndCheckNodeOk(String version) {
+    return 'Node $version';
+  }
+
+  @override
+  String get ndCheckNodeFail => 'Node(node)를 찾지 못했습니다';
+
+  @override
+  String ndCheckReqOk(String value, String source) {
+    return 'Node 버전이 $source의 요구($value)에 맞습니다';
+  }
+
+  @override
+  String ndCheckReqWarn(String value, String source) {
+    return 'Node 버전이 $source의 요구($value)와 다릅니다 — nvm·fnm·volta를 쓰면 터미널에서 연 앱만 그 버전을 씁니다';
+  }
+
+  @override
+  String ndCheckManagerOk(String pm, String version) {
+    return '$pm $version';
+  }
+
+  @override
+  String ndCheckManagerFail(String pm) {
+    return '$pm을(를) 찾지 못했습니다 (pnpm·yarn은 corepack enable 로 켤 수 있습니다)';
+  }
+
+  @override
+  String ndCheckFieldOk(String value) {
+    return 'packageManager 필드($value)와 같습니다';
+  }
+
+  @override
+  String ndCheckFieldWarn(String value) {
+    return 'packageManager 필드($value)와 쓰는 매니저가 다릅니다';
+  }
+
+  @override
+  String ndCheckLockfilesWarn(String files) {
+    return '잠금 파일이 여러 개입니다: $files';
+  }
+
+  @override
+  String get ndCheckModulesOk => 'node_modules가 최신입니다';
+
+  @override
+  String get ndCheckModulesMissing => 'node_modules가 없습니다 — 설치가 필요합니다';
+
+  @override
+  String get ndCheckModulesStale =>
+      'node_modules가 잠금 파일보다 오래되었습니다 — 설치가 필요할 수 있습니다';
+
+  @override
+  String get ndCheckElectronEnv =>
+      'ELECTRON_RUN_AS_NODE가 설정되어 있습니다 — 실행할 때 자식 환경에서 뺍니다';
+
+  @override
+  String get ndCheckElectronBinOk => 'Electron 바이너리가 있습니다';
+
+  @override
+  String get ndCheckElectronBinWarn =>
+      'Electron 바이너리가 없습니다 — node_modules/electron을 지우고 다시 설치하세요';
+
+  @override
+  String ndCheckProjectFail(String reason) {
+    return 'package.json: $reason';
+  }
+
+  @override
+  String ndSummaryRunning(String name) {
+    return '$name 중…';
+  }
+
+  @override
+  String ndSummaryFailed(String name) {
+    return '$name 실패';
+  }
+
+  @override
+  String get ndSummaryInstallNeeded => '설치 필요';
+
+  @override
   String get settingsUiFont => '글꼴';
 
   @override
@@ -5364,7 +5611,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get bdPackageWhy =>
-      '서명·빌드까지 몇 분 걸립니다. 다른 OS는 그 컴퓨터의 Taskbench에서 릴리스 목록 → ⋯ → \"패키지 만들어 올리기\"를 누르세요.';
+      '서명·빌드까지 몇 분 걸립니다. 다른 OS는 그 컴퓨터의 Taskbench 릴리스 탭에서 \"이 컴퓨터 패키지 올리기\"를 누르세요 — 새 버전 없이 이 태그로 더합니다.';
+
+  @override
+  String get bdReleaseOpenPage => '릴리스 페이지 열기';
+
+  @override
+  String get bdReleaseRunInstaller => '설치 파일 실행';
 
   @override
   String get bdPackageRunning => '패키지를 만들어 올리는 중 — 출력은 명령 로그에서 볼 수 있습니다.';
@@ -5384,12 +5637,68 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String bdPackageConfirmMessage(String tag) {
-    return '지금 체크아웃이 $tag와(과) 같아야 합니다. 같은 이름의 파일이 이미 있으면 덮어씁니다.';
+  String get bdDonePackageUploaded => '패키지를 올렸습니다';
+
+  @override
+  String bdOsOptional(String os) {
+    return '$os (선택)';
   }
 
   @override
-  String get bdDonePackageUploaded => '패키지를 올렸습니다';
+  String bdPackageUploadedHere(String os, String missing) {
+    return '$os 패키지는 올라갔습니다. 남은 OS: $missing. 초안으로 두고 마친 뒤 그 컴퓨터에서 올리세요.';
+  }
+
+  @override
+  String get bdPackageAllUploaded => '필수 OS 패키지가 모두 올라갔습니다. 초안을 게시하세요.';
+
+  @override
+  String get bdOsUploaded => '올라감';
+
+  @override
+  String get bdOsNotUploaded => '아직 없음';
+
+  @override
+  String bdAddPackageTitle(String tag) {
+    return '$tag — OS별 패키지';
+  }
+
+  @override
+  String get bdAddPackageWhy =>
+      '버전·태그는 이미 있습니다. 다른 OS는 새 버전 없이 이 태그로 패키지만 만들어 더합니다. Linux는 없어도 됩니다.';
+
+  @override
+  String bdAddPackageThisOs(String os) {
+    return '이 컴퓨터($os) 패키지 올리기';
+  }
+
+  @override
+  String bdAddPackageAgain(String os) {
+    return '$os 패키지 다시 올리기';
+  }
+
+  @override
+  String bdPackageConfirmInPlace(String tag) {
+    return '지금 체크아웃이 $tag와(과) 같아 여기서 바로 만듭니다. 같은 이름의 파일이 이미 있으면 덮어씁니다.';
+  }
+
+  @override
+  String bdPackageConfirmWorktree(String tag) {
+    return '지금 체크아웃이 $tag와(과) 다릅니다. 임시 폴더에 $tag를 꺼내 거기서 만든 뒤 지웁니다 — 지금 브랜치와 변경은 그대로입니다. 처음부터 빌드하므로 더 오래 걸립니다. 같은 이름의 파일이 이미 있으면 덮어씁니다.';
+  }
+
+  @override
+  String bdPackageTagMissing(String tag) {
+    return '태그 $tag를 찾을 수 없습니다. 원격에 올라가 있는지 확인하세요.';
+  }
+
+  @override
+  String get bdPublishIncompleteTitle => '아직 올라가지 않은 OS가 있습니다';
+
+  @override
+  String bdPublishIncompleteMessage(String missing) {
+    return '$missing 패키지가 없습니다. 그래도 게시할까요? 게시한 뒤에도 패키지를 더할 수 있습니다.';
+  }
 
   @override
   String get bdToolsTitle => '이 컴퓨터에 필요한 것';
@@ -5439,4 +5748,559 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get bdToolLinux => 'Linux 데스크톱 빌드 도구가 없습니다.';
+
+  @override
+  String get bdMethodPublicRepo =>
+      '공개 저장소라 GitHub Actions가 무료입니다. 기본은 GitHub CI입니다.';
+
+  @override
+  String get bdMethodPublicNoWorkflow =>
+      '공개 저장소지만 릴리스 워크플로가 없어 이 컴퓨터에서 만듭니다. publish 입력이 있는 release.yml을 넣으면 CI를 씁니다.';
+
+  @override
+  String get bdMethodPrivateRepo => '비공개 저장소라 Actions 시간이 차감됩니다. 기본은 이 컴퓨터입니다.';
+
+  @override
+  String bdNoReleaseTitle(String tag) {
+    return '$tag — 릴리스 없음';
+  }
+
+  @override
+  String get bdNoReleaseLocal =>
+      '태그는 있는데 GitHub 릴리스가 없습니다. 패키지를 올리면 초안 릴리스가 만들어집니다. 새 버전은 만들지 않습니다.';
+
+  @override
+  String get bdNoReleaseCi =>
+      '태그는 있는데 GitHub 릴리스가 없습니다. CI를 실행하면 모든 OS의 패키지를 만들어 게시합니다.';
+
+  @override
+  String get bdNoReleaseCiRunning => '이 태그의 CI가 도는 중입니다. 끝나면 릴리스가 게시됩니다.';
+
+  @override
+  String bdCiReleaseConfirmTitle(String tag) {
+    return '$tag을(를) CI로 릴리스할까요?';
+  }
+
+  @override
+  String bdCiReleaseConfirmMessage(String file) {
+    return '$file을(를) 실행합니다. 모든 빌드가 성공하면 릴리스가 바로 공개됩니다.';
+  }
+
+  @override
+  String bdDoneCiRelease(String tag) {
+    return '$tag CI 릴리스를 시작했습니다';
+  }
+
+  @override
+  String get bdRetagMenu => '같은 버전으로 다시 릴리스';
+
+  @override
+  String bdRetagConfirmTitle(String tag) {
+    return '$tag을(를) 현재 커밋으로 다시 태그할까요?';
+  }
+
+  @override
+  String bdRetagMessage(String from, String to, String ref) {
+    return '게시된 적 없는 초안이라 태그를 옮길 수 있습니다.\n\n$from → $to ($ref)\n\n원격·로컬 태그를 지우고 새 커밋에 다시 달아 푸시합니다. 초안 릴리스와 올려 둔 파일은 그대로 둡니다. 원격 태그 삭제와 푸시는 되돌릴 수 없습니다.';
+  }
+
+  @override
+  String get bdRetagConfirm => '지우고 다시 태그';
+
+  @override
+  String bdDoneRetag(String tag) {
+    return '$tag을(를) 현재 커밋에 다시 달았습니다';
+  }
+
+  @override
+  String bdRetagPublished(String tag) {
+    return '$tag은(는) 이미 게시된 릴리스라 태그를 옮길 수 없습니다. 다음 번호로 새로 릴리스하세요.';
+  }
+
+  @override
+  String get bdRetagNoGithub =>
+      'GitHub 저장소와 gh 로그인이 있어야 릴리스가 게시된 적 있는지 확인할 수 있습니다.';
+
+  @override
+  String bdRetagUnknown(String tag) {
+    return '$tag 릴리스 상태를 확인하지 못해 막았습니다. 네트워크와 gh 로그인을 확인하고 다시 해 보세요.';
+  }
+
+  @override
+  String bdRetagTagMissing(String tag) {
+    return '$tag 태그가 로컬에도 원격에도 없습니다.';
+  }
+
+  @override
+  String bdRetagTargetMissing(String ref) {
+    return '옮길 커밋($ref)을 찾지 못했습니다.';
+  }
+
+  @override
+  String bdRetagAlreadyThere(String tag, String ref) {
+    return '$tag은(는) 이미 현재 커밋($ref)에 있어 옮길 필요가 없습니다.';
+  }
+
+  @override
+  String get bdRetagAssetsHeader => '초안에 남는 파일:';
+
+  @override
+  String get bdRetagAssetsNone => '초안에 올려 둔 파일이 없습니다.';
+
+  @override
+  String get bdRetagAssetsUnknown =>
+      '초안에 올려 둔 파일을 확인하지 못했습니다. 파일은 지워지지 않지만, 어느 OS가 올라가 있고 어느 것을 다시 올려야 하는지는 알 수 없습니다.';
+
+  @override
+  String bdRetagAssetsRedo(String os) {
+    return '남아 있는 설치 파일은 옛 커밋으로 만든 것일 수 있습니다. $os는 각 컴퓨터에서 새 태그로 다시 패키징해 올리세요 — 같은 이름은 덮어씁니다.';
+  }
+
+  @override
+  String get bdRetagChecksumNote => '체크섬 파일은 OS별 줄이 다시 올릴 때 갱신됩니다.';
+
+  @override
+  String bdDoneRetagRedo(String tag, String os) {
+    return '$tag을(를) 현재 커밋에 다시 달았습니다. 다시 올려야 할 OS: $os';
+  }
+
+  @override
+  String bdPackageTagFetchFailed(String tag, String detail) {
+    return '원격의 $tag 태그를 받지 못해 멈췄습니다. 이 컴퓨터의 옛 태그로 만들면 옛 코드가 올라갈 수 있습니다. 네트워크와 원격에 태그가 있는지 확인하세요.\n$detail';
+  }
+
+  @override
+  String bdPackageTagUpdated(String tag, String from, String to) {
+    return '이 컴퓨터의 $tag가 원격과 달라 원격에 맞췄습니다 ($from → $to). 다시 태그된 릴리스입니다.';
+  }
+
+  @override
+  String get bdRetagAssetsStale =>
+      '남아 있는 설치 파일은 옛 커밋으로 만든 것일 수 있습니다. 올릴 OS가 있으면 각 컴퓨터에서 새 태그로 다시 패키징하세요 — 같은 이름은 덮어씁니다.';
+
+  @override
+  String editorUntitled(int n) {
+    return '제목 없음 $n';
+  }
+
+  @override
+  String get explorerSaveAsTitle => '새 파일 저장';
+
+  @override
+  String get explorerSaveAsHint => '저장할 파일 이름 (폴더/이름.확장자 도 가능)';
+
+  @override
+  String get explorerMenuOpen => '열기';
+
+  @override
+  String get explorerMenuNewFile => '새 파일…';
+
+  @override
+  String get explorerMenuNewFolder => '새 폴더…';
+
+  @override
+  String get explorerMenuRename => '이름 바꾸기';
+
+  @override
+  String get explorerMenuCopy => '복사';
+
+  @override
+  String get explorerMenuCut => '잘라내기';
+
+  @override
+  String get explorerMenuPaste => '붙여넣기';
+
+  @override
+  String get explorerMenuDelete => '삭제';
+
+  @override
+  String get explorerMenuCopyPath => '경로 복사';
+
+  @override
+  String get explorerMenuReveal => '파일 관리자에서 보기';
+
+  @override
+  String get explorerRenameTitle => '이름 바꾸기';
+
+  @override
+  String get explorerRenameConfirm => '바꾸기';
+
+  @override
+  String get explorerNewFolderTitle => '새 폴더 만들기';
+
+  @override
+  String get explorerNewFolderHint => '폴더 이름 (상위/하위 도 가능)';
+
+  @override
+  String get explorerNameInvalid => '이름이 올바르지 않습니다. 비어 있거나 쓸 수 없는 글자가 있습니다.';
+
+  @override
+  String get explorerNameExists => '같은 이름이 이미 있습니다.';
+
+  @override
+  String explorerDeleteTitle(String name) {
+    return '$name 삭제';
+  }
+
+  @override
+  String get explorerDeleteTrashBody => '휴지통으로 옮깁니다.';
+
+  @override
+  String get explorerDeleteForeverBody => '휴지통을 쓸 수 없어 완전히 삭제됩니다. 되돌릴 수 없습니다.';
+
+  @override
+  String get explorerDeleteFolderNote => '폴더 안의 모든 파일도 함께 삭제됩니다.';
+
+  @override
+  String get explorerDeleteDirtyNote =>
+      '열려 있는 파일에 저장하지 않은 수정이 있습니다. 탭은 남고 저장하면 파일이 다시 만들어집니다.';
+
+  @override
+  String get explorerDeleteConfirm => '삭제';
+
+  @override
+  String get explorerConflictTitle => '같은 이름이 이미 있습니다';
+
+  @override
+  String explorerConflictBody(String dir, String name) {
+    return '$dir 에 $name 이(가) 이미 있습니다. 어떻게 할까요?';
+  }
+
+  @override
+  String get explorerConflictReplace => '바꾸기';
+
+  @override
+  String get explorerConflictKeepBoth => '둘 다 두기';
+
+  @override
+  String get explorerIntoSelf => '폴더를 자기 자신 안으로 옮기거나 복사할 수 없습니다.';
+
+  @override
+  String get explorerSourceMissing => '원본을 찾을 수 없습니다.';
+
+  @override
+  String explorerOpFailed(String error) {
+    return '작업하지 못했습니다: $error';
+  }
+
+  @override
+  String get ghAdminTitle => 'GitHub 관리';
+
+  @override
+  String get ghAdminStorage => '저장 공간';
+
+  @override
+  String ghAdminUpdatedAt(String time) {
+    return '$time 갱신';
+  }
+
+  @override
+  String get ghAdminStop => '조회 중단';
+
+  @override
+  String get ghAdminNeedLogin => 'GitHub에 로그인해야 합니다';
+
+  @override
+  String get ghAdminNeedGh => 'gh (GitHub CLI)를 설치해야 합니다';
+
+  @override
+  String get ghAdminLogin => '로그인';
+
+  @override
+  String get ghAdminEmpty => '저장소가 없습니다';
+
+  @override
+  String get ghAdminListFailed => '저장소 목록을 읽지 못했습니다.';
+
+  @override
+  String ghAdminRateLimited(String time) {
+    return 'GitHub 호출 한도에 걸려 조회를 멈췄습니다. $time 이후에 다시 시도하세요.';
+  }
+
+  @override
+  String ghAdminPartial(int n) {
+    return '$n개 저장소는 일부를 읽지 못했습니다. — 표시에 마우스를 올리면 이유가 보입니다.';
+  }
+
+  @override
+  String get ghAdminBilled => '과금 대상';
+
+  @override
+  String get ghAdminFree => '과금 안 함';
+
+  @override
+  String ghAdminProgress(int done, int total) {
+    return '$done/$total 조회 중';
+  }
+
+  @override
+  String ghAdminExcluded(int n) {
+    return '$n개 저장소는 합계에 일부가 빠져 있습니다';
+  }
+
+  @override
+  String get ghAdminFilterAll => '전체';
+
+  @override
+  String get ghAdminPrivate => '비공개';
+
+  @override
+  String get ghAdminPublic => '공개';
+
+  @override
+  String get ghAdminArchived => 'archive';
+
+  @override
+  String get ghAdminBilledOnly => '과금 대상만';
+
+  @override
+  String get ghAdminSearch => '저장소 검색';
+
+  @override
+  String get ghAdminColRepo => '저장소';
+
+  @override
+  String get ghAdminColVisibility => '공개';
+
+  @override
+  String get ghAdminColPushed => '마지막 push';
+
+  @override
+  String get ghAdminColArtifacts => 'artifact';
+
+  @override
+  String get ghAdminColAssets => '릴리스 asset';
+
+  @override
+  String get ghAdminColCache => '캐시';
+
+  @override
+  String get ghAdminNoMatch => '조건에 맞는 저장소가 없습니다';
+
+  @override
+  String get ghAdminFootnote =>
+      '● 과금 대상 (비공개 저장소의 artifact). 크기는 지금 저장된 양이며 청구 금액이 아닙니다. Packages는 포함하지 않습니다.';
+
+  @override
+  String get ghAdminCacheOver => '포함분 10 GB를 넘었습니다. 캐시 한도를 올려 두었다면 초과분이 과금됩니다.';
+
+  @override
+  String ghAdminOpenOnGithub(String repo) {
+    return '$repo — GitHub에서 열기';
+  }
+
+  @override
+  String ghAdminLine(String total) {
+    return '저장 공간 $total';
+  }
+
+  @override
+  String ghAdminLineBilled(String total, String billed) {
+    return '저장 공간 $total · 과금 대상 $billed';
+  }
+
+  @override
+  String get ghAdminManage => '관리';
+
+  @override
+  String get ghAdminNotOwned => '이 저장소는 내 저장소 목록에 없습니다 (조직 저장소는 아직 지원하지 않습니다)';
+
+  @override
+  String get ghAdminShowAll => '전체 보기';
+
+  @override
+  String ghAdminPicked(int n) {
+    return '$n개 선택';
+  }
+
+  @override
+  String get ghAdminCleanArtifacts => 'artifact 정리';
+
+  @override
+  String get ghAdminCleanAssets => '릴리스 asset 정리';
+
+  @override
+  String get ghAdminMakeList => '지울 목록 보기';
+
+  @override
+  String get ghAdminBack => '옵션 다시';
+
+  @override
+  String ghAdminDelete(int n, String size) {
+    return '삭제 $n개 · $size';
+  }
+
+  @override
+  String get ghAdminStopDelete => '중단';
+
+  @override
+  String ghAdminRepoCount(int n) {
+    return '저장소 $n개';
+  }
+
+  @override
+  String get ghAdminAllArtifacts => '전부';
+
+  @override
+  String get ghAdminOldArtifacts => '오래된 것만';
+
+  @override
+  String get ghAdminDays => '며칠 지난 것';
+
+  @override
+  String get ghAdminKeepReleases => '남길 최신 릴리스 수';
+
+  @override
+  String get ghAdminKeepLess => '줄이기';
+
+  @override
+  String get ghAdminKeepMore => '늘리기';
+
+  @override
+  String get ghAdminKeepNote =>
+      'GitHub의 Latest 릴리스와 초안은 항상 남깁니다. 릴리스·태그·노트는 지우지 않습니다.';
+
+  @override
+  String ghAdminPlanFailed(String repo, String error) {
+    return '$repo: 목록을 만들지 못해 건너뜁니다. $error';
+  }
+
+  @override
+  String ghAdminSkippedRunning(int n) {
+    return '실행 중인 워크플로의 artifact $n개는 뺐습니다.';
+  }
+
+  @override
+  String ghAdminSkippedArchived(String repos) {
+    return 'archive된 저장소는 asset을 지울 수 없어 뺐습니다: $repos';
+  }
+
+  @override
+  String get ghAdminNothing => '지울 것이 없습니다';
+
+  @override
+  String get ghAdminIrreversible => '되돌릴 수 없습니다.';
+
+  @override
+  String ghAdminBilledRemoved(String size) {
+    return '과금 대상이 $size 줄어듭니다.';
+  }
+
+  @override
+  String get ghAdminAccrued => '이번 결제 주기에 이미 쌓인 요금은 그대로 청구됩니다.';
+
+  @override
+  String get ghAdminLinksBreak =>
+      '옛 버전 다운로드 링크(README, 패키지 관리자, 업데이트 피드)가 깨집니다.';
+
+  @override
+  String ghAdminDeleted(int n, String size) {
+    return '$n개 삭제 · $size';
+  }
+
+  @override
+  String ghAdminGone(int n) {
+    return '$n개는 이미 없었습니다';
+  }
+
+  @override
+  String ghAdminRemaining(int n) {
+    return '$n개는 지우지 않고 남았습니다';
+  }
+
+  @override
+  String ghAdminFailedCount(int n) {
+    return '$n개는 지우지 못했습니다';
+  }
+
+  @override
+  String get ghAdminAllowUnarchive => 'archive를 잠시 해제하고 정리한 뒤 다시 archive';
+
+  @override
+  String ghAdminWillUnarchive(String repos) {
+    return 'archive를 해제했다가 다시 겁니다: $repos';
+  }
+
+  @override
+  String ghAdminRearchiveFailed(String repos) {
+    return '다시 archive하지 못했습니다. 지금 해제된 상태입니다: $repos';
+  }
+
+  @override
+  String get ghAdminRepos => '저장소';
+
+  @override
+  String get ghAdminArchive => 'archive';
+
+  @override
+  String get ghAdminUnarchive => 'archive 해제';
+
+  @override
+  String get ghAdminArchiveNote =>
+      'archive하면 릴리스를 포함해 읽기 전용이 됩니다. 정리할 것이 있으면 먼저 정리하세요.';
+
+  @override
+  String get ghAdminRearchiveTitle => '다시 archive';
+
+  @override
+  String get ghAdminRearchiveNote => '정리하려고 archive를 해제한 저장소가 그대로 남아 있습니다.';
+
+  @override
+  String get ghAdminLeave => '그대로 두기';
+
+  @override
+  String get ghAdminMakePublic => '공개로 전환';
+
+  @override
+  String ghAdminMakePublicTitle(String repo) {
+    return '$repo 공개로 전환';
+  }
+
+  @override
+  String get ghAdminPublicCode =>
+      '코드와 전체 커밋 기록을 누구나 보고 fork할 수 있습니다 (과거에 커밋한 키·비밀번호 포함)';
+
+  @override
+  String get ghAdminPublicLogs => 'Actions 실행 기록과 로그가 공개됩니다';
+
+  @override
+  String get ghAdminPublicRules => 'push 규칙 세트가 꺼집니다';
+
+  @override
+  String get ghAdminPublicStars => 'star와 watcher가 지워집니다';
+
+  @override
+  String get ghAdminPublicForks => '비공개 fork는 분리되어 비공개 저장소로 남습니다';
+
+  @override
+  String get ghAdminPublicNoRecall => '나중에 비공개로 돌려도 이미 복제된 것은 회수할 수 없습니다.';
+
+  @override
+  String ghAdminTypeName(String name) {
+    return '확인하려면 $name 입력';
+  }
+
+  @override
+  String ghAdminChecking(String repo) {
+    return '$repo 검사 중…';
+  }
+
+  @override
+  String get ghAdminCheckingRuns => '실행 중인 워크플로 확인';
+
+  @override
+  String get ghAdminReadingArtifacts => 'artifact 목록 읽기';
+
+  @override
+  String get ghAdminReadingReleases => '릴리스 목록 읽기';
+
+  @override
+  String ghAdminCheckProgress(int n, int total, int found) {
+    return '저장소 $n / $total · 지울 항목 $found개';
+  }
+
+  @override
+  String ghAdminDeleting(String repo, String name) {
+    return '$repo · $name 삭제 중…';
+  }
 }

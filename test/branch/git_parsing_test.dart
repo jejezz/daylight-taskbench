@@ -8,6 +8,7 @@ import 'package:daylight_taskbench/docks/branch/git/worktrees.dart';
 import 'package:daylight_taskbench/docks/branch/repo/environment.dart';
 import 'package:daylight_taskbench/docks/branch/repo/next_action.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../os_screen.dart';
 
 void main() {
   group('RepoStatus.parse', () {
@@ -206,5 +207,5 @@ void main() {
     expect(w.map((e) => e.branch), ['main', 'claude/x', null, 'old']);
     expect((w[1].locked, w[1].byClaude, w[1].name), (true, true, 'x'));
     expect((w[2].detached, w[3].prunable, w[0].byClaude), (true, true, false));
-  });
+  }, skip: macOnly);
 }

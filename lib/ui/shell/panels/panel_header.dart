@@ -6,6 +6,14 @@ import '../../../l10n/app_localizations.dart';
 
 const double panelHeaderHeight = 44;
 
+/// 머리줄 아이콘 단추의 모양. 가장 좁은 탐색기(160px)에도 네 개가 들어가야 한다.
+final panelHeaderButtonStyle = IconButton.styleFrom(
+  minimumSize: const Size.square(28),
+  fixedSize: const Size.square(28),
+  padding: EdgeInsets.zero,
+  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+);
+
 /// 패널 머리줄 오른쪽 끝의 닫기(x) 단추 — 패널을 그 자리에서 바로 끈다 (§1.13).
 class PanelCloseButton extends StatelessWidget {
   const PanelCloseButton({super.key, required this.onPressed});
@@ -16,7 +24,7 @@ class PanelCloseButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       tooltip: AppLocalizations.of(context).panelClose,
-      visualDensity: VisualDensity.compact,
+      style: panelHeaderButtonStyle,
       iconSize: 18,
       icon: const Icon(Icons.close_rounded),
       onPressed: onPressed,

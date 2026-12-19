@@ -7,6 +7,7 @@ import '../../git/commands.dart';
 import '../../git/tags.dart';
 import '../../github/models.dart';
 import 'package:daylight_taskbench/l10n/app_localizations.dart';
+import '../../release/os_package.dart';
 import '../../release/release_flow.dart';
 import '../../release/repo_release_info.dart';
 import '../../release/version_files.dart';
@@ -19,6 +20,7 @@ import '../action_sheet.dart';
 import '../services.dart';
 import '../markdown_editor.dart';
 import 'pr_tab.dart';
+import 'os_package_ui.dart';
 import 'release_list.dart';
 import 'remotes_tab.dart';
 import 'tags_tab.dart' show deleteRemoteTag;
@@ -80,6 +82,9 @@ class _Overview extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
         SectionHeader(title: l10n.bdReleaseTitle),
+        // 두 번째 OS부터: 새 버전 없이 이미 있는 릴리스에 이 컴퓨터의 패키지를 더한다.
+        if (github && (hasPackageScript(repo.root) || detectReleaseWorkflows(repo.root).isNotEmpty))
+          AddOsPackageCard(repo: repo, latestTag: latest?.name),
         EmptyState(
           icon: Icons.rocket_launch_outlined,
           title: latest == null ? l10n.bdReleaseNoTags : l10n.bdReleaseLatest(latest.name),
@@ -479,6 +484,12 @@ class _CheckStep extends StatelessWidget {
         ok: c(ReleaseCheck.hasChanges),
         label: flow.lastTag == null ? l10n.bdCheckFirstRelease : l10n.bdCheckChangesSince(flow.releaseCommits.length, flow.lastTag!),
       ),
+      // 새 커밋이 없다 = 다른 OS 패키지를 더하러 왔을 수 있다. 마법사 대신 그 길을 보여 준다.
+      if (c(ReleaseCheck.hasChanges) == false &&
+          flow.lastTag != null &&
+          flow.github &&
+          (flow.packageScriptFound || flow.ciAvailable))
+        AddOsPackageCard(key: ValueKey(flow.lastTag), repo: repo, tag: flow.lastTag, margin: const EdgeInsets.only(top: AppSpacing.sm)),
       const SizedBox(height: AppSpacing.sm),
       // 고를 수 없어도 보여 준다. 숨기면 '이 컴퓨터'가 왜 없는지 알 수 없다.
       if (flow.github) ...[
@@ -501,6 +512,13 @@ class _CheckStep extends StatelessWidget {
           style: theme.textTheme.bodySmall,
         ),
       if (!flow.packageScriptFound) Text(l10n.bdMethodNoScript(packageScript), style: theme.textTheme.bodySmall),
+      if (flow.github && flow.isPublic != null)
+        Text(
+          !flow.isPublic!
+              ? l10n.bdMethodPrivateRepo
+              : (flow.ciAvailable ? l10n.bdMethodPublicRepo : l10n.bdMethodPublicNoWorkflow),
+          style: theme.textTheme.bodySmall,
+        ),
       if (flow.github && flow.tagAlsoRunsCi)
         Text(l10n.bdMethodTagRunsCi(wf!.file), style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
       if (flow.packagesLocally && (flow.checkingTools || flow.tools != null)) ...[
@@ -969,6 +987,14 @@ class _PackageStep extends StatelessWidget {
     final theme = Theme.of(context);
     final busy = flow.repo.busy;
     final assets = flow.release?.assets ?? const [];
+    final coverage = flow.release == null ? null : PackageCoverage.of(flow.release!);
+    final os = thisPackageOs;
+    void build() => _report(context, flow.buildPackage(), l10n.bdDonePackageUploaded);
+    Future<void> publish() async {
+      if (coverage != null && !await confirmPublishCoverage(context, coverage)) return;
+      if (context.mounted) await _report(context, flow.publishRelease(), l10n.bdDoneReleasePublished(flow.tag ?? ''));
+    }
+
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(l10n.bdPackageWhy, style: theme.textTheme.bodySmall),
       const SizedBox(height: AppSpacing.sm),
@@ -978,8 +1004,13 @@ class _PackageStep extends StatelessWidget {
       ],
       CommandPreview(commands: [flow.packageCommand]),
       const SizedBox(height: AppSpacing.sm),
+      if (flow.release != null) ...[
+        OsCoverageRow(coverage: coverage!),
+        const SizedBox(height: 4),
+      ],
       for (final a in assets)
         Text('${a.name}  ${formatSize(a.size)}', style: AppFonts.mono.copyWith(fontSize: 11.5)),
+      if (flow.release != null && !flow.packaging) ReleaseLinks(repo: flow.repo, release: flow.release!),
       if (flow.failedLog.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.sm),
         _FailedLog(flow.failedLog),
@@ -992,11 +1023,30 @@ class _PackageStep extends StatelessWidget {
           Expanded(child: Text(l10n.bdPackageRunning, style: theme.textTheme.bodySmall)),
           TextButton(onPressed: flow.repo.cancel, child: Text(l10n.commonCancel)),
         ])
-      else ...[
+      else if (os != null && (flow.packaged || (coverage?.has(os) ?? false))) ...[
+        // 이 OS는 올라갔다 — 다음에 할 일(마치기 또는 게시)을 앞에 두고, 다시 올리기는 뒤로 물린다.
+        Text(
+          coverage == null || coverage.complete
+              ? l10n.bdPackageAllUploaded
+              : l10n.bdPackageUploadedHere(packageOsName(os), coverage.missing.map(packageOsName).join(', ')),
+          style: theme.textTheme.bodySmall,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Wrap(alignment: WrapAlignment.end, spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
+          TextButton(onPressed: busy ? null : build, child: Text(l10n.bdAddPackageAgain(packageOsName(os)))),
+          if (coverage?.complete ?? false) ...[
+            TextButton(onPressed: busy ? null : flow.finishPackaging, child: Text(l10n.bdPackageKeepDraft)),
+            FilledButton(onPressed: busy ? null : publish, child: Text(l10n.bdReleasePublishDraft)),
+          ] else ...[
+            OutlinedButton(onPressed: busy ? null : publish, child: Text(l10n.bdReleasePublishDraft)),
+            FilledButton(onPressed: busy ? null : flow.finishPackaging, child: Text(l10n.bdPackageKeepDraft)),
+          ],
+        ]),
+      ] else ...[
         Align(
           alignment: Alignment.centerRight,
           child: FilledButton.icon(
-            onPressed: busy ? null : () => _report(context, flow.buildPackage(), l10n.bdDonePackageUploaded),
+            onPressed: busy ? null : build,
             icon: const Icon(Icons.upload_rounded, size: 16),
             label: Text(l10n.bdPackageBuild),
           ),
@@ -1005,9 +1055,7 @@ class _PackageStep extends StatelessWidget {
         Wrap(alignment: WrapAlignment.end, spacing: AppSpacing.sm, children: [
           TextButton(onPressed: busy ? null : flow.finishPackaging, child: Text(l10n.bdPackageKeepDraft)),
           OutlinedButton(
-            onPressed: busy || assets.isEmpty && !flow.packaged
-                ? null
-                : () => _report(context, flow.publishRelease(), l10n.bdDoneReleasePublished(flow.tag ?? '')),
+            onPressed: busy || assets.isEmpty && !flow.packaged ? null : publish,
             child: Text(l10n.bdReleasePublishDraft),
           ),
         ]),
@@ -1130,16 +1178,12 @@ class _DoneState extends State<_Done> {
         ]),
         if (r != null) ...[
           const SizedBox(height: AppSpacing.sm),
-          TextButton.icon(
-            style: TextButton.styleFrom(alignment: Alignment.centerLeft, padding: EdgeInsets.zero),
-            onPressed: () => launchUrl(Uri.parse(r.url)),
-            icon: const Icon(Icons.open_in_new_rounded, size: 14),
-            label: Text(r.name.isEmpty ? r.tag : r.name),
-          ),
+          Text(r.name.isEmpty ? r.tag : r.name, style: theme.textTheme.titleSmall),
           if (r.prerelease) StatusPill(label: l10n.bdReleasePrerelease, tone: Tone.warning),
           for (final a in r.assets)
             Text('${a.name}  ${(a.size / 1024 / 1024).toStringAsFixed(1)} MB',
                 style: AppFonts.mono.copyWith(fontSize: 11.5)),
+          ReleaseLinks(repo: flow.repo, release: r),
           // CI가 만든 릴리스의 노트 고치기 (PLAN.md 3.8.4).
           if (flow.ciMode) ...[
             const SizedBox(height: AppSpacing.md),

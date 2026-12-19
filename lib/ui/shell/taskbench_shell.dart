@@ -15,11 +15,19 @@ import '../../docks/branch/branch_dock.dart';
 import '../../docks/dock_module.dart';
 import '../../docks/registry.dart';
 import '../../editor/editor_controller.dart';
+import '../../editor/editor_pane.dart' show tabTitle;
+import '../../editor/editor_tab.dart';
 import '../../editor/editor_settings.dart';
 import '../../editor/formatters.dart';
 import '../../explorer/file_opener.dart';
+import '../../explorer/name_dialog.dart';
+import '../../explorer/native_files.dart';
 import '../../explorer/project_files.dart';
 import '../../explorer/quick_open.dart';
+import '../../github_admin/ui/admin_screen.dart';
+import '../../github_admin/ui/usage_line.dart';
+import '../../github_admin/usage_api.dart';
+import '../../github_admin/usage_store.dart';
 import '../../l10n/app_localizations.dart';
 import '../../terminal/terminal_sessions_controller.dart';
 import '../../terminal/terminal_settings.dart';
@@ -120,7 +128,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
       (_ownEditor ??= EditorController(
         formatDart: DartFormatter(widget.workspace.runner).format,
         formatOnSave: () => _editorSettings.formatOnSave,
-      ));
+      )..pickSavePath = _pickSavePath);
   TerminalSettings? _ownTerminalSettings;
   TerminalSessionsController? _ownTerminals;
   TerminalSettings get _terminalSettings =>
@@ -135,6 +143,11 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   String? _expandedId;
   bool _dragging = false;
   bool _pinned = false;
+  bool _adminOpen = false;
+
+  /// GitHub 관리의 조회 결과 — 화면을 닫았다 열어도 남는다 (앱을 끄면 버린다).
+  UsageStore? _usage;
+  UsageStore get _usageStore => _usage ??= UsageStore(UsageApi(ws.runner), prefs: ws.prefs);
 
   /// 도크 열은 도킹↔확장 전환에서 같은 State 를 유지한다 (펼친 칸·스크롤·실행 중 빌드가 그대로).
   final _topKey = GlobalKey(debugLabel: 'top');
@@ -168,6 +181,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     ws.pickFolderHandler = _pickAndOpen;
     ws.openFileHandler = _openFile;
     ws.openLocationHandler = _openLocation;
+    widget.editor?.pickSavePath = _pickSavePath;
     ws.addListener(_syncTitle);
     _syncTitle();
     widget.panels.addListener(_syncWindowMode);
@@ -223,6 +237,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     _ownEditorSettings?.dispose();
     _ownTerminals?.dispose();
     _ownTerminalSettings?.dispose();
+    _usage?.dispose();
     super.dispose();
   }
 
@@ -240,7 +255,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
       final messenger = ScaffoldMessenger.maybeOf(context);
       final names = [
         for (final t in editor.tabs)
-          if (t.dirty) t.name,
+          if (t.dirty) tabTitle(l10n, t),
       ];
       final shown = names.length <= 5
           ? names.join(', ')
@@ -398,7 +413,51 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     );
   }
 
+  // ── GitHub 관리 ─────────────────────────────────────────────────────────
+
+  /// 창 전체를 덮는 화면으로 연다. 여는 동안 창은 확장 크기, 닫으면 패널에서 파생한 크기로 돌아간다.
+  Future<void> _openGithubAdmin([String? focusRepo]) async {
+    if (_adminOpen) return;
+    setState(() => _adminOpen = true);
+    widget.windowMode?.switchTo(WindowMode.expanded);
+    final store = _usageStore;
+    try {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (_) => GithubAdminScreen(
+            store: store,
+            focusRepo: focusRepo,
+            environment: () => ws.environment,
+            onLogin: (context) => showLoginSheet(context, ws.environment, onChanged: ws.checkEnvironment),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _adminOpen = false);
+        widget.windowMode?.switchTo(widget.panels.windowMode);
+      }
+    }
+  }
+
   // ── 파일 열기 ───────────────────────────────────────────────────────────
+
+  /// 탐색기의 "새 파일": 에디터 패널을 켜고 제목 없는 탭을 연다. 이름은 처음 저장할 때 묻는다.
+  void _newUntitled() {
+    widget.panels.setEditor(true);
+    _editor.openUntitled();
+  }
+
+  /// 제목 없는 탭을 처음 저장할 때 이름을 묻는다 (고른 폴더 안에, 없으면 저장소 루트).
+  Future<String?> _pickSavePath(EditorTab tab) {
+    if (!mounted) return Future.value();
+    return pickSavePathFor(
+      context,
+      rootDir: ws.root,
+      baseDir: ws.selectedDir ?? ws.root,
+    );
+  }
 
   /// 탐색기·빠른 열기에서 고른 파일을 연다 (PLAN.md §1.13).
   /// 확장 모드(작업대)이고 "내장 에디터 사용"이 켜져 있으면 내장 에디터로 열고(에디터 패널이 꺼져 있으면 켠다),
@@ -490,6 +549,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
         onOpenRecent: _openPath,
         onSettings: () => showSettingsDialog(context),
         onAbout: widget.onAbout,
+        onGithubAdmin: () => _openGithubAdmin(),
         panels: widget.panels,
         alwaysOnTop: _pinned,
         // 확장 모드에서는 "항상 위"를 숨긴다 (큰 작업창은 다른 창 위에 고정할 일이 없다). 도킹으로 돌아오면 다시 보인다.
@@ -544,6 +604,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                       widths: widths,
                       onQuickOpen: _quickOpen,
                       quickOpenShortcut: _quickOpenShortcut,
+                      onNewUntitled: panels.embeddedEditor ? _newUntitled : null,
                     ),
                   ),
                   PanelDivider(
@@ -609,10 +670,20 @@ class _TaskbenchShellState extends State<TaskbenchShell>
       child: Focus(
         autofocus: true,
         child: DropTarget(
-          onDragEntered: (_) => setState(() => _dragging = true),
+          // 덮은 화면이 있는 동안에는 폴더 끌어놓기를 받지 않는다.
+          enable: !_adminOpen,
+          // 탐색기 위에 놓는 것은 탐색기가 받는다(복사·이동) — 여기서는 "폴더 열기"로 받지 않는다.
+          onDragEntered: (d) => setState(
+            () => _dragging = !ExplorerDrag.active && !ExplorerDropZone.contains(d.globalPosition),
+          ),
+          onDragUpdated: (d) {
+            final show = !ExplorerDrag.active && !ExplorerDropZone.contains(d.globalPosition);
+            if (show != _dragging) setState(() => _dragging = show);
+          },
           onDragExited: (_) => setState(() => _dragging = false),
           onDragDone: (d) {
             setState(() => _dragging = false);
+            if (ExplorerDrag.active || ExplorerDropZone.contains(d.globalPosition)) return;
             _onDrop([for (final f in d.files) f.path]);
           },
           child: ListenableBuilder(
@@ -663,11 +734,15 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                             ),
                             KeyedSubtree(
                               key: _dockColumnKey,
-                              child: DockAccordion(
-                                docks: shown,
-                                workspace: ws,
-                                expandedId: expanded,
-                                onSelect: _select,
+                              child: GithubAdminScope(
+                                store: _usageStore,
+                                open: _openGithubAdmin,
+                                child: DockAccordion(
+                                  docks: shown,
+                                  workspace: ws,
+                                  expandedId: expanded,
+                                  onSelect: _select,
+                                ),
                               ),
                             ),
                           )

@@ -1,12 +1,14 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:daylight_taskbench/core/command_runner.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../git/commands.dart';
 import '../../git/tags.dart';
 import '../../github/models.dart';
 import '../../release/repo_release_info.dart';
+import '../../release/retag.dart';
 import 'package:daylight_taskbench/l10n/app_localizations.dart';
 import '../../repo/repo_controller.dart';
 import 'package:daylight_taskbench/theme/app_theme.dart';
@@ -14,6 +16,7 @@ import '../action_sheet.dart';
 import '../markdown_editor.dart';
 import '../repo_actions.dart';
 import '../widgets.dart';
+import 'os_package_ui.dart';
 
 /// 릴리스 관리 (PLAN.md 3.8.6): 목록, 노트 수정, 프리릴리스 ↔ 정식, 초안 게시, 삭제.
 class ReleaseList extends StatefulWidget {
@@ -81,7 +84,7 @@ class _ReleaseListState extends State<ReleaseList> {
   }
 }
 
-enum _ReleaseMenu { notes, package, open, togglePrerelease, publishDraft, rollback, delete }
+enum _ReleaseMenu { notes, package, open, togglePrerelease, publishDraft, retag, rollback, delete }
 
 class _ReleaseRow extends StatelessWidget {
   const _ReleaseRow({required this.release, required this.repo, required this.onChanged});
@@ -114,7 +117,9 @@ class _ReleaseRow extends StatelessWidget {
           r.prerelease ? l10n.bdDoneReleaseMadeFinal(r.tag) : l10n.bdDoneReleaseMadePrerelease(r.tag),
         );
       case _ReleaseMenu.publishDraft:
-        await _run(context, GhCommands.releasePublishDraft(r.tag), l10n.bdDoneReleasePublished(r.tag));
+        if (await publishDraftRelease(context, repo, r.tag)) onChanged();
+      case _ReleaseMenu.retag:
+        if (await showRetagDialog(context, repo, r.tag)) onChanged();
       case _ReleaseMenu.rollback:
         if (await showRollbackDialog(context, repo, r.tag, hasRelease: true)) onChanged();
       case _ReleaseMenu.delete:
@@ -122,35 +127,9 @@ class _ReleaseRow extends StatelessWidget {
     }
   }
 
-  /// 다른 OS에서 만든 릴리스에 이 컴퓨터의 패키지를 더한다. 체크아웃이 태그와 같아야 한다.
+  /// 다른 OS에서 만든 릴리스에 이 컴퓨터의 패키지를 더한다. 체크아웃이 태그와 다르면 임시 worktree에서 만든다.
   Future<void> _package(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final command = GhCommands.packageUpload(release.tag);
-    if (canCheckTools(repo.root)) {
-      final check = await repo.read(GhCommands.packageCheck);
-      if (!context.mounted) return;
-      final tools = parsePrerequisites(check.stdout);
-      // 빠진 것이 있으면 빌드를 시작하지 않고 무엇이 필요한지 보여 준다.
-      if (tools.any((t) => t.missing)) {
-        await showDialog<void>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(l10n.bdToolsTitle),
-            content: SizedBox(width: 360, child: SingleChildScrollView(child: ToolCheckList(tools: tools))),
-            actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.commonClose))],
-          ),
-        );
-        return;
-      }
-    }
-    final ok = await confirmDanger(
-      context,
-      title: l10n.bdPackageConfirmTitle(release.tag),
-      message: l10n.bdPackageConfirmMessage(release.tag),
-      confirm: l10n.bdPackageBuild,
-      commands: [command],
-    );
-    if (ok && context.mounted) await _run(context, command, l10n.bdDonePackageUploaded);
+    if (await uploadThisOsPackage(context, repo, release.tag)) onChanged();
   }
 
   /// 릴리스 삭제는 되돌릴 수 없어 태그 이름을 입력해야 지운다 (v0.6.1).
@@ -221,6 +200,8 @@ class _ReleaseRow extends StatelessWidget {
                   value: _ReleaseMenu.togglePrerelease,
                   child: Text(r.prerelease ? l10n.bdReleaseMakeFinal : l10n.bdReleaseMakePrerelease),
                 ),
+              // 게시된 적 없는 초안만. 게시 여부는 누를 때 gh로 다시 확인한다.
+              if (r.draft) PopupMenuItem(value: _ReleaseMenu.retag, child: Text(l10n.bdRetagMenu)),
               PopupMenuItem(
                 value: _ReleaseMenu.rollback,
                 child: Text(l10n.bdRollbackTitle, style: TextStyle(color: theme.colorScheme.error)),
@@ -501,6 +482,69 @@ String formatSize(int bytes) {
   if (bytes >= 1024 * 1024) return '${(bytes / 1024 / 1024).toStringAsFixed(1)} MB';
   if (bytes >= 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
   return '$bytes B';
+}
+
+/// 게시된 적 없는 릴리스를 같은 버전으로 다시 릴리스 (tagging.md의 예외): 초안과 태그를 지우고
+/// 원격 기본 브랜치 끝 커밋에 다시 단다. 게시된 릴리스이거나 상태를 확인하지 못하면 막는다.
+/// 옮겼으면 true.
+Future<bool> showRetagDialog(BuildContext context, RepoController repo, String tag) async {
+  final l10n = AppLocalizations.of(context);
+  final remote = releaseRemote(repo);
+  final (:plan, :refusal) =
+      await planRetag(repo, tag, remote: remote, displayName: displayNameFor(repo.root, repo.name));
+  if (!context.mounted) return false;
+  if (plan == null) {
+    final ref = '$remote/${repo.defaultBranch ?? 'main'}';
+    final message = switch (refusal!) {
+      RetagRefusal.noGithub => l10n.bdRetagNoGithub,
+      RetagRefusal.published => l10n.bdRetagPublished(tag),
+      RetagRefusal.unknownState => l10n.bdRetagUnknown(tag),
+      RetagRefusal.tagMissing => l10n.bdRetagTagMissing(tag),
+      RetagRefusal.targetMissing => l10n.bdRetagTargetMissing(ref),
+      RetagRefusal.alreadyThere => l10n.bdRetagAlreadyThere(tag, ref),
+    };
+    showCommandError(context, CommandResult(1, '', message));
+    return false;
+  }
+  final ok = await confirmTyped(
+    context,
+    title: l10n.bdRetagConfirmTitle(tag),
+    message: retagConfirmMessage(l10n, plan),
+    expected: tag,
+    confirm: l10n.bdRetagConfirm,
+    commands: plan.commands,
+  );
+  if (!ok || !context.mounted) return false;
+  final redo = plan.assetSummary;
+  return RepoActions.report(
+    context,
+    performRetag(repo, plan),
+    done: redo.redo.isEmpty ? l10n.bdDoneRetag(tag) : l10n.bdDoneRetagRedo(tag, redo.redoLabel),
+  );
+}
+
+/// 확인 창 본문: 옮기는 커밋, 지워질 파일(이름 그대로, OS 표시), 다시 올려야 할 OS.
+/// 파일을 읽지 못했으면 그 사실을 알린다 — 조용히 넘기지 않는다.
+String retagConfirmMessage(AppLocalizations l10n, RetagPlan plan) {
+  final b = StringBuffer(l10n.bdRetagMessage(plan.fromLabel, plan.toLabel, plan.targetRef));
+  b.write('\n\n');
+  if (!plan.assetsKnown) {
+    b.write(l10n.bdRetagAssetsUnknown);
+    return b.toString();
+  }
+  final sum = plan.assetSummary;
+  if (sum.names.isEmpty) {
+    b.write(l10n.bdRetagAssetsNone);
+    return b.toString();
+  }
+  b.write(l10n.bdRetagAssetsHeader);
+  for (final n in sum.names) {
+    final os = sum.osOf(n);
+    b.write('\n• $n${os == null ? '' : ' (${retagOsLabel[os]})'}');
+  }
+  b.write('\n\n${sum.redo.isEmpty ? l10n.bdRetagAssetsStale : l10n.bdRetagAssetsRedo(sum.redoLabel)}');
+  if (sum.hasChecksum) b.write('\n${l10n.bdRetagChecksumNote}');
+  return b.toString();
 }
 
 /// 잘못 단 릴리스 되돌리기 (PLAN.md 3.8.7 P1): GitHub 릴리스 → 원격 태그 →

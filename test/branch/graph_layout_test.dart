@@ -6,6 +6,7 @@ import 'package:daylight_taskbench/docks/branch/git/commands.dart';
 import 'package:daylight_taskbench/docks/branch/git/graph_layout.dart';
 import 'package:daylight_taskbench/docks/branch/git/history.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../os_screen.dart';
 
 LogEntry c(String hash, [List<String> parents = const []]) =>
     LogEntry(hash: hash, shortHash: hash, subject: hash, parents: parents);
@@ -136,11 +137,11 @@ void main() {
       Directory(dir).createSync();
       n = 0;
       await git(['init', '-q', '-b', 'main']);
-      for (final cfg in [['user.email', 't@e.com'], ['user.name', 'T'], ['commit.gpgsign', 'false']]) {
+      for (final cfg in [['user.email', 't@e.com'], ['user.name', 'T'], ['commit.gpgsign', 'false'], ['core.autocrlf', 'false']]) {
         await git(['config', ...cfg]);
       }
     });
-    tearDown(() => tmp.deleteSync(recursive: true));
+    tearDown(() => deleteTemp(tmp));
 
     Future<CommitGraphLayout> layoutOf({bool all = false}) async {
       final out = await git(GitCommands.history(all: all, topo: true).sublist(1));

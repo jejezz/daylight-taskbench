@@ -783,7 +783,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dockNoProjectBody =>
-      'No Flutter, Gradle or Avalonia project was found in this folder or the folders directly below it. Pick another folder.';
+      'No Flutter, Gradle, Avalonia or Node project was found in this folder or the folders directly below it. Pick another folder.';
 
   @override
   String dockProjects(int count) {
@@ -5546,6 +5546,257 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get dockNodeTitle => 'Node Runner';
+
+  @override
+  String ndReadFailed(String reason) {
+    return 'Couldn\'t read package.json: $reason';
+  }
+
+  @override
+  String get ndTabRun => 'Run';
+
+  @override
+  String get ndTabLog => 'Log';
+
+  @override
+  String ndPmChosen(String pm) {
+    return '$pm (chosen)';
+  }
+
+  @override
+  String ndPmLockfile(String pm, String file) {
+    return '$pm — $file';
+  }
+
+  @override
+  String ndPmField(String pm) {
+    return '$pm — packageManager field';
+  }
+
+  @override
+  String ndPmDefault(String pm) {
+    return '$pm (default)';
+  }
+
+  @override
+  String get ndActionRun => 'Run';
+
+  @override
+  String get ndActionBuild => 'Build';
+
+  @override
+  String get ndActionPackage => 'Package';
+
+  @override
+  String get ndActionTest => 'Test';
+
+  @override
+  String get ndActionLint => 'Check';
+
+  @override
+  String get ndActionInstall => 'Install';
+
+  @override
+  String get ndActionLabel => 'Action';
+
+  @override
+  String ndScriptsTitle(String count) {
+    return 'Scripts ($count)';
+  }
+
+  @override
+  String get ndScriptSearch => 'Search scripts';
+
+  @override
+  String get ndRoleGuessed => 'Role guessed from the command';
+
+  @override
+  String get ndHooks => 'incl. pre/post';
+
+  @override
+  String get ndRunScript => 'Run this script';
+
+  @override
+  String get ndOptionsTitle => 'Options';
+
+  @override
+  String get ndPmFieldLabel => 'Package manager';
+
+  @override
+  String get ndPmAuto => 'Auto';
+
+  @override
+  String get ndExtraArgs => 'Extra arguments';
+
+  @override
+  String get ndCommandsTitle => 'Command to run';
+
+  @override
+  String ndEnvRemoved(String names) {
+    return 'Removed from the environment: $names';
+  }
+
+  @override
+  String get ndStop => 'Stop';
+
+  @override
+  String get ndCancel => 'Cancel';
+
+  @override
+  String get ndInstallNeededBanner =>
+      'Dependencies need to be installed (node_modules is missing or older than the lock file). Nothing is installed automatically.';
+
+  @override
+  String ndDroppedTarget(String name) {
+    return 'The saved script “$name” isn\'t on this branch, so the default script was selected.';
+  }
+
+  @override
+  String get ndBlockNoScript => 'There is no script to run.';
+
+  @override
+  String get ndBlockReadFailed =>
+      'package.json couldn\'t be read, so nothing can run.';
+
+  @override
+  String get ndOpenOutputFolder => 'Open output folder';
+
+  @override
+  String ndOpenUrl(String url) {
+    return 'Open $url';
+  }
+
+  @override
+  String get ndHintToolMissing =>
+      'npm, pnpm, yarn, bun or node wasn\'t found. Check that Node.js is installed, or set node in the tool paths.';
+
+  @override
+  String get ndHintElectronInstall =>
+      'The Electron binary isn\'t installed. Delete node_modules/electron and install again.';
+
+  @override
+  String get ndHintMissingModules =>
+      'node_modules is missing or incomplete. Install the dependencies and try again.';
+
+  @override
+  String get ndHintPortInUse =>
+      'The port is already in use. Stop the other server or add an argument that changes the port.';
+
+  @override
+  String get ndHintOpenssl =>
+      'This is an old webpack with a newer Node. Use an older Node, or run with NODE_OPTIONS=--openssl-legacy-provider.';
+
+  @override
+  String get ndHintEngine =>
+      'The current Node version doesn\'t match engines.node in package.json. See the Doctor tab.';
+
+  @override
+  String get ndHintSymlink =>
+      'Windows can\'t create symbolic links. Turn on Developer Mode or run with administrator rights.';
+
+  @override
+  String get ndHintPermission =>
+      'No write permission. Check that it isn\'t trying a global install.';
+
+  @override
+  String ndHintMissingCommand(String name) {
+    return 'Couldn\'t find “$name”. Check that Node.js is installed, or set it in the tool paths.';
+  }
+
+  @override
+  String get ndChecksTitle => 'Environment check';
+
+  @override
+  String get ndChecksStale => 'The branch changed — check again.';
+
+  @override
+  String get ndRecheck => 'Check again';
+
+  @override
+  String ndCheckNodeOk(String version) {
+    return 'Node $version';
+  }
+
+  @override
+  String get ndCheckNodeFail => 'Couldn\'t find Node (node)';
+
+  @override
+  String ndCheckReqOk(String value, String source) {
+    return 'Node meets the $source requirement ($value)';
+  }
+
+  @override
+  String ndCheckReqWarn(String value, String source) {
+    return 'Node doesn\'t meet the $source requirement ($value) — with nvm, fnm or volta only apps opened from a terminal use that version';
+  }
+
+  @override
+  String ndCheckManagerOk(String pm, String version) {
+    return '$pm $version';
+  }
+
+  @override
+  String ndCheckManagerFail(String pm) {
+    return 'Couldn\'t find $pm (pnpm and yarn can be enabled with corepack enable)';
+  }
+
+  @override
+  String ndCheckFieldOk(String value) {
+    return 'Matches the packageManager field ($value)';
+  }
+
+  @override
+  String ndCheckFieldWarn(String value) {
+    return 'Differs from the packageManager field ($value)';
+  }
+
+  @override
+  String ndCheckLockfilesWarn(String files) {
+    return 'More than one lock file: $files';
+  }
+
+  @override
+  String get ndCheckModulesOk => 'node_modules is up to date';
+
+  @override
+  String get ndCheckModulesMissing =>
+      'node_modules is missing — install the dependencies';
+
+  @override
+  String get ndCheckModulesStale =>
+      'node_modules is older than the lock file — you may need to install';
+
+  @override
+  String get ndCheckElectronEnv =>
+      'ELECTRON_RUN_AS_NODE is set — it is removed from the child environment when running';
+
+  @override
+  String get ndCheckElectronBinOk => 'The Electron binary is installed';
+
+  @override
+  String get ndCheckElectronBinWarn =>
+      'The Electron binary is missing — delete node_modules/electron and install again';
+
+  @override
+  String ndCheckProjectFail(String reason) {
+    return 'package.json: $reason';
+  }
+
+  @override
+  String ndSummaryRunning(String name) {
+    return 'running $name';
+  }
+
+  @override
+  String ndSummaryFailed(String name) {
+    return '$name failed';
+  }
+
+  @override
+  String get ndSummaryInstallNeeded => 'install needed';
+
+  @override
   String get settingsUiFont => 'Font';
 
   @override
@@ -5644,7 +5895,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bdPackageWhy =>
-      'Building and signing takes several minutes. On the other OS, open Taskbench there and use the release list → ⋯ → \"Build and upload package\".';
+      'Building and signing takes several minutes. On the other OS, open the release tab in Taskbench there and use \"Upload this computer\'s package\" — it adds to this tag without a new version.';
+
+  @override
+  String get bdReleaseOpenPage => 'Open release page';
+
+  @override
+  String get bdReleaseRunInstaller => 'Run installer';
 
   @override
   String get bdPackageRunning =>
@@ -5665,12 +5922,69 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String bdPackageConfirmMessage(String tag) {
-    return 'The checkout must match $tag. An asset with the same name is replaced.';
+  String get bdDonePackageUploaded => 'Package uploaded';
+
+  @override
+  String bdOsOptional(String os) {
+    return '$os (optional)';
   }
 
   @override
-  String get bdDonePackageUploaded => 'Package uploaded';
+  String bdPackageUploadedHere(String os, String missing) {
+    return 'The $os package is uploaded. Still missing: $missing. Finish as draft, then upload from that computer.';
+  }
+
+  @override
+  String get bdPackageAllUploaded =>
+      'All required packages are uploaded. Publish the draft.';
+
+  @override
+  String get bdOsUploaded => 'Uploaded';
+
+  @override
+  String get bdOsNotUploaded => 'Not uploaded yet';
+
+  @override
+  String bdAddPackageTitle(String tag) {
+    return '$tag — packages per OS';
+  }
+
+  @override
+  String get bdAddPackageWhy =>
+      'The version and tag already exist. Other OSes add only their package from this tag — no new version. Linux is optional.';
+
+  @override
+  String bdAddPackageThisOs(String os) {
+    return 'Upload this computer\'s ($os) package';
+  }
+
+  @override
+  String bdAddPackageAgain(String os) {
+    return 'Upload $os package again';
+  }
+
+  @override
+  String bdPackageConfirmInPlace(String tag) {
+    return 'The checkout matches $tag, so the package is built here. An asset with the same name is replaced.';
+  }
+
+  @override
+  String bdPackageConfirmWorktree(String tag) {
+    return 'The checkout differs from $tag. $tag is checked out into a temporary folder, built there and removed — your branch and changes stay as they are. It builds from scratch, so it takes longer. An asset with the same name is replaced.';
+  }
+
+  @override
+  String bdPackageTagMissing(String tag) {
+    return 'Tag $tag was not found. Check that it is pushed.';
+  }
+
+  @override
+  String get bdPublishIncompleteTitle => 'Some OSes are not uploaded yet';
+
+  @override
+  String bdPublishIncompleteMessage(String missing) {
+    return 'No package for $missing. Publish anyway? You can still add packages after publishing.';
+  }
 
   @override
   String get bdToolsTitle => 'Needed on this computer';
@@ -5724,4 +6038,574 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bdToolLinux => 'Linux desktop build tools are missing.';
+
+  @override
+  String get bdMethodPublicRepo =>
+      'This repository is public, so GitHub Actions is free. GitHub CI is the default.';
+
+  @override
+  String get bdMethodPublicNoWorkflow =>
+      'This repository is public but has no release workflow, so packages are built here. Add a release.yml with a publish input to use CI.';
+
+  @override
+  String get bdMethodPrivateRepo =>
+      'This repository is private, so Actions minutes are metered. This computer is the default.';
+
+  @override
+  String bdNoReleaseTitle(String tag) {
+    return '$tag — no release yet';
+  }
+
+  @override
+  String get bdNoReleaseLocal =>
+      'The tag exists but has no GitHub release. Uploading a package creates a draft release. No new version is made.';
+
+  @override
+  String get bdNoReleaseCi =>
+      'The tag exists but has no GitHub release. Running CI builds every OS and publishes it.';
+
+  @override
+  String get bdNoReleaseCiRunning =>
+      'CI is running for this tag. The release is published when it finishes.';
+
+  @override
+  String bdCiReleaseConfirmTitle(String tag) {
+    return 'Release $tag with CI?';
+  }
+
+  @override
+  String bdCiReleaseConfirmMessage(String file) {
+    return 'Runs $file. When every build succeeds the release is published right away.';
+  }
+
+  @override
+  String bdDoneCiRelease(String tag) {
+    return 'Started the CI release of $tag';
+  }
+
+  @override
+  String get bdRetagMenu => 'Re-release at the same version';
+
+  @override
+  String bdRetagConfirmTitle(String tag) {
+    return 'Move $tag to the current commit?';
+  }
+
+  @override
+  String bdRetagMessage(String from, String to, String ref) {
+    return 'This release was never published, so its tag can be moved.\n\n$from → $to ($ref)\n\nDeletes the remote and local tag, then tags the new commit again and pushes it. The draft release and its uploaded files are left as they are. Deleting the remote tag and pushing cannot be undone.';
+  }
+
+  @override
+  String get bdRetagConfirm => 'Delete and retag';
+
+  @override
+  String bdDoneRetag(String tag) {
+    return 'Moved $tag to the current commit';
+  }
+
+  @override
+  String bdRetagPublished(String tag) {
+    return '$tag is already published, so its tag can\'t be moved. Release the next version instead.';
+  }
+
+  @override
+  String get bdRetagNoGithub =>
+      'A GitHub repository and a gh login are needed to check that the release was never published.';
+
+  @override
+  String bdRetagUnknown(String tag) {
+    return 'Couldn\'t check the state of the $tag release, so this is blocked. Check the network and gh login and try again.';
+  }
+
+  @override
+  String bdRetagTagMissing(String tag) {
+    return 'The $tag tag exists neither locally nor on the remote.';
+  }
+
+  @override
+  String bdRetagTargetMissing(String ref) {
+    return 'Couldn\'t find the commit to move to ($ref).';
+  }
+
+  @override
+  String bdRetagAlreadyThere(String tag, String ref) {
+    return '$tag is already on the current commit ($ref); nothing to move.';
+  }
+
+  @override
+  String get bdRetagAssetsHeader => 'Files that stay on the draft:';
+
+  @override
+  String get bdRetagAssetsNone => 'No files are uploaded to the draft.';
+
+  @override
+  String get bdRetagAssetsUnknown =>
+      'Couldn\'t read the files uploaded to the draft. Nothing is deleted, but you can\'t tell which OSes are there or which to upload again.';
+
+  @override
+  String bdRetagAssetsRedo(String os) {
+    return 'Files that stay may have been built from the old commit. Package $os again from the new tag on each computer — files with the same name are overwritten.';
+  }
+
+  @override
+  String get bdRetagChecksumNote =>
+      'The checksum file\'s per-OS lines are refreshed when you upload again.';
+
+  @override
+  String bdDoneRetagRedo(String tag, String os) {
+    return 'Moved $tag to the current commit. Upload again for: $os';
+  }
+
+  @override
+  String bdPackageTagFetchFailed(String tag, String detail) {
+    return 'Couldn\'t fetch tag $tag from the remote, so this stopped. Building from this computer\'s old tag could upload old code. Check the network and that the tag is on the remote.\n$detail';
+  }
+
+  @override
+  String bdPackageTagUpdated(String tag, String from, String to) {
+    return '$tag on this computer differed from the remote, so it was updated ($from → $to). This release was re-tagged.';
+  }
+
+  @override
+  String get bdRetagAssetsStale =>
+      'Files that stay may have been built from the old commit. Package again from the new tag on each computer — files with the same name are overwritten.';
+
+  @override
+  String editorUntitled(int n) {
+    return 'Untitled $n';
+  }
+
+  @override
+  String get explorerSaveAsTitle => 'Save new file';
+
+  @override
+  String get explorerSaveAsHint =>
+      'File name to save as (folder/name.ext also works)';
+
+  @override
+  String get explorerMenuOpen => 'Open';
+
+  @override
+  String get explorerMenuNewFile => 'New file…';
+
+  @override
+  String get explorerMenuNewFolder => 'New folder…';
+
+  @override
+  String get explorerMenuRename => 'Rename';
+
+  @override
+  String get explorerMenuCopy => 'Copy';
+
+  @override
+  String get explorerMenuCut => 'Cut';
+
+  @override
+  String get explorerMenuPaste => 'Paste';
+
+  @override
+  String get explorerMenuDelete => 'Delete';
+
+  @override
+  String get explorerMenuCopyPath => 'Copy path';
+
+  @override
+  String get explorerMenuReveal => 'Show in file manager';
+
+  @override
+  String get explorerRenameTitle => 'Rename';
+
+  @override
+  String get explorerRenameConfirm => 'Rename';
+
+  @override
+  String get explorerNewFolderTitle => 'Create a new folder';
+
+  @override
+  String get explorerNewFolderHint => 'Folder name (parent/child also works)';
+
+  @override
+  String get explorerNameInvalid =>
+      'Invalid name. It is empty or contains characters that cannot be used.';
+
+  @override
+  String get explorerNameExists => 'That name already exists.';
+
+  @override
+  String explorerDeleteTitle(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String get explorerDeleteTrashBody => 'It will be moved to the trash.';
+
+  @override
+  String get explorerDeleteForeverBody =>
+      'The trash is not available, so it will be deleted permanently. This cannot be undone.';
+
+  @override
+  String get explorerDeleteFolderNote =>
+      'Everything inside the folder is deleted too.';
+
+  @override
+  String get explorerDeleteDirtyNote =>
+      'An open file has unsaved changes. Its tab stays open, and saving recreates the file.';
+
+  @override
+  String get explorerDeleteConfirm => 'Delete';
+
+  @override
+  String get explorerConflictTitle => 'That name already exists';
+
+  @override
+  String explorerConflictBody(String dir, String name) {
+    return '$name already exists in $dir. What do you want to do?';
+  }
+
+  @override
+  String get explorerConflictReplace => 'Replace';
+
+  @override
+  String get explorerConflictKeepBoth => 'Keep both';
+
+  @override
+  String get explorerIntoSelf =>
+      'A folder cannot be moved or copied into itself.';
+
+  @override
+  String get explorerSourceMissing => 'The source could not be found.';
+
+  @override
+  String explorerOpFailed(String error) {
+    return 'The operation failed: $error';
+  }
+
+  @override
+  String get ghAdminTitle => 'GitHub management';
+
+  @override
+  String get ghAdminStorage => 'Storage';
+
+  @override
+  String ghAdminUpdatedAt(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get ghAdminStop => 'Stop loading';
+
+  @override
+  String get ghAdminNeedLogin => 'Log in to GitHub first';
+
+  @override
+  String get ghAdminNeedGh => 'Install gh (GitHub CLI) first';
+
+  @override
+  String get ghAdminLogin => 'Log in';
+
+  @override
+  String get ghAdminEmpty => 'No repositories';
+
+  @override
+  String get ghAdminListFailed => 'Couldn\'t read the repository list.';
+
+  @override
+  String ghAdminRateLimited(String time) {
+    return 'Stopped at the GitHub rate limit. Try again after $time.';
+  }
+
+  @override
+  String ghAdminPartial(int n) {
+    return 'Some values could not be read for $n repositories. Hover a dash to see why.';
+  }
+
+  @override
+  String get ghAdminBilled => 'Billable';
+
+  @override
+  String get ghAdminFree => 'Not billed';
+
+  @override
+  String ghAdminProgress(int done, int total) {
+    return 'Loading $done/$total';
+  }
+
+  @override
+  String ghAdminExcluded(int n) {
+    return 'Totals are missing values for $n repositories';
+  }
+
+  @override
+  String get ghAdminFilterAll => 'All';
+
+  @override
+  String get ghAdminPrivate => 'Private';
+
+  @override
+  String get ghAdminPublic => 'Public';
+
+  @override
+  String get ghAdminArchived => 'Archived';
+
+  @override
+  String get ghAdminBilledOnly => 'Billable only';
+
+  @override
+  String get ghAdminSearch => 'Search repositories';
+
+  @override
+  String get ghAdminColRepo => 'Repository';
+
+  @override
+  String get ghAdminColVisibility => 'Visibility';
+
+  @override
+  String get ghAdminColPushed => 'Last push';
+
+  @override
+  String get ghAdminColArtifacts => 'Artifacts';
+
+  @override
+  String get ghAdminColAssets => 'Release assets';
+
+  @override
+  String get ghAdminColCache => 'Caches';
+
+  @override
+  String get ghAdminNoMatch => 'No repositories match';
+
+  @override
+  String get ghAdminFootnote =>
+      '● Billable (artifacts in private repositories). Sizes are what is stored now, not a bill. Packages are not included.';
+
+  @override
+  String get ghAdminCacheOver =>
+      'Over the included 10 GB. If the cache limit was raised, the excess is billed.';
+
+  @override
+  String ghAdminOpenOnGithub(String repo) {
+    return '$repo — open on GitHub';
+  }
+
+  @override
+  String ghAdminLine(String total) {
+    return 'Storage $total';
+  }
+
+  @override
+  String ghAdminLineBilled(String total, String billed) {
+    return 'Storage $total · billable $billed';
+  }
+
+  @override
+  String get ghAdminManage => 'Manage';
+
+  @override
+  String get ghAdminNotOwned =>
+      'This repository isn\'t in your own list (organization repositories aren\'t supported yet)';
+
+  @override
+  String get ghAdminShowAll => 'Show all';
+
+  @override
+  String ghAdminPicked(int n) {
+    return '$n selected';
+  }
+
+  @override
+  String get ghAdminCleanArtifacts => 'Clean up artifacts';
+
+  @override
+  String get ghAdminCleanAssets => 'Clean up release assets';
+
+  @override
+  String get ghAdminMakeList => 'Show what will be deleted';
+
+  @override
+  String get ghAdminBack => 'Change options';
+
+  @override
+  String ghAdminDelete(int n, String size) {
+    return 'Delete $n · $size';
+  }
+
+  @override
+  String get ghAdminStopDelete => 'Stop';
+
+  @override
+  String ghAdminRepoCount(int n) {
+    return '$n repositories';
+  }
+
+  @override
+  String get ghAdminAllArtifacts => 'All';
+
+  @override
+  String get ghAdminOldArtifacts => 'Old ones only';
+
+  @override
+  String get ghAdminDays => 'Older than (days)';
+
+  @override
+  String get ghAdminKeepReleases => 'Latest releases to keep';
+
+  @override
+  String get ghAdminKeepLess => 'Fewer';
+
+  @override
+  String get ghAdminKeepMore => 'More';
+
+  @override
+  String get ghAdminKeepNote =>
+      'GitHub\'s Latest release and drafts are always kept. Releases, tags and notes are not deleted.';
+
+  @override
+  String ghAdminPlanFailed(String repo, String error) {
+    return '$repo: skipped, the list could not be built. $error';
+  }
+
+  @override
+  String ghAdminSkippedRunning(int n) {
+    return 'Left out $n artifacts from running workflows.';
+  }
+
+  @override
+  String ghAdminSkippedArchived(String repos) {
+    return 'Left out archived repositories, their assets can\'t be deleted: $repos';
+  }
+
+  @override
+  String get ghAdminNothing => 'Nothing to delete';
+
+  @override
+  String get ghAdminIrreversible => 'This can\'t be undone.';
+
+  @override
+  String ghAdminBilledRemoved(String size) {
+    return 'Billable storage goes down by $size.';
+  }
+
+  @override
+  String get ghAdminAccrued =>
+      'Charges already accrued this billing cycle remain.';
+
+  @override
+  String get ghAdminLinksBreak =>
+      'Download links to old versions (README, package managers, update feeds) will break.';
+
+  @override
+  String ghAdminDeleted(int n, String size) {
+    return 'Deleted $n · $size';
+  }
+
+  @override
+  String ghAdminGone(int n) {
+    return '$n were already gone';
+  }
+
+  @override
+  String ghAdminRemaining(int n) {
+    return '$n were left undeleted';
+  }
+
+  @override
+  String ghAdminFailedCount(int n) {
+    return '$n could not be deleted';
+  }
+
+  @override
+  String get ghAdminAllowUnarchive =>
+      'Unarchive temporarily, clean up, then archive again';
+
+  @override
+  String ghAdminWillUnarchive(String repos) {
+    return 'Will unarchive and archive again: $repos';
+  }
+
+  @override
+  String ghAdminRearchiveFailed(String repos) {
+    return 'Couldn\'t archive again. These are currently unarchived: $repos';
+  }
+
+  @override
+  String get ghAdminRepos => 'Repositories';
+
+  @override
+  String get ghAdminArchive => 'Archive';
+
+  @override
+  String get ghAdminUnarchive => 'Unarchive';
+
+  @override
+  String get ghAdminArchiveNote =>
+      'Archiving makes a repository read-only, releases included. Clean up first if you need to.';
+
+  @override
+  String get ghAdminRearchiveTitle => 'Archive again';
+
+  @override
+  String get ghAdminRearchiveNote =>
+      'These were unarchived for a cleanup and are still unarchived.';
+
+  @override
+  String get ghAdminLeave => 'Leave as is';
+
+  @override
+  String get ghAdminMakePublic => 'Make public';
+
+  @override
+  String ghAdminMakePublicTitle(String repo) {
+    return 'Make $repo public';
+  }
+
+  @override
+  String get ghAdminPublicCode =>
+      'Anyone can see and fork the code and its whole history, including keys or passwords committed in the past';
+
+  @override
+  String get ghAdminPublicLogs => 'Actions history and logs become public';
+
+  @override
+  String get ghAdminPublicRules => 'Push rulesets are turned off';
+
+  @override
+  String get ghAdminPublicStars => 'Stars and watchers are erased';
+
+  @override
+  String get ghAdminPublicForks =>
+      'Private forks are detached and stay private';
+
+  @override
+  String get ghAdminPublicNoRecall =>
+      'Making it private again can\'t take back copies already made.';
+
+  @override
+  String ghAdminTypeName(String name) {
+    return 'Type $name to confirm';
+  }
+
+  @override
+  String ghAdminChecking(String repo) {
+    return 'Checking $repo…';
+  }
+
+  @override
+  String get ghAdminCheckingRuns => 'Checking running workflows';
+
+  @override
+  String get ghAdminReadingArtifacts => 'Reading artifacts';
+
+  @override
+  String get ghAdminReadingReleases => 'Reading releases';
+
+  @override
+  String ghAdminCheckProgress(int n, int total, int found) {
+    return 'Repository $n of $total · $found items found';
+  }
+
+  @override
+  String ghAdminDeleting(String repo, String name) {
+    return 'Deleting $repo · $name…';
+  }
 }

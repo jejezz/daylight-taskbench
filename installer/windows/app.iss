@@ -1,7 +1,8 @@
 ; Inno Setup script template for a Flutter Windows desktop app
 ; (jejezz/application-release-templates desktop/ @ conventions-v1).
 ;
-; Run by scripts/package.sh (or release.yml's `build-windows` job), which passes MyAppName / MyFileName / MyAppVersion /
+; Run by .github/workflows/release.yml's `build-windows` job on every
+; `vX.Y.Z` tag push, which passes MyAppName / MyFileName / MyAppVersion /
 ; MyAppNumericVersion / MyAppExeName via `ISCC /D...` (read from the tag,
 ; AppInfo.xcconfig and windows/CMakeLists.txt). The fallbacks below are only
 ; for a local, manual compile — MyAppVersion 0.0.0 marks such a build.
@@ -78,4 +79,7 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
+; Launch through Explorer. An app started by the installer itself inherits its
+; RedirectionGuard and cannot follow symbolic links made by the user — so
+; builds run from it fail on Flutter's plugin links, and winget's links break.
+Filename: "{win}\explorer.exe"; Parameters: """{app}\{#MyAppExeName}"""; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent

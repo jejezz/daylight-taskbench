@@ -66,7 +66,26 @@ class BranchDock extends DockModule {
       GitState(ahead: > 0) => (l10n.summaryPush(g.ahead), Tone.primary),
       _ => (l10n.stateUpToDate, Tone.success),
     };
-    return StatusPill(label: label, tone: tone);
+    final state = StatusPill(label: label, tone: tone);
+    // [Taskbench에서 달라진 곳] GitHub 저장소의 공개/비공개 배지. repo 가 알려 줄 때만 보인다.
+    final repo = w.repo;
+    if (repo == null) return state;
+    return ListenableBuilder(
+      listenable: repo,
+      builder: (context, _) {
+        final pub = repo.isPublic;
+        if (pub == null) return state;
+        return Row(mainAxisSize: MainAxisSize.min, children: [
+          StatusPill(
+            label: pub ? l10n.bdPublishPublic : l10n.bdPublishPrivate,
+            tone: pub ? Tone.neutral : Tone.warning,
+            icon: pub ? Icons.public_rounded : Icons.lock_outline_rounded,
+          ),
+          const SizedBox(width: 6),
+          state,
+        ]);
+      },
+    );
   }
 
   @override

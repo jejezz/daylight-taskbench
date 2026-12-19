@@ -39,7 +39,11 @@ class ExpandedArea extends StatelessWidget {
     required this.widths,
     this.onQuickOpen,
     this.quickOpenShortcut = '',
+    this.onNewUntitled,
   });
+
+  /// 탐색기의 "새 파일" — 제목 없는 탭 열기 (내장 에디터를 쓸 때만).
+  final VoidCallback? onNewUntitled;
 
   final PanelLayout panels;
   final Workspace workspace;
@@ -92,6 +96,8 @@ class ExpandedArea extends StatelessWidget {
                       onQuickOpen: onQuickOpen,
                       onClose: () => panels.setExplorer(false),
                       quickOpenShortcut: quickOpenShortcut,
+                      editor: editor,
+                      onNewUntitled: onNewUntitled,
                     ),
                   ),
                 ),

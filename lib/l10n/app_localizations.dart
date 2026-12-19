@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1415,7 +1412,7 @@ abstract class AppLocalizations {
   /// No description provided for @dockNoProjectBody.
   ///
   /// In ko, this message translates to:
-  /// **'이 폴더와 한 단계 아래 폴더에서 Flutter·Gradle·Avalonia 프로젝트를 찾지 못했습니다. 폴더를 바꾸거나 프로젝트가 있는 폴더를 선택하세요.'**
+  /// **'이 폴더와 한 단계 아래 폴더에서 Flutter·Gradle·Avalonia·Node 프로젝트를 찾지 못했습니다. 폴더를 바꾸거나 프로젝트가 있는 폴더를 선택하세요.'**
   String get dockNoProjectBody;
 
   /// No description provided for @dockProjects.
@@ -8960,6 +8957,396 @@ abstract class AppLocalizations {
   /// **'{action} 완료'**
   String avSummaryDone(String action);
 
+  /// No description provided for @dockNodeTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'Node Runner'**
+  String get dockNodeTitle;
+
+  /// No description provided for @ndReadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'package.json을 읽지 못했습니다: {reason}'**
+  String ndReadFailed(String reason);
+
+  /// No description provided for @ndTabRun.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행'**
+  String get ndTabRun;
+
+  /// No description provided for @ndTabLog.
+  ///
+  /// In ko, this message translates to:
+  /// **'기록'**
+  String get ndTabLog;
+
+  /// No description provided for @ndPmChosen.
+  ///
+  /// In ko, this message translates to:
+  /// **'{pm} (직접 고름)'**
+  String ndPmChosen(String pm);
+
+  /// No description provided for @ndPmLockfile.
+  ///
+  /// In ko, this message translates to:
+  /// **'{pm} — {file}'**
+  String ndPmLockfile(String pm, String file);
+
+  /// No description provided for @ndPmField.
+  ///
+  /// In ko, this message translates to:
+  /// **'{pm} — packageManager 필드'**
+  String ndPmField(String pm);
+
+  /// No description provided for @ndPmDefault.
+  ///
+  /// In ko, this message translates to:
+  /// **'{pm} (기본)'**
+  String ndPmDefault(String pm);
+
+  /// No description provided for @ndActionRun.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행'**
+  String get ndActionRun;
+
+  /// No description provided for @ndActionBuild.
+  ///
+  /// In ko, this message translates to:
+  /// **'빌드'**
+  String get ndActionBuild;
+
+  /// No description provided for @ndActionPackage.
+  ///
+  /// In ko, this message translates to:
+  /// **'패키징'**
+  String get ndActionPackage;
+
+  /// No description provided for @ndActionTest.
+  ///
+  /// In ko, this message translates to:
+  /// **'테스트'**
+  String get ndActionTest;
+
+  /// No description provided for @ndActionLint.
+  ///
+  /// In ko, this message translates to:
+  /// **'점검'**
+  String get ndActionLint;
+
+  /// No description provided for @ndActionInstall.
+  ///
+  /// In ko, this message translates to:
+  /// **'설치'**
+  String get ndActionInstall;
+
+  /// No description provided for @ndActionLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'동작'**
+  String get ndActionLabel;
+
+  /// No description provided for @ndScriptsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'스크립트 {count}개'**
+  String ndScriptsTitle(String count);
+
+  /// No description provided for @ndScriptSearch.
+  ///
+  /// In ko, this message translates to:
+  /// **'스크립트 검색'**
+  String get ndScriptSearch;
+
+  /// No description provided for @ndRoleGuessed.
+  ///
+  /// In ko, this message translates to:
+  /// **'명령 내용으로 짐작한 역할입니다'**
+  String get ndRoleGuessed;
+
+  /// No description provided for @ndHooks.
+  ///
+  /// In ko, this message translates to:
+  /// **'pre·post 포함'**
+  String get ndHooks;
+
+  /// No description provided for @ndRunScript.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 스크립트 실행'**
+  String get ndRunScript;
+
+  /// No description provided for @ndOptionsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'옵션'**
+  String get ndOptionsTitle;
+
+  /// No description provided for @ndPmFieldLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'패키지 매니저'**
+  String get ndPmFieldLabel;
+
+  /// No description provided for @ndPmAuto.
+  ///
+  /// In ko, this message translates to:
+  /// **'자동'**
+  String get ndPmAuto;
+
+  /// No description provided for @ndExtraArgs.
+  ///
+  /// In ko, this message translates to:
+  /// **'추가 인자'**
+  String get ndExtraArgs;
+
+  /// No description provided for @ndCommandsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행할 명령'**
+  String get ndCommandsTitle;
+
+  /// No description provided for @ndEnvRemoved.
+  ///
+  /// In ko, this message translates to:
+  /// **'환경에서 뺀 변수: {names}'**
+  String ndEnvRemoved(String names);
+
+  /// No description provided for @ndStop.
+  ///
+  /// In ko, this message translates to:
+  /// **'중지'**
+  String get ndStop;
+
+  /// No description provided for @ndCancel.
+  ///
+  /// In ko, this message translates to:
+  /// **'취소'**
+  String get ndCancel;
+
+  /// No description provided for @ndInstallNeededBanner.
+  ///
+  /// In ko, this message translates to:
+  /// **'의존성 설치가 필요합니다 (node_modules가 없거나 잠금 파일보다 오래됨). 자동으로 설치하지는 않습니다.'**
+  String get ndInstallNeededBanner;
+
+  /// No description provided for @ndDroppedTarget.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장해 둔 스크립트 “{name}”이(가) 이 브랜치에 없어 기본 스크립트로 바꿨습니다.'**
+  String ndDroppedTarget(String name);
+
+  /// No description provided for @ndBlockNoScript.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행할 스크립트가 없습니다.'**
+  String get ndBlockNoScript;
+
+  /// No description provided for @ndBlockReadFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'package.json을 읽지 못해 실행할 수 없습니다.'**
+  String get ndBlockReadFailed;
+
+  /// No description provided for @ndOpenOutputFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'산출물 폴더 열기'**
+  String get ndOpenOutputFolder;
+
+  /// No description provided for @ndOpenUrl.
+  ///
+  /// In ko, this message translates to:
+  /// **'{url} 열기'**
+  String ndOpenUrl(String url);
+
+  /// No description provided for @ndHintToolMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'npm·pnpm·yarn·bun 또는 node를 찾지 못했습니다. Node.js가 설치되어 있는지 확인하고, 설정의 도구 경로에서 node를 지정하세요.'**
+  String get ndHintToolMissing;
+
+  /// No description provided for @ndHintElectronInstall.
+  ///
+  /// In ko, this message translates to:
+  /// **'Electron 바이너리가 설치되지 않았습니다. node_modules/electron 폴더를 지우고 설치를 다시 하세요.'**
+  String get ndHintElectronInstall;
+
+  /// No description provided for @ndHintMissingModules.
+  ///
+  /// In ko, this message translates to:
+  /// **'node_modules가 없거나 불완전합니다. 의존성을 설치한 뒤 다시 시도하세요.'**
+  String get ndHintMissingModules;
+
+  /// No description provided for @ndHintPortInUse.
+  ///
+  /// In ko, this message translates to:
+  /// **'포트가 이미 사용 중입니다. 같은 서버를 끄거나 포트를 바꾸는 인자를 추가하세요.'**
+  String get ndHintPortInUse;
+
+  /// No description provided for @ndHintOpenssl.
+  ///
+  /// In ko, this message translates to:
+  /// **'오래된 webpack과 새 Node의 조합 문제입니다. Node를 낮추거나 NODE_OPTIONS=--openssl-legacy-provider 로 실행하세요.'**
+  String get ndHintOpenssl;
+
+  /// No description provided for @ndHintEngine.
+  ///
+  /// In ko, this message translates to:
+  /// **'현재 Node 버전이 package.json의 engines.node와 맞지 않습니다. 점검 탭에서 확인하세요.'**
+  String get ndHintEngine;
+
+  /// No description provided for @ndHintSymlink.
+  ///
+  /// In ko, this message translates to:
+  /// **'Windows에서 심볼릭 링크를 만들 수 없습니다. 개발자 모드를 켜거나 관리자 권한으로 실행하세요.'**
+  String get ndHintSymlink;
+
+  /// No description provided for @ndHintPermission.
+  ///
+  /// In ko, this message translates to:
+  /// **'쓰기 권한이 없습니다. 전역 설치를 시도하지 않았는지 확인하세요.'**
+  String get ndHintPermission;
+
+  /// No description provided for @ndHintMissingCommand.
+  ///
+  /// In ko, this message translates to:
+  /// **'“{name}”을(를) 찾지 못했습니다. Node.js가 설치되어 있는지 확인하거나 도구 경로에서 지정하세요.'**
+  String ndHintMissingCommand(String name);
+
+  /// No description provided for @ndChecksTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'환경 점검'**
+  String get ndChecksTitle;
+
+  /// No description provided for @ndChecksStale.
+  ///
+  /// In ko, this message translates to:
+  /// **'브랜치가 바뀌었습니다 — 다시 점검하세요.'**
+  String get ndChecksStale;
+
+  /// No description provided for @ndRecheck.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 점검'**
+  String get ndRecheck;
+
+  /// No description provided for @ndCheckNodeOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'Node {version}'**
+  String ndCheckNodeOk(String version);
+
+  /// No description provided for @ndCheckNodeFail.
+  ///
+  /// In ko, this message translates to:
+  /// **'Node(node)를 찾지 못했습니다'**
+  String get ndCheckNodeFail;
+
+  /// No description provided for @ndCheckReqOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'Node 버전이 {source}의 요구({value})에 맞습니다'**
+  String ndCheckReqOk(String value, String source);
+
+  /// No description provided for @ndCheckReqWarn.
+  ///
+  /// In ko, this message translates to:
+  /// **'Node 버전이 {source}의 요구({value})와 다릅니다 — nvm·fnm·volta를 쓰면 터미널에서 연 앱만 그 버전을 씁니다'**
+  String ndCheckReqWarn(String value, String source);
+
+  /// No description provided for @ndCheckManagerOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'{pm} {version}'**
+  String ndCheckManagerOk(String pm, String version);
+
+  /// No description provided for @ndCheckManagerFail.
+  ///
+  /// In ko, this message translates to:
+  /// **'{pm}을(를) 찾지 못했습니다 (pnpm·yarn은 corepack enable 로 켤 수 있습니다)'**
+  String ndCheckManagerFail(String pm);
+
+  /// No description provided for @ndCheckFieldOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'packageManager 필드({value})와 같습니다'**
+  String ndCheckFieldOk(String value);
+
+  /// No description provided for @ndCheckFieldWarn.
+  ///
+  /// In ko, this message translates to:
+  /// **'packageManager 필드({value})와 쓰는 매니저가 다릅니다'**
+  String ndCheckFieldWarn(String value);
+
+  /// No description provided for @ndCheckLockfilesWarn.
+  ///
+  /// In ko, this message translates to:
+  /// **'잠금 파일이 여러 개입니다: {files}'**
+  String ndCheckLockfilesWarn(String files);
+
+  /// No description provided for @ndCheckModulesOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'node_modules가 최신입니다'**
+  String get ndCheckModulesOk;
+
+  /// No description provided for @ndCheckModulesMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'node_modules가 없습니다 — 설치가 필요합니다'**
+  String get ndCheckModulesMissing;
+
+  /// No description provided for @ndCheckModulesStale.
+  ///
+  /// In ko, this message translates to:
+  /// **'node_modules가 잠금 파일보다 오래되었습니다 — 설치가 필요할 수 있습니다'**
+  String get ndCheckModulesStale;
+
+  /// No description provided for @ndCheckElectronEnv.
+  ///
+  /// In ko, this message translates to:
+  /// **'ELECTRON_RUN_AS_NODE가 설정되어 있습니다 — 실행할 때 자식 환경에서 뺍니다'**
+  String get ndCheckElectronEnv;
+
+  /// No description provided for @ndCheckElectronBinOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'Electron 바이너리가 있습니다'**
+  String get ndCheckElectronBinOk;
+
+  /// No description provided for @ndCheckElectronBinWarn.
+  ///
+  /// In ko, this message translates to:
+  /// **'Electron 바이너리가 없습니다 — node_modules/electron을 지우고 다시 설치하세요'**
+  String get ndCheckElectronBinWarn;
+
+  /// No description provided for @ndCheckProjectFail.
+  ///
+  /// In ko, this message translates to:
+  /// **'package.json: {reason}'**
+  String ndCheckProjectFail(String reason);
+
+  /// No description provided for @ndSummaryRunning.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 중…'**
+  String ndSummaryRunning(String name);
+
+  /// No description provided for @ndSummaryFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 실패'**
+  String ndSummaryFailed(String name);
+
+  /// No description provided for @ndSummaryInstallNeeded.
+  ///
+  /// In ko, this message translates to:
+  /// **'설치 필요'**
+  String get ndSummaryInstallNeeded;
+
   /// No description provided for @settingsUiFont.
   ///
   /// In ko, this message translates to:
@@ -9125,8 +9512,20 @@ abstract class AppLocalizations {
   /// No description provided for @bdPackageWhy.
   ///
   /// In ko, this message translates to:
-  /// **'서명·빌드까지 몇 분 걸립니다. 다른 OS는 그 컴퓨터의 Taskbench에서 릴리스 목록 → ⋯ → \"패키지 만들어 올리기\"를 누르세요.'**
+  /// **'서명·빌드까지 몇 분 걸립니다. 다른 OS는 그 컴퓨터의 Taskbench 릴리스 탭에서 \"이 컴퓨터 패키지 올리기\"를 누르세요 — 새 버전 없이 이 태그로 더합니다.'**
   String get bdPackageWhy;
+
+  /// No description provided for @bdReleaseOpenPage.
+  ///
+  /// In ko, this message translates to:
+  /// **'릴리스 페이지 열기'**
+  String get bdReleaseOpenPage;
+
+  /// No description provided for @bdReleaseRunInstaller.
+  ///
+  /// In ko, this message translates to:
+  /// **'설치 파일 실행'**
+  String get bdReleaseRunInstaller;
 
   /// No description provided for @bdPackageRunning.
   ///
@@ -9158,17 +9557,95 @@ abstract class AppLocalizations {
   /// **'{tag}에 이 컴퓨터의 패키지를 올릴까요?'**
   String bdPackageConfirmTitle(String tag);
 
-  /// No description provided for @bdPackageConfirmMessage.
-  ///
-  /// In ko, this message translates to:
-  /// **'지금 체크아웃이 {tag}와(과) 같아야 합니다. 같은 이름의 파일이 이미 있으면 덮어씁니다.'**
-  String bdPackageConfirmMessage(String tag);
-
   /// No description provided for @bdDonePackageUploaded.
   ///
   /// In ko, this message translates to:
   /// **'패키지를 올렸습니다'**
   String get bdDonePackageUploaded;
+
+  /// No description provided for @bdOsOptional.
+  ///
+  /// In ko, this message translates to:
+  /// **'{os} (선택)'**
+  String bdOsOptional(String os);
+
+  /// No description provided for @bdPackageUploadedHere.
+  ///
+  /// In ko, this message translates to:
+  /// **'{os} 패키지는 올라갔습니다. 남은 OS: {missing}. 초안으로 두고 마친 뒤 그 컴퓨터에서 올리세요.'**
+  String bdPackageUploadedHere(String os, String missing);
+
+  /// No description provided for @bdPackageAllUploaded.
+  ///
+  /// In ko, this message translates to:
+  /// **'필수 OS 패키지가 모두 올라갔습니다. 초안을 게시하세요.'**
+  String get bdPackageAllUploaded;
+
+  /// No description provided for @bdOsUploaded.
+  ///
+  /// In ko, this message translates to:
+  /// **'올라감'**
+  String get bdOsUploaded;
+
+  /// No description provided for @bdOsNotUploaded.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 없음'**
+  String get bdOsNotUploaded;
+
+  /// No description provided for @bdAddPackageTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag} — OS별 패키지'**
+  String bdAddPackageTitle(String tag);
+
+  /// No description provided for @bdAddPackageWhy.
+  ///
+  /// In ko, this message translates to:
+  /// **'버전·태그는 이미 있습니다. 다른 OS는 새 버전 없이 이 태그로 패키지만 만들어 더합니다. Linux는 없어도 됩니다.'**
+  String get bdAddPackageWhy;
+
+  /// No description provided for @bdAddPackageThisOs.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터({os}) 패키지 올리기'**
+  String bdAddPackageThisOs(String os);
+
+  /// No description provided for @bdAddPackageAgain.
+  ///
+  /// In ko, this message translates to:
+  /// **'{os} 패키지 다시 올리기'**
+  String bdAddPackageAgain(String os);
+
+  /// No description provided for @bdPackageConfirmInPlace.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 체크아웃이 {tag}와(과) 같아 여기서 바로 만듭니다. 같은 이름의 파일이 이미 있으면 덮어씁니다.'**
+  String bdPackageConfirmInPlace(String tag);
+
+  /// No description provided for @bdPackageConfirmWorktree.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 체크아웃이 {tag}와(과) 다릅니다. 임시 폴더에 {tag}를 꺼내 거기서 만든 뒤 지웁니다 — 지금 브랜치와 변경은 그대로입니다. 처음부터 빌드하므로 더 오래 걸립니다. 같은 이름의 파일이 이미 있으면 덮어씁니다.'**
+  String bdPackageConfirmWorktree(String tag);
+
+  /// No description provided for @bdPackageTagMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'태그 {tag}를 찾을 수 없습니다. 원격에 올라가 있는지 확인하세요.'**
+  String bdPackageTagMissing(String tag);
+
+  /// No description provided for @bdPublishIncompleteTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 올라가지 않은 OS가 있습니다'**
+  String get bdPublishIncompleteTitle;
+
+  /// No description provided for @bdPublishIncompleteMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'{missing} 패키지가 없습니다. 그래도 게시할까요? 게시한 뒤에도 패키지를 더할 수 있습니다.'**
+  String bdPublishIncompleteMessage(String missing);
 
   /// No description provided for @bdToolsTitle.
   ///
@@ -9259,6 +9736,906 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'Linux 데스크톱 빌드 도구가 없습니다.'**
   String get bdToolLinux;
+
+  /// No description provided for @bdMethodPublicRepo.
+  ///
+  /// In ko, this message translates to:
+  /// **'공개 저장소라 GitHub Actions가 무료입니다. 기본은 GitHub CI입니다.'**
+  String get bdMethodPublicRepo;
+
+  /// No description provided for @bdMethodPublicNoWorkflow.
+  ///
+  /// In ko, this message translates to:
+  /// **'공개 저장소지만 릴리스 워크플로가 없어 이 컴퓨터에서 만듭니다. publish 입력이 있는 release.yml을 넣으면 CI를 씁니다.'**
+  String get bdMethodPublicNoWorkflow;
+
+  /// No description provided for @bdMethodPrivateRepo.
+  ///
+  /// In ko, this message translates to:
+  /// **'비공개 저장소라 Actions 시간이 차감됩니다. 기본은 이 컴퓨터입니다.'**
+  String get bdMethodPrivateRepo;
+
+  /// No description provided for @bdNoReleaseTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag} — 릴리스 없음'**
+  String bdNoReleaseTitle(String tag);
+
+  /// No description provided for @bdNoReleaseLocal.
+  ///
+  /// In ko, this message translates to:
+  /// **'태그는 있는데 GitHub 릴리스가 없습니다. 패키지를 올리면 초안 릴리스가 만들어집니다. 새 버전은 만들지 않습니다.'**
+  String get bdNoReleaseLocal;
+
+  /// No description provided for @bdNoReleaseCi.
+  ///
+  /// In ko, this message translates to:
+  /// **'태그는 있는데 GitHub 릴리스가 없습니다. CI를 실행하면 모든 OS의 패키지를 만들어 게시합니다.'**
+  String get bdNoReleaseCi;
+
+  /// No description provided for @bdNoReleaseCiRunning.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 태그의 CI가 도는 중입니다. 끝나면 릴리스가 게시됩니다.'**
+  String get bdNoReleaseCiRunning;
+
+  /// No description provided for @bdCiReleaseConfirmTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag}을(를) CI로 릴리스할까요?'**
+  String bdCiReleaseConfirmTitle(String tag);
+
+  /// No description provided for @bdCiReleaseConfirmMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'{file}을(를) 실행합니다. 모든 빌드가 성공하면 릴리스가 바로 공개됩니다.'**
+  String bdCiReleaseConfirmMessage(String file);
+
+  /// No description provided for @bdDoneCiRelease.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag} CI 릴리스를 시작했습니다'**
+  String bdDoneCiRelease(String tag);
+
+  /// No description provided for @bdRetagMenu.
+  ///
+  /// In ko, this message translates to:
+  /// **'같은 버전으로 다시 릴리스'**
+  String get bdRetagMenu;
+
+  /// No description provided for @bdRetagConfirmTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag}을(를) 현재 커밋으로 다시 태그할까요?'**
+  String bdRetagConfirmTitle(String tag);
+
+  /// No description provided for @bdRetagMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'게시된 적 없는 초안이라 태그를 옮길 수 있습니다.\n\n{from} → {to} ({ref})\n\n원격·로컬 태그를 지우고 새 커밋에 다시 달아 푸시합니다. 초안 릴리스와 올려 둔 파일은 그대로 둡니다. 원격 태그 삭제와 푸시는 되돌릴 수 없습니다.'**
+  String bdRetagMessage(String from, String to, String ref);
+
+  /// No description provided for @bdRetagConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'지우고 다시 태그'**
+  String get bdRetagConfirm;
+
+  /// No description provided for @bdDoneRetag.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag}을(를) 현재 커밋에 다시 달았습니다'**
+  String bdDoneRetag(String tag);
+
+  /// No description provided for @bdRetagPublished.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag}은(는) 이미 게시된 릴리스라 태그를 옮길 수 없습니다. 다음 번호로 새로 릴리스하세요.'**
+  String bdRetagPublished(String tag);
+
+  /// No description provided for @bdRetagNoGithub.
+  ///
+  /// In ko, this message translates to:
+  /// **'GitHub 저장소와 gh 로그인이 있어야 릴리스가 게시된 적 있는지 확인할 수 있습니다.'**
+  String get bdRetagNoGithub;
+
+  /// No description provided for @bdRetagUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag} 릴리스 상태를 확인하지 못해 막았습니다. 네트워크와 gh 로그인을 확인하고 다시 해 보세요.'**
+  String bdRetagUnknown(String tag);
+
+  /// No description provided for @bdRetagTagMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag} 태그가 로컬에도 원격에도 없습니다.'**
+  String bdRetagTagMissing(String tag);
+
+  /// No description provided for @bdRetagTargetMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'옮길 커밋({ref})을 찾지 못했습니다.'**
+  String bdRetagTargetMissing(String ref);
+
+  /// No description provided for @bdRetagAlreadyThere.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag}은(는) 이미 현재 커밋({ref})에 있어 옮길 필요가 없습니다.'**
+  String bdRetagAlreadyThere(String tag, String ref);
+
+  /// No description provided for @bdRetagAssetsHeader.
+  ///
+  /// In ko, this message translates to:
+  /// **'초안에 남는 파일:'**
+  String get bdRetagAssetsHeader;
+
+  /// No description provided for @bdRetagAssetsNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'초안에 올려 둔 파일이 없습니다.'**
+  String get bdRetagAssetsNone;
+
+  /// No description provided for @bdRetagAssetsUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'초안에 올려 둔 파일을 확인하지 못했습니다. 파일은 지워지지 않지만, 어느 OS가 올라가 있고 어느 것을 다시 올려야 하는지는 알 수 없습니다.'**
+  String get bdRetagAssetsUnknown;
+
+  /// No description provided for @bdRetagAssetsRedo.
+  ///
+  /// In ko, this message translates to:
+  /// **'남아 있는 설치 파일은 옛 커밋으로 만든 것일 수 있습니다. {os}는 각 컴퓨터에서 새 태그로 다시 패키징해 올리세요 — 같은 이름은 덮어씁니다.'**
+  String bdRetagAssetsRedo(String os);
+
+  /// No description provided for @bdRetagChecksumNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'체크섬 파일은 OS별 줄이 다시 올릴 때 갱신됩니다.'**
+  String get bdRetagChecksumNote;
+
+  /// No description provided for @bdDoneRetagRedo.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag}을(를) 현재 커밋에 다시 달았습니다. 다시 올려야 할 OS: {os}'**
+  String bdDoneRetagRedo(String tag, String os);
+
+  /// No description provided for @bdPackageTagFetchFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'원격의 {tag} 태그를 받지 못해 멈췄습니다. 이 컴퓨터의 옛 태그로 만들면 옛 코드가 올라갈 수 있습니다. 네트워크와 원격에 태그가 있는지 확인하세요.\n{detail}'**
+  String bdPackageTagFetchFailed(String tag, String detail);
+
+  /// No description provided for @bdPackageTagUpdated.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터의 {tag}가 원격과 달라 원격에 맞췄습니다 ({from} → {to}). 다시 태그된 릴리스입니다.'**
+  String bdPackageTagUpdated(String tag, String from, String to);
+
+  /// No description provided for @bdRetagAssetsStale.
+  ///
+  /// In ko, this message translates to:
+  /// **'남아 있는 설치 파일은 옛 커밋으로 만든 것일 수 있습니다. 올릴 OS가 있으면 각 컴퓨터에서 새 태그로 다시 패키징하세요 — 같은 이름은 덮어씁니다.'**
+  String get bdRetagAssetsStale;
+
+  /// No description provided for @editorUntitled.
+  ///
+  /// In ko, this message translates to:
+  /// **'제목 없음 {n}'**
+  String editorUntitled(int n);
+
+  /// No description provided for @explorerSaveAsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 파일 저장'**
+  String get explorerSaveAsTitle;
+
+  /// No description provided for @explorerSaveAsHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장할 파일 이름 (폴더/이름.확장자 도 가능)'**
+  String get explorerSaveAsHint;
+
+  /// No description provided for @explorerMenuOpen.
+  ///
+  /// In ko, this message translates to:
+  /// **'열기'**
+  String get explorerMenuOpen;
+
+  /// No description provided for @explorerMenuNewFile.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 파일…'**
+  String get explorerMenuNewFile;
+
+  /// No description provided for @explorerMenuNewFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 폴더…'**
+  String get explorerMenuNewFolder;
+
+  /// No description provided for @explorerMenuRename.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 바꾸기'**
+  String get explorerMenuRename;
+
+  /// No description provided for @explorerMenuCopy.
+  ///
+  /// In ko, this message translates to:
+  /// **'복사'**
+  String get explorerMenuCopy;
+
+  /// No description provided for @explorerMenuCut.
+  ///
+  /// In ko, this message translates to:
+  /// **'잘라내기'**
+  String get explorerMenuCut;
+
+  /// No description provided for @explorerMenuPaste.
+  ///
+  /// In ko, this message translates to:
+  /// **'붙여넣기'**
+  String get explorerMenuPaste;
+
+  /// No description provided for @explorerMenuDelete.
+  ///
+  /// In ko, this message translates to:
+  /// **'삭제'**
+  String get explorerMenuDelete;
+
+  /// No description provided for @explorerMenuCopyPath.
+  ///
+  /// In ko, this message translates to:
+  /// **'경로 복사'**
+  String get explorerMenuCopyPath;
+
+  /// No description provided for @explorerMenuReveal.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일 관리자에서 보기'**
+  String get explorerMenuReveal;
+
+  /// No description provided for @explorerRenameTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 바꾸기'**
+  String get explorerRenameTitle;
+
+  /// No description provided for @explorerRenameConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾸기'**
+  String get explorerRenameConfirm;
+
+  /// No description provided for @explorerNewFolderTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 폴더 만들기'**
+  String get explorerNewFolderTitle;
+
+  /// No description provided for @explorerNewFolderHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더 이름 (상위/하위 도 가능)'**
+  String get explorerNewFolderHint;
+
+  /// No description provided for @explorerNameInvalid.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름이 올바르지 않습니다. 비어 있거나 쓸 수 없는 글자가 있습니다.'**
+  String get explorerNameInvalid;
+
+  /// No description provided for @explorerNameExists.
+  ///
+  /// In ko, this message translates to:
+  /// **'같은 이름이 이미 있습니다.'**
+  String get explorerNameExists;
+
+  /// No description provided for @explorerDeleteTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 삭제'**
+  String explorerDeleteTitle(String name);
+
+  /// No description provided for @explorerDeleteTrashBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'휴지통으로 옮깁니다.'**
+  String get explorerDeleteTrashBody;
+
+  /// No description provided for @explorerDeleteForeverBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'휴지통을 쓸 수 없어 완전히 삭제됩니다. 되돌릴 수 없습니다.'**
+  String get explorerDeleteForeverBody;
+
+  /// No description provided for @explorerDeleteFolderNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더 안의 모든 파일도 함께 삭제됩니다.'**
+  String get explorerDeleteFolderNote;
+
+  /// No description provided for @explorerDeleteDirtyNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'열려 있는 파일에 저장하지 않은 수정이 있습니다. 탭은 남고 저장하면 파일이 다시 만들어집니다.'**
+  String get explorerDeleteDirtyNote;
+
+  /// No description provided for @explorerDeleteConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'삭제'**
+  String get explorerDeleteConfirm;
+
+  /// No description provided for @explorerConflictTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'같은 이름이 이미 있습니다'**
+  String get explorerConflictTitle;
+
+  /// No description provided for @explorerConflictBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'{dir} 에 {name} 이(가) 이미 있습니다. 어떻게 할까요?'**
+  String explorerConflictBody(String dir, String name);
+
+  /// No description provided for @explorerConflictReplace.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾸기'**
+  String get explorerConflictReplace;
+
+  /// No description provided for @explorerConflictKeepBoth.
+  ///
+  /// In ko, this message translates to:
+  /// **'둘 다 두기'**
+  String get explorerConflictKeepBoth;
+
+  /// No description provided for @explorerIntoSelf.
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더를 자기 자신 안으로 옮기거나 복사할 수 없습니다.'**
+  String get explorerIntoSelf;
+
+  /// No description provided for @explorerSourceMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'원본을 찾을 수 없습니다.'**
+  String get explorerSourceMissing;
+
+  /// No description provided for @explorerOpFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'작업하지 못했습니다: {error}'**
+  String explorerOpFailed(String error);
+
+  /// No description provided for @ghAdminTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'GitHub 관리'**
+  String get ghAdminTitle;
+
+  /// No description provided for @ghAdminStorage.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장 공간'**
+  String get ghAdminStorage;
+
+  /// No description provided for @ghAdminUpdatedAt.
+  ///
+  /// In ko, this message translates to:
+  /// **'{time} 갱신'**
+  String ghAdminUpdatedAt(String time);
+
+  /// No description provided for @ghAdminStop.
+  ///
+  /// In ko, this message translates to:
+  /// **'조회 중단'**
+  String get ghAdminStop;
+
+  /// No description provided for @ghAdminNeedLogin.
+  ///
+  /// In ko, this message translates to:
+  /// **'GitHub에 로그인해야 합니다'**
+  String get ghAdminNeedLogin;
+
+  /// No description provided for @ghAdminNeedGh.
+  ///
+  /// In ko, this message translates to:
+  /// **'gh (GitHub CLI)를 설치해야 합니다'**
+  String get ghAdminNeedGh;
+
+  /// No description provided for @ghAdminLogin.
+  ///
+  /// In ko, this message translates to:
+  /// **'로그인'**
+  String get ghAdminLogin;
+
+  /// No description provided for @ghAdminEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장소가 없습니다'**
+  String get ghAdminEmpty;
+
+  /// No description provided for @ghAdminListFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장소 목록을 읽지 못했습니다.'**
+  String get ghAdminListFailed;
+
+  /// No description provided for @ghAdminRateLimited.
+  ///
+  /// In ko, this message translates to:
+  /// **'GitHub 호출 한도에 걸려 조회를 멈췄습니다. {time} 이후에 다시 시도하세요.'**
+  String ghAdminRateLimited(String time);
+
+  /// No description provided for @ghAdminPartial.
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}개 저장소는 일부를 읽지 못했습니다. — 표시에 마우스를 올리면 이유가 보입니다.'**
+  String ghAdminPartial(int n);
+
+  /// No description provided for @ghAdminBilled.
+  ///
+  /// In ko, this message translates to:
+  /// **'과금 대상'**
+  String get ghAdminBilled;
+
+  /// No description provided for @ghAdminFree.
+  ///
+  /// In ko, this message translates to:
+  /// **'과금 안 함'**
+  String get ghAdminFree;
+
+  /// No description provided for @ghAdminProgress.
+  ///
+  /// In ko, this message translates to:
+  /// **'{done}/{total} 조회 중'**
+  String ghAdminProgress(int done, int total);
+
+  /// No description provided for @ghAdminExcluded.
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}개 저장소는 합계에 일부가 빠져 있습니다'**
+  String ghAdminExcluded(int n);
+
+  /// No description provided for @ghAdminFilterAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'전체'**
+  String get ghAdminFilterAll;
+
+  /// No description provided for @ghAdminPrivate.
+  ///
+  /// In ko, this message translates to:
+  /// **'비공개'**
+  String get ghAdminPrivate;
+
+  /// No description provided for @ghAdminPublic.
+  ///
+  /// In ko, this message translates to:
+  /// **'공개'**
+  String get ghAdminPublic;
+
+  /// No description provided for @ghAdminArchived.
+  ///
+  /// In ko, this message translates to:
+  /// **'archive'**
+  String get ghAdminArchived;
+
+  /// No description provided for @ghAdminBilledOnly.
+  ///
+  /// In ko, this message translates to:
+  /// **'과금 대상만'**
+  String get ghAdminBilledOnly;
+
+  /// No description provided for @ghAdminSearch.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장소 검색'**
+  String get ghAdminSearch;
+
+  /// No description provided for @ghAdminColRepo.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장소'**
+  String get ghAdminColRepo;
+
+  /// No description provided for @ghAdminColVisibility.
+  ///
+  /// In ko, this message translates to:
+  /// **'공개'**
+  String get ghAdminColVisibility;
+
+  /// No description provided for @ghAdminColPushed.
+  ///
+  /// In ko, this message translates to:
+  /// **'마지막 push'**
+  String get ghAdminColPushed;
+
+  /// No description provided for @ghAdminColArtifacts.
+  ///
+  /// In ko, this message translates to:
+  /// **'artifact'**
+  String get ghAdminColArtifacts;
+
+  /// No description provided for @ghAdminColAssets.
+  ///
+  /// In ko, this message translates to:
+  /// **'릴리스 asset'**
+  String get ghAdminColAssets;
+
+  /// No description provided for @ghAdminColCache.
+  ///
+  /// In ko, this message translates to:
+  /// **'캐시'**
+  String get ghAdminColCache;
+
+  /// No description provided for @ghAdminNoMatch.
+  ///
+  /// In ko, this message translates to:
+  /// **'조건에 맞는 저장소가 없습니다'**
+  String get ghAdminNoMatch;
+
+  /// No description provided for @ghAdminFootnote.
+  ///
+  /// In ko, this message translates to:
+  /// **'● 과금 대상 (비공개 저장소의 artifact). 크기는 지금 저장된 양이며 청구 금액이 아닙니다. Packages는 포함하지 않습니다.'**
+  String get ghAdminFootnote;
+
+  /// No description provided for @ghAdminCacheOver.
+  ///
+  /// In ko, this message translates to:
+  /// **'포함분 10 GB를 넘었습니다. 캐시 한도를 올려 두었다면 초과분이 과금됩니다.'**
+  String get ghAdminCacheOver;
+
+  /// No description provided for @ghAdminOpenOnGithub.
+  ///
+  /// In ko, this message translates to:
+  /// **'{repo} — GitHub에서 열기'**
+  String ghAdminOpenOnGithub(String repo);
+
+  /// No description provided for @ghAdminLine.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장 공간 {total}'**
+  String ghAdminLine(String total);
+
+  /// No description provided for @ghAdminLineBilled.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장 공간 {total} · 과금 대상 {billed}'**
+  String ghAdminLineBilled(String total, String billed);
+
+  /// No description provided for @ghAdminManage.
+  ///
+  /// In ko, this message translates to:
+  /// **'관리'**
+  String get ghAdminManage;
+
+  /// No description provided for @ghAdminNotOwned.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 저장소는 내 저장소 목록에 없습니다 (조직 저장소는 아직 지원하지 않습니다)'**
+  String get ghAdminNotOwned;
+
+  /// No description provided for @ghAdminShowAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'전체 보기'**
+  String get ghAdminShowAll;
+
+  /// No description provided for @ghAdminPicked.
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}개 선택'**
+  String ghAdminPicked(int n);
+
+  /// No description provided for @ghAdminCleanArtifacts.
+  ///
+  /// In ko, this message translates to:
+  /// **'artifact 정리'**
+  String get ghAdminCleanArtifacts;
+
+  /// No description provided for @ghAdminCleanAssets.
+  ///
+  /// In ko, this message translates to:
+  /// **'릴리스 asset 정리'**
+  String get ghAdminCleanAssets;
+
+  /// No description provided for @ghAdminMakeList.
+  ///
+  /// In ko, this message translates to:
+  /// **'지울 목록 보기'**
+  String get ghAdminMakeList;
+
+  /// No description provided for @ghAdminBack.
+  ///
+  /// In ko, this message translates to:
+  /// **'옵션 다시'**
+  String get ghAdminBack;
+
+  /// No description provided for @ghAdminDelete.
+  ///
+  /// In ko, this message translates to:
+  /// **'삭제 {n}개 · {size}'**
+  String ghAdminDelete(int n, String size);
+
+  /// No description provided for @ghAdminStopDelete.
+  ///
+  /// In ko, this message translates to:
+  /// **'중단'**
+  String get ghAdminStopDelete;
+
+  /// No description provided for @ghAdminRepoCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장소 {n}개'**
+  String ghAdminRepoCount(int n);
+
+  /// No description provided for @ghAdminAllArtifacts.
+  ///
+  /// In ko, this message translates to:
+  /// **'전부'**
+  String get ghAdminAllArtifacts;
+
+  /// No description provided for @ghAdminOldArtifacts.
+  ///
+  /// In ko, this message translates to:
+  /// **'오래된 것만'**
+  String get ghAdminOldArtifacts;
+
+  /// No description provided for @ghAdminDays.
+  ///
+  /// In ko, this message translates to:
+  /// **'며칠 지난 것'**
+  String get ghAdminDays;
+
+  /// No description provided for @ghAdminKeepReleases.
+  ///
+  /// In ko, this message translates to:
+  /// **'남길 최신 릴리스 수'**
+  String get ghAdminKeepReleases;
+
+  /// No description provided for @ghAdminKeepLess.
+  ///
+  /// In ko, this message translates to:
+  /// **'줄이기'**
+  String get ghAdminKeepLess;
+
+  /// No description provided for @ghAdminKeepMore.
+  ///
+  /// In ko, this message translates to:
+  /// **'늘리기'**
+  String get ghAdminKeepMore;
+
+  /// No description provided for @ghAdminKeepNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'GitHub의 Latest 릴리스와 초안은 항상 남깁니다. 릴리스·태그·노트는 지우지 않습니다.'**
+  String get ghAdminKeepNote;
+
+  /// No description provided for @ghAdminPlanFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'{repo}: 목록을 만들지 못해 건너뜁니다. {error}'**
+  String ghAdminPlanFailed(String repo, String error);
+
+  /// No description provided for @ghAdminSkippedRunning.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행 중인 워크플로의 artifact {n}개는 뺐습니다.'**
+  String ghAdminSkippedRunning(int n);
+
+  /// No description provided for @ghAdminSkippedArchived.
+  ///
+  /// In ko, this message translates to:
+  /// **'archive된 저장소는 asset을 지울 수 없어 뺐습니다: {repos}'**
+  String ghAdminSkippedArchived(String repos);
+
+  /// No description provided for @ghAdminNothing.
+  ///
+  /// In ko, this message translates to:
+  /// **'지울 것이 없습니다'**
+  String get ghAdminNothing;
+
+  /// No description provided for @ghAdminIrreversible.
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌릴 수 없습니다.'**
+  String get ghAdminIrreversible;
+
+  /// No description provided for @ghAdminBilledRemoved.
+  ///
+  /// In ko, this message translates to:
+  /// **'과금 대상이 {size} 줄어듭니다.'**
+  String ghAdminBilledRemoved(String size);
+
+  /// No description provided for @ghAdminAccrued.
+  ///
+  /// In ko, this message translates to:
+  /// **'이번 결제 주기에 이미 쌓인 요금은 그대로 청구됩니다.'**
+  String get ghAdminAccrued;
+
+  /// No description provided for @ghAdminLinksBreak.
+  ///
+  /// In ko, this message translates to:
+  /// **'옛 버전 다운로드 링크(README, 패키지 관리자, 업데이트 피드)가 깨집니다.'**
+  String get ghAdminLinksBreak;
+
+  /// No description provided for @ghAdminDeleted.
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}개 삭제 · {size}'**
+  String ghAdminDeleted(int n, String size);
+
+  /// No description provided for @ghAdminGone.
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}개는 이미 없었습니다'**
+  String ghAdminGone(int n);
+
+  /// No description provided for @ghAdminRemaining.
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}개는 지우지 않고 남았습니다'**
+  String ghAdminRemaining(int n);
+
+  /// No description provided for @ghAdminFailedCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'{n}개는 지우지 못했습니다'**
+  String ghAdminFailedCount(int n);
+
+  /// No description provided for @ghAdminAllowUnarchive.
+  ///
+  /// In ko, this message translates to:
+  /// **'archive를 잠시 해제하고 정리한 뒤 다시 archive'**
+  String get ghAdminAllowUnarchive;
+
+  /// No description provided for @ghAdminWillUnarchive.
+  ///
+  /// In ko, this message translates to:
+  /// **'archive를 해제했다가 다시 겁니다: {repos}'**
+  String ghAdminWillUnarchive(String repos);
+
+  /// No description provided for @ghAdminRearchiveFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 archive하지 못했습니다. 지금 해제된 상태입니다: {repos}'**
+  String ghAdminRearchiveFailed(String repos);
+
+  /// No description provided for @ghAdminRepos.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장소'**
+  String get ghAdminRepos;
+
+  /// No description provided for @ghAdminArchive.
+  ///
+  /// In ko, this message translates to:
+  /// **'archive'**
+  String get ghAdminArchive;
+
+  /// No description provided for @ghAdminUnarchive.
+  ///
+  /// In ko, this message translates to:
+  /// **'archive 해제'**
+  String get ghAdminUnarchive;
+
+  /// No description provided for @ghAdminArchiveNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'archive하면 릴리스를 포함해 읽기 전용이 됩니다. 정리할 것이 있으면 먼저 정리하세요.'**
+  String get ghAdminArchiveNote;
+
+  /// No description provided for @ghAdminRearchiveTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 archive'**
+  String get ghAdminRearchiveTitle;
+
+  /// No description provided for @ghAdminRearchiveNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'정리하려고 archive를 해제한 저장소가 그대로 남아 있습니다.'**
+  String get ghAdminRearchiveNote;
+
+  /// No description provided for @ghAdminLeave.
+  ///
+  /// In ko, this message translates to:
+  /// **'그대로 두기'**
+  String get ghAdminLeave;
+
+  /// No description provided for @ghAdminMakePublic.
+  ///
+  /// In ko, this message translates to:
+  /// **'공개로 전환'**
+  String get ghAdminMakePublic;
+
+  /// No description provided for @ghAdminMakePublicTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{repo} 공개로 전환'**
+  String ghAdminMakePublicTitle(String repo);
+
+  /// No description provided for @ghAdminPublicCode.
+  ///
+  /// In ko, this message translates to:
+  /// **'코드와 전체 커밋 기록을 누구나 보고 fork할 수 있습니다 (과거에 커밋한 키·비밀번호 포함)'**
+  String get ghAdminPublicCode;
+
+  /// No description provided for @ghAdminPublicLogs.
+  ///
+  /// In ko, this message translates to:
+  /// **'Actions 실행 기록과 로그가 공개됩니다'**
+  String get ghAdminPublicLogs;
+
+  /// No description provided for @ghAdminPublicRules.
+  ///
+  /// In ko, this message translates to:
+  /// **'push 규칙 세트가 꺼집니다'**
+  String get ghAdminPublicRules;
+
+  /// No description provided for @ghAdminPublicStars.
+  ///
+  /// In ko, this message translates to:
+  /// **'star와 watcher가 지워집니다'**
+  String get ghAdminPublicStars;
+
+  /// No description provided for @ghAdminPublicForks.
+  ///
+  /// In ko, this message translates to:
+  /// **'비공개 fork는 분리되어 비공개 저장소로 남습니다'**
+  String get ghAdminPublicForks;
+
+  /// No description provided for @ghAdminPublicNoRecall.
+  ///
+  /// In ko, this message translates to:
+  /// **'나중에 비공개로 돌려도 이미 복제된 것은 회수할 수 없습니다.'**
+  String get ghAdminPublicNoRecall;
+
+  /// No description provided for @ghAdminTypeName.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인하려면 {name} 입력'**
+  String ghAdminTypeName(String name);
+
+  /// No description provided for @ghAdminChecking.
+  ///
+  /// In ko, this message translates to:
+  /// **'{repo} 검사 중…'**
+  String ghAdminChecking(String repo);
+
+  /// No description provided for @ghAdminCheckingRuns.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행 중인 워크플로 확인'**
+  String get ghAdminCheckingRuns;
+
+  /// No description provided for @ghAdminReadingArtifacts.
+  ///
+  /// In ko, this message translates to:
+  /// **'artifact 목록 읽기'**
+  String get ghAdminReadingArtifacts;
+
+  /// No description provided for @ghAdminReadingReleases.
+  ///
+  /// In ko, this message translates to:
+  /// **'릴리스 목록 읽기'**
+  String get ghAdminReadingReleases;
+
+  /// No description provided for @ghAdminCheckProgress.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장소 {n} / {total} · 지울 항목 {found}개'**
+  String ghAdminCheckProgress(int n, int total, int found);
+
+  /// No description provided for @ghAdminDeleting.
+  ///
+  /// In ko, this message translates to:
+  /// **'{repo} · {name} 삭제 중…'**
+  String ghAdminDeleting(String repo, String name);
 }
 
 class _AppLocalizationsDelegate
