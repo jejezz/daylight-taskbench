@@ -3527,6 +3527,8 @@
   "avActionTest": "Test",
   "avActionPublishAot": "Publish AOT",
   "avActionAotRun": "Publish AOT and run",
+  "avActionPublishAotShort": "AOT",
+  "avActionAotRunShort": "AOT run",
   "avActionClean": "Clean",
   "avOptionsTitle": "Options",
   "avOptDebug": "Build as Debug (off = Release)",

@@ -5413,6 +5413,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get avActionAotRun => 'Publish AOT and run';
 
   @override
+  String get avActionPublishAotShort => 'AOT';
+
+  @override
+  String get avActionAotRunShort => 'AOT run';
+
+  @override
   String get avActionClean => 'Clean';
 
   @override

@@ -8741,6 +8741,18 @@ abstract class AppLocalizations {
   /// **'AOT 게시 후 실행'**
   String get avActionAotRun;
 
+  /// No description provided for @avActionPublishAotShort.
+  ///
+  /// In ko, this message translates to:
+  /// **'AOT'**
+  String get avActionPublishAotShort;
+
+  /// No description provided for @avActionAotRunShort.
+  ///
+  /// In ko, this message translates to:
+  /// **'AOT 실행'**
+  String get avActionAotRunShort;
+
   /// No description provided for @avActionClean.
   ///
   /// In ko, this message translates to:

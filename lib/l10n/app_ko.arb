@@ -3579,6 +3579,8 @@
   "avActionTest": "테스트",
   "avActionPublishAot": "AOT 게시",
   "avActionAotRun": "AOT 게시 후 실행",
+  "avActionPublishAotShort": "AOT",
+  "avActionAotRunShort": "AOT 실행",
   "avActionClean": "정리",
   "avOptionsTitle": "옵션",
   "avOptDebug": "Debug 로 빌드 (끄면 Release)",

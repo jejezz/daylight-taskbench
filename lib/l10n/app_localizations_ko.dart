@@ -5135,6 +5135,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get avActionAotRun => 'AOT 게시 후 실행';
 
   @override
+  String get avActionPublishAotShort => 'AOT';
+
+  @override
+  String get avActionAotRunShort => 'AOT 실행';
+
+  @override
   String get avActionClean => '정리';
 
   @override

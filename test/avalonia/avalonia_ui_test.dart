@@ -95,17 +95,28 @@ void main() {
     expect(find.textContaining('dotnet test App.slnx', findRichText: true), findsOneWidget);
   });
 
-  testWidgets('동작은 드롭다운이 아니라 칩 여섯 개로 펼쳐 보이고, 누르면 명령이 바뀐다', (tester) async {
-    await pump(tester);
-    expect(find.byType(DropdownButton<AvaloniaAction>), findsNothing);
-    expect(find.byType(ChoiceChip), findsNWidgets(AvaloniaAction.values.length));
-    final labels = [for (final c in tester.widgetList<ChoiceChip>(find.byType(ChoiceChip))) ((c.label as Text).data)];
-    expect(labels, ['Build', 'Test', 'Run', 'Publish AOT', 'Publish AOT and run', 'Clean']);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Test'));
-    await tester.pump();
-    expect(find.textContaining('dotnet test App.slnx', findRichText: true), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+  for (final (locale, expected) in const [
+    (Locale('en'), ['Build', 'Test', 'Run', 'AOT', 'AOT run', 'Clean']),
+    (Locale('ko'), ['빌드', '테스트', '실행', 'AOT', 'AOT 실행', '정리']),
+  ]) {
+    testWidgets('동작은 한 줄로 이어진 단추 여섯 개이고, 누르면 명령이 바뀐다 (${locale.languageCode})', (tester) async {
+      await pump(tester, locale: locale);
+      final picker = find.byType(SegmentedButton<AvaloniaAction>);
+      expect(picker, findsOneWidget);
+      final segments = tester.widget<SegmentedButton<AvaloniaAction>>(picker).segments;
+      expect(segments.map((s) => s.value).toSet(), AvaloniaAction.values.toSet());
+      Finder label(String t) => find.descendant(of: picker, matching: find.text(t));
+      final rects = [for (final t in expected) tester.getRect(label(t))];
+      for (var i = 1; i < rects.length; i++) {
+        expect(rects[i].left, greaterThanOrEqualTo(rects[i - 1].right), reason: '${expected[i]} 는 앞 단추 오른쪽에 있다');
+        expect(rects[i].center.dy, closeTo(rects[0].center.dy, 1), reason: '줄이 바뀌지 않는다');
+      }
+      await tester.tap(label(expected[1]));
+      await tester.pump();
+      expect(find.textContaining('dotnet test App.slnx', findRichText: true), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('환경 점검 결과가 한 줄씩 보인다', (tester) async {
     await pump(tester);
