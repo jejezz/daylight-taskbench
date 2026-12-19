@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:daylight_taskbench/core/command_runner.dart';
+import 'package:daylight_taskbench/core/ui/action_picker.dart';
 import 'package:daylight_taskbench/core/devices/adb_devices.dart';
 import 'package:daylight_taskbench/core/devices/mobile_device.dart';
 import 'package:daylight_taskbench/docks/gradle/detect/gradle_project.dart';
@@ -137,15 +138,17 @@ void main() {
     await pump(tester);
     expect(tester.takeException(), isNull);
     expect(find.byType(DropdownButton<GradleAction>), findsNothing, reason: 'JVM 모양은 드롭다운이 아니다');
-    for (final label in const ['Build', 'Test', 'Check', 'Clean', 'Run', 'Other task…']) {
-      expect(find.widgetWithText(ChoiceChip, label), findsOneWidget, reason: label);
+    final picker = find.byType(ActionPicker<GradleAction>);
+    GradleAction? selected() => tester.widget<ActionPicker<GradleAction>>(picker).selected;
+    for (final label in const ['Build', 'Test', 'Check', 'Clean', 'Run', 'Other…']) {
+      expect(find.descendant(of: picker, matching: find.text(label)), findsOneWidget, reason: label);
     }
-    expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Build')).selected, isTrue, reason: '기본은 빌드');
+    expect(selected(), GradleAction.build, reason: '기본은 빌드');
     expect(find.widgetWithText(FilledButton, 'Build'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Run'));
+    await tester.tap(find.descendant(of: picker, matching: find.text('Run')));
     await tester.pump();
-    expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Run')).selected, isTrue);
+    expect(selected(), GradleAction.run);
     expect(find.widgetWithText(FilledButton, 'Run'), findsOneWidget, reason: '큰 단추가 고른 동작 이름으로 바뀐다');
     expect(find.textContaining('./gradlew --console=plain run', findRichText: true), findsOneWidget, reason: '명령 미리보기');
   });
@@ -154,7 +157,7 @@ void main() {
     androidApp();
     await pump(tester);
     expect(find.byType(DropdownButton<GradleAction>), findsOneWidget);
-    expect(find.byType(ChoiceChip), findsNothing);
+    expect(find.byType(ActionPicker<GradleAction>), findsNothing);
   });
 
   testWidgets('Doctor 탭: 점검 결과가 한 줄씩 보이고, 해결 단계는 펼쳐 본다', (tester) async {

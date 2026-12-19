@@ -285,6 +285,7 @@
   "grActionRun": "실행",
   "grActionBootRun": "실행 (Spring Boot)",
   "grActionTask": "다른 작업…",
+  "grActionTaskShort": "기타…",
   "grOptionsTitle": "옵션",
   "grOptOffline": "오프라인 (--offline)",
   "grOptStacktrace": "스택 트레이스 (--stacktrace)",

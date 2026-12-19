@@ -470,6 +470,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grActionTask => 'Other task…';
 
   @override
+  String get grActionTaskShort => 'Other…';
+
+  @override
   String get grOptionsTitle => 'Options';
 
   @override

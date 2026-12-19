@@ -457,6 +457,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get grActionTask => '다른 작업…';
 
   @override
+  String get grActionTaskShort => '기타…';
+
+  @override
   String get grOptionsTitle => '옵션';
 
   @override

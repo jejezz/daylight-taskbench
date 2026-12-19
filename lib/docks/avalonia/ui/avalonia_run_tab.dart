@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/command_log.dart';
+import '../../../core/ui/action_picker.dart';
 import '../../../core/ui/command_text.dart';
 import '../../../core/ui/output_section.dart';
 import '../../../core/ui/section_widgets.dart';
@@ -32,9 +33,6 @@ String _failureText(AppLocalizations l10n, AvaloniaFailure f) => switch (f) {
       AvaloniaFailure.restore => l10n.avHintRestore,
       AvaloniaFailure.rid => l10n.avHintRid,
     };
-
-/// 동작 단추 줄이 이 폭 이상이면 고른 칸에 체크 표시를 붙인다.
-const double _actionCheckFrom = 500;
 
 class AvaloniaRunTab extends StatefulWidget {
   const AvaloniaRunTab({super.key, required this.controller, required this.log});
@@ -87,7 +85,11 @@ class _AvaloniaRunTabState extends State<AvaloniaRunTab> {
         _Labeled(
           l10n.avActionLabel,
           // 동작이 여섯 개뿐이고 닫힌 드롭다운에서는 `실행` 이 있다는 것조차 보이지 않아, 전부 한 줄로 이어 붙여 보인다.
-          _actionPicker(l10n),
+          ActionPicker<AvaloniaAction>(
+            choices: [for (final a in c.actions) ActionChoice(value: a, label: avaloniaActionShortLabel(l10n, a), fullLabel: avaloniaActionLabel(l10n, a))],
+            selected: c.action,
+            onSelected: c.running ? null : c.selectAction,
+          ),
         ),
         const SizedBox(height: AppSpacing.sm),
         _options(l10n),
@@ -154,31 +156,6 @@ class _AvaloniaRunTabState extends State<AvaloniaRunTab> {
       ],
     );
   }
-
-  /// 이어진 단추 한 줄. 칸마다 폭이 같아서 체크 표시는 자리가 넉넉할 때만 붙이고,
-  /// 좁으면 안쪽 여백을 줄인 뒤 그래도 모자란 글자만 조금 작게 그린다 (줄이 바뀌거나 잘리지 않게).
-  Widget _actionPicker(AppLocalizations l10n) => LayoutBuilder(
-        builder: (context, constraints) {
-          final roomy = constraints.maxWidth >= _actionCheckFrom;
-          return SegmentedButton<AvaloniaAction>(
-            showSelectedIcon: roomy,
-            style: ButtonStyle(
-              visualDensity: VisualDensity.compact,
-              padding: roomy ? null : const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: AppSpacing.xs)),
-            ),
-            segments: [
-              for (final a in c.actions)
-                ButtonSegment(
-                  value: a,
-                  tooltip: avaloniaActionLabel(l10n, a),
-                  label: FittedBox(fit: BoxFit.scaleDown, child: Text(avaloniaActionShortLabel(l10n, a), maxLines: 1, softWrap: false)),
-                ),
-            ],
-            selected: {c.action},
-            onSelectionChanged: c.running ? null : (s) => c.selectAction(s.first),
-          );
-        },
-      );
 
   Widget _options(AppLocalizations l10n) {
     final o = c.options;

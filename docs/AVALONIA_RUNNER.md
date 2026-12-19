@@ -16,7 +16,7 @@ Avalonia(.NET) 앱을 Taskbench에서 빌드·실행·테스트하는 칸이다.
 - 어셈블리 이름(= 실행 파일 이름)은 MSBuild를 돌리지 않고 읽는다: csproj의 `<AssemblyName>` 이 `$(AppFileName)` 같으면
   폴더 루트의 `Directory.Build.props` 속성으로 푼다. 버전은 같은 파일의 `AppVersion`/`Version`.
 
-## 동작 (칸 위쪽 칩, 이 순서)
+## 동작 (칸 위쪽에 한 줄로 이어진 단추, 이 순서)
 
 | 동작 | 명령 (작업 폴더 = 프로젝트 루트) |
 |---|---|

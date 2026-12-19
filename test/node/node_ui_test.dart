@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:daylight_taskbench/core/ui/action_picker.dart';
 import 'package:daylight_taskbench/docks/node/node_dock.dart';
 import 'package:daylight_taskbench/docks/node/detect/node_project.dart';
 import 'package:daylight_taskbench/docks/node/run/node_controller.dart';
@@ -100,14 +101,15 @@ void main() {
     });
   }
 
-  testWidgets('역할 칩은 있는 스크립트만 (패키징은 Electron), 누르면 명령이 바뀐다', (tester) async {
+  testWidgets('역할 단추는 있는 스크립트만 (패키징은 Electron), 누르면 명령이 바뀐다', (tester) async {
     await pump(tester);
-    final labels = [for (final c in tester.widgetList<ChoiceChip>(find.byType(ChoiceChip))) (c.label as Text).data];
+    final picker = find.byType(ActionPicker<String>);
+    final labels = [for (final c in tester.widget<ActionPicker<String>>(picker).choices) c.label];
     expect(labels, ['Run', 'Build', 'Package', 'Test', 'Check', 'Install']);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Package'));
+    await tester.tap(find.descendant(of: picker, matching: find.text('Package')));
     await tester.pump();
     expect(find.textContaining('npm run dist', findRichText: true), findsOneWidget);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Install'));
+    await tester.tap(find.descendant(of: picker, matching: find.text('Install')));
     await tester.pump();
     expect(find.textContaining('npm ci', findRichText: true), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -122,6 +124,14 @@ void main() {
     await tester.pump();
     expect(dock.controller!.target, 'tools');
     expect(find.textContaining('npm run tools', findRichText: true), findsOneWidget);
+    // 역할이 없으니 켜진 동작 단추는 없고, 다시 동작을 누르면 그 동작으로 돌아온다.
+    final buttons = find.byType(SegmentedButton<String>);
+    expect(tester.widget<SegmentedButton<String>>(buttons).selected, isEmpty);
+    await tester.tap(find.descendant(of: buttons, matching: find.text('Build')));
+    await tester.pump();
+    expect(dock.controller!.target, 'build');
+    expect(tester.widget<SegmentedButton<String>>(buttons).selected, {'build'});
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('추가 인자는 npm 에서 -- 뒤에 붙고 미리보기에 그대로 보인다', (tester) async {

@@ -899,6 +899,12 @@ abstract class AppLocalizations {
   /// **'다른 작업…'**
   String get grActionTask;
 
+  /// No description provided for @grActionTaskShort.
+  ///
+  /// In ko, this message translates to:
+  /// **'기타…'**
+  String get grActionTaskShort;
+
   /// No description provided for @grOptionsTitle.
   ///
   /// In ko, this message translates to:
