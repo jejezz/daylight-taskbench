@@ -793,7 +793,7 @@ Flutter Runner 칸의 실행 탭, 빌드 구역 아래에 "베타 설치 파일"
 - 버전 (`beta/beta_plan.dart` `betaVersionFor`): pubspec 버전에 태그가 이미 있으면 다음 patch의 베타(`1.3.0` → `1.3.1-beta+<커밋>`), 없으면 그 버전의 베타. 프리릴리스는 태그가 있을 때 `.beta`를 붙인다. 커밋하지 않은 변경이 있으면 `+<커밋>.dirty`. 업데이트 확인이 베타를 출시판보다 낮게 보도록 한 규칙이다. `--build-name`에는 숫자만, `APP_VERSION`에는 전체를 넘긴다. pubspec은 고치지 않는다.
 - macOS: release 빌드 → (키체인에 "Developer ID Application"이 있으면 `codesign`) → 앱과 `/Applications` 바로가기를 담아 `hdiutil`로 DMG → (선택, 기본 켬) `notarytool`(프로필 `daylight-notary`)·`stapler`. create-dmg는 쓰지 않는다 — 설치 없이 되게.
 - Windows: release 빌드 → `installer/windows/app.iss`(프로젝트 폴더 또는 저장소 루트)와 Inno Setup이 있으면 `ISCC /O build\beta /F…`로 setup.exe, app.iss가 없으면 `tar -a`로 zip. app.iss는 있는데 Inno Setup이 없으면 설치 명령을 알린다.
-- 칸의 빌드 옵션(flavor·진입 파일·dart-define 파일·추가 인자)을 그대로 쓴다. 빌드·정리와 동시에 돌지 않는다. git·키체인은 구역이 처음 보일 때와 시작할 때, 브랜치·커밋이 바뀔 때 읽는다.
+- 칸의 빌드 옵션(flavor·진입 파일·dart-define 파일·추가 인자)을 그대로 쓴다. 빌드·정리와 동시에 돌지 않는다. git·키체인·`pubspec.yaml`은 구역이 처음 보일 때, "다시 읽기"를 누를 때, 시작할 때, 브랜치·커밋이 바뀔 때 읽는다. 버전은 감지할 때의 값이 아니라 매번 디스크의 `pubspec.yaml`에서 읽고, 구역이 보인 뒤로는 프로젝트 폴더를 지켜보다 `pubspec.yaml`이 바뀌면 다시 읽는다 (2026-12-21 수정: 전에는 pubspec을 고쳐도 베타 버전이 그대로였다).
 - 확인: macOS에서 이 앱 자신으로 같은 명령(빌드·서명·DMG)을 실행해 DMG 안의 앱·바로가기·서명 검증을 봤다. 공증과 Windows(setup.exe·zip)는 실행해 보지 못했다.
 
 ### 공개 여부에 따른 릴리스 방식 (2026-12-09, 사용자 요청)

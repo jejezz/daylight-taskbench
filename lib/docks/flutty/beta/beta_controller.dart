@@ -1,6 +1,7 @@
 // 베타 설치 파일 만들기의 상태: 사실(git·키체인·도구) 읽기 → 계획 → 실행 → 결과 파일.
 // 계획(무슨 명령을 실행할지)은 beta_plan.dart 가 정한다.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -23,7 +24,11 @@ class BetaController extends ChangeNotifier {
     required this.hostIsWindows,
     this.windowsArch = 'x64',
     this.isBusyElsewhere,
+    this.watchPubspec = true,
   });
+
+  /// 구역이 보이는 동안 `pubspec.yaml`이 바뀌면 다시 읽을지. 테스트가 단추만으로 읽는지 볼 때 끈다.
+  final bool watchPubspec;
 
   static const _notarizeKey = 'flutty.beta_notarize';
 
@@ -61,8 +66,33 @@ class BetaController extends ChangeNotifier {
   void show() {
     if (shown) return;
     shown = true;
+    _watchPubspec();
     // 화면이 그려지는 중에 불리므로 알림은 그 뒤로 미룬다.
     if (facts == null && available) Future.microtask(refresh);
+  }
+
+  StreamSubscription<FileSystemEvent>? _pubspecWatch;
+  Timer? _pubspecSettle;
+
+  /// 구역이 보인 뒤로는 프로젝트의 `pubspec.yaml`을 지켜본다 — 버전을 고치면 베타 버전도 바로 바뀐다.
+  /// 편집기가 파일을 바꿔치기해 저장해도(지우고 새로 만듦) 놓치지 않게 파일이 아니라 폴더를 본다.
+  void _watchPubspec() {
+    _pubspecWatch?.cancel();
+    _pubspecWatch = null;
+    final p = project;
+    if (!watchPubspec || !shown || p == null || !available) return;
+    try {
+      _pubspecWatch = Directory(p.path).watch().listen((e) {
+        if (e.path.split(RegExp(r'[\\/]')).last != 'pubspec.yaml') return;
+        // 저장 한 번에 이벤트가 여럿 온다 — 잠잠해지면 한 번만 읽는다.
+        _pubspecSettle?.cancel();
+        _pubspecSettle = Timer(const Duration(milliseconds: 300), () {
+          if (!running) refresh();
+        });
+      }, onError: (Object _) {});
+    } on Object {
+      // 지켜볼 수 없으면 "다시 읽기"와 시작할 때 읽는 것으로 충분하다.
+    }
   }
 
   int _generation = 0;
@@ -92,6 +122,7 @@ class BetaController extends ChangeNotifier {
   /// 칸의 프로젝트·빌드 옵션이 바뀌었다. 프로젝트가 바뀌면 사실을 다시 읽는다.
   void update(FlutterProject? next, BuildOptions nextOptions) {
     final changed = next?.path != project?.path || next?.version != project?.version;
+    final watchedPath = project?.path;
     project = next;
     options = nextOptions;
     if (changed) {
@@ -102,6 +133,7 @@ class BetaController extends ChangeNotifier {
         hint = null;
       }
       facts = null;
+      if (next?.path != watchedPath) _watchPubspec();
       if (shown && available) refresh();
     }
     notifyListeners();
@@ -147,7 +179,14 @@ class BetaController extends ChangeNotifier {
   @visibleForTesting
   Future<BetaFacts?> readFacts(FlutterProject p) async {
     final dir = p.path;
-    final base = RegExp(r'^[^+\s]+').firstMatch(p.version ?? '')?[0];
+    // 프로젝트를 감지할 때 읽어 둔 버전은 폴더·브랜치가 바뀔 때만 새로 읽힌다 — pubspec을 고친 뒤에도 맞게 매번 읽는다.
+    var pubspecVersion = p.version;
+    try {
+      pubspecVersion = parsePubspecField(await File('$dir/pubspec.yaml').readAsString(), 'version');
+    } on FileSystemException {
+      // 못 읽으면 감지할 때의 값을 쓴다.
+    }
+    final base = RegExp(r'^[^+\s]+').firstMatch(pubspecVersion ?? '')?[0];
     final results = await Future.wait([
       _out(['git', 'rev-parse', '--short', 'HEAD'], dir),
       _out(['git', 'status', '--porcelain', '--untracked-files=no'], dir),
@@ -155,7 +194,7 @@ class BetaController extends ChangeNotifier {
       _out(['git', 'rev-parse', '--show-toplevel'], dir),
     ]);
     final version = betaVersionFor(
-      p.version,
+      pubspecVersion,
       tagged: (results[2] ?? '').isNotEmpty,
       sha: results[0],
       dirty: (results[1] ?? '').isNotEmpty,
@@ -272,6 +311,13 @@ class BetaController extends ChangeNotifier {
   }
 
   void cancel() => _session.cancel();
+
+  @override
+  void dispose() {
+    _pubspecWatch?.cancel();
+    _pubspecSettle?.cancel();
+    super.dispose();
+  }
 }
 
 extension on String {

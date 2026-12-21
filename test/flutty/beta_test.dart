@@ -228,6 +228,57 @@ void main() {
       expect(runner.ran, anyElement(equals(['git', 'tag', '--list', 'v1.3.0'])));
     });
 
+    test('the version comes from pubspec.yaml on disk, not the one read at detection', () async {
+      final dir = await Directory.systemTemp.createTemp('beta_test');
+      addTearDown(() => dir.delete(recursive: true));
+      File('${dir.path}/pubspec.yaml').writeAsStringSync('name: app\nversion: 2.0.0+40\n');
+      final project = FlutterProject(
+        path: dir.path,
+        name: 'app',
+        version: '1.3.0+30',
+        hasIos: false,
+        hasAndroid: false,
+        hasMacos: true,
+        macosAppName: 'App',
+      );
+      final runner = _Runner({'git rev-parse --short': const CommandResult(0, 'abc1234\n', '')});
+      final c = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false);
+      expect((await c.readFacts(project))!.version.full, '2.0.0-beta+abc1234');
+      expect(runner.ran, anyElement(equals(['git', 'tag', '--list', 'v2.0.0'])));
+    });
+
+    test('editing pubspec.yaml while the section is shown updates the version', () async {
+      final dir = await Directory.systemTemp.createTemp('beta_test');
+      addTearDown(() => dir.delete(recursive: true));
+      final pubspec = File('${dir.path}/pubspec.yaml')..writeAsStringSync('name: app\nversion: 1.4.0+31\n');
+      final project = FlutterProject(
+        path: dir.path,
+        name: 'app',
+        version: '1.4.0+31',
+        hasIos: false,
+        hasAndroid: false,
+        hasMacos: true,
+        macosAppName: 'App',
+      );
+      final c = BetaController(runner: _Runner({}), hostIsMac: true, hostIsWindows: false)
+        ..update(project, const BuildOptions());
+      addTearDown(c.dispose);
+      c.show();
+      Future<void> until(String version) async {
+        for (var i = 0; i < 50 && c.facts?.version.full != version; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }
+        expect(c.facts?.version.full, version);
+      }
+
+      await until('1.4.0-beta');
+      // 편집기처럼 다른 파일에 쓰고 바꿔치기한다.
+      File('${dir.path}/pubspec.tmp')
+        ..writeAsStringSync('name: app\nversion: 1.5.0-beta.2+32\n')
+        ..renameSync(pubspec.path);
+      await until('1.5.0-beta.2');
+    });
+
     test('nothing is read until the section is shown', () async {
       final runner = _Runner({});
       final c = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false);
@@ -325,6 +376,67 @@ void main() {
     expect(find.textContaining('Notarize'), findsWidgets);
     expect(find.text('6. Staple the ticket'), findsOneWidget);
     expect(find.text('Make beta installer'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the refresh button reads an edited pubspec.yaml again', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(380, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    late Directory dir;
+    late BetaController c;
+    await tester.runAsync(() async {
+      dir = await Directory.systemTemp.createTemp('beta_test');
+      File('${dir.path}/pubspec.yaml').writeAsStringSync('name: app\nversion: 1.4.0+31\n');
+    });
+    addTearDown(() => tester.runAsync(() => dir.delete(recursive: true)));
+    final project = FlutterProject(
+      path: dir.path,
+      name: 'app',
+      version: '1.4.0+31',
+      hasIos: false,
+      hasAndroid: false,
+      hasMacos: true,
+      macosAppName: 'App',
+    );
+    // 단추만으로 바뀌는지 보려고 파일 감시는 끈다.
+    c = BetaController(runner: _Runner({}), hostIsMac: true, hostIsWindows: false, watchPubspec: false)
+      ..update(project, const BuildOptions());
+    // 파일 읽기는 진짜 I/O라 runAsync 로 기다리고, 그 뒤 이어지는 일은 pump 로 흘려보낸다.
+    Future<void> settle() async {
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump();
+      }
+    }
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ListenableBuilder(
+            listenable: c,
+            builder: (_, _) => SingleChildScrollView(child: BetaSection(controller: c)),
+          ),
+        ),
+      ),
+    );
+    await settle();
+    expect(find.text('Version 1.4.0-beta'), findsOneWidget);
+
+    await tester.runAsync(() async {
+      File('${dir.path}/pubspec.yaml').writeAsStringSync('name: app\nversion: 1.5.0-beta.2+32\n');
+    });
+    await settle();
+    // 감시가 꺼져 있으니 단추를 누르기 전에는 그대로다.
+    expect(find.text('Version 1.4.0-beta'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Read again'));
+    await settle();
+    expect(find.text('Version 1.5.0-beta.2'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
