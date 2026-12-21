@@ -1,5 +1,5 @@
 // 베타 설치 파일 (PLAN.md "베타 설치 파일") — 버전 올림·커밋·태그 없이 지금 체크아웃을 release로 빌드해
-// 이 컴퓨터의 설치 파일(macOS DMG, Windows setup.exe 또는 zip)을 `build/beta/`에 만든다.
+// 이 컴퓨터의 설치 파일(macOS DMG, Windows setup.exe 또는 zip)이나 Android APK를 `build/beta/`에 만든다.
 //
 // 이 파일은 "무엇을 실행할지"만 정한다 (화면에 보이는 명령과 실제 명령이 같다). 사실 읽기와 실행은 beta_controller.dart.
 
@@ -57,9 +57,23 @@ String? parseIdentityDisplayName(String source) => RegExp(r"displayName\s*=\s*'(
 /// `security find-identity -v -p codesigning` 출력에서 첫 "Developer ID Application" 인증서 이름.
 String? parseDeveloperIdIdentity(String output) => RegExp(r'"(Developer ID Application:[^"]+)"').firstMatch(output)?[1];
 
+/// Android 앱의 release 빌드가 debug 키로 서명되는지 (Flutter 템플릿 그대로: `signingConfig = signingConfigs.getByName("debug")`).
+bool parseAndroidDebugSigned(String gradle) =>
+    RegExp(r'signingConfig\s*=?\s*signingConfigs\.(?:getByName\(\s*"debug"\s*\)|debug\b)').hasMatch(gradle);
+
+/// 무엇의 베타를 만드는가: 이 컴퓨터의 데스크톱 앱, 또는 Android APK (어느 OS에서든 만들 수 있다).
+enum BetaTarget { desktop, android }
+
 /// 베타를 만들기 전에 읽어 둔 사실 (git·키체인·도구). 계획은 이것만 보고 정한다.
 class BetaFacts {
-  const BetaFacts({required this.version, required this.displayName, this.signIdentity, this.innoScript, this.iscc});
+  const BetaFacts({
+    required this.version,
+    required this.displayName,
+    this.signIdentity,
+    this.innoScript,
+    this.iscc,
+    this.androidDebugSigned = false,
+  });
 
   final BetaVersion version;
 
@@ -74,6 +88,9 @@ class BetaFacts {
 
   /// Windows: Inno Setup의 `ISCC.exe`. [innoScript]가 있는데 이것이 없으면 만들 수 없다.
   final String? iscc;
+
+  /// Android: release 서명 설정이 없어 debug 키로 서명된다.
+  final bool androidDebugSigned;
 }
 
 enum BetaStepKind { build, sign, copy, image, notarize, staple, installer, zip }
@@ -98,7 +115,7 @@ class BetaStep implements RunStep {
 enum BetaBlocker { noAppName, noInnoSetup }
 
 class BetaPlan {
-  const BetaPlan(this.steps, this.blockers, {this.output, this.stageDir});
+  const BetaPlan(this.steps, this.blockers, {this.output, this.stageDir, this.copyFrom});
 
   final List<BetaStep> steps;
   final List<BetaBlocker> blockers;
@@ -108,6 +125,9 @@ class BetaPlan {
 
   /// macOS: DMG에 담을 폴더 (앱 + `/Applications` 바로가기). 실행 전에 비우고 바로가기를 만든다.
   final String? stageDir;
+
+  /// 단계가 모두 끝난 뒤 [output]으로 복사할 빌드 결과 (Android APK — 이름에 베타 버전을 붙여 `build/beta/`에 둔다).
+  final String? copyFrom;
 
   bool get runnable => blockers.isEmpty && steps.isNotEmpty;
 
@@ -124,11 +144,34 @@ BetaPlan? buildBetaPlan({
   BuildOptions options = const BuildOptions(),
   bool notarize = false,
   String windowsArch = 'x64',
+  BetaTarget target = BetaTarget.desktop,
 }) {
   final dir = project.path;
   final v = facts.version;
   final file = betaFileName(facts.displayName);
   final flavor = options.validFlavor;
+
+  if (target == BetaTarget.android) {
+    if (!project.hasAndroid) return null;
+    // flavor가 있으면 APK 이름에 들어간다: app-<flavor>-release.apk. Dart 파일 API는 Windows에서도 `/`를 받는다.
+    final apk = '$dir/build/app/outputs/flutter-apk/${flavor.isEmpty ? 'app-release' : 'app-$flavor-release'}.apk';
+    return BetaPlan(
+      [
+        BetaStep(BetaStepKind.build, [
+          'flutter',
+          'build',
+          'apk',
+          '--release',
+          '--build-name=${v.numeric}',
+          '--dart-define=APP_VERSION=${v.full}',
+          ...options.flutterArgs(flavorSupported: true),
+        ], workingDirectory: dir),
+      ],
+      const [],
+      output: '$dir/build/beta/$file-${v.full}-android.apk',
+      copyFrom: apk,
+    );
+  }
   final build = [
     'flutter',
     'build',

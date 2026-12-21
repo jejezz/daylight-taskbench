@@ -31,6 +31,7 @@ class BetaController extends ChangeNotifier {
   final bool watchPubspec;
 
   static const _notarizeKey = 'flutty.beta_notarize';
+  static const _targetKey = 'flutty.beta_target';
 
   final CommandRunner runner;
   final bool hostIsMac;
@@ -46,6 +47,39 @@ class BetaController extends ChangeNotifier {
   BuildOptions options = const BuildOptions();
   BetaFacts? facts;
   bool loading = false;
+
+  /// 고른 대상. 그 대상을 프로젝트가 지원하지 않으면 [target]이 지원하는 쪽으로 바꿔 쓴다.
+  BetaTarget _chosen = BetaTarget.desktop;
+
+  /// 이 OS의 데스크톱 앱 베타를 만들 수 있는지 (프로젝트에 `macos/`·`windows/`가 있음).
+  bool get desktopAvailable => _desktopFor(project);
+
+  bool _desktopFor(FlutterProject? p) => p != null && (hostIsMac && p.hasMacos || hostIsWindows && p.hasWindows);
+
+  /// Android APK 베타를 만들 수 있는지 (프로젝트에 `android/`가 있음). 기기 연결과는 상관없다.
+  bool get androidAvailable => project?.hasAndroid ?? false;
+
+  /// 지금 만들 대상: 고른 것이 되면 그것, 아니면 되는 쪽.
+  BetaTarget get target => switch (_chosen) {
+    BetaTarget.desktop when !desktopAvailable && androidAvailable => BetaTarget.android,
+    BetaTarget.android when !androidAvailable && desktopAvailable => BetaTarget.desktop,
+    _ => _chosen,
+  };
+
+  /// 둘 다 만들 수 있어 고르는 칸을 보여야 하는지.
+  bool get canChooseTarget => desktopAvailable && androidAvailable;
+
+  void setTarget(BetaTarget value) {
+    if (running || value == target) return;
+    _chosen = value;
+    _prefs?.setString(_targetKey, value.name);
+    statuses = const [];
+    output = null;
+    failure = null;
+    hint = null;
+    missingCommand = null;
+    notifyListeners();
+  }
 
   /// 공증까지 할지 (Developer ID 인증서가 있을 때만 의미가 있다). 기본은 켬 — 다른 Mac에서 바로 열린다.
   bool notarize = true;
@@ -98,12 +132,8 @@ class BetaController extends ChangeNotifier {
   int _generation = 0;
   SharedPreferences? _prefs;
 
-  /// 이 OS의 데스크톱을 프로젝트가 지원해 베타를 만들 수 있는지.
-  bool get available {
-    final p = project;
-    if (p == null) return false;
-    return hostIsMac && p.hasMacos || hostIsWindows && p.hasWindows;
-  }
+  /// 베타를 하나라도 만들 수 있는지 — 이 OS의 데스크톱이나 Android를 프로젝트가 지원한다.
+  bool get available => desktopAvailable || androidAvailable;
 
   BetaPlan? get plan {
     final p = project, f = facts;
@@ -116,6 +146,7 @@ class BetaController extends ChangeNotifier {
       options: options,
       notarize: notarize,
       windowsArch: windowsArch,
+      target: target,
     );
   }
 
@@ -156,6 +187,7 @@ class BetaController extends ChangeNotifier {
     try {
       _prefs ??= await SharedPreferences.getInstance();
       notarize = _prefs!.getBool(_notarizeKey) ?? notarize;
+      _chosen = BetaTarget.values.asNameMap()[_prefs!.getString(_targetKey)] ?? _chosen;
     } on Object {
       // 기억해 둔 값은 편의일 뿐이다.
     }
@@ -209,11 +241,11 @@ class BetaController extends ChangeNotifier {
     display ??= p.windowsBinaryName ?? p.name;
 
     String? identity, iss, iscc;
-    if (hostIsMac) {
+    if (hostIsMac && _desktopFor(p)) {
       final out = await _out(['security', 'find-identity', '-v', '-p', 'codesigning'], dir);
       identity = out == null ? null : parseDeveloperIdIdentity(out);
     }
-    if (hostIsWindows) {
+    if (hostIsWindows && _desktopFor(p)) {
       final root = results[3];
       for (final d in [dir, ?root]) {
         final f = File('$d/installer/windows/app.iss');
@@ -224,7 +256,24 @@ class BetaController extends ChangeNotifier {
       }
       if (iss != null) iscc = await _findIscc(dir);
     }
-    return BetaFacts(version: version, displayName: display, signIdentity: identity, innoScript: iss, iscc: iscc);
+    var debugSigned = false;
+    if (p.hasAndroid) {
+      for (final name in ['build.gradle.kts', 'build.gradle']) {
+        final f = File('$dir/android/app/$name');
+        if (f.existsSync()) {
+          debugSigned = parseAndroidDebugSigned(f.readAsStringSync());
+          break;
+        }
+      }
+    }
+    return BetaFacts(
+      version: version,
+      displayName: display,
+      signIdentity: identity,
+      innoScript: iss,
+      iscc: iscc,
+      androidDebugSigned: debugSigned,
+    );
   }
 
   /// Inno Setup 6의 `ISCC.exe`: `ISCC` 환경 변수 → 흔한 설치 위치 → PATH.
@@ -287,7 +336,14 @@ class BetaController extends ChangeNotifier {
           : BetaFailure.other;
       hint = explainFailure(r.combined);
     } else if (result.ok) {
-      output = p.output;
+      try {
+        // APK는 빌드 폴더에 고정된 이름으로 생긴다 — 베타 버전을 붙인 이름으로 `build/beta/`에 복사한다.
+        final from = p.copyFrom;
+        if (from != null) await File(from).copy(p.output!);
+        output = p.output;
+      } on FileSystemException {
+        failure = BetaFailure.other;
+      }
     }
     running = false;
     notifyListeners();

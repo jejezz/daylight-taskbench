@@ -6310,7 +6310,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get fdBetaHelp =>
-      '버전 올림·커밋·태그 없이 지금 코드로 이 컴퓨터용 설치 파일을 만듭니다. 결과는 build/beta 폴더에 생깁니다.';
+      '버전 올림·커밋·태그 없이 지금 코드로 이 컴퓨터용 설치 파일이나 Android APK를 만듭니다. 결과는 build/beta 폴더에 생깁니다.';
 
   @override
   String fdBetaVersion(String version) {
@@ -6389,4 +6389,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get fdBetaStepZip => 'zip으로 묶기';
+
+  @override
+  String get fdBetaTargetMac => 'macOS';
+
+  @override
+  String get fdBetaTargetWindows => 'Windows';
+
+  @override
+  String get fdBetaTargetAndroid => 'Android APK';
+
+  @override
+  String get fdBetaApkDebugSigned =>
+      'release 서명 설정이 없어 debug 키로 서명됩니다. 테스터 폰에 설치는 되지만, 나중에 정식 서명판으로 바꿀 때는 지우고 다시 설치해야 합니다.';
 }

@@ -4185,7 +4185,7 @@
   "ghAdminDeleting": "{repo} · {name} 삭제 중…",
   "@ghAdminDeleting": {"placeholders": {"repo": {"type": "String"}, "name": {"type": "String"}}},
   "fdBetaTitle": "베타 설치 파일",
-  "fdBetaHelp": "버전 올림·커밋·태그 없이 지금 코드로 이 컴퓨터용 설치 파일을 만듭니다. 결과는 build/beta 폴더에 생깁니다.",
+  "fdBetaHelp": "버전 올림·커밋·태그 없이 지금 코드로 이 컴퓨터용 설치 파일이나 Android APK를 만듭니다. 결과는 build/beta 폴더에 생깁니다.",
   "fdBetaVersion": "버전 {version}",
   "@fdBetaVersion": {"placeholders": {"version": {"type": "String"}}},
   "fdBetaReading": "버전과 서명 정보를 읽는 중…",
@@ -4210,5 +4210,9 @@
   "fdBetaStepNotarize": "공증",
   "fdBetaStepStaple": "공증 결과 붙이기",
   "fdBetaStepInstaller": "설치 프로그램 만들기",
-  "fdBetaStepZip": "zip으로 묶기"
+  "fdBetaStepZip": "zip으로 묶기",
+  "fdBetaTargetMac": "macOS",
+  "fdBetaTargetWindows": "Windows",
+  "fdBetaTargetAndroid": "Android APK",
+  "fdBetaApkDebugSigned": "release 서명 설정이 없어 debug 키로 서명됩니다. 테스터 폰에 설치는 되지만, 나중에 정식 서명판으로 바꿀 때는 지우고 다시 설치해야 합니다."
 }

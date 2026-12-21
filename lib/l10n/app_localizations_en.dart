@@ -6615,7 +6615,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fdBetaHelp =>
-      'Builds an installer for this computer from the current code, without bumping the version, committing or tagging. It goes into the build/beta folder.';
+      'Builds an installer for this computer, or an Android APK, from the current code, without bumping the version, committing or tagging. It goes into the build/beta folder.';
 
   @override
   String fdBetaVersion(String version) {
@@ -6696,4 +6696,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fdBetaStepZip => 'Pack as zip';
+
+  @override
+  String get fdBetaTargetMac => 'macOS';
+
+  @override
+  String get fdBetaTargetWindows => 'Windows';
+
+  @override
+  String get fdBetaTargetAndroid => 'Android APK';
+
+  @override
+  String get fdBetaApkDebugSigned =>
+      'No release signing is set up, so it\'s signed with the debug key. Testers can install it, but switching to a properly signed build later needs an uninstall first.';
 }
