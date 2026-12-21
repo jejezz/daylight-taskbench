@@ -19,11 +19,13 @@ import '../../editor/editor_pane.dart' show tabTitle;
 import '../../editor/editor_tab.dart';
 import '../../editor/editor_settings.dart';
 import '../../editor/formatters.dart';
+import '../../explorer/explorer_panel.dart';
 import '../../explorer/file_opener.dart';
 import '../../explorer/name_dialog.dart';
 import '../../explorer/native_files.dart';
 import '../../explorer/project_files.dart';
 import '../../explorer/project_search_controller.dart';
+import '../../problems/problems_controller.dart';
 import '../../explorer/quick_open.dart';
 import '../../github_admin/ui/admin_screen.dart';
 import '../../github_admin/ui/usage_line.dart';
@@ -129,7 +131,25 @@ class _TaskbenchShellState extends State<TaskbenchShell>
       (_ownEditor ??= EditorController(
         formatDart: DartFormatter(widget.workspace.runner).format,
         formatOnSave: () => _editorSettings.formatOnSave,
+        onSaved: _onSaved,
       )..pickSavePath = _pickSavePath);
+
+  /// 내장 에디터가 파일을 저장했다 (PLAN.md 단계 19): 칸에 알리고(Flutter Runner 의 hot reload), Dart 면 분석한다.
+  void _onSaved(String path) {
+    final settings = _editorSettings;
+    ws.notifyFileSaved(path, hotReload: settings.hotReloadOnSave);
+    if (settings.analyzeOnSave) _problems.analyzeSoon(path);
+  }
+
+  /// 문제 목록 — 모든 빌드 명령의 출력에서 모은다. 탐색기를 껐다 켜도 남게 셸이 쥔다 (PLAN.md 단계 19).
+  late final ProblemsController _problems = ProblemsController(
+    log: ws.runner.log,
+    runner: ws.runner,
+    basesOf: () => [?ws.selectedDir, ?ws.root],
+  );
+
+  /// 탐색기가 보이는 쪽 (파일·검색·문제).
+  final _explorerView = ValueNotifier(ExplorerView.files);
   /// 프로젝트 검색 상태 — 탐색기를 껐다 켜도 검색어와 결과가 남게 셸이 쥔다 (PLAN.md 단계 18).
   late final ProjectSearchController _search = ProjectSearchController(
     rootOf: () => ws.root,
@@ -239,6 +259,8 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     _exitListener?.dispose();
     _ownPanelWidths?.dispose();
     _search.dispose();
+    _problems.dispose();
+    _explorerView.dispose();
     _ownEditor?.dispose();
     _ownEditorSettings?.dispose();
     _ownTerminals?.dispose();
@@ -527,6 +549,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     if (!ws.isOpen) return;
     final panels = widget.panels;
     if (!panels.explorer) panels.setExplorer(true);
+    _explorerView.value = ExplorerView.search;
     final tab = _editorIfCreated?.activeTab;
     String? selected;
     if (tab != null && panels.editor) {
@@ -617,8 +640,11 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                       widths: widths,
                       onQuickOpen: _quickOpen,
                       quickOpenShortcut: _quickOpenShortcut,
+                      view: _explorerView,
                       search: _search,
                       searchShortcut: shortcutLabel(ShellShortcut.projectSearch),
+                      problems: _problems,
+                      problemsShortcut: shortcutLabel(ShellShortcut.problems),
                       onOpenAt: _openLocation,
                       onNewUntitled: panels.embeddedEditor ? _newUntitled : null,
                     ),
@@ -650,8 +676,6 @@ class _TaskbenchShellState extends State<TaskbenchShell>
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final settings = AppSettingsScope.of(context);
     // 키 조합은 shell_shortcuts.dart 의 표 한곳에서 정한다 (겹침 검사·터미널 전달 목록과 같은 표).
     final shortcuts = <ShortcutActivator, VoidCallback>{
       activatorOf(ShellShortcut.openFolder): _pickAndOpen,
@@ -659,6 +683,11 @@ class _TaskbenchShellState extends State<TaskbenchShell>
         if (ws.isOpen) _quickOpen();
       },
       activatorOf(ShellShortcut.projectSearch): _projectSearch,
+      activatorOf(ShellShortcut.problems): () {
+        if (!ws.isOpen) return;
+        if (!widget.panels.explorer) widget.panels.setExplorer(true);
+        _explorerView.value = ExplorerView.problems;
+      },
       activatorOf(ShellShortcut.settings): () => showSettingsDialog(context),
       activatorOf(ShellShortcut.refresh): ws.refresh,
       // 패널: 저장소가 열려 있을 때만 (시작 화면에는 패널이 없다).
@@ -682,6 +711,15 @@ class _TaskbenchShellState extends State<TaskbenchShell>
           if (i < shown.length) _select(shown[i].id);
         },
     };
+    return ProblemsScope(
+      controller: _problems,
+      child: _buildShell(context, shortcuts),
+    );
+  }
+
+  Widget _buildShell(BuildContext context, Map<ShortcutActivator, VoidCallback> shortcuts) {
+    final l10n = AppLocalizations.of(context);
+    final settings = AppSettingsScope.of(context);
     return CallbackShortcuts(
       bindings: shortcuts,
       child: Focus(

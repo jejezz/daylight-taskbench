@@ -4,11 +4,14 @@ import 'package:flutter/foundation.dart';
 
 /// 앱이 실행한 명령 하나 — 명령 바와 로그 패널에 보인다 (PLAN.md 3.12).
 class CommandLogEntry {
-  CommandLogEntry({required this.args, required this.started});
+  CommandLogEntry({required this.args, required this.started, this.workingDirectory});
 
   /// 실행 파일 이름(`git`, `gh`)을 포함한 전체 인자.
   final List<String> args;
   final DateTime started;
+
+  /// 명령을 돌린 폴더. 출력의 상대 경로(`lib/main.dart:3:5`)를 풀 때 쓴다. 주지 않았으면 null.
+  final String? workingDirectory;
 
   /// 한 항목이 보관하는 출력의 상한. 넘으면 앞부분을 버리고 꼬리만 남긴다 — `cargo`·`gradle` 같은
   /// 긴 빌드가 수천 줄을 내도 화면과 메모리가 버틴다.
@@ -26,6 +29,17 @@ class CommandLogEntry {
 
   /// 버려진 앞부분의 글자 수 (0이면 전부 보관 중).
   int get droppedChars => _dropped;
+
+  /// 지금까지 받은 출력 전체에서 [from](버려진 앞부분까지 센 위치)부터의 글. 앞부분이 버려졌으면 남은 데서부터.
+  /// 출력을 조금씩 읽어 가는 쪽(문제 목록)이 쓴다.
+  String outputFrom(int from) {
+    final all = _output.toString();
+    final start = from - _dropped;
+    return start <= 0 ? all : (start >= all.length ? '' : all.substring(start));
+  }
+
+  /// 지금까지 받은 출력의 길이 (버려진 앞부분 포함).
+  int get totalChars => _dropped + _output.length;
 
   /// 사람이 읽고 복사해서 터미널에 붙여 넣을 수 있는 형태.
   String get commandLine => formatCommandLine(args);
@@ -61,8 +75,12 @@ class CommandLog extends ChangeNotifier {
   List<CommandLogEntry> get entries => List.unmodifiable(_entries);
   CommandLogEntry? get last => _entries.isEmpty ? null : _entries.last;
 
-  CommandLogEntry start(List<String> args) {
-    final entry = CommandLogEntry(args: args, started: DateTime.now());
+  CommandLogEntry start(List<String> args, {String? workingDirectory}) {
+    final entry = CommandLogEntry(
+      args: args,
+      started: DateTime.now(),
+      workingDirectory: workingDirectory,
+    );
     _entries.add(entry);
     if (_entries.length > capacity) _entries.removeAt(0);
     notifyListeners();

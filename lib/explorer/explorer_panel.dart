@@ -10,6 +10,8 @@ import 'package:path/path.dart' as p;
 
 import '../editor/editor_controller.dart';
 import '../l10n/app_localizations.dart';
+import '../problems/problems_controller.dart';
+import '../problems/problems_view.dart';
 import '../ui/shell/panels/panel_header.dart';
 import '../workspace/workspace.dart';
 import 'file_ops.dart';
@@ -18,6 +20,9 @@ import 'name_dialog.dart';
 import 'native_files.dart';
 import 'project_search_controller.dart';
 import 'project_search_view.dart';
+
+/// 탐색기 패널이 보이는 쪽.
+enum ExplorerView { files, search, problems }
 
 class ExplorerPanel extends StatefulWidget {
   const ExplorerPanel({
@@ -29,13 +34,26 @@ class ExplorerPanel extends StatefulWidget {
     this.quickOpenShortcut = '',
     this.editor,
     this.onNewUntitled,
+    this.view,
     this.search,
     this.searchShortcut = '',
+    this.problems,
+    this.problemsShortcut = '',
     this.onOpenAt,
   });
 
-  /// 프로젝트 검색 상태 (셸이 쥔다). 있으면 머리줄에 "탐색기 | 검색" 전환이 생긴다.
+  /// 지금 보이는 쪽 (파일 트리·검색·문제). 셸이 쥔다 — 단축키로 바꾸고, 탐색기를 껐다 켜도 남는다.
+  /// null 이면 파일 트리만 있고 머리줄 아래 전환 줄도 없다.
+  final ValueNotifier<ExplorerView>? view;
+
+  /// 프로젝트 검색 상태 (셸이 쥔다).
   final ProjectSearchController? search;
+
+  /// 문제 목록 (셸이 쥔다).
+  final ProblemsController? problems;
+
+  /// 툴팁에 보일 문제 목록 단축키 (예: `⌘⇧M`).
+  final String problemsShortcut;
 
   /// 툴팁에 보일 검색 단축키 (예: `⌘⇧H`).
   final String searchShortcut;
@@ -355,154 +373,194 @@ class _ExplorerPanelState extends State<ExplorerPanel> implements FileTreeAction
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final search = widget.search;
+    final view = widget.view;
+    final problems = widget.problems;
     return ListenableBuilder(
-      listenable: Listenable.merge([widget.workspace, ?search]),
+      listenable: Listenable.merge([widget.workspace, ?view, ?problems]),
       builder: (context, _) {
         final root = widget.workspace.root;
-        final searching = search != null && search.visible && root != null;
-        return Column(
-          children: [
-            PanelHeader(
-              children: [
-                Expanded(
-                  child: search == null
-                      ? Text(
-                          l10n.panelExplorer,
-                          style: theme.textTheme.titleSmall,
-                          overflow: TextOverflow.ellipsis,
-                        )
-                      : _ModeTabs(
-                          searching: searching,
-                          searchTooltip: l10n.explorerSearchTooltip(widget.searchShortcut),
-                          onFiles: search.hide,
-                          onSearch: root == null ? null : () => search.show(),
-                        ),
-                ),
-                if (widget.onQuickOpen != null && root != null)
-                  IconButton(
-                    tooltip: l10n.explorerQuickOpenTooltip(
-                      widget.quickOpenShortcut,
-                    ),
-                    style: panelHeaderButtonStyle,
-                    iconSize: 18,
-                    icon: const Icon(Icons.search_rounded),
-                    onPressed: widget.onQuickOpen,
-                  ),
-                if (!searching) ...[
-                  IconButton(
-                    tooltip: l10n.explorerNewFile,
-                    style: panelHeaderButtonStyle,
-                    iconSize: 18,
-                    icon: const Icon(Icons.note_add_outlined),
-                    onPressed: root == null ? null : () => _newFile(root),
-                  ),
-                  IconButton(
-                    tooltip: l10n.explorerRefresh,
-                    style: panelHeaderButtonStyle,
-                    iconSize: 18,
-                    icon: const Icon(Icons.refresh_rounded),
-                    onPressed: root == null
-                        ? null
-                        : () => setState(() => _revision++),
-                  ),
-                ] else
-                  IconButton(
-                    tooltip: l10n.explorerRefresh,
-                    style: panelHeaderButtonStyle,
-                    iconSize: 18,
-                    icon: const Icon(Icons.refresh_rounded),
-                    onPressed: search.rerun,
-                  ),
-                if (widget.onClose != null) PanelCloseButton(onPressed: widget.onClose!),
-              ],
-            ),
-            Expanded(
-              child: root == null
-                  ? const SizedBox.shrink()
-                  // 파일 트리는 검색 중에도 살려 둔다 (펼친 폴더·스크롤을 잃지 않게).
-                  : IndexedStack(
-                      index: searching ? 1 : 0,
-                      sizing: StackFit.expand,
-                      children: [
-                        FileTree(
-                          key: ValueKey(root),
-                          root: root,
-                          expandTo: widget.workspace.selectedDir,
-                          revision: _revision,
-                          selectPath: _selectPath,
-                          actions: this,
-                          onOpenFile: widget.onOpenFile,
-                        ),
-                        if (search != null)
-                          ProjectSearchView(
-                            controller: search,
-                            onOpenAt: widget.onOpenAt ??
-                                (path, _, _) => widget.onOpenFile(path),
-                          )
-                        else
-                          const SizedBox.shrink(),
-                      ],
-                    ),
-            ),
-          ],
+        final shown = root == null ? ExplorerView.files : view?.value ?? ExplorerView.files;
+        return LayoutBuilder(
+          builder: (context, constraints) => _column(context, root, shown, constraints.maxHeight),
         );
       },
     );
   }
+
+  Widget _column(BuildContext context, String? root, ExplorerView shown, double height) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final view = widget.view;
+    final search = widget.search;
+    final problems = widget.problems;
+    // 창을 아주 낮게 줄이면 전환 줄은 숨긴다 (머리줄만으로도 넘치지 않게 — 단축키로는 여전히 바뀐다).
+    final showTabs = view != null && root != null && height >= panelHeaderHeight + 30 + 48;
+    return Column(
+      children: [
+        PanelHeader(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.panelExplorer,
+                style: theme.textTheme.titleSmall,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (widget.onQuickOpen != null && root != null)
+              IconButton(
+                tooltip: l10n.explorerQuickOpenTooltip(
+                  widget.quickOpenShortcut,
+                ),
+                style: panelHeaderButtonStyle,
+                iconSize: 18,
+                icon: const Icon(Icons.search_rounded),
+                onPressed: widget.onQuickOpen,
+              ),
+            IconButton(
+              tooltip: l10n.explorerNewFile,
+              style: panelHeaderButtonStyle,
+              iconSize: 18,
+              icon: const Icon(Icons.note_add_outlined),
+              onPressed: root == null ? null : () => _newFile(root),
+            ),
+            IconButton(
+              tooltip: l10n.explorerRefresh,
+              style: panelHeaderButtonStyle,
+              iconSize: 18,
+              icon: const Icon(Icons.refresh_rounded),
+              onPressed: root == null
+                  ? null
+                  : () {
+                      setState(() => _revision++);
+                      if (shown == ExplorerView.search) search?.rerun();
+                    },
+            ),
+            if (widget.onClose != null) PanelCloseButton(onPressed: widget.onClose!),
+          ],
+        ),
+        if (showTabs)
+          _ViewTabs(
+            shown: shown,
+            hasSearch: search != null,
+            problems: problems,
+            searchTooltip: l10n.explorerSearchTooltip(widget.searchShortcut),
+            problemsTooltip: l10n.explorerProblemsTooltip(widget.problemsShortcut),
+            onSelect: (v) {
+              view.value = v;
+              if (v == ExplorerView.search) search?.show();
+            },
+          ),
+        Expanded(
+          child: root == null
+              ? const SizedBox.shrink()
+              // 파일 트리는 다른 쪽을 보는 동안에도 살려 둔다 (펼친 폴더·스크롤을 잃지 않게).
+              : IndexedStack(
+                  index: shown.index,
+                  sizing: StackFit.expand,
+                  children: [
+                    FileTree(
+                      key: ValueKey(root),
+                      root: root,
+                      expandTo: widget.workspace.selectedDir,
+                      revision: _revision,
+                      selectPath: _selectPath,
+                      actions: this,
+                      onOpenFile: widget.onOpenFile,
+                    ),
+                    if (search != null)
+                      ProjectSearchView(controller: search, onOpenAt: _openAt)
+                    else
+                      const SizedBox.shrink(),
+                    if (problems != null)
+                      ProblemsView(controller: problems, root: root, onOpenAt: _openAt)
+                    else
+                      const SizedBox.shrink(),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+
+  void _openAt(String path, int line, int column) {
+    final open = widget.onOpenAt;
+    open == null ? widget.onOpenFile(path) : open(path, line, column);
+  }
 }
 
-/// 머리줄의 "탐색기 | 검색" 전환. 좁은 탐색기(160px)에서도 단추 넷과 함께 들어가도록 글자 단추 둘이다.
-class _ModeTabs extends StatelessWidget {
-  const _ModeTabs({
-    required this.searching,
+/// 머리줄 아래의 "파일 | 검색 | 문제 N" 전환 줄. 폭을 셋이 나눠 가져 좁은 탐색기(160px)에서도 들어간다.
+class _ViewTabs extends StatelessWidget {
+  const _ViewTabs({
+    required this.shown,
+    required this.hasSearch,
+    required this.problems,
     required this.searchTooltip,
-    required this.onFiles,
-    required this.onSearch,
+    required this.problemsTooltip,
+    required this.onSelect,
   });
 
-  final bool searching;
+  final ExplorerView shown;
+  final bool hasSearch;
+  final ProblemsController? problems;
   final String searchTooltip;
-  final VoidCallback onFiles;
-  final VoidCallback? onSearch;
+  final String problemsTooltip;
+  final ValueChanged<ExplorerView> onSelect;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    Widget tab(String label, bool selected, VoidCallback? onTap) => InkWell(
-      borderRadius: BorderRadius.circular(4),
-      onTap: selected ? null : onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleSmall?.copyWith(
-            color: selected
-                ? theme.colorScheme.onSurface
-                : theme.colorScheme.onSurfaceVariant,
-            decoration: selected ? TextDecoration.underline : null,
-            decorationColor: theme.colorScheme.primary,
-            decorationThickness: 2,
+    final errors = problems?.errorCount ?? 0;
+    final count = problems?.all.length ?? 0;
+    Widget tab(ExplorerView v, String label, {String? tooltip, Color? accent}) {
+      final selected = v == shown;
+      final child = InkWell(
+        key: ValueKey('explorerTab.${v.name}'),
+        onTap: selected ? null : () => onSelect(v),
+        child: Container(
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                width: 2,
+                color: theme.colorScheme.primary.withValues(alpha: selected ? 1 : 0),
+              ),
+            ),
+          ),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: accent ?? (selected ? theme.colorScheme.onSurface : theme.colorScheme.onSurfaceVariant),
+              fontWeight: selected ? FontWeight.w600 : null,
+            ),
           ),
         ),
+      );
+      return Expanded(
+        child: tooltip == null ? child : Tooltip(message: tooltip, child: child),
+      );
+    }
+
+    return Container(
+      height: 30,
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: theme.dividerColor)),
       ),
-    );
-    return Row(
-      children: [
-        Flexible(child: tab(l10n.panelExplorer, !searching, onFiles)),
-        const SizedBox(width: 2),
-        Flexible(
-          child: Tooltip(
-            message: searchTooltip,
-            child: tab(l10n.explorerTabSearch, searching, onSearch),
-          ),
-        ),
-      ],
+      child: Row(
+        children: [
+          tab(ExplorerView.files, l10n.explorerTabFiles),
+          if (hasSearch) tab(ExplorerView.search, l10n.explorerTabSearch, tooltip: searchTooltip),
+          if (problems != null)
+            tab(
+              ExplorerView.problems,
+              count == 0 ? l10n.explorerTabProblems : '${l10n.explorerTabProblems} $count',
+              tooltip: problemsTooltip,
+              accent: errors > 0 ? theme.colorScheme.error : null,
+            ),
+        ],
+      ),
     );
   }
 }

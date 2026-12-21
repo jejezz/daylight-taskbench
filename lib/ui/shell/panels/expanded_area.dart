@@ -10,6 +10,7 @@ import '../../../editor/editor_controller.dart';
 import '../../../editor/editor_host.dart';
 import '../../../explorer/explorer_panel.dart';
 import '../../../explorer/project_search_controller.dart';
+import '../../../problems/problems_controller.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../terminal/terminal_host.dart';
 import '../../../terminal/terminal_sessions_controller.dart';
@@ -41,10 +42,20 @@ class ExpandedArea extends StatelessWidget {
     this.onQuickOpen,
     this.quickOpenShortcut = '',
     this.onNewUntitled,
+    this.view,
     this.search,
     this.searchShortcut = '',
+    this.problems,
+    this.problemsShortcut = '',
     this.onOpenAt,
   });
+
+  /// 탐색기가 보이는 쪽 (파일·검색·문제). null 이면 파일 트리만.
+  final ValueNotifier<ExplorerView>? view;
+
+  /// 문제 목록. null 이면 탐색기에 문제 쪽이 없다.
+  final ProblemsController? problems;
+  final String problemsShortcut;
 
   /// 프로젝트 검색 상태와 결과를 여는 곳. null 이면 탐색기에 검색 쪽이 없다.
   final ProjectSearchController? search;
@@ -107,8 +118,11 @@ class ExpandedArea extends StatelessWidget {
                       quickOpenShortcut: quickOpenShortcut,
                       editor: editor,
                       onNewUntitled: onNewUntitled,
+                      view: view,
                       search: search,
                       searchShortcut: searchShortcut,
+                      problems: problems,
+                      problemsShortcut: problemsShortcut,
                       onOpenAt: onOpenAt,
                     ),
                   ),

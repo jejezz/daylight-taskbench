@@ -5031,6 +5031,49 @@ class AppLocalizationsKo extends AppLocalizations {
   String get editorFormat => '정렬 (Ctrl+Alt+L)';
 
   @override
+  String get explorerTabFiles => '파일';
+
+  @override
+  String get explorerTabProblems => '문제';
+
+  @override
+  String explorerProblemsTooltip(String shortcut) {
+    return '문제 목록 ($shortcut)';
+  }
+
+  @override
+  String problemsSummary(int errors, int warnings) {
+    return '오류 $errors · 경고 $warnings';
+  }
+
+  @override
+  String get problemsAnalyzing => '분석하는 중…';
+
+  @override
+  String get problemsAnalyze => '다시 분석 (dart analyze)';
+
+  @override
+  String get problemsClear => '목록 비우기';
+
+  @override
+  String get problemsEmpty =>
+      '문제가 없습니다.\n빌드·실행하거나 Dart 파일을 저장하면 오류와 경고가 여기에 나타납니다.';
+
+  @override
+  String get settingsHotReloadOnSave => '저장하면 hot reload';
+
+  @override
+  String get settingsHotReloadOnSaveNote =>
+      'Flutter Runner에서 flutter run이 도는 동안 그 프로젝트의 Dart 파일을 저장하면 hot reload 합니다.';
+
+  @override
+  String get settingsAnalyzeOnSave => '저장하면 분석';
+
+  @override
+  String get settingsAnalyzeOnSaveNote =>
+      'Dart 파일을 저장하면 그 프로젝트를 dart analyze 해서 문제 목록과 줄 표시를 새로 합니다.';
+
+  @override
   String get editorGoToLineTitle => '줄로 가기';
 
   @override

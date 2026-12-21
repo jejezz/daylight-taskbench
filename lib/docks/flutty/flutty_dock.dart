@@ -4,6 +4,7 @@
 // 고른 프로젝트를 [FluttyController]에 넘긴다. 칸이 접혀 있어도 이 객체는 살아 있어 빌드가 이어지고,
 // 브랜치가 바뀌면(onHeadChange) 프로젝트를 다시 찾고 실행 중이었다면 배너로 알린다 (§1.10, 중단하지 않음).
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -97,8 +98,13 @@ class FluttyDock extends DockModule {
     _controller!.addListener(_onController);
     _registerTools();
     w.addListener(_onWorkspace);
+    _saved = w.savedFiles.listen((e) {
+      if (e.hotReload) _controller?.hotReloadOnSave(e.path);
+    });
     _onWorkspace();
   }
+
+  StreamSubscription<FileSaved>? _saved;
 
   void _registerTools() {
     final t = tools;
@@ -116,6 +122,8 @@ class FluttyDock extends DockModule {
   @override
   void detach(Workspace w) {
     w.removeListener(_onWorkspace);
+    _saved?.cancel();
+    _saved = null;
     _controller?.removeListener(_onController);
     _workspace = null;
     _generation++; // 진행 중이던 검색 결과는 버린다

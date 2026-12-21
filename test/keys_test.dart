@@ -18,6 +18,7 @@ const _commonKeys = {
   'panel_width_explorer', 'panel_width_dock', // 확장 패널 너비 (§1.13)
   'ui_font_family', 'editor_font_family', 'editor_color_scheme', // 화면 글꼴 · 편집기 글꼴 · 편집기 색상 구성표
   'editor_zoom', 'indent_guides', 'format_on_save', // 에디터: 글자 크기 배율 · 들여쓰기 선 · 저장 시 정렬 (§1.13)
+  'hot_reload_on_save', 'analyze_on_save', // 에디터: 저장하면 hot reload · 저장하면 분석 (단계 19)
 };
 
 /// 칸 id 접두어. 칸이 늘면 여기에 더한다.

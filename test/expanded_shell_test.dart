@@ -1,5 +1,7 @@
 // 확장 모드의 셸 (PLAN.md §1.13): 패널이 켜지면 도크 열 왼쪽에 확장 영역이 붙고, 도크 열은 모드가 바뀌어도 살아 있다.
 
+import 'dart:io';
+
 import 'package:daylight_taskbench/docks/branch/branch_dock.dart';
 import 'package:daylight_taskbench/docks/dock_module.dart';
 import 'package:daylight_taskbench/l10n/app_localizations.dart';
@@ -7,6 +9,8 @@ import 'package:daylight_taskbench/settings/app_settings.dart';
 import 'package:daylight_taskbench/theme/app_theme.dart';
 import 'package:daylight_taskbench/explorer/explorer_panel.dart';
 import 'package:daylight_taskbench/explorer/project_search_view.dart';
+import 'package:daylight_taskbench/problems/problems_view.dart';
+import 'package:daylight_taskbench/editor/problem_marks.dart';
 import 'package:daylight_taskbench/ui/shell/panels/expanded_area.dart';
 import 'package:daylight_taskbench/ui/shell/panels/panel_layout.dart';
 import 'package:daylight_taskbench/ui/shell/panels/panel_widths.dart';
@@ -366,7 +370,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('⌘/Ctrl+Shift+H: 탐색기가 켜지고 검색 쪽이 보이며, "탐색기"를 누르면 트리로 돌아간다 (단계 18)', (tester) async {
+  testWidgets('⌘/Ctrl+Shift+H: 탐색기가 켜지고 검색 쪽이 보이며, "파일" 탭을 누르면 트리로 돌아간다 (단계 18)', (tester) async {
     final panels = await _pump(tester);
     expect(panels.explorer, isFalse);
     final mac = defaultTargetPlatform == TargetPlatform.macOS;
@@ -383,10 +387,55 @@ void main() {
     final query = find.byKey(const ValueKey('projectSearchQuery'));
     expect(query.hitTestable(), findsOneWidget);
 
-    await tester.tap(
-      find.descendant(of: find.byType(ExplorerPanel), matching: find.text('탐색기')),
-    );
+    await tester.tap(find.byKey(const ValueKey('explorerTab.files')));
     await tester.pump();
     expect(query.hitTestable(), findsNothing);
+  });
+
+  testWidgets('⌘/Ctrl+Shift+M: 탐색기의 문제 쪽, 빌드 출력의 오류가 목록과 에디터 줄 표시에 나온다 (단계 19)', (tester) async {
+    final dir = await tester.runAsync(() => Directory.systemTemp.createTemp('problems_shell_'));
+    addTearDown(() => dir!.deleteSync(recursive: true));
+    final file = File('${dir!.path}/main.dart');
+    await tester.runAsync(() => file.writeAsString('void main() {\n  print(x);\n}\n'));
+    final panels = await _pump(tester);
+    final shell = tester.state(find.byType(TaskbenchShell));
+    final ws = (shell.widget as TaskbenchShell).workspace;
+
+    final mac = defaultTargetPlatform == TargetPlatform.macOS;
+    final primary = mac ? LogicalKeyboardKey.metaLeft : LogicalKeyboardKey.controlLeft;
+    await tester.sendKeyDownEvent(primary);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyM);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyUpEvent(primary);
+    await tester.pump();
+    expect(panels.explorer, isTrue);
+    expect(find.byType(ProblemsView), findsOneWidget);
+    expect(find.textContaining('문제가 없습니다').hitTestable(), findsOneWidget);
+    expect(find.text('문제'), findsOneWidget);
+
+    // 빌드 출력에 오류가 나오면 목록과 탭 글자에 나온다.
+    ws.runner.log.start(['flutter', 'build', 'macos'], workingDirectory: dir.path)
+      ..append("main.dart:2:9: Error: Undefined name 'x'.\n")
+      ..exitCode = 1;
+    ws.runner.log.update();
+    await tester.pump();
+    expect(find.text('문제 1'), findsOneWidget);
+    expect(find.text("Undefined name 'x'."), findsOneWidget);
+
+    // 누르면 에디터가 그 파일을 열고, 줄 번호 옆에 표시가 있다.
+    panels.setEditor(true);
+    await tester.pump();
+    await tester.runAsync(() async {
+      await tester.tap(find.text("Undefined name 'x'."));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    final marks = tester.widget<ProblemMarks>(find.byType(ProblemMarks));
+    expect(marks.diagnostics.single.line, 2);
+    // 둘째 줄 자리에 오류 색의 점 하나를 그린다.
+    expect(find.byKey(const ValueKey('problemMarksPaint')), paints..circle(radius: 3.5));
   });
 }

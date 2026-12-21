@@ -44,10 +44,6 @@ class ProjectSearchController extends ChangeNotifier {
   final replacement = TextEditingController();
   final queryFocus = FocusNode();
 
-  /// 탐색기가 검색 쪽을 보이고 있나 (아니면 파일 트리).
-  bool get visible => _visible;
-  bool _visible = false;
-
   /// 바꾸기 입력 줄을 보이나.
   bool get replaceOpen => _replaceOpen;
   bool _replaceOpen = false;
@@ -71,9 +67,9 @@ class ProjectSearchController extends ChangeNotifier {
   Timer? _timer;
   String _lastQuery = '';
 
-  /// 검색 쪽을 보이고 검색어 칸에 포커스를 준다 (⌘/Ctrl+Shift+H). 에디터에서 고른 글이 있으면 [selected]로 채운다.
+  /// 검색어 칸에 포커스를 준다 (⌘/Ctrl+Shift+H — 탐색기를 검색 쪽으로 바꾸는 것은 셸이 한다). 에디터에서 고른 글이 있으면
+  /// [selected]로 채운다.
   void show({String? selected}) {
-    _visible = true;
     if (selected != null && selected.isNotEmpty && !selected.contains('\n')) {
       query.text = selected;
     }
@@ -83,13 +79,6 @@ class ProjectSearchController extends ChangeNotifier {
     if (query.text.isNotEmpty && _resultRoot != rootOf()) rerun();
     // 탐색기가 막 켜졌으면 칸이 아직 없다 — 그린 뒤에 포커스를 준다.
     WidgetsBinding.instance.addPostFrameCallback((_) => queryFocus.requestFocus());
-  }
-
-  /// 파일 트리로 돌아간다. 검색어와 결과는 남긴다.
-  void hide() {
-    if (!_visible) return;
-    _visible = false;
-    notifyListeners();
   }
 
   void toggleReplace() {

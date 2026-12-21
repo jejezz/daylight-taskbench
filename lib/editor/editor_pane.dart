@@ -10,6 +10,7 @@ import 'package:re_editor/re_editor.dart';
 import '../explorer/file_icons.dart';
 import '../explorer/file_kind.dart';
 import '../l10n/app_localizations.dart';
+import '../problems/problems_controller.dart';
 import '../theme/app_theme.dart';
 import '../theme/taskbench_style.dart';
 import 'dart_chunk_analyzer.dart';
@@ -22,6 +23,7 @@ import 'find_panel.dart';
 import 'fold_plan.dart';
 import 'indent_guides.dart';
 import 'line_edits.dart';
+import 'problem_marks.dart';
 import 'markdown_view.dart';
 
 class EditorPane extends StatelessWidget {
@@ -265,6 +267,9 @@ class _CodeViewState extends State<_CodeView> {
   @override
   Widget build(BuildContext context) {
     final tab = widget.tab;
+    final problems = tab.isUntitled
+        ? const <Diagnostic>[]
+        : ProblemsScope.maybeOf(context)?.forFile(tab.path) ?? const <Diagnostic>[];
     return ZoomWheel(
       scrollers: [_vertical, _horizontal],
       child: CodeEditor(
@@ -299,6 +304,7 @@ class _CodeViewState extends State<_CodeView> {
               EditorSettingsScope.maybeOf(context)?.indentGuides ?? true;
           return Row(
             children: [
+              ProblemMarks(indicator: notifier, diagnostics: problems),
               DefaultCodeLineNumber(
                 controller: editing,
                 notifier: notifier,

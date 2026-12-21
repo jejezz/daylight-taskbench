@@ -59,7 +59,10 @@ String pathKey(String path) {
 enum _DiskOutcome { none, redraw, reloaded, keptMine }
 
 class EditorController extends ChangeNotifier {
-  EditorController({this.formatDart, this.formatOnSave});
+  EditorController({this.formatDart, this.formatOnSave, this.onSaved});
+
+  /// 파일을 디스크에 쓴 뒤 불린다 (경로). 셸이 hot reload·분석을 잇는다 — 에디터는 그 뒤를 모른다.
+  final void Function(String path)? onSaved;
 
   /// Dart 글을 정렬한다 (`dart format`). 없으면 Dart 정렬 기능을 쓸 수 없다.
   final Future<FormatResult> Function(String path, String text)? formatDart;
@@ -302,6 +305,7 @@ class EditorController extends ChangeNotifier {
       tab.stamp = await _stampOf(tab.path);
       tab.external = ExternalChange.none;
       notifyListeners();
+      onSaved?.call(tab.path);
       return true;
     } on FileSystemException catch (e) {
       message = EditorMessage(EditorMessageKind.saveFailed, e.message);

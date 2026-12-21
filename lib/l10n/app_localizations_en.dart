@@ -5307,6 +5307,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorFormat => 'Format (Ctrl+Alt+L)';
 
   @override
+  String get explorerTabFiles => 'Files';
+
+  @override
+  String get explorerTabProblems => 'Problems';
+
+  @override
+  String explorerProblemsTooltip(String shortcut) {
+    return 'Problems ($shortcut)';
+  }
+
+  @override
+  String problemsSummary(int errors, int warnings) {
+    return '$errors errors · $warnings warnings';
+  }
+
+  @override
+  String get problemsAnalyzing => 'Analyzing…';
+
+  @override
+  String get problemsAnalyze => 'Analyze again (dart analyze)';
+
+  @override
+  String get problemsClear => 'Clear list';
+
+  @override
+  String get problemsEmpty =>
+      'No problems.\nErrors and warnings show up here when you build, run, or save a Dart file.';
+
+  @override
+  String get settingsHotReloadOnSave => 'Hot reload on save';
+
+  @override
+  String get settingsHotReloadOnSaveNote =>
+      'While flutter run is running in Flutter Runner, saving a Dart file of that project hot reloads it.';
+
+  @override
+  String get settingsAnalyzeOnSave => 'Analyze on save';
+
+  @override
+  String get settingsAnalyzeOnSaveNote =>
+      'Saving a Dart file runs dart analyze on its project and refreshes the problem list and line marks.';
+
+  @override
   String get editorGoToLineTitle => 'Go to Line';
 
   @override

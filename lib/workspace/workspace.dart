@@ -155,6 +155,14 @@ class Workspace extends ChangeNotifier {
 
   bool get canOpenFiles => openFileHandler != null;
 
+  /// 앱 안(내장 에디터)에서 파일을 저장했다. 칸이 듣는다 — Flutter Runner 는 `flutter run` 중이면 hot reload 한다.
+  /// 에디터와 칸이 서로를 모르게 Workspace 를 거친다 (PLAN.md §1.13).
+  Stream<FileSaved> get savedFiles => _savedFiles.stream;
+  final _savedFiles = StreamController<FileSaved>.broadcast(sync: true);
+
+  void notifyFileSaved(String path, {bool hotReload = false}) =>
+      _savedFiles.add(FileSaved(path, hotReload: hotReload));
+
   Future<bool> requestOpenFile(String path) async {
     final h = openFileHandler;
     if (h == null) return false;
@@ -338,6 +346,15 @@ class Workspace extends ChangeNotifier {
     _sub?.cancel();
     _source?.dispose();
     _headChanges.close();
+    _savedFiles.close();
     super.dispose();
   }
+}
+
+/// [Workspace.savedFiles]의 알림 하나. [hotReload]는 설정 "저장하면 hot reload"가 켜져 있는지다.
+class FileSaved {
+  const FileSaved(this.path, {this.hotReload = false});
+
+  final String path;
+  final bool hotReload;
 }

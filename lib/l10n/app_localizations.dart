@@ -8561,6 +8561,78 @@ abstract class AppLocalizations {
   /// **'정렬 (Ctrl+Alt+L)'**
   String get editorFormat;
 
+  /// No description provided for @explorerTabFiles.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일'**
+  String get explorerTabFiles;
+
+  /// No description provided for @explorerTabProblems.
+  ///
+  /// In ko, this message translates to:
+  /// **'문제'**
+  String get explorerTabProblems;
+
+  /// No description provided for @explorerProblemsTooltip.
+  ///
+  /// In ko, this message translates to:
+  /// **'문제 목록 ({shortcut})'**
+  String explorerProblemsTooltip(String shortcut);
+
+  /// No description provided for @problemsSummary.
+  ///
+  /// In ko, this message translates to:
+  /// **'오류 {errors} · 경고 {warnings}'**
+  String problemsSummary(int errors, int warnings);
+
+  /// No description provided for @problemsAnalyzing.
+  ///
+  /// In ko, this message translates to:
+  /// **'분석하는 중…'**
+  String get problemsAnalyzing;
+
+  /// No description provided for @problemsAnalyze.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 분석 (dart analyze)'**
+  String get problemsAnalyze;
+
+  /// No description provided for @problemsClear.
+  ///
+  /// In ko, this message translates to:
+  /// **'목록 비우기'**
+  String get problemsClear;
+
+  /// No description provided for @problemsEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'문제가 없습니다.\n빌드·실행하거나 Dart 파일을 저장하면 오류와 경고가 여기에 나타납니다.'**
+  String get problemsEmpty;
+
+  /// No description provided for @settingsHotReloadOnSave.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장하면 hot reload'**
+  String get settingsHotReloadOnSave;
+
+  /// No description provided for @settingsHotReloadOnSaveNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'Flutter Runner에서 flutter run이 도는 동안 그 프로젝트의 Dart 파일을 저장하면 hot reload 합니다.'**
+  String get settingsHotReloadOnSaveNote;
+
+  /// No description provided for @settingsAnalyzeOnSave.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장하면 분석'**
+  String get settingsAnalyzeOnSave;
+
+  /// No description provided for @settingsAnalyzeOnSaveNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'Dart 파일을 저장하면 그 프로젝트를 dart analyze 해서 문제 목록과 줄 표시를 새로 합니다.'**
+  String get settingsAnalyzeOnSaveNote;
+
   /// No description provided for @editorGoToLineTitle.
   ///
   /// In ko, this message translates to:

@@ -240,7 +240,7 @@ class CommandRunner {
     void Function(String chunk)? onOutput,
   }) async {
     final h = handle ?? cancel;
-    final entry = quiet ? null : log.start(args);
+    final entry = quiet ? null : log.start(args, workingDirectory: workingDirectory);
     final watch = Stopwatch()..start();
     void finish(int code) {
       entry

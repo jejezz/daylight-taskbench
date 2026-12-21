@@ -514,7 +514,7 @@ abstract class ProjectDetector {
 | **16. 연결** | 에디터↔터미널 전환·패널 단축키(§1.5 표 + 충돌 검사), **브랜치가 바뀔 때 열린 파일 처리**(§1.10 확장: 저장 안 된 변경이 있는 파일, 다른 브랜치에 없는 파일), 빌드 오류 위치 → 에디터/VS Code(Flutty에 이미 있는지 확인 후), Git 칸 변경 파일 ↔ 에디터 | §1.7 + 확장 모드 시나리오 4개(VS Code 사용자 · 빠른 수정 · 빌드 실패 추적 · 터미널만) 실제 앱으로 통과 |
 | **17. 릴리스·정리** | README(영·한)·스크린샷 갱신, 버전은 기능 추가이므로 minor(`v0.3.0` 제안), `flutter-app-release-check`, workbench 보관 안내(README·릴리스 노트에 이동 경로. 저장소 archive는 사용자가 직접) | 태그 가능. workbench 사용자가 옮겨 올 안내가 있음 |
 | **18. 에디터 IDE 묶음 A** (결정 28) | ① 언어 매핑 빈틈(`.cs`·`.axaml`·`.xaml`·`.csproj`·`.props`·`.targets`·`.slnx`·`.java`·`.toml`·`.pro` 등) ② 기본 편집 키(언어별 주석 토글 ⌘/, 줄 복제 Shift+Alt+↑↓, 줄로 가기 Ctrl+G) ③ 프로젝트 검색·바꾸기(탐색기 머리줄의 "탐색기 | 검색" 전환, ⌘/Ctrl+Shift+H) | ✅ 완료 (아래 "단계 18 결과") |
-| **19. 묶음 B — 문제 패널** | `output_links`를 오류/경고 + 메시지로 넓혀 문제 목록·줄 표시. 러너별 오류 형식(dart analyze·MSBuild·kotlinc/javac), Flutter Runner 저장 시 hot reload | 계획 확정 후 |
+| **19. 묶음 B — 문제 패널** | 빌드 출력에서 문제 목록·줄 표시. 러너별 오류 형식(dart analyze·MSBuild·kotlinc/javac), Flutter Runner 저장 시 hot reload | ✅ 완료 (아래 "단계 19 결과") |
 | **20. 묶음 C — 이동** | 변경 표시(gutter)·변경점 보기, 파일 개요·심볼(정규식), 러너별 이동(버전 카탈로그·Android 리소스·axaml↔cs) | 〃 |
 | **21. 묶음 D — LSP** | 언어와 무관한 LSP 클라이언트 모듈, Dart(`dart language-server`) 먼저, 그다음 C#. 러너가 서버 명령을 알려 준다 | 〃 |
 
@@ -828,6 +828,19 @@ Flutter Runner 칸의 실행 탭, 빌드 구역 아래에 "베타 설치 파일"
 - 단축키 표에 `projectSearch`를 더했다(충돌 검사 통과, 터미널에서도 앱으로 돌려준다).
 - 테스트 38개 추가(`test/editor_ide/` + 셸 안에서 ⌘⇧H). 전체 986 통과 · 5 실패 — 실패 5개(`file_ops` 대소문자만 바꾸기, Gradle 환경 의존 4개)는 `main`에서도 같다. macOS 디버그 빌드 확인.
 - **알려 둠**: ① `.gitignore`를 따르지 않는다(빠른 열기와 같은 건너뛸 폴더 목록만). ② 여러 줄에 걸친 일치는 찾지 않는다. ③ 디스크에 바로 쓴 바꾸기는 앱에서 되돌릴 수 없다(git으로 되돌린다) — 확인 창에 적었다. ④ 화면으로 직접 눌러 본 확인(한글 입력, Windows의 Shift+Alt+화살표·Ctrl+G)은 사용자 몫이다.
+
+### 단계 19 결과 (2026-12-21) — 에디터 IDE 묶음 B: 문제 패널 · 저장하면 hot reload
+
+- **문제 모으기** (`lib/problems/`): 모든 명령이 지나는 `CommandLog`를 지켜보다가 빌드 도구(`flutter`·`dart`·`dotnet`·`gradlew`·`javac`·`npm` …, git 은 아님)의 출력에서 오류·경고·정보를 읽는다. 러너 칸은 아무것도 알릴 필요가 없다. 로그 항목에 **명령 폴더**(`workingDirectory`)를 남기게 해서 상대 경로를 명령 폴더 → 선택한 폴더 → 저장소 루트 순으로 풀고, 실제로 있는 파일만 남긴다.
+  - 형식: `dart analyze --format=machine`·글 형식, `flutter analyze`(•), Dart 컴파일러(`flutter run`/`build`), MSBuild(`dotnet build` — 한국어 메시지·`[프로젝트]` 꼬리), tsc, javac, Kotlin(`e:`/`w:` 새·옛 형식, `build.gradle.kts`), clang·swift·AAPT. dart·javac·dotnet 은 **실제 출력을 떠서** 테스트 고정값으로 썼다.
+  - **명령별로 쥔다**: 같은 명령(인자·폴더)을 다시 돌리면 앞 결과를 버린다. `flutter run`처럼 도는 명령은 줄이 끝날 때마다 읽고, `Performing hot reload/restart`가 나오면 그 명령의 문제를 비운다(고친 오류가 남지 않게). MSBuild 가 같은 오류를 두 번 찍어도 한 번만. 명령 12개·명령당 1000개까지.
+- **dart analyze**: `.dart`를 저장하면(설정 "저장하면 분석", 기본 켬) 가장 가까운 `pubspec.yaml` 폴더를 0.8초 뒤 `dart analyze --format=machine`. 분석 중에 또 저장하면 끝난 뒤 한 번 더. 명령은 기록을 거쳐 같은 길로 들어온다. 문제 쪽의 "다시 분석" 단추도 있다.
+- **화면**: 탐색기 머리줄 아래에 **"파일 | 검색 | 문제 N"** 전환 줄(오류가 있으면 빨간 글자). 단계 18의 머리줄 전환은 이것으로 바꿨다 — 세 개가 240px 머리줄에 아이콘 넷과 함께 들어가지 않아서. 창 높이가 아주 낮으면 전환 줄은 숨긴다. 문제 쪽은 파일별로 묶고(오류 있는 파일 먼저) 누르면 그 줄·칸을 연다. **⌘/Ctrl+Shift+M**(VS Code 와 같다)으로 바로 연다.
+- **에디터 줄 표시**: 줄 번호 왼쪽에 등급 색 점(오류 error·경고 warning·정보 primary), 마우스를 올리면 문구. 편집기가 줄 위치를 배치 중에 알려 주므로 위젯을 다시 짓지 않고 **그리기만** 다시 한다(들여쓰기 선과 같은 방식).
+- **저장하면 hot reload**: 에디터가 저장을 알리면(`EditorController.onSaved`) 셸이 `Workspace.notifyFileSaved`로 넘기고, Flutter Runner 가 듣는다 — 에디터와 칸은 서로 모른다(§1.13). `flutter run`이 도는 동안 **그 프로젝트의 `.dart` 파일**이면 `r`을 보낸다. 설정 "저장하면 hot reload"(기본 켬).
+- 설정 키 `hot_reload_on_save`·`analyze_on_save`(keys_test 에 더함). 단축키 `problems` 추가(충돌 검사 통과, 터미널에서도 앱으로).
+- 테스트 약 23개 추가(형식 읽기 12, 컨트롤러 9 — 진짜 `dart analyze` 포함, hot reload 1, 셸 안에서 ⌘⇧M → 목록 → 에디터 줄 표시 1). 전체 1009 통과 · 5 실패(단계 18 과 같은 `main` 에서도 실패하는 것). macOS 디버그 빌드 확인.
+- **알려 둠**: ① 물결 밑줄은 없다 — 줄 옆 점과 문구만. ② 문제는 저장한 내용 기준이다(입력 중에는 바뀌지 않는다). ③ `flutter run`의 컴파일 오류와 `dart analyze` 결과는 문구가 달라 같은 오류가 두 번 보일 수 있다. ④ hot reload 는 내장 에디터에서 저장할 때만이다(외부 편집기 저장은 모른다). ⑤ "다시 분석"은 저장소 루트·선택한 폴더의 프로젝트만 본다. ⑥ 마우스를 올렸을 때 문구가 뜨는 것, Windows 경로 형식은 화면에서 확인하지 못했다.
 
 ## 6. 위험과 결정이 필요한 것
 

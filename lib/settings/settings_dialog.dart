@@ -367,6 +367,22 @@ class _EditorSection extends StatelessWidget {
             value: editor.formatOnSave,
             onChanged: editor.setFormatOnSave,
           ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: Text(l10n.settingsHotReloadOnSave),
+            subtitle: Text(l10n.settingsHotReloadOnSaveNote),
+            value: editor.hotReloadOnSave,
+            onChanged: editor.setHotReloadOnSave,
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: Text(l10n.settingsAnalyzeOnSave),
+            subtitle: Text(l10n.settingsAnalyzeOnSaveNote),
+            value: editor.analyzeOnSave,
+            onChanged: editor.setAnalyzeOnSave,
+          ),
         ],
       ],
     );

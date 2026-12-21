@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:daylight_taskbench/core/command_log.dart';
 import 'package:daylight_taskbench/core/command_runner.dart';
@@ -49,6 +51,26 @@ class _FakeRunner extends CommandRunner {
     ran.add(args);
     return results.removeAt(0);
   }
+}
+
+/// 계속 도는 `flutter run`: [finish]가 불릴 때까지 끝나지 않는다.
+class _LiveRunner extends CommandRunner {
+  _LiveRunner() : super(log: CommandLog(), path: '/usr/bin');
+  final _done = Completer<CommandResult>();
+  void finish() => _done.complete(const CommandResult(0, '', ''));
+
+  @override
+  Future<CommandResult> run(
+    List<String> args, {
+    String? workingDirectory,
+    Map<String, String> environment = const {},
+    bool quiet = false,
+    String? stdin,
+    RunHandle? handle,
+    RunHandle? cancel,
+    bool keepStdinOpen = false,
+    void Function(String chunk)? onOutput,
+  }) => _done.future;
 }
 
 class _NoDevices implements DeviceService {
@@ -221,6 +243,27 @@ ZZZ                    unauthorized usb:1 transport_id:5
       ..project = _project
       ..devices = [_galaxy]
       ..selectedId = _galaxy.id;
+
+    test('저장하면 hot reload: flutter run 이 도는 동안 그 프로젝트의 Dart 파일만 (단계 19)', () async {
+      final r = _LiveRunner();
+      final c = FluttyController(runner: r, deviceService: _NoDevices())
+        ..project = _project
+        ..devices = [_galaxy]
+        ..selectedId = _galaxy.id
+        ..mode = BuildMode.debug;
+      expect(c.hotReloadOnSave('/p/app/lib/main.dart'), isFalse, reason: '아직 돌지 않는다');
+      final running = c.start();
+      await Future<void>.delayed(Duration.zero);
+      expect(c.liveRunDir, '/p/app');
+      expect(c.hotReloadOnSave('/p/app/lib/main.dart'), isTrue);
+      expect(c.hotReloadOnSave('/p/app/pubspec.yaml'), isFalse, reason: 'Dart 파일이 아니다');
+      expect(c.hotReloadOnSave('/p/other/lib/main.dart'), isFalse, reason: '다른 프로젝트');
+      expect(c.hotReloadOnSave('/p/app2/lib/main.dart'), isFalse, reason: '이름만 비슷한 폴더');
+      r.finish();
+      await running;
+      expect(c.liveRunDir, isNull);
+      expect(c.hotReloadOnSave('/p/app/lib/main.dart'), isFalse);
+    });
 
     test('runs every step in order and marks them done', () async {
       final r = _FakeRunner(List.generate(3, (_) => const CommandResult(0, '', '')));

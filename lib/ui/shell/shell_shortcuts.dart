@@ -24,6 +24,9 @@ enum ShellShortcut {
   /// 프로젝트에서 찾기·바꾸기 (탐색기의 검색 쪽).
   projectSearch,
 
+  /// 문제 목록 (탐색기의 문제 쪽).
+  problems,
+
   /// 탐색기 켜기/끄기.
   explorer,
 
@@ -55,6 +58,8 @@ SingleActivator activatorOf(ShellShortcut shortcut, {bool? mac}) {
     ShellShortcut.quickOpen => primary(LogicalKeyboardKey.keyO, shift: true),
     // ⌘⇧F 는 Git 칸의 Fetch 라서 VS Code 의 "파일에서 바꾸기"와 같은 Shift+H 다.
     ShellShortcut.projectSearch => primary(LogicalKeyboardKey.keyH, shift: true),
+    // VS Code 의 문제 패널과 같다.
+    ShellShortcut.problems => primary(LogicalKeyboardKey.keyM, shift: true),
     ShellShortcut.explorer => primary(LogicalKeyboardKey.keyE, shift: true),
     ShellShortcut.editor => primary(LogicalKeyboardKey.keyD, shift: true),
     // VS Code 와 같다: macOS 에서도 ⌘`(앱 창 전환)이 아니라 Ctrl+`.
@@ -72,6 +77,7 @@ const forwardedFromTerminal = {
   ShellShortcut.settings,
   ShellShortcut.quickOpen,
   ShellShortcut.projectSearch,
+  ShellShortcut.problems,
   ShellShortcut.explorer,
   ShellShortcut.editor,
   ShellShortcut.terminal,
