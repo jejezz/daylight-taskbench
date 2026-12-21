@@ -55,7 +55,9 @@ class _BetaSectionState extends State<BetaSection> {
       notes.add(Text(c.loading ? l10n.fdBetaReading : l10n.fdBetaNoVersion, style: c.loading ? small : error));
     } else {
       notes.add(SelectableText(l10n.fdBetaVersion(facts.version.full), style: theme.textTheme.labelLarge));
-      if (c.hostIsMac && plan != null && plan.blockers.isEmpty) {
+      final desktop = c.target == BetaTarget.desktop;
+      if (!desktop && facts.androidDebugSigned) notes.add(Text(l10n.fdBetaApkDebugSigned, style: small));
+      if (desktop && c.hostIsMac && plan != null && plan.blockers.isEmpty) {
         notes.add(
           Text(
             facts.signIdentity == null ? l10n.fdBetaUnsigned : l10n.fdBetaSignedWith(facts.signIdentity!),
@@ -63,7 +65,7 @@ class _BetaSectionState extends State<BetaSection> {
           ),
         );
       }
-      if (c.hostIsWindows && facts.innoScript == null) notes.add(Text(l10n.fdBetaZipNote, style: small));
+      if (desktop && c.hostIsWindows && facts.innoScript == null) notes.add(Text(l10n.fdBetaZipNote, style: small));
       for (final b in plan?.blockers ?? const <BetaBlocker>[]) {
         notes.add(
           Text(switch (b) {
@@ -88,6 +90,21 @@ class _BetaSectionState extends State<BetaSection> {
         ),
         Text(l10n.fdBetaHelp, style: small),
         const SizedBox(height: AppSpacing.sm),
+        // 이 컴퓨터의 데스크톱 앱과 Android를 둘 다 지원하는 프로젝트만 고른다.
+        if (c.canChooseTarget) ...[
+          SegmentedButton<BetaTarget>(
+            segments: [
+              ButtonSegment(
+                value: BetaTarget.desktop,
+                label: Text(c.hostIsMac ? l10n.fdBetaTargetMac : l10n.fdBetaTargetWindows),
+              ),
+              ButtonSegment(value: BetaTarget.android, label: Text(l10n.fdBetaTargetAndroid)),
+            ],
+            selected: {c.target},
+            onSelectionChanged: c.running ? null : (s) => c.setTarget(s.first),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         Card(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
@@ -99,7 +116,7 @@ class _BetaSectionState extends State<BetaSection> {
                     padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                     child: n,
                   ),
-                if (c.hostIsMac && facts?.signIdentity != null)
+                if (c.target == BetaTarget.desktop && c.hostIsMac && facts?.signIdentity != null)
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     dense: true,

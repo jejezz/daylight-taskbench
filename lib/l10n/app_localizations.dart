@@ -10652,7 +10652,7 @@ abstract class AppLocalizations {
   /// No description provided for @fdBetaHelp.
   ///
   /// In ko, this message translates to:
-  /// **'버전 올림·커밋·태그 없이 지금 코드로 이 컴퓨터용 설치 파일을 만듭니다. 결과는 build/beta 폴더에 생깁니다.'**
+  /// **'버전 올림·커밋·태그 없이 지금 코드로 이 컴퓨터용 설치 파일이나 Android APK를 만듭니다. 결과는 build/beta 폴더에 생깁니다.'**
   String get fdBetaHelp;
 
   /// No description provided for @fdBetaVersion.
@@ -10792,6 +10792,30 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'zip으로 묶기'**
   String get fdBetaStepZip;
+
+  /// No description provided for @fdBetaTargetMac.
+  ///
+  /// In ko, this message translates to:
+  /// **'macOS'**
+  String get fdBetaTargetMac;
+
+  /// No description provided for @fdBetaTargetWindows.
+  ///
+  /// In ko, this message translates to:
+  /// **'Windows'**
+  String get fdBetaTargetWindows;
+
+  /// No description provided for @fdBetaTargetAndroid.
+  ///
+  /// In ko, this message translates to:
+  /// **'Android APK'**
+  String get fdBetaTargetAndroid;
+
+  /// No description provided for @fdBetaApkDebugSigned.
+  ///
+  /// In ko, this message translates to:
+  /// **'release 서명 설정이 없어 debug 키로 서명됩니다. 테스터 폰에 설치는 되지만, 나중에 정식 서명판으로 바꿀 때는 지우고 다시 설치해야 합니다.'**
+  String get fdBetaApkDebugSigned;
 }
 
 class _AppLocalizationsDelegate

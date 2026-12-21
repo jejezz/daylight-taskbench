@@ -796,6 +796,14 @@ Flutter Runner 칸의 실행 탭, 빌드 구역 아래에 "베타 설치 파일"
 - 칸의 빌드 옵션(flavor·진입 파일·dart-define 파일·추가 인자)을 그대로 쓴다. 빌드·정리와 동시에 돌지 않는다. git·키체인·`pubspec.yaml`은 구역이 처음 보일 때, "다시 읽기"를 누를 때, 시작할 때, 브랜치·커밋이 바뀔 때 읽는다. 버전은 감지할 때의 값이 아니라 매번 디스크의 `pubspec.yaml`에서 읽고, 구역이 보인 뒤로는 프로젝트 폴더를 지켜보다 `pubspec.yaml`이 바뀌면 다시 읽는다 (2026-12-21 수정: 전에는 pubspec을 고쳐도 베타 버전이 그대로였다).
 - 확인: macOS에서 이 앱 자신으로 같은 명령(빌드·서명·DMG)을 실행해 DMG 안의 앱·바로가기·서명 검증을 봤다. 공증과 Windows(setup.exe·zip)는 실행해 보지 못했다.
 
+### 베타 설치 파일 — Android APK (2026-12-21, 사용자 요청)
+
+- 베타 구역에 Android APK를 더했다. 프로젝트에 `android/`가 있으면 기기 연결과 상관없이, macOS·Windows 어디서든 만든다. 이 OS의 데스크톱도 지원하는 프로젝트는 구역 위에서 "macOS(또는 Windows) / Android APK"를 고른다 (저장 키 `flutty.beta_target`). Android만 있는 프로젝트도 이제 구역이 보인다.
+- `flutter build apk --release --build-name=<숫자> --dart-define=APP_VERSION=<베타 버전>` 뒤 `build/app/outputs/flutter-apk/app(-<flavor>)-release.apk`를 `build/beta/<앱이름>-<베타 버전>-android.apk`로 복사한다.
+- `android/app/build.gradle(.kts)`의 release가 debug 서명(`signingConfigs.getByName("debug")`, `signingConfigs.debug`)이면 "debug 키로 서명됨 — 정식 서명판으로 바꿀 때 지우고 다시 설치"를 알린다. 막지는 않는다.
+- AAB(Play 스토어용)는 넣지 않았다.
+- 확인: 임시 Flutter 프로젝트에서 같은 명령으로 APK를 만들어 경로와 `versionName`을 봤다. 앱 화면의 APK 만들기와 Windows는 확인하지 못했다.
+
 ### 공개 여부에 따른 릴리스 방식 (2026-12-09, 사용자 요청)
 
 앱(릴리스 마법사)의 동작이다. 위 "로컬 패키징"의 "기본은 이 컴퓨터"를 바꾼다.

@@ -210,6 +210,90 @@ void main() {
     });
   });
 
+  group('Android plan', () {
+    const both = FlutterProject(
+      path: '/p/app',
+      name: 'app',
+      hasIos: false,
+      hasAndroid: true,
+      hasMacos: true,
+      macosAppName: 'Daylight Taskbench',
+    );
+
+    test('builds a release APK with the beta version and copies it into build/beta', () {
+      final p = buildBetaPlan(
+        project: both,
+        facts: _facts(),
+        hostIsMac: true,
+        hostIsWindows: false,
+        target: BetaTarget.android,
+      )!;
+      expect(p.runnable, isTrue);
+      expect(p.steps.single.args, [
+        'flutter',
+        'build',
+        'apk',
+        '--release',
+        '--build-name=1.3.1',
+        '--dart-define=APP_VERSION=1.3.1-beta+abc1234',
+      ]);
+      expect(p.copyFrom, '/p/app/build/app/outputs/flutter-apk/app-release.apk');
+      expect(p.output, '/p/app/build/beta/DaylightTaskbench-1.3.1-beta+abc1234-android.apk');
+    });
+
+    test('works from Windows too, and flavors change the APK name', () {
+      final p = buildBetaPlan(
+        project: both,
+        facts: _facts(),
+        hostIsMac: false,
+        hostIsWindows: true,
+        target: BetaTarget.android,
+        options: const BuildOptions(flavor: 'dev'),
+      )!;
+      expect(p.steps.single.args, containsAllInOrder(['apk', '--flavor', 'dev']));
+      expect(p.copyFrom, endsWith('/flutter-apk/app-dev-release.apk'));
+    });
+
+    test('no android folder: not offered', () {
+      expect(
+        buildBetaPlan(
+          project: _mac,
+          facts: _facts(),
+          hostIsMac: true,
+          hostIsWindows: false,
+          target: BetaTarget.android,
+        ),
+        isNull,
+      );
+    });
+
+    test('debug signing is recognised in Kotlin and Groovy build files', () {
+      const kts = '''
+    buildTypes {
+        release {
+            // TODO: Add your own signing config for the release build.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }''';
+      const groovy = '''
+    buildTypes {
+        release {
+            signingConfig signingConfigs.debug
+        }
+    }''';
+      const signed = '''
+    signingConfigs {
+        create("release") { storeFile = file(keystoreProperties["storeFile"] as String) }
+    }
+    buildTypes {
+        release { signingConfig = signingConfigs.getByName("release") }
+    }''';
+      expect(parseAndroidDebugSigned(kts), isTrue);
+      expect(parseAndroidDebugSigned(groovy), isTrue);
+      expect(parseAndroidDebugSigned(signed), isFalse);
+    });
+  });
+
   group('controller', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -277,6 +361,54 @@ void main() {
         ..writeAsStringSync('name: app\nversion: 1.5.0-beta.2+32\n')
         ..renameSync(pubspec.path);
       await until('1.5.0-beta.2');
+    });
+
+    test('the target follows what the project supports and the saved choice', () async {
+      const androidOnly = FlutterProject(path: '/p/a', name: 'a', version: '1.0.0', hasIos: true, hasAndroid: true);
+      final c = BetaController(runner: _Runner({}), hostIsMac: true, hostIsWindows: false)
+        ..update(androidOnly, const BuildOptions());
+      expect(c.available, isTrue);
+      expect(c.desktopAvailable, isFalse);
+      expect(c.target, BetaTarget.android);
+      expect(c.canChooseTarget, isFalse);
+
+      const both = FlutterProject(
+        path: '/p/b',
+        name: 'b',
+        version: '1.0.0',
+        hasIos: false,
+        hasAndroid: true,
+        hasMacos: true,
+        macosAppName: 'B',
+      );
+      c.update(both, const BuildOptions());
+      expect(c.target, BetaTarget.desktop);
+      expect(c.canChooseTarget, isTrue);
+      c.setTarget(BetaTarget.android);
+      expect(c.target, BetaTarget.android);
+    });
+
+    test('an Android beta copies the built APK under its beta name, and reads the signing', () async {
+      final dir = await Directory.systemTemp.createTemp('beta_test');
+      addTearDown(() => dir.delete(recursive: true));
+      File('${dir.path}/pubspec.yaml').writeAsStringSync('name: app\nversion: 0.2.0+3\n');
+      Directory('${dir.path}/android/app').createSync(recursive: true);
+      File('${dir.path}/android/app/build.gradle.kts')
+          .writeAsStringSync('release { signingConfig = signingConfigs.getByName("debug") }');
+      // `flutter build apk`가 남겼을 결과물 (실행은 가짜라 미리 만들어 둔다).
+      final apk = File('${dir.path}/build/app/outputs/flutter-apk/app-release.apk')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('apk');
+      final project = FlutterProject(path: dir.path, name: 'app', version: '0.2.0+3', hasIos: false, hasAndroid: true);
+      final runner = _Runner({'git rev-parse --short': const CommandResult(0, 'abc1234\n', '')});
+      final c = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false, watchPubspec: false)
+        ..update(project, const BuildOptions());
+      await c.start();
+      expect(c.facts!.androidDebugSigned, isTrue);
+      expect(runner.ran.where((a) => a.first == 'security'), isEmpty);
+      expect(c.output, '${dir.path}/build/beta/app-0.2.0-beta+abc1234-android.apk');
+      expect(File(c.output!).readAsStringSync(), 'apk');
+      expect(apk.existsSync(), isTrue);
     });
 
     test('nothing is read until the section is shown', () async {
@@ -376,6 +508,51 @@ void main() {
     expect(find.textContaining('Notarize'), findsWidgets);
     expect(find.text('6. Staple the ticket'), findsOneWidget);
     expect(find.text('Make beta installer'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a project with macOS and Android offers both targets', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(380, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const both = FlutterProject(
+      path: '/p/app',
+      name: 'app',
+      version: '1.3.0+30',
+      hasIos: false,
+      hasAndroid: true,
+      hasMacos: true,
+      macosAppName: 'Daylight Taskbench',
+    );
+    final c = BetaController(runner: _Runner({}), hostIsMac: true, hostIsWindows: false, watchPubspec: false)
+      ..update(both, const BuildOptions());
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ListenableBuilder(
+              listenable: c,
+              builder: (_, _) => SingleChildScrollView(child: BetaSection(controller: c)),
+            ),
+          ),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pump();
+    expect(find.text('macOS'), findsOneWidget);
+    expect(find.text('Android APK'), findsOneWidget);
+    expect(find.text('3. Make the DMG'), findsOneWidget);
+
+    await tester.tap(find.text('Android APK'));
+    await tester.pump();
+    expect(c.target, BetaTarget.android);
+    expect(find.text('3. Make the DMG'), findsNothing);
+    expect(find.textContaining('flutter build apk --release'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
