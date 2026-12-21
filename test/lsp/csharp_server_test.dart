@@ -73,14 +73,8 @@ void main() {
     final completion = await lsp.completion(main, 7, 35, trigger: '.');
     expect(completion!.items.map((i) => i.label), contains('Greet'));
 
-    // csharp-ls 는 진단을 push(publishDiagnostics) 로 보내기도, pull 로만 주기도 한다 — 오면 확인한다.
-    await Future<void>.delayed(const Duration(seconds: 5));
-    final got = diags[main];
-    if (got != null && got.isNotEmpty) {
-      expect(got.any((d) => d.message.contains('missing')), isTrue);
-    } else {
-      markTestSkipped('csharp-ls 가 publishDiagnostics 를 보내지 않았다 (pull 진단만)');
-    }
+    // 진단: csharp-ls 는 pull 을 아는 클라이언트에는 물을 때 준다 — 어느 쪽이든 와야 한다.
+    await until(() => (diags[main] ?? const []).any((d) => d.message.contains('missing')), 'diagnostics');
 
     final edit = await lsp.rename(main, 6, 22, 'Person');
     expect(edit, isNotNull);

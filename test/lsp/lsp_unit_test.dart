@@ -1,8 +1,10 @@
 // LSP 클라이언트의 조각들 (PLAN.md 단계 21): 틀 풀기, 편집 적용, snippet, 완성 거르기·넣기, 서버 관리(가짜 서버).
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:daylight_taskbench/editor/completion.dart';
+import 'package:daylight_taskbench/lsp/known_servers.dart';
 import 'package:daylight_taskbench/lsp/language_server_spec.dart';
 import 'package:daylight_taskbench/lsp/lsp_client.dart';
 import 'package:daylight_taskbench/lsp/lsp_manager.dart';
@@ -234,6 +236,97 @@ void main() {
       await pumpEventQueue();
       expect(roots, ['/r/a', '/r/b']);
       await m.reset();
+    });
+  });
+
+  group('진단 묻기 (pull)', () {
+    test('diagnosticProvider 가 있으면 열고·고친 뒤 묻고, unchanged 면 그대로, 닫으면 지운다, refresh 에 다시 묻는다', () async {
+      var n = 0;
+      final fake = FakeLspServer(
+        capabilities: {'diagnosticProvider': {'interFileDependencies': true}},
+        handlers: {
+          'textDocument/diagnostic': (params) {
+            n++;
+            if ((params as Map)['previousResultId'] == 'r2') return {'kind': 'unchanged', 'resultId': 'r2'};
+            return {
+              'kind': 'full',
+              'resultId': 'r$n',
+              'items': [
+                for (var i = 0; i < n; i++)
+                  {'range': {'start': {'line': i, 'character': 0}, 'end': {'line': i, 'character': 1}}, 'severity': 1, 'message': 'e$i'},
+              ],
+            };
+          },
+        },
+      );
+      final diags = <String, int>{};
+      final m = LspManager(
+        specsOf: () => [_spec],
+        rootOf: () => '/r',
+        connect: (s, r) async => fake.transport(),
+        onDiagnostics: (s, p, d) => diags[p] = d.length,
+      );
+      m.opened('/r/a.x', 'one');
+      await Future<void>.delayed(LspServer.pullDelay + const Duration(milliseconds: 100));
+      expect(diags['/r/a.x'], 1);
+      m.changed('/r/a.x', 'two');
+      m.changed('/r/a.x', 'three');
+      await Future<void>.delayed(LspServer.pullDelay + const Duration(milliseconds: 100));
+      expect((n, diags['/r/a.x']), (2, 2), reason: '고침을 모아 한 번 묻는다');
+      fake.send({'jsonrpc': '2.0', 'id': 99, 'method': 'workspace/diagnostic/refresh'});
+      await Future<void>.delayed(LspServer.pullDelay + const Duration(milliseconds: 100));
+      expect((n, diags['/r/a.x']), (3, 2), reason: 'unchanged 면 그대로');
+      m.closed('/r/a.x');
+      await pumpEventQueue();
+      expect(diags['/r/a.x'], 0);
+      await m.reset();
+    });
+  });
+
+  group('TypeScript 서버 고르기', () {
+    late Directory dir;
+    late String root;
+    setUp(() {
+      dir = Directory.systemTemp.createTempSync('ts_pick_');
+      root = dir.resolveSymbolicLinksSync();
+    });
+    tearDown(() => dir.deleteSync(recursive: true));
+    String pkg(String at, String version) {
+      File('$at/package.json')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('{"name":"typescript","version":"$version"}');
+      return at;
+    }
+
+    String exe(String path) => (File(path)..createSync(recursive: true)).path;
+
+    test('프로젝트 7 → 그 tsc --lsp, 프로젝트 5 → typescript-language-server', () {
+      pkg('$root/app/node_modules/typescript', '7.1.0');
+      final bin = exe('$root/app/node_modules/.bin/tsc');
+      final tls = exe('$root/g/typescript-language-server');
+      String? locate(String n) => n == 'typescript-language-server' ? tls : null;
+      expect(resolveTypescriptServer('$root/app', locate)!.command, [bin, '--lsp', '--stdio']);
+      pkg('$root/app/node_modules/typescript', '5.6.2');
+      final l = resolveTypescriptServer('$root/app', locate)!;
+      expect(l.command, [tls, '--stdio']);
+      expect(l.initializationOptions, isNull);
+    });
+
+    test('전역 7 → tsc --lsp, 전역 5 → typescript-language-server 에 tsserver 경로, 아무것도 없으면 null', () {
+      final global = pkg('$root/lib/node_modules/typescript', '7.0.0');
+      final real = exe('$global/bin/tsc');
+      Directory('$root/bin').createSync();
+      final link = Link('$root/bin/tsc')..createSync(real);
+      final tls = exe('$root/bin/typescript-language-server');
+      String? locate(String n) => {'tsc': link.path, 'typescript-language-server': tls}[n];
+      expect(resolveTypescriptServer('$root/app', locate)!.command, [link.path, '--lsp', '--stdio']);
+      pkg(global, '5.9.3');
+      exe('$global/lib/tsserver.js');
+      final l = resolveTypescriptServer('$root/app', locate)!;
+      expect(l.command, [tls, '--stdio']);
+      expect(l.initializationOptions, {'tsserver': {'path': '$global/lib/tsserver.js'}});
+      expect(resolveTypescriptServer('$root/app', (_) => null), isNull);
+      expect(typescriptLanguageServer.launchFor('$root/app', (_) => null), isNull);
     });
   });
 }

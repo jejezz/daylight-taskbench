@@ -160,10 +160,10 @@ class _TaskbenchShellState extends State<TaskbenchShell>
 
   /// 서버 프로세스를 띄운다. 실행 파일이 없으면 설치 안내를 보이게 [LspServerMissing].
   Future<LspTransport> _connectServer(LanguageServerSpec spec, String root) async {
-    final exe = ws.runner.locate(spec.command.first);
-    if (exe == null) throw LspServerMissing(spec.command.first);
-    final process = await ws.runner.startRaw([exe, ...spec.command.skip(1)], workingDirectory: root);
-    return LspTransport.fromProcess(process);
+    final launch = spec.launchFor(root, ws.runner.locate);
+    if (launch == null) throw LspServerMissing(spec.command.first);
+    final process = await ws.runner.startRaw(launch.command, workingDirectory: root);
+    return LspTransport.fromProcess(process, initializationOptions: launch.initializationOptions);
   }
 
   String _lspSource(LanguageServerSpec spec) => '${spec.label} (LSP)';

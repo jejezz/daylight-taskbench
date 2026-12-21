@@ -12,6 +12,7 @@ class LanguageServerSpec {
     this.rootFor,
     this.installHint,
     this.initializationOptions,
+    this.resolve,
   });
 
   /// 'dart', 'csharp'. 같은 [id]·같은 루트에는 서버 하나.
@@ -34,6 +35,20 @@ class LanguageServerSpec {
 
   final Object? initializationOptions;
 
+  /// 실행할 명령을 그 자리에서 고른다 (설치된 판에 따라 서버가 다를 때 — TypeScript 7 은 `tsc --lsp`).
+  /// [locate]는 PATH·도구 경로에서 실행 파일의 전체 경로를 찾는다. 고를 수 없으면 null (서버 없음).
+  /// 없으면 [command]·[initializationOptions] 그대로.
+  final LanguageServerLaunch? Function(String root, String? Function(String name) locate)? resolve;
+
+  /// [root]에서 띄울 명령. 첫 항목은 전체 경로. 실행 파일이 없으면 null.
+  LanguageServerLaunch? launchFor(String root, String? Function(String name) locate) {
+    final r = resolve;
+    if (r != null) return r(root, locate);
+    final exe = locate(command.first);
+    if (exe == null) return null;
+    return LanguageServerLaunch([exe, ...command.skip(1)], initializationOptions);
+  }
+
   /// [path]의 languageId. 맡지 않는 파일이면 null.
   String? languageIdOf(String path) {
     final lower = path.toLowerCase();
@@ -41,6 +56,14 @@ class LanguageServerSpec {
     if (dot < 0) return null;
     return languageIdByExtension[lower.substring(dot)];
   }
+}
+
+/// 실제로 띄울 명령과 initialize 에 실을 값.
+class LanguageServerLaunch {
+  const LanguageServerLaunch(this.command, [this.initializationOptions]);
+
+  final List<String> command;
+  final Object? initializationOptions;
 }
 
 /// [dir]에서 위로 [stopAt]까지 올라가며 [test]가 맞는 첫 폴더.

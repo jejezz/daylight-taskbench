@@ -16,7 +16,10 @@ import 'lsp_types.dart';
 
 /// 서버와 주고받는 길. 실제로는 프로세스의 표준 입출력, 테스트에서는 메모리 안의 가짜 서버.
 class LspTransport {
-  LspTransport({required this.input, required this.output, required this.kill, this.stderrTail});
+  LspTransport({required this.input, required this.output, required this.kill, this.stderrTail, this.initializationOptions});
+
+  /// 이번에 고른 명령의 initialize 값 ([LanguageServerSpec.initializationOptions] 대신).
+  final Object? initializationOptions;
 
   final Stream<List<int>> input;
   final void Function(List<int> bytes) output;
@@ -26,7 +29,7 @@ class LspTransport {
   final String Function()? stderrTail;
 
   /// 프로세스로 만든다.
-  static LspTransport fromProcess(Process p) {
+  static LspTransport fromProcess(Process p, {Object? initializationOptions}) {
     final tail = StringBuffer();
     p.stderr.listen((b) {
       tail.write(utf8.decode(b, allowMalformed: true));
@@ -44,6 +47,7 @@ class LspTransport {
         p.kill();
       },
       stderrTail: () => tail.toString(),
+      initializationOptions: initializationOptions,
     );
   }
 }
@@ -84,6 +88,13 @@ class LspServer {
   List<String> completionTriggers = const [];
   bool renameSupported = false;
 
+  /// 진단을 물어서 받는 서버 (LSP 3.17 pull — TypeScript 7). 아니면 서버가 보내 준다(publishDiagnostics).
+  bool pullDiagnostics = false;
+  Timer? _pullTimer;
+
+  /// 글을 고친 뒤 진단을 묻기까지.
+  static const pullDelay = Duration(milliseconds: 300);
+
   LspConnection? _conn;
   LspTransport? _transport;
   Completer<bool>? _ready;
@@ -121,7 +132,7 @@ class LspServer {
           'workspaceFolders': [
             {'uri': pathToUri(root), 'name': root.split(RegExp(r'[/\\]')).last},
           ],
-          'initializationOptions': ?spec.initializationOptions,
+          'initializationOptions': ?(t.initializationOptions ?? spec.initializationOptions),
           'capabilities': _clientCapabilities,
         }).timeout(initializeTimeout);
         final caps = result is Map ? result['capabilities'] : null;
@@ -132,12 +143,14 @@ class LspServer {
           }
           final rename = caps['renameProvider'];
           renameSupported = rename == true || rename is Map;
+          pullDiagnostics = caps['diagnosticProvider'] is Map;
         }
         conn.notify('initialized', <String, Object>{});
         _setState(LspState.ready);
         for (final d in _docs.values) {
           _sendOpen(d);
         }
+        if (_docs.isNotEmpty) _pullSoon();
         if (!ready.isCompleted) ready.complete(true);
       } on LspServerMissing {
         _setState(LspState.missing);
@@ -173,6 +186,7 @@ class LspServer {
       'definition': {'linkSupport': true},
       'rename': {'prepareSupport': false},
       'publishDiagnostics': {'relatedInformation': false},
+      'diagnostic': {'dynamicRegistration': false, 'relatedDocumentSupport': false},
     },
     'workspace': {
       'workspaceFolders': true,
@@ -192,8 +206,12 @@ class LspServer {
     if (method != 'textDocument/publishDiagnostics' || params is! Map) return;
     final path = uriToPath('${params['uri']}');
     if (path == null) return;
+    _setDiagnostics(path, params['diagnostics']);
+  }
+
+  void _setDiagnostics(String path, Object? items) {
     final list = [
-      for (final d in (params['diagnostics'] as List? ?? const []))
+      for (final d in (items is List ? items : const []))
         if (d is Map) LspDiagnostic.fromJson(d),
     ];
     if (list.isEmpty) {
@@ -215,6 +233,9 @@ class LspServer {
         ];
       case 'workspace/applyEdit':
         return {'applied': false};
+      case 'workspace/diagnostic/refresh':
+        _pullSoon();
+        return null;
       default:
         return null; // client/registerCapability, window/workDoneProgress/create …
     }
@@ -223,6 +244,7 @@ class LspServer {
   void _onClosed(LspTransport t) {
     if (!identical(t, _transport)) return;
     _conn = null;
+    _pullTimer?.cancel();
     _clearDiagnostics();
     if (_stopping) {
       _setState(LspState.stopped);
@@ -251,7 +273,41 @@ class LspServer {
       return;
     }
     final d = _docs[key] = _Doc(pathToUri(path), languageId, text);
-    if (isReady) _sendOpen(d);
+    if (isReady) {
+      _sendOpen(d);
+      _pullSoon();
+    }
+  }
+
+  /// 진단을 묻는 서버면 잠시 뒤 열린 글 모두의 진단을 묻는다 (한 파일을 고치면 다른 파일의 진단도 바뀐다).
+  void _pullSoon() {
+    if (!pullDiagnostics) return;
+    _pullTimer?.cancel();
+    _pullTimer = Timer(pullDelay, () {
+      for (final d in _docs.values.toList()) {
+        unawaited(_pull(d));
+      }
+    });
+  }
+
+  Future<void> _pull(_Doc d) async {
+    final conn = _conn;
+    if (!isReady || conn == null) return;
+    final version = d.version;
+    Object? result;
+    try {
+      result = await conn.request('textDocument/diagnostic', {
+        'textDocument': {'uri': d.uri},
+        'previousResultId': ?d.resultId,
+      }).timeout(const Duration(seconds: 30));
+    } on Object {
+      return; // 취소·시간 넘김: 다음 고침에 다시 묻는다.
+    }
+    if (result is! Map || !identical(_docs[lspPathKey(uriToPath(d.uri) ?? '')], d) || d.version != version) return;
+    if (result['kind'] == 'unchanged') return;
+    d.resultId = result['resultId'] as String?;
+    final path = uriToPath(d.uri);
+    if (path != null) _setDiagnostics(path, result['items']);
   }
 
   void _sendOpen(_Doc d) => _conn?.notify('textDocument/didOpen', {
@@ -271,6 +327,7 @@ class LspServer {
         {'text': text},
       ],
     });
+    _pullSoon();
   }
 
   void save(String path) {
@@ -280,6 +337,7 @@ class LspServer {
       'textDocument': {'uri': d.uri},
       'text': d.text,
     });
+    _pullSoon();
   }
 
   void close(String path) {
@@ -288,6 +346,8 @@ class LspServer {
     _conn?.notify('textDocument/didClose', {
       'textDocument': {'uri': d.uri},
     });
+    // 물어서 받은 진단은 닫으면 아무도 고쳐 주지 않는다 — 지운다 (VS Code 와 같다).
+    if (pullDiagnostics && _published.contains(path)) _setDiagnostics(path, const []);
   }
 
   bool isOpen(String path) => _docs.containsKey(lspPathKey(path));
@@ -313,6 +373,7 @@ class LspServer {
 
   Future<void> stop() async {
     _stopping = true;
+    _pullTimer?.cancel();
     final conn = _conn;
     if (conn != null && isReady) {
       try {
@@ -337,6 +398,9 @@ class _Doc {
   final String languageId;
   String text;
   int version = 1;
+
+  /// 지난번 물어서 받은 진단의 id (pull 진단).
+  String? resultId;
 }
 
 /// 언어 서버들. 셸이 하나 쥐고 에디터에 꽂는다.

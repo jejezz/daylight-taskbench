@@ -51,5 +51,68 @@ const typescriptLanguageServer = LanguageServerSpec(
     '.cjs': 'javascript',
   },
   command: ['typescript-language-server', '--stdio'],
-  installHint: 'npm install --global typescript typescript-language-server',
+  installHint: 'npm install --global typescript (6 이하면 typescript-language-server 도)',
+  resolve: resolveTypescriptServer,
 );
+
+/// TypeScript 서버 고르기 (2026-12-21 확인).
+/// TypeScript 7 은 Go 로 새로 쓴 판이라 `tsserver.js`가 없고 `tsc --lsp --stdio`가 언어 서버다.
+/// 6 이하는 typescript-language-server 가 `tsserver.js`를 부른다 — 그런데 전역 typescript 는 스스로 찾지 못한다.
+/// 순서: 프로젝트의 node_modules/typescript → 전역 typescript (`tsc`가 가리키는 패키지).
+LanguageServerLaunch? resolveTypescriptServer(String root, String? Function(String name) locate) {
+  final sep = Platform.pathSeparator;
+  final local = '$root${sep}node_modules${sep}typescript';
+  final localMajor = typescriptMajor(local);
+  if (localMajor != null) {
+    if (localMajor >= 7) {
+      final bin = '$root${sep}node_modules$sep.bin${sep}tsc${Platform.isWindows ? '.cmd' : ''}';
+      if (File(bin).existsSync()) return LanguageServerLaunch([bin, '--lsp', '--stdio']);
+    } else {
+      final tls = locate('typescript-language-server');
+      // 프로젝트의 typescript 는 typescript-language-server 가 스스로 찾는다.
+      if (tls != null) return LanguageServerLaunch([tls, '--stdio']);
+    }
+  }
+  final tsc = locate('tsc');
+  final global = tsc == null ? null : typescriptPackageOf(tsc);
+  final globalMajor = global == null ? null : typescriptMajor(global);
+  if (tsc != null && globalMajor != null && globalMajor >= 7) {
+    return LanguageServerLaunch([tsc, '--lsp', '--stdio']);
+  }
+  final tls = locate('typescript-language-server');
+  if (tls == null) return null;
+  final tsserver = global == null ? null : '$global${sep}lib${sep}tsserver.js';
+  return LanguageServerLaunch([
+    tls,
+    '--stdio',
+  ], tsserver != null && File(tsserver).existsSync() ? {'tsserver': {'path': tsserver}} : null);
+}
+
+/// typescript 패키지 폴더의 큰 판 번호 (package.json 의 version). 없으면 null.
+int? typescriptMajor(String packageDir) {
+  try {
+    final text = File('$packageDir${Platform.pathSeparator}package.json').readAsStringSync();
+    final m = RegExp(r'"version"\s*:\s*"(\d+)\.').firstMatch(text);
+    return m == null ? null : int.parse(m.group(1)!);
+  } on FileSystemException {
+    return null;
+  }
+}
+
+/// `tsc` 실행 파일이 속한 typescript 패키지 폴더. macOS·Linux 는 `bin/tsc` → `../lib/node_modules/typescript/bin/tsc`
+/// 링크, Windows npm 은 `%APPDATA%\npm\tsc.cmd` 옆의 `node_modules\typescript`.
+String? typescriptPackageOf(String tscPath) {
+  final sep = Platform.pathSeparator;
+  final candidates = <String>[];
+  try {
+    final real = File(tscPath).resolveSymbolicLinksSync();
+    candidates.add(File(real).parent.parent.path); // …/typescript/bin/tsc
+  } on FileSystemException {
+    // 링크가 깨졌으면 아래로.
+  }
+  candidates.add('${File(tscPath).parent.path}${sep}node_modules${sep}typescript');
+  for (final c in candidates) {
+    if (typescriptMajor(c) != null) return c;
+  }
+  return null;
+}
