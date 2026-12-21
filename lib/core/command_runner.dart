@@ -391,6 +391,8 @@ Future<String> resolvePath() async {
           // Node (Node Runner): 설치 폴더와 전역 npm 폴더. nvm·fnm 처럼 셸 초기화에 기대는 것은 넣지 않는다.
           '$pf\\nodejs',
           if (env['APPDATA'] != null) '${env['APPDATA']}\\npm',
+          // .NET 전역 도구 (csharp-ls 등).
+          if (env['USERPROFILE'] != null) '${env['USERPROFILE']}\\.dotnet\\tools',
         ]),
       ].join(sep),
     );
@@ -412,6 +414,9 @@ List<String> _commonToolDirs() {
       '$home/flutter/bin',
       '$home/fvm/default/bin',
       '$home/.volta/bin',
+      // .NET 전역 도구(csharp-ls 등). macOS 설치기는 `/etc/paths.d`에 `~/.dotnet/tools`를 글자 그대로 넣어
+      // `~`가 풀리지 않으므로 여기서 직접 더한다.
+      '$home/.dotnet/tools',
     ],
   ];
 }
