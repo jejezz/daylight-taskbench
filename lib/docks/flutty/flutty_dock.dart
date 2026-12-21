@@ -130,7 +130,7 @@ class FluttyDock extends DockModule {
 
   void _onController() {
     final c = _controller;
-    if (c != null && !c.running) branchChangedWhileRunning = null;
+    if (c != null && !c.running && !c.beta.running) branchChangedWhileRunning = null;
     if (!_disposed) notifyListeners();
   }
 
@@ -180,11 +180,14 @@ class FluttyDock extends DockModule {
   void onHeadChange(Workspace w, HeadChange change) {
     // 브랜치에 따라 pubspec·하위 프로젝트가 생기거나 사라질 수 있다 — 다시 찾는다 (§1.10).
     if (change.kind != HeadChangeKind.branch && change.kind != HeadChangeKind.commit) return;
-    if (change.kind == HeadChangeKind.branch && (_controller?.running ?? false)) {
+    if (change.kind == HeadChangeKind.branch && ((_controller?.running ?? false) || (_controller?.beta.running ?? false))) {
       branchChangedWhileRunning = change.to.branch ?? change.to.sha ?? '';
       notifyListeners();
     }
     if (change.kind == HeadChangeKind.branch) _controller?.markDiagnosticsStale();
+    // 베타 버전에 커밋이 들어가므로 다시 읽는다 (만드는 중이면 시작할 때 이미 읽었다).
+    final beta = _controller?.beta;
+    if (beta != null && beta.shown && !beta.running) beta.refresh();
     _detect(w);
   }
 
@@ -195,15 +198,17 @@ class FluttyDock extends DockModule {
   TaskbenchMood mood(Workspace w) {
     final c = _controller;
     if (c == null) return TaskbenchMood.idle;
-    if (c.running || c.cleaning) return TaskbenchMood.working;
-    if (c.statuses.contains(StepStatus.failed)) return TaskbenchMood.failed;
+    if (c.busy) return TaskbenchMood.working;
+    if (c.statuses.contains(StepStatus.failed) || c.beta.statuses.contains(StepStatus.failed)) {
+      return TaskbenchMood.failed;
+    }
     if (branchChangedWhileRunning != null || operationInProgress(w)) return TaskbenchMood.warning;
     if (c.statuses.isNotEmpty && c.statuses.every((s) => s == StepStatus.done)) return TaskbenchMood.success;
     return TaskbenchMood.idle;
   }
 
   @override
-  bool busy(Workspace w) => (_controller?.running ?? false) || (_controller?.cleaning ?? false);
+  bool busy(Workspace w) => _controller?.busy ?? false;
 
   @override
   Widget summary(BuildContext context, Workspace w) {

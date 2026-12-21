@@ -785,6 +785,17 @@ pm`, macOS에 `~/.volta/bin`.
 - `scripts/package.sh`를 지웠다. 이 앱의 릴리스 마법사는 `scripts/package.sh`가 없는 저장소를 CI로 다루므로, 이 저장소를 릴리스할 때도 CI를 쓴다.
 - 앱의 로컬 패키징 기능(마법사의 "이 컴퓨터", OS별 패키지 카드)은 비공개 저장소를 위해 그대로 둔다.
 
+### 베타 설치 파일 (2026-12-21, 사용자 요청)
+
+Flutter Runner 칸의 실행 탭, 빌드 구역 아래에 "베타 설치 파일" 구역을 더했다. 테스터에게 건넬 설치 파일을 **버전 올림·커밋·태그·업로드 없이** 지금 체크아웃으로 만든다 (릴리스 마법사의 프리릴리스와는 별개 — 사용자가 "태그 없는 로컬 베타"를 골랐다).
+
+- 이 OS의 데스크톱 폴더(`macos/`·`windows/`)가 있는 프로젝트에서만 보인다. 결과는 프로젝트의 `build/beta/`(git이 무시하는 곳).
+- 버전 (`beta/beta_plan.dart` `betaVersionFor`): pubspec 버전에 태그가 이미 있으면 다음 patch의 베타(`1.3.0` → `1.3.1-beta+<커밋>`), 없으면 그 버전의 베타. 프리릴리스는 태그가 있을 때 `.beta`를 붙인다. 커밋하지 않은 변경이 있으면 `+<커밋>.dirty`. 업데이트 확인이 베타를 출시판보다 낮게 보도록 한 규칙이다. `--build-name`에는 숫자만, `APP_VERSION`에는 전체를 넘긴다. pubspec은 고치지 않는다.
+- macOS: release 빌드 → (키체인에 "Developer ID Application"이 있으면 `codesign`) → 앱과 `/Applications` 바로가기를 담아 `hdiutil`로 DMG → (선택, 기본 켬) `notarytool`(프로필 `daylight-notary`)·`stapler`. create-dmg는 쓰지 않는다 — 설치 없이 되게.
+- Windows: release 빌드 → `installer/windows/app.iss`(프로젝트 폴더 또는 저장소 루트)와 Inno Setup이 있으면 `ISCC /O build\beta /F…`로 setup.exe, app.iss가 없으면 `tar -a`로 zip. app.iss는 있는데 Inno Setup이 없으면 설치 명령을 알린다.
+- 칸의 빌드 옵션(flavor·진입 파일·dart-define 파일·추가 인자)을 그대로 쓴다. 빌드·정리와 동시에 돌지 않는다. git·키체인은 구역이 처음 보일 때와 시작할 때, 브랜치·커밋이 바뀔 때 읽는다.
+- 확인: macOS에서 이 앱 자신으로 같은 명령(빌드·서명·DMG)을 실행해 DMG 안의 앱·바로가기·서명 검증을 봤다. 공증과 Windows(setup.exe·zip)는 실행해 보지 못했다.
+
 ### 공개 여부에 따른 릴리스 방식 (2026-12-09, 사용자 요청)
 
 앱(릴리스 마법사)의 동작이다. 위 "로컬 패키징"의 "기본은 이 컴퓨터"를 바꾼다.

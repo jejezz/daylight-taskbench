@@ -1,0 +1,279 @@
+// 베타 설치 파일 만들기의 상태: 사실(git·키체인·도구) 읽기 → 계획 → 실행 → 결과 파일.
+// 계획(무슨 명령을 실행할지)은 beta_plan.dart 가 정한다.
+
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../core/command_runner.dart';
+import '../../../core/run_session.dart';
+import '../flutter/flutter_project.dart';
+import '../install/build_options.dart';
+import '../install/install_plan.dart' show FailureHint, explainFailure;
+import 'beta_plan.dart';
+
+/// 베타 실행이 실패한 이유 중 따로 안내할 것.
+enum BetaFailure { notary, other }
+
+class BetaController extends ChangeNotifier {
+  BetaController({
+    required this.runner,
+    required this.hostIsMac,
+    required this.hostIsWindows,
+    this.windowsArch = 'x64',
+    this.isBusyElsewhere,
+  });
+
+  static const _notarizeKey = 'flutty.beta_notarize';
+
+  final CommandRunner runner;
+  final bool hostIsMac;
+  final bool hostIsWindows;
+  final String windowsArch;
+
+  /// 같은 칸의 다른 일(빌드·실행·정리)이 도는 중이면 true — 그동안은 시작하지 않는다.
+  final bool Function()? isBusyElsewhere;
+
+  late final RunSession _session = RunSession(runner);
+
+  FlutterProject? project;
+  BuildOptions options = const BuildOptions();
+  BetaFacts? facts;
+  bool loading = false;
+
+  /// 공증까지 할지 (Developer ID 인증서가 있을 때만 의미가 있다). 기본은 켬 — 다른 Mac에서 바로 열린다.
+  bool notarize = true;
+
+  bool running = false;
+  List<StepStatus> statuses = const [];
+
+  /// 마지막으로 만든 설치 파일. 실패하거나 다시 시작하면 지워진다.
+  String? output;
+  BetaFailure? failure;
+  FailureHint? hint;
+  String? missingCommand;
+
+  /// 화면에 베타 구역이 한 번이라도 보였는지. 보이기 전에는 git·키체인을 읽지 않는다 (칸을 펼치기만 해도 명령이 돌지 않게).
+  bool shown = false;
+
+  /// 구역이 처음 보일 때 부른다.
+  void show() {
+    if (shown) return;
+    shown = true;
+    // 화면이 그려지는 중에 불리므로 알림은 그 뒤로 미룬다.
+    if (facts == null && available) Future.microtask(refresh);
+  }
+
+  int _generation = 0;
+  SharedPreferences? _prefs;
+
+  /// 이 OS의 데스크톱을 프로젝트가 지원해 베타를 만들 수 있는지.
+  bool get available {
+    final p = project;
+    if (p == null) return false;
+    return hostIsMac && p.hasMacos || hostIsWindows && p.hasWindows;
+  }
+
+  BetaPlan? get plan {
+    final p = project, f = facts;
+    if (p == null || f == null) return null;
+    return buildBetaPlan(
+      project: p,
+      facts: f,
+      hostIsMac: hostIsMac,
+      hostIsWindows: hostIsWindows,
+      options: options,
+      notarize: notarize,
+      windowsArch: windowsArch,
+    );
+  }
+
+  /// 칸의 프로젝트·빌드 옵션이 바뀌었다. 프로젝트가 바뀌면 사실을 다시 읽는다.
+  void update(FlutterProject? next, BuildOptions nextOptions) {
+    final changed = next?.path != project?.path || next?.version != project?.version;
+    project = next;
+    options = nextOptions;
+    if (changed) {
+      if (!running) {
+        statuses = const [];
+        output = null;
+        failure = null;
+        hint = null;
+      }
+      facts = null;
+      if (shown && available) refresh();
+    }
+    notifyListeners();
+  }
+
+  void setNotarize(bool value) {
+    if (running || value == notarize) return;
+    notarize = value;
+    _prefs?.setBool(_notarizeKey, value);
+    notifyListeners();
+  }
+
+  /// git(커밋·변경·태그)과 서명 인증서·설치 프로그램 도구를 다시 읽는다.
+  Future<void> refresh() async {
+    final p = project;
+    if (p == null || !available) return;
+    final gen = ++_generation;
+    loading = true;
+    notifyListeners();
+    try {
+      _prefs ??= await SharedPreferences.getInstance();
+      notarize = _prefs!.getBool(_notarizeKey) ?? notarize;
+    } on Object {
+      // 기억해 둔 값은 편의일 뿐이다.
+    }
+    final read = await readFacts(p);
+    if (gen != _generation) return;
+    facts = read;
+    loading = false;
+    notifyListeners();
+  }
+
+  Future<String?> _out(List<String> args, String dir) async {
+    try {
+      final r = await runner.run(args, workingDirectory: dir, quiet: true);
+      return r.ok ? r.stdout.trim() : null;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// 계획에 필요한 사실을 읽는다. 버전을 읽을 수 없으면 null.
+  @visibleForTesting
+  Future<BetaFacts?> readFacts(FlutterProject p) async {
+    final dir = p.path;
+    final base = RegExp(r'^[^+\s]+').firstMatch(p.version ?? '')?[0];
+    final results = await Future.wait([
+      _out(['git', 'rev-parse', '--short', 'HEAD'], dir),
+      _out(['git', 'status', '--porcelain', '--untracked-files=no'], dir),
+      base == null ? Future.value(null) : _out(['git', 'tag', '--list', 'v$base'], dir),
+      _out(['git', 'rev-parse', '--show-toplevel'], dir),
+    ]);
+    final version = betaVersionFor(
+      p.version,
+      tagged: (results[2] ?? '').isNotEmpty,
+      sha: results[0],
+      dirty: (results[1] ?? '').isNotEmpty,
+    );
+    if (version == null) return null;
+
+    var display = p.macosAppName;
+    if (display == null) {
+      final identity = File('$dir/lib/app_identity.dart');
+      if (identity.existsSync()) display = parseIdentityDisplayName(identity.readAsStringSync());
+    }
+    display ??= p.windowsBinaryName ?? p.name;
+
+    String? identity, iss, iscc;
+    if (hostIsMac) {
+      final out = await _out(['security', 'find-identity', '-v', '-p', 'codesigning'], dir);
+      identity = out == null ? null : parseDeveloperIdIdentity(out);
+    }
+    if (hostIsWindows) {
+      final root = results[3];
+      for (final d in [dir, ?root]) {
+        final f = File('$d/installer/windows/app.iss');
+        if (f.existsSync()) {
+          iss = f.path;
+          break;
+        }
+      }
+      if (iss != null) iscc = await _findIscc(dir);
+    }
+    return BetaFacts(version: version, displayName: display, signIdentity: identity, innoScript: iss, iscc: iscc);
+  }
+
+  /// Inno Setup 6의 `ISCC.exe`: `ISCC` 환경 변수 → 흔한 설치 위치 → PATH.
+  Future<String?> _findIscc(String dir) async {
+    final env = Platform.environment;
+    final candidates = [
+      ?env['ISCC'],
+      r'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
+      r'C:\Program Files\Inno Setup 6\ISCC.exe',
+      if (env['LOCALAPPDATA'] != null) '${env['LOCALAPPDATA']}\\Programs\\Inno Setup 6\\ISCC.exe',
+    ];
+    for (final c in candidates) {
+      if (File(c).existsSync()) return c;
+    }
+    final where = await _out(['where', 'ISCC.exe'], dir);
+    return where?.split(RegExp(r'\r?\n')).firstOrNull?.trim().nonEmpty;
+  }
+
+  /// 사실을 새로 읽고(버전·변경 여부가 지금 것이게) 계획을 차례로 실행한다.
+  Future<void> start() async {
+    if (running || (isBusyElsewhere?.call() ?? false) || project == null) return;
+    running = true;
+    output = null;
+    failure = null;
+    hint = null;
+    missingCommand = null;
+    notifyListeners();
+    await refresh();
+    final p = plan;
+    if (p == null || !p.runnable) {
+      running = false;
+      notifyListeners();
+      return;
+    }
+    statuses = List.filled(p.steps.length, StepStatus.pending);
+    notifyListeners();
+    try {
+      await _prepare(p);
+    } on FileSystemException {
+      failure = BetaFailure.other;
+      running = false;
+      notifyListeners();
+      return;
+    }
+    final result = await _session.run(
+      p.steps,
+      [for (var i = 0; i < p.steps.length; i++) i],
+      onStatus: (i, s) {
+        statuses[i] = s;
+        notifyListeners();
+      },
+    );
+    final failed = result.failedIndex;
+    if (failed != null) {
+      final r = result.failedResult!;
+      final step = p.steps[failed];
+      if (r.exitCode == 127) missingCommand = step.args.first;
+      failure = step.kind == BetaStepKind.notarize || step.kind == BetaStepKind.staple
+          ? BetaFailure.notary
+          : BetaFailure.other;
+      hint = explainFailure(r.combined);
+    } else if (result.ok) {
+      output = p.output;
+    }
+    running = false;
+    notifyListeners();
+  }
+
+  /// 결과 폴더를 만들고, macOS면 DMG에 담을 폴더를 비운 뒤 `/Applications` 바로가기를 넣는다.
+  Future<void> _prepare(BetaPlan p) async {
+    final out = p.output;
+    if (out != null) {
+      await File(out).parent.create(recursive: true);
+      final old = File(out);
+      if (await old.exists()) await old.delete();
+    }
+    final stage = p.stageDir;
+    if (stage != null) {
+      final d = Directory(stage);
+      if (await d.exists()) await d.delete(recursive: true);
+      await d.create(recursive: true);
+      await Link('$stage/Applications').create('/Applications');
+    }
+  }
+
+  void cancel() => _session.cancel();
+}
+
+extension on String {
+  String? get nonEmpty => isEmpty ? null : this;
+}

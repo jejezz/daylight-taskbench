@@ -13,6 +13,7 @@ import '../../../workspace/workspace.dart';
 import '../flutty_dock.dart';
 import '../install/flutty_controller.dart';
 import 'banner.dart';
+import 'beta_section.dart';
 import 'devices_tab.dart';
 import 'doctor_tab.dart';
 import '../../../core/ui/notice_banner.dart';
@@ -100,6 +101,11 @@ class _FluttyDockBodyState extends State<FluttyDockBody> with SingleTickerProvid
                   children: [
                     BuildSection(controller: c),
                     const SizedBox(height: AppSpacing.lg),
+                    // 이 OS의 데스크톱을 지원하는 프로젝트에서만: 태그 없이 이 컴퓨터용 설치 파일을 만든다.
+                    if (c.beta.available) ...[
+                      BetaSection(key: ValueKey(c.project?.path), controller: c.beta),
+                      const SizedBox(height: AppSpacing.lg),
+                    ],
                     OutputSection(log: widget.workspace.runner.log),
                   ],
                 ),

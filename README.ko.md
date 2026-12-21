@@ -32,7 +32,7 @@
 
 - **폴더 하나, Dock 여럿** — Git 폴더를 한 번 고르거나 끌어다 놓으면 공유 막대에 폴더와 현재 브랜치가 나오고 모든 Dock이 따라갑니다. 앱 안에서든 터미널에서든 브랜치를 바꾸면 모든 Dock이 함께 갱신됩니다.
 - **Git & GitHub** — 변경과 커밋 상자, 브랜치, 태그, 원격, 안내식 릴리스 흐름, PR, CI 실행, 기록 그래프, 충돌·임시 저장 복구. 실제 `git`과 `gh`를 실행하고 명령을 그대로 보여 줍니다.
-- **Flutter Runner: 실기기 빌드·설치** — 폴더(또는 한 단계 아래)에서 Flutter 프로젝트를 찾아 USB iPhone, Android 폰, 이 컴퓨터에 빌드·설치하고, 실행 중에는 핫 리로드를 보냅니다. 점검 탭이 Flutter, Xcode, adb, 서명 인증서·프로파일을 확인합니다.
+- **Flutter Runner: 실기기 빌드·설치** — 폴더(또는 한 단계 아래)에서 Flutter 프로젝트를 찾아 USB iPhone, Android 폰, 이 컴퓨터에 빌드·설치하고, 실행 중에는 핫 리로드를 보냅니다. 점검 탭이 Flutter, Xcode, adb, 서명 인증서·프로파일을 확인합니다. **베타 설치 파일** 단추는 버전 올림·태그 없이 지금 코드를 `build/beta/`에 DMG(macOS — Developer ID 인증서가 있으면 서명, 공증은 선택)나 setup.exe·zip(Windows)으로 만듭니다.
 - **Node Runner: `package.json` 프로젝트** — 폴더(또는 한 단계 아래)에서 Node 프로젝트를 찾아 Electron·웹 프런트엔드·서버·일반 Node 중 무엇인지 알아내고, `scripts`를 실행·빌드·패키징(Electron)·테스트·점검·설치로 묶어 줍니다. 어떤 스크립트든 검색되는 목록에서 골라 돌릴 수 있습니다. 잠금 파일에 맞춰 npm·pnpm·yarn·bun을 고르고, 실행 전에 실제 명령을 그대로 보여 주며, 중지하면 dev 서버의 자식 프로세스까지 끝냅니다. 서버가 출력한 로컬 주소는 링크로 엽니다. 점검 탭이 Node, 패키지 매니저, `engines`, `node_modules`, Electron 바이너리를 확인합니다.
 - **Gradle Runner: Android 앱·JVM 프로젝트** — 폴더(또는 한 단계 아래)에서 Gradle 프로젝트를 찾습니다 (Flutter 프로젝트의 `android/` 폴더는 Flutter Runner가 맡습니다). Android 앱은 APK·번들을 만들고 USB 기기나 켜진 에뮬레이터에 설치해 앱을 엽니다. 그 밖의 Gradle 프로젝트는 빌드·테스트·실행과 검색되는 작업 목록을 줍니다. 점검 탭이 JDK, Android SDK, 라이선스, adb, 릴리스 서명을 확인하고, 찾은 JDK·SDK 위치를 Gradle에 `JAVA_HOME`·`ANDROID_HOME`으로 넘깁니다.
 - **도킹을 위한 창** — 편집기 옆에 세우는 440×960 창(최소 380×560)이고 위치를 기억합니다. 실행기 Dock(Rust, Electron 등)은 레지스트리에 한 줄이면 더해집니다.
