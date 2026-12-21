@@ -1,10 +1,13 @@
 // 편집기 탭 하나 (daylight-workbench 의 studio_controller.dart 에서 EditorTab 을 줄여 옮겼다).
-// [Taskbench에서 달라진 곳] git HEAD 비교(변경 표시·변경점 보기)는 아직 없다 (단계 15의 뒤 차례).
+// [Taskbench에서 달라진 곳] git HEAD 비교는 셸이 준 HEAD 글([baseLines])과 줄 단위로 비교한다 (단계 20, line_diff.dart).
+
+import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:re_editor/re_editor.dart';
 
 import 'file_language.dart';
+import 'line_diff.dart';
 
 /// 파일의 마지막 수정 시각과 크기 — 디스크에서 바뀌었는지 가볍게 확인하는 데 쓴다.
 class FileStamp {
@@ -100,7 +103,49 @@ class EditorTab {
     untitledNumber = 0;
   }
 
+  // --- HEAD 와 비교 (변경 표시) ----------------------------------------------
+
+  /// 커밋된(HEAD) 글의 줄. Git 저장소가 아니거나 커밋되지 않은 파일이면 null — 변경 표시가 없다.
+  List<String>? baseLines;
+
+  /// HEAD 와 지금 글의 바뀐 덩어리 (앞에서부터). 글을 고치면 잠시 뒤에 다시 계산한다.
+  final ValueNotifier<List<DiffHunk>> changes = ValueNotifier(const []);
+
+  Timer? _diffTimer;
+  Object? _diffedLines;
+
+  /// HEAD 글을 정한다 (null 이면 표시를 지운다) 그리고 바로 비교한다.
+  void setBase(String? text) {
+    baseLines = text == null ? null : splitLines(text);
+    _diffedLines = null;
+    updateChanges();
+  }
+
+  /// 글이 바뀌었으면 [delay] 뒤에 비교한다 (입력 중에 매 글자마다 하지 않게). 선택만 바뀐 것은 무시한다.
+  void scheduleChanges({Duration delay = const Duration(milliseconds: 200)}) {
+    if (baseLines == null || identical(controller.codeLines, _diffedLines)) return;
+    _diffTimer?.cancel();
+    _diffTimer = Timer(delay, updateChanges);
+  }
+
+  /// 지금 비교한다.
+  void updateChanges() {
+    _diffTimer?.cancel();
+    final base = baseLines;
+    if (base == null) {
+      changes.value = const [];
+      return;
+    }
+    final lines = controller.codeLines;
+    _diffedLines = lines;
+    final now = [for (var i = 0; i < lines.length; i++) lines[i].text];
+    // 너무 많이 바뀌어 비교를 포기하면 표시하지 않는다.
+    changes.value = diffLines(base, now) ?? const [];
+  }
+
   void dispose() {
+    _diffTimer?.cancel();
+    changes.dispose();
     find.dispose();
     focusNode.dispose();
     controller.dispose();

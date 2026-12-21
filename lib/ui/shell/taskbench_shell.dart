@@ -19,6 +19,9 @@ import '../../editor/editor_pane.dart' show tabTitle;
 import '../../editor/editor_tab.dart';
 import '../../editor/editor_settings.dart';
 import '../../editor/formatters.dart';
+import '../../editor/symbol_index.dart';
+import '../../editor/symbols.dart';
+import '../../workspace/head_text.dart';
 import '../../explorer/explorer_panel.dart';
 import '../../explorer/file_opener.dart';
 import '../../explorer/name_dialog.dart';
@@ -132,7 +135,16 @@ class _TaskbenchShellState extends State<TaskbenchShell>
         formatDart: DartFormatter(widget.workspace.runner).format,
         formatOnSave: () => _editorSettings.formatOnSave,
         onSaved: _onSaved,
+        baseTextOf: _headText,
+        symbols: _symbols,
+        rootOf: () => ws.root,
       )..pickSavePath = _pickSavePath);
+
+  /// 프로젝트 심볼 색인 (에디터의 정의로 이동, 빠른 열기의 `#`).
+  final _symbols = SymbolIndex();
+
+  /// 파일의 커밋된(HEAD) 글 — 에디터의 변경 표시 기준 (단계 20).
+  Future<String?> _headText(String path) => headTextOf(ws.runner, path);
 
   /// 내장 에디터가 파일을 저장했다 (PLAN.md 단계 19): 칸에 알리고(Flutter Runner 의 hot reload), Dart 면 분석한다.
   void _onSaved(String path) {
@@ -534,12 +546,23 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   Future<void> _quickOpen() async {
     final root = ws.root;
     if (root == null) return;
-    final picked = await showQuickOpen(
+    // 내장 에디터가 보이고 파일이 열려 있으면 `@`(그 파일의 심볼)·`:`(줄)도 쓸 수 있다.
+    final tab = widget.panels.editor ? _editorIfCreated?.activeTab : null;
+    final current = tab == null || tab.isUntitled ? null : tab;
+    final picked = await showQuickOpenAt(
       context,
       root: root,
       files: listProjectFiles(root),
+      currentPath: current?.path,
+      currentSymbols: current == null ? null : () => extractSymbols(current.controller.text, current.language.id),
+      projectSymbols: () => _symbols.symbols(root),
     );
-    if (picked != null && mounted) await _openFile(picked);
+    if (picked == null || !mounted) return;
+    if (picked.line > 0) {
+      await _openLocation(picked.path, picked.line, picked.column);
+    } else {
+      await _openFile(picked.path);
+    }
   }
 
   String get _quickOpenShortcut => Platform.isMacOS ? '⌘⇧O' : 'Ctrl+Shift+O';

@@ -8609,6 +8609,90 @@ abstract class AppLocalizations {
   /// **'문제가 없습니다.\n빌드·실행하거나 Dart 파일을 저장하면 오류와 경고가 여기에 나타납니다.'**
   String get problemsEmpty;
 
+  /// No description provided for @quickOpenGoToLine.
+  ///
+  /// In ko, this message translates to:
+  /// **'{line}번째 줄로 가기'**
+  String quickOpenGoToLine(int line);
+
+  /// No description provided for @quickOpenNoSymbols.
+  ///
+  /// In ko, this message translates to:
+  /// **'맞는 심볼이 없습니다 (# 뒤에 이름을 입력하세요)'**
+  String get quickOpenNoSymbols;
+
+  /// No description provided for @quickOpenSymbolHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일 이름 · @ 이 파일의 심볼 · # 프로젝트 심볼 · : 줄 번호'**
+  String get quickOpenSymbolHint;
+
+  /// No description provided for @messageNoDefinition.
+  ///
+  /// In ko, this message translates to:
+  /// **'\'{word}\'의 정의를 찾지 못했습니다'**
+  String messageNoDefinition(String word);
+
+  /// No description provided for @messageNoDefinitionHere.
+  ///
+  /// In ko, this message translates to:
+  /// **'커서 자리에 찾을 이름이 없습니다'**
+  String get messageNoDefinitionHere;
+
+  /// No description provided for @messageNoCompanion.
+  ///
+  /// In ko, this message translates to:
+  /// **'짝 파일이 없습니다 (axaml ↔ cs, 코드 ↔ 테스트, 헤더 ↔ 구현)'**
+  String get messageNoCompanion;
+
+  /// No description provided for @messageNoChanges.
+  ///
+  /// In ko, this message translates to:
+  /// **'마지막 커밋 이후 바뀐 곳이 없습니다'**
+  String get messageNoChanges;
+
+  /// No description provided for @editorOutlineTooltip.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일 개요 ({shortcut})'**
+  String editorOutlineTooltip(String shortcut);
+
+  /// No description provided for @editorCompanionTooltip.
+  ///
+  /// In ko, this message translates to:
+  /// **'짝 파일 열기 ({shortcut})'**
+  String editorCompanionTooltip(String shortcut);
+
+  /// No description provided for @editorDefinitionsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'\'{word}\' 정의 {count}곳'**
+  String editorDefinitionsTitle(String word, int count);
+
+  /// No description provided for @changePeekTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{line}번째 줄의 바뀐 곳 ({index}/{count})'**
+  String changePeekTitle(int line, int index, int count);
+
+  /// No description provided for @changePrev.
+  ///
+  /// In ko, this message translates to:
+  /// **'이전'**
+  String get changePrev;
+
+  /// No description provided for @changeNext.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음'**
+  String get changeNext;
+
+  /// No description provided for @changeRevert.
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌리기'**
+  String get changeRevert;
+
   /// No description provided for @settingsHotReloadOnSave.
   ///
   /// In ko, this message translates to:

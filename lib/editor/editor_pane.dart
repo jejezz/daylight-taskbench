@@ -1,6 +1,6 @@
 // 탭 줄 + 도구 줄 + 편집 영역 (daylight-workbench 의 ui/editor_pane.dart 를 줄여 옮겼다).
-// [Taskbench에서 달라진 곳] 아이콘은 `Icons.x`, 색은 ColorScheme·TaskbenchStyle. 변경 표시(gutter)·문제 표시·정의로 이동·
-// git 비교는 아직 없다 (단계 15의 뒤 차례).
+// [Taskbench에서 달라진 곳] 아이콘은 `Icons.x`, 색은 ColorScheme·TaskbenchStyle. 문제 표시(단계 19), 변경 표시·정의로 이동·
+// 개요·짝 파일(단계 20)을 더했다.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -8,14 +8,18 @@ import 'package:flutter/services.dart';
 import 'package:re_editor/re_editor.dart';
 
 import '../explorer/file_icons.dart';
+import '../explorer/project_files.dart';
+import '../explorer/quick_open.dart';
 import '../explorer/file_kind.dart';
 import '../l10n/app_localizations.dart';
 import '../problems/problems_controller.dart';
 import '../theme/app_theme.dart';
 import '../theme/taskbench_style.dart';
+import 'change_marks.dart';
 import 'dart_chunk_analyzer.dart';
 import 'editor_controller.dart';
 import 'editor_tab.dart';
+import 'line_diff.dart';
 import 'editor_theme.dart';
 import 'editor_zoom.dart';
 import 'editor_settings.dart';
@@ -23,7 +27,9 @@ import 'find_panel.dart';
 import 'fold_plan.dart';
 import 'indent_guides.dart';
 import 'line_edits.dart';
+import 'navigation.dart';
 import 'problem_marks.dart';
+import 'symbols.dart';
 import 'markdown_view.dart';
 
 class EditorPane extends StatelessWidget {
@@ -98,6 +104,22 @@ class EditorPane extends StatelessWidget {
                       alt: true,
                     ): () =>
                         duplicateLines(tab.controller, down: false),
+                    // 정의로 이동·짝 파일·바뀐 곳 이동·개요 (단계 20, VS Code 와 같은 키).
+                    const SingleActivator(LogicalKeyboardKey.f12): () =>
+                        goToDefinition(context, controller, tab),
+                    const SingleActivator(LogicalKeyboardKey.keyO, alt: true): () =>
+                        controller.openCompanion(tab),
+                    const SingleActivator(LogicalKeyboardKey.f5, alt: true): () =>
+                        controller.goToChange(tab, forward: true),
+                    const SingleActivator(LogicalKeyboardKey.f5, alt: true, shift: true): () =>
+                        controller.goToChange(tab, forward: false),
+                    SingleActivator(
+                      LogicalKeyboardKey.period,
+                      shift: true,
+                      meta: _mac,
+                      control: !_mac,
+                    ): () =>
+                        showOutline(context, controller, tab),
                     // 줄로 가기: VS Code 처럼 macOS 에서도 Ctrl+G (⌘G 는 "다음 찾기"로 남겨 둔다).
                     const SingleActivator(
                       LogicalKeyboardKey.keyG,
@@ -120,11 +142,76 @@ class EditorPane extends StatelessWidget {
                           key: ValueKey(tab.id),
                           tab: tab,
                           onSave: () => controller.save(tab),
+                          onChangeTap: (h) => showChangePeek(context, controller, tab, h),
+                          onDefinitionClick: () => goToDefinition(context, controller, tab),
                         ),
                 ),
         ),
       ],
     );
+  }
+}
+
+bool get _mac => defaultTargetPlatform == TargetPlatform.macOS;
+
+/// 개요 단축키 글자.
+String get outlineShortcutLabel => _mac ? '⌘⇧.' : 'Ctrl+Shift+.';
+
+/// 커서 자리의 정의로 간다 (F12·⌘/Ctrl+클릭). 여러 곳이면 고르게 한다.
+Future<void> goToDefinition(BuildContext context, EditorController controller, EditorTab tab) async {
+  if (tab.isUntitled) return;
+  final sel = tab.controller.selection;
+  final line = tab.controller.codeLines[sel.extentIndex].text;
+  final word = wordAt(line, sel.extentOffset) ?? '';
+  final targets = await controller.definitionsAt(tab);
+  if (targets.isEmpty || !context.mounted) return;
+  if (targets.length == 1) {
+    final t = targets.single;
+    await controller.openAt(t.path, t.line, t.column);
+    return;
+  }
+  final root = controller.rootOf?.call();
+  final picked = await showDialog<NavTarget>(
+    context: context,
+    builder: (context) {
+      final l10n = AppLocalizations.of(context);
+      return SimpleDialog(
+        title: Text(l10n.editorDefinitionsTitle(word, targets.length)),
+        children: [
+          for (final t in targets.take(50))
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, t),
+              child: Text(
+                '${root != null && t.path.startsWith(root) ? t.path.substring(root.length + 1) : t.path}:${t.line}',
+                style: AppFonts.mono.copyWith(fontSize: 12),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+  if (picked != null) await controller.openAt(picked.path, picked.line, picked.column);
+}
+
+/// 파일 개요 (⌘/Ctrl+Shift+.): 빠른 열기를 `@`(이 파일의 심볼)로 연다. `#`로 프로젝트 심볼도 찾는다.
+Future<void> showOutline(BuildContext context, EditorController controller, EditorTab tab) async {
+  if (tab.isUntitled) return;
+  final root = controller.rootOf?.call();
+  final index = controller.symbols;
+  final pick = await showQuickOpenAt(
+    context,
+    root: root ?? '',
+    files: root == null ? Future.value(const <String>[]) : listProjectFiles(root),
+    currentPath: tab.path,
+    currentSymbols: () => extractSymbols(tab.controller.text, tab.language.id),
+    projectSymbols: root == null || index == null ? null : () => index.symbols(root),
+    initial: '@',
+  );
+  if (pick == null) return;
+  if (pick.line > 0) {
+    await controller.openAt(pick.path, pick.line, pick.column);
+  } else {
+    await controller.openFile(pick.path);
   }
 }
 
@@ -227,9 +314,21 @@ class EditorShortcuts extends CodeShortcutsActivatorsBuilder {
 }
 
 class _CodeView extends StatefulWidget {
-  const _CodeView({super.key, required this.tab, required this.onSave});
+  const _CodeView({
+    super.key,
+    required this.tab,
+    required this.onSave,
+    required this.onChangeTap,
+    required this.onDefinitionClick,
+  });
 
   final EditorTab tab;
+
+  /// 변경 표시를 눌렀다.
+  final ValueChanged<DiffHunk> onChangeTap;
+
+  /// ⌘/Ctrl+클릭 — 편집기가 커서를 옮긴 다음에 정의를 찾는다.
+  final VoidCallback onDefinitionClick;
 
   /// Ctrl/Cmd+S. re_editor 는 저장 단축키를 받아 아무것도 하지 않고 삼키므로, 바깥 `CallbackShortcuts`까지 올라가지 않는다.
   final VoidCallback onSave;
@@ -272,7 +371,17 @@ class _CodeViewState extends State<_CodeView> {
         : ProblemsScope.maybeOf(context)?.forFile(tab.path) ?? const <Diagnostic>[];
     return ZoomWheel(
       scrollers: [_vertical, _horizontal],
-      child: CodeEditor(
+      child: Listener(
+        // ⌘/Ctrl+클릭: 편집기가 누른 자리로 커서를 옮긴 뒤(같은 프레임 안) 정의로 간다.
+        onPointerUp: (e) {
+          final keys = HardwareKeyboard.instance;
+          final primary = _mac ? keys.isMetaPressed : keys.isControlPressed;
+          if (!primary || tab.isUntitled) return;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) widget.onDefinitionClick();
+          });
+        },
+        child: CodeEditor(
         controller: tab.controller,
         findController: tab.find,
         focusNode: tab.focusNode,
@@ -311,6 +420,7 @@ class _CodeViewState extends State<_CodeView> {
                 textStyle: editorLineNumberStyle(context, focused: false),
                 focusedTextStyle: editorLineNumberStyle(context, focused: true),
               ),
+              ChangeMarks(indicator: notifier, changes: tab.changes, onTap: widget.onChangeTap),
               DefaultCodeChunkIndicator(
                 width: 20,
                 controller: chunks,
@@ -327,6 +437,7 @@ class _CodeViewState extends State<_CodeView> {
             ],
           );
         },
+      ),
       ),
     );
   }
@@ -386,6 +497,18 @@ class _Toolbar extends StatelessWidget {
                         onPressed: () => unfoldAll(tab.controller, tab.chunks),
                       ),
                     ],
+                    if (editing && !tab.isUntitled)
+                      IconButton(
+                        tooltip: l10n.editorOutlineTooltip(outlineShortcutLabel),
+                        icon: const Icon(Icons.segment_rounded, size: 18),
+                        onPressed: () => showOutline(context, controller, tab),
+                      ),
+                    if (!tab.isUntitled && companionCandidates(tab.path).isNotEmpty)
+                      IconButton(
+                        tooltip: l10n.editorCompanionTooltip(_mac ? '⌥O' : 'Alt+O'),
+                        icon: const Icon(Icons.compare_arrows_rounded, size: 18),
+                        onPressed: () => controller.openCompanion(tab),
+                      ),
                     if (controller.canFormat(tab))
                       IconButton(
                         tooltip: l10n.editorFormat,

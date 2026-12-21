@@ -5336,6 +5336,63 @@ class AppLocalizationsEn extends AppLocalizations {
       'No problems.\nErrors and warnings show up here when you build, run, or save a Dart file.';
 
   @override
+  String quickOpenGoToLine(int line) {
+    return 'Go to line $line';
+  }
+
+  @override
+  String get quickOpenNoSymbols => 'No matching symbols (type a name after #)';
+
+  @override
+  String get quickOpenSymbolHint =>
+      'File name · @ symbols in this file · # project symbols · : line number';
+
+  @override
+  String messageNoDefinition(String word) {
+    return 'No definition found for \'$word\'';
+  }
+
+  @override
+  String get messageNoDefinitionHere =>
+      'There is no name at the cursor to look up';
+
+  @override
+  String get messageNoCompanion =>
+      'No companion file (axaml ↔ cs, code ↔ test, header ↔ implementation)';
+
+  @override
+  String get messageNoChanges => 'No changes since the last commit';
+
+  @override
+  String editorOutlineTooltip(String shortcut) {
+    return 'File outline ($shortcut)';
+  }
+
+  @override
+  String editorCompanionTooltip(String shortcut) {
+    return 'Open companion file ($shortcut)';
+  }
+
+  @override
+  String editorDefinitionsTitle(String word, int count) {
+    return '$count definitions of \'$word\'';
+  }
+
+  @override
+  String changePeekTitle(int line, int index, int count) {
+    return 'Change at line $line ($index/$count)';
+  }
+
+  @override
+  String get changePrev => 'Previous';
+
+  @override
+  String get changeNext => 'Next';
+
+  @override
+  String get changeRevert => 'Revert';
+
+  @override
   String get settingsHotReloadOnSave => 'Hot reload on save';
 
   @override

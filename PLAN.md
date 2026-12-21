@@ -515,7 +515,7 @@ abstract class ProjectDetector {
 | **17. 릴리스·정리** | README(영·한)·스크린샷 갱신, 버전은 기능 추가이므로 minor(`v0.3.0` 제안), `flutter-app-release-check`, workbench 보관 안내(README·릴리스 노트에 이동 경로. 저장소 archive는 사용자가 직접) | 태그 가능. workbench 사용자가 옮겨 올 안내가 있음 |
 | **18. 에디터 IDE 묶음 A** (결정 28) | ① 언어 매핑 빈틈(`.cs`·`.axaml`·`.xaml`·`.csproj`·`.props`·`.targets`·`.slnx`·`.java`·`.toml`·`.pro` 등) ② 기본 편집 키(언어별 주석 토글 ⌘/, 줄 복제 Shift+Alt+↑↓, 줄로 가기 Ctrl+G) ③ 프로젝트 검색·바꾸기(탐색기 머리줄의 "탐색기 | 검색" 전환, ⌘/Ctrl+Shift+H) | ✅ 완료 (아래 "단계 18 결과") |
 | **19. 묶음 B — 문제 패널** | 빌드 출력에서 문제 목록·줄 표시. 러너별 오류 형식(dart analyze·MSBuild·kotlinc/javac), Flutter Runner 저장 시 hot reload | ✅ 완료 (아래 "단계 19 결과") |
-| **20. 묶음 C — 이동** | 변경 표시(gutter)·변경점 보기, 파일 개요·심볼(정규식), 러너별 이동(버전 카탈로그·Android 리소스·axaml↔cs) | 〃 |
+| **20. 묶음 C — 이동** | 변경 표시(gutter)·변경점 보기, 파일 개요·심볼(정규식), 러너별 이동(버전 카탈로그·Android 리소스·axaml↔cs) | ✅ 완료 (아래 "단계 20 결과") |
 | **21. 묶음 D — LSP** | 언어와 무관한 LSP 클라이언트 모듈, Dart(`dart language-server`) 먼저, 그다음 C#. 러너가 서버 명령을 알려 준다 | 〃 |
 
 단계 1을 먼저 하는 이유: 기능은 이미 있으므로 틀릴 수 있는 것은 **화면**이다. 자리표시자 셸로 구성을 먼저 눈으로 확정하고 나서 기능을 채운다.
@@ -841,6 +841,20 @@ Flutter Runner 칸의 실행 탭, 빌드 구역 아래에 "베타 설치 파일"
 - 설정 키 `hot_reload_on_save`·`analyze_on_save`(keys_test 에 더함). 단축키 `problems` 추가(충돌 검사 통과, 터미널에서도 앱으로).
 - 테스트 약 23개 추가(형식 읽기 12, 컨트롤러 9 — 진짜 `dart analyze` 포함, hot reload 1, 셸 안에서 ⌘⇧M → 목록 → 에디터 줄 표시 1). 전체 1009 통과 · 5 실패(단계 18 과 같은 `main` 에서도 실패하는 것). macOS 디버그 빌드 확인.
 - **알려 둠**: ① 물결 밑줄은 없다 — 줄 옆 점과 문구만. ② 문제는 저장한 내용 기준이다(입력 중에는 바뀌지 않는다). ③ `flutter run`의 컴파일 오류와 `dart analyze` 결과는 문구가 달라 같은 오류가 두 번 보일 수 있다. ④ hot reload 는 내장 에디터에서 저장할 때만이다(외부 편집기 저장은 모른다). ⑤ "다시 분석"은 저장소 루트·선택한 폴더의 프로젝트만 본다. ⑥ 마우스를 올렸을 때 문구가 뜨는 것, Windows 경로 형식은 화면에서 확인하지 못했다.
+
+### 단계 20 결과 (2026-12-21) — 에디터 IDE 묶음 C: 변경 표시 · 개요·심볼 · 정의로 이동 · 러너별 이동
+
+- **변경 표시** (`editor/line_diff.dart`·`change_marks.dart`): 줄 번호 오른쪽에 마지막 커밋(HEAD) 이후 바뀐 줄을 띠로 보인다 — 더한 줄 초록(success), 고친 줄 파랑(primary), 지운 자리 빨간 삼각형(error). 비교는 앞뒤 공통 줄을 걷은 Myers O(ND)이고 편집 거리 1000을 넘으면 표시하지 않는다. 입력은 0.2초 모아서 비교한다. CRLF 와 LF 는 같게 본다.
+  - HEAD 글은 셸이 `git show HEAD:./이름`(파일 폴더에서, 기록에 남기지 않음 — `workspace/head_text.dart`)으로 읽어 `EditorController.baseTextOf`로 꽂는다. 에디터는 Git 을 모른다(§1.13). 파일을 열 때·옮길 때·HEAD 가 바뀔 때(커밋·브랜치 전환) 다시 읽는다. Git 밖·커밋 안 된 파일은 표시가 없다.
+  - 띠를 누르면 **변경점 보기**: 옛 줄(−)·새 줄(+), 이전·다음, **되돌리기**(되돌리기 한 번으로 취소). **Alt+F5 / Shift+Alt+F5** 다음·이전 바뀐 곳(VS Code 와 같다).
+- **심볼** (`editor/symbols.dart`): 정규식으로 줄마다 선언을 찾는다 — Dart·C#·Java·Kotlin·Gradle(작업·`tasks.register`)·Swift·TS/JS·Rust·Go·Python·C/C++/Obj-C·Proto·SQL, XAML `x:Name`/`x:Key`, Android `name="…"`/`@+id/…`, MSBuild `Target`, TOML 표·키, YAML·JSON 키(2단계), Markdown 제목. 들여쓰기로 품은 타입을 쫓아 메서드·필드에 붙이고, **함수 본문 안은 보지 않는다**(지역 변수·호출이 섞이지 않게). C# 처럼 `{`를 다음 줄에 두는 꼴도 된다.
+- **프로젝트 색인** (`editor/symbol_index.dart`): 코드·XAML·버전 카탈로그만(설정·문서 제외, 512KB 넘는 파일 제외, 20만 개까지) 다른 isolate 에서 모은다. 저장·HEAD 변화에 버리고, 앱 밖 수정(터미널의 Claude Code)을 모르므로 **30초** 지나면 다시 만든다.
+- **빠른 열기 쪽 바꾸기**: `@` 지금 파일의 심볼, `#` 프로젝트 심볼(처음 쓸 때 색인), `:` 줄(`:42:3`). 에디터의 **개요** 단추·**⌘/Ctrl+Shift+.**(VS Code 의 "탐색 경로" 키)는 `@`로 연다.
+- **정의로 이동** (`editor/navigation.dart`): **F12**, **⌘/Ctrl+클릭**. 순서: ① Dart `import`/`export`/`part` (상대 경로, 이 패키지, `.dart_tool/package_config.json`) ② Gradle 버전 카탈로그 `libs.x.y`·`libs.plugins.…`·`libs.versions.…` → 가까운 `gradle/libs.versions.toml`의 그 줄(`-`·`_`·`.`을 같게) ③ Android 리소스 `R.string.x`·`@layout/x`·`R.id.x`·`@drawable/x`(그림은 디스크의 `res/` 를 본다) ④ 커서 밑 낱말의 선언 — 지금 파일 먼저(선언 줄 자신은 뒤로), 없으면 색인에서 같은 언어 먼저(없으면 전부: XAML 의 `{Binding Prop}`·`{StaticResource Key}`가 C#·다른 axaml 로 간다), 타입 선언이 있으면 그것만. 여러 곳이면 고르는 창.
+- **짝 파일** (**Alt+O**, 도구 줄 단추): `X.axaml` ↔ `X.axaml.cs`(`.xaml` 도), Dart `lib/a.dart` ↔ `test/a_test.dart`, Kotlin·Java `src/main/…/X.kt` ↔ `src/test/…/XTest.kt`, 헤더 ↔ 구현.
+- 결정 28은 러너별 규칙을 `DockModule`의 에디터 기여로 내놓게 하자고 했지만, 이번 규칙은 모두 **파일 모양만** 보고(러너 상태가 필요 없다) `editor/navigation.dart` 한 곳에 두었다. 러너가 실행 중 상태를 알아야 하는 기여(D 의 LSP 서버 명령)가 생기면 그때 `DockModule`로 연다.
+- 테스트 약 39개 추가(비교 7 — 무작위 300회 적용 검사 포함, 심볼 8, 이동·색인 11, 컨트롤러·화면 10 — 진짜 git 으로 HEAD 읽기, 띠 누르기→변경점 보기→되돌리기, F12→다른 파일, ⌘⇧.→`@` 목록, 빠른 열기 쪽 3). 전체 1048 통과 · 5 실패(단계 18·19 와 같은 `main` 에서도 실패하는 것). macOS 디버그 빌드 확인. 테스트가 **변경 표시 띠의 높이가 0이라 누를 수 없던 것**을 잡아 고쳤다(줄 번호 열이 높이를 느슨하게 준다).
+- **알려 둠**: ① 정규식 색인이라 틀릴 수 있다 — 여러 줄에 걸친 선언·문자열 안의 글, 같은 이름의 다른 선언(정확한 것은 묶음 D LSP). ② 지운 줄 삼각형은 줄 경계에 작게 그려져 누르기 어렵다 — 그 줄 위쪽을 누르거나 Alt+F5 로 간다. ③ ⌘/Ctrl+클릭·Alt+O(macOS 에서 `ø` 입력과 겹치는지)·마우스 커서 모양은 화면에서 확인하지 못했다. ④ Windows 의 `git show` 출력 인코딩(UTF-8 이 아닌 파일)은 확인하지 못했다.
 
 ## 6. 위험과 결정이 필요한 것
 

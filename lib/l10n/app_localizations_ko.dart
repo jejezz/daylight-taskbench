@@ -5060,6 +5060,60 @@ class AppLocalizationsKo extends AppLocalizations {
       '문제가 없습니다.\n빌드·실행하거나 Dart 파일을 저장하면 오류와 경고가 여기에 나타납니다.';
 
   @override
+  String quickOpenGoToLine(int line) {
+    return '$line번째 줄로 가기';
+  }
+
+  @override
+  String get quickOpenNoSymbols => '맞는 심볼이 없습니다 (# 뒤에 이름을 입력하세요)';
+
+  @override
+  String get quickOpenSymbolHint => '파일 이름 · @ 이 파일의 심볼 · # 프로젝트 심볼 · : 줄 번호';
+
+  @override
+  String messageNoDefinition(String word) {
+    return '\'$word\'의 정의를 찾지 못했습니다';
+  }
+
+  @override
+  String get messageNoDefinitionHere => '커서 자리에 찾을 이름이 없습니다';
+
+  @override
+  String get messageNoCompanion => '짝 파일이 없습니다 (axaml ↔ cs, 코드 ↔ 테스트, 헤더 ↔ 구현)';
+
+  @override
+  String get messageNoChanges => '마지막 커밋 이후 바뀐 곳이 없습니다';
+
+  @override
+  String editorOutlineTooltip(String shortcut) {
+    return '파일 개요 ($shortcut)';
+  }
+
+  @override
+  String editorCompanionTooltip(String shortcut) {
+    return '짝 파일 열기 ($shortcut)';
+  }
+
+  @override
+  String editorDefinitionsTitle(String word, int count) {
+    return '\'$word\' 정의 $count곳';
+  }
+
+  @override
+  String changePeekTitle(int line, int index, int count) {
+    return '$line번째 줄의 바뀐 곳 ($index/$count)';
+  }
+
+  @override
+  String get changePrev => '이전';
+
+  @override
+  String get changeNext => '다음';
+
+  @override
+  String get changeRevert => '되돌리기';
+
+  @override
   String get settingsHotReloadOnSave => '저장하면 hot reload';
 
   @override

@@ -30,6 +30,10 @@ String editorMessageText(AppLocalizations l10n, EditorMessage m) =>
       EditorMessageKind.formatFailedDetail => l10n.formatFailedDetail(m.arg),
       EditorMessageKind.formatJsonInvalid => l10n.formatJsonInvalid(m.arg),
       EditorMessageKind.headChanged => _headChangedText(l10n, m.counts),
+      EditorMessageKind.noDefinition =>
+        m.arg.isEmpty ? l10n.messageNoDefinitionHere : l10n.messageNoDefinition(m.arg),
+      EditorMessageKind.noCompanion => l10n.messageNoCompanion,
+      EditorMessageKind.noChanges => l10n.messageNoChanges,
     };
 
 /// "브랜치가 바뀌어 열린 파일을 정리했습니다: 다시 읽음 2개 · 이 브랜치에 없어 닫은 탭 1개" 처럼 0 이 아닌 것만 잇는다.

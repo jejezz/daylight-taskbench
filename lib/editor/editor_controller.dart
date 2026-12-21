@@ -13,6 +13,9 @@ import 'package:flutter/scheduler.dart';
 import 'package:re_editor/re_editor.dart';
 
 import 'editor_tab.dart';
+import 'line_diff.dart';
+import 'navigation.dart';
+import 'symbol_index.dart';
 import 'formatters.dart';
 
 enum EditorMessageKind {
@@ -35,6 +38,15 @@ enum EditorMessageKind {
 
   /// 브랜치·커밋이 바뀐 뒤 열린 파일을 정리한 결과의 요약. [EditorMessage.counts]는 [다시 읽음, 닫음, 수정 중이라 남김].
   headChanged,
+
+  /// 커서 밑 낱말([EditorMessage.arg])의 정의를 찾지 못했다.
+  noDefinition,
+
+  /// 짝 파일(axaml↔cs, 코드↔테스트)이 없다.
+  noCompanion,
+
+  /// 이 파일에는 커밋 이후 바뀐 곳이 없다 (또는 Git 이 보지 않는 파일).
+  noChanges,
 }
 
 /// 화면이 번역해서 보여 주는 알림 하나. [arg]는 파일 이름 또는 오류 문구.
@@ -59,7 +71,23 @@ String pathKey(String path) {
 enum _DiskOutcome { none, redraw, reloaded, keptMine }
 
 class EditorController extends ChangeNotifier {
-  EditorController({this.formatDart, this.formatOnSave, this.onSaved});
+  EditorController({
+    this.formatDart,
+    this.formatOnSave,
+    this.onSaved,
+    this.baseTextOf,
+    this.symbols,
+    this.rootOf,
+  });
+
+  /// 파일의 커밋된(HEAD) 글. 셸이 git 으로 읽어 준다 — 에디터는 Git 을 모른다 (§1.13). 없거나 null 이면 변경 표시가 없다.
+  final Future<String?> Function(String path)? baseTextOf;
+
+  /// 프로젝트 심볼 색인 ("정의로 이동"·빠른 열기의 `#`). 없으면 지금 파일 안에서만 찾는다.
+  final SymbolIndex? symbols;
+
+  /// 저장소 루트. 정의 찾기·짝 파일이 프로젝트 밖으로 나가지 않게 한다.
+  final String? Function()? rootOf;
 
   /// 파일을 디스크에 쓴 뒤 불린다 (경로). 셸이 hot reload·분석을 잇는다 — 에디터는 그 뒤를 모른다.
   final void Function(String path)? onSaved;
@@ -121,6 +149,7 @@ class EditorController extends ChangeNotifier {
       _watch(tab);
       tabs.add(tab);
       activeIndex = tabs.length - 1;
+      unawaited(loadBase(tab));
     } on FormatException {
       message = EditorMessage(EditorMessageKind.notUtf8Open, name);
     } on FileSystemException catch (e) {
@@ -161,6 +190,7 @@ class EditorController extends ChangeNotifier {
       }
       if (newPath == null) continue;
       tab.bindToPath(newPath);
+      unawaited(loadBase(tab));
       tab.stamp = await _stampOf(newPath);
       tab.external = ExternalChange.none;
       changed = true;
@@ -259,6 +289,7 @@ class EditorController extends ChangeNotifier {
   void _watch(EditorTab tab) {
     var wasDirty = false;
     tab.controller.addListener(() {
+      tab.scheduleChanges();
       final now = tab.dirty;
       if (now == wasDirty) return;
       wasDirty = now;
@@ -304,6 +335,7 @@ class EditorController extends ChangeNotifier {
       tab.savedText = tab.controller.text;
       tab.stamp = await _stampOf(tab.path);
       tab.external = ExternalChange.none;
+      symbols?.invalidate();
       notifyListeners();
       onSaved?.call(tab.path);
       return true;
@@ -434,6 +466,128 @@ class EditorController extends ChangeNotifier {
       await Future<void>.delayed(const Duration(milliseconds: 20));
     }
     await checkExternalChanges(afterHeadChange: true);
+    // 커밋·브랜치 전환으로 HEAD 글이 바뀌었다 — 변경 표시의 기준을 다시 읽는다.
+    symbols?.invalidate();
+    await Future.wait([for (final t in List.of(tabs)) loadBase(t)]);
+  }
+
+  // --- HEAD 비교 (변경 표시) --------------------------------------------------
+
+  /// [tab]의 HEAD 글을 다시 읽어 변경 표시를 새로 한다.
+  Future<void> loadBase(EditorTab tab) async {
+    final read = baseTextOf;
+    if (read == null || tab.isUntitled) return;
+    final path = tab.path;
+    String? text;
+    try {
+      text = await read(path);
+    } on Object {
+      text = null;
+    }
+    if (_disposed || !tabs.contains(tab) || tab.path != path) return;
+    tab.setBase(text);
+  }
+
+  /// [hunk]를 HEAD 의 글로 되돌린다 (되돌리기 한 번으로 취소할 수 있다).
+  void revertHunk(EditorTab tab, DiffHunk hunk) {
+    final base = tab.baseLines;
+    if (base == null) return;
+    final c = tab.controller;
+    final lines = c.codeLines;
+    final old = base.sublist(hunk.oldStart, hunk.oldStart + hunk.oldCount);
+    final n = lines.length;
+    CodeLineSelection range;
+    String text;
+    if (hunk.isDelete) {
+      // 지워진 줄을 [newStart] 앞에 다시 넣는다. 끝에서 지워졌으면 마지막 줄 뒤에 붙인다.
+      if (hunk.newStart < n) {
+        range = CodeLineSelection.collapsed(index: hunk.newStart, offset: 0);
+        text = '${old.join('\n')}\n';
+      } else {
+        range = CodeLineSelection.collapsed(index: n - 1, offset: lines[n - 1].text.length);
+        text = '\n${old.join('\n')}';
+      }
+    } else {
+      final first = hunk.newStart;
+      final last = hunk.newStart + hunk.newCount - 1;
+      if (hunk.isAdd) {
+        // 더해진 줄을 줄바꿈째 지운다.
+        if (last + 1 < n) {
+          range = CodeLineSelection(baseIndex: first, baseOffset: 0, extentIndex: last + 1, extentOffset: 0);
+        } else if (first > 0) {
+          range = CodeLineSelection(
+            baseIndex: first - 1,
+            baseOffset: lines[first - 1].text.length,
+            extentIndex: last,
+            extentOffset: lines[last].text.length,
+          );
+        } else {
+          range = CodeLineSelection(baseIndex: 0, baseOffset: 0, extentIndex: last, extentOffset: lines[last].text.length);
+        }
+        text = '';
+      } else {
+        range = CodeLineSelection(baseIndex: first, baseOffset: 0, extentIndex: last, extentOffset: lines[last].text.length);
+        text = old.join('\n');
+      }
+    }
+    c.replaceSelection(text, range);
+    c.selection = CodeLineSelection.collapsed(index: hunk.newStart.clamp(0, c.codeLines.length - 1), offset: 0);
+    tab.updateChanges();
+  }
+
+  /// 커서 다음(또는 이전) 바뀐 곳으로 간다 (끝에서는 처음으로 돈다). 바뀐 곳이 없으면 알린다.
+  DiffHunk? goToChange(EditorTab tab, {required bool forward}) {
+    tab.updateChanges();
+    final list = tab.changes.value;
+    if (list.isEmpty) {
+      message = const EditorMessage(EditorMessageKind.noChanges);
+      notifyListeners();
+      return null;
+    }
+    final at = tab.controller.selection.extentIndex;
+    DiffHunk pick;
+    if (forward) {
+      pick = list.firstWhere((h) => h.newStart > at, orElse: () => list.first);
+    } else {
+      pick = list.lastWhere((h) => h.newStart < at && h.newStart + (h.newCount == 0 ? 1 : h.newCount) <= at,
+          orElse: () => list.last);
+    }
+    goTo(tab, pick.newStart + 1, 1);
+    return pick;
+  }
+
+  // --- 정의로 이동 · 짝 파일 ------------------------------------------------
+
+  /// 커서 자리의 정의 후보. 찾지 못했으면 [message]를 남기고 빈 목록.
+  Future<List<NavTarget>> definitionsAt(EditorTab tab) async {
+    final sel = tab.controller.selection;
+    final root = rootOf?.call();
+    final index = symbols;
+    final targets = await findDefinitions(
+      path: tab.path,
+      text: tab.controller.text,
+      lineIndex: sel.extentIndex,
+      offset: sel.extentOffset,
+      root: root,
+      projectSymbols: root == null || index == null ? null : () => index.symbols(root),
+    );
+    if (targets.isEmpty) {
+      final line = tab.controller.codeLines[sel.extentIndex].text;
+      message = EditorMessage(EditorMessageKind.noDefinition, wordAt(line, sel.extentOffset) ?? '');
+      notifyListeners();
+    }
+    return targets;
+  }
+
+  /// [tab]의 짝 파일(axaml↔cs, 코드↔테스트, 헤더↔구현)을 연다. 없으면 알린다.
+  Future<void> openCompanion(EditorTab tab) async {
+    final other = tab.isUntitled ? null : companionOf(tab.path);
+    if (other == null) {
+      message = const EditorMessage(EditorMessageKind.noCompanion);
+      notifyListeners();
+      return;
+    }
+    await openFile(other);
   }
 
   /// 디스크의 글이 달라졌을 때의 처리. [quiet]이면 파일별 알림을 남기지 않는다(요약이 대신한다).

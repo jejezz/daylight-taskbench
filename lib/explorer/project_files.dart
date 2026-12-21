@@ -22,9 +22,10 @@ const maxIndexedFiles = 20000;
 
 /// [root] 아래 모든 파일의 경로(root 기준, `/` 구분). [skippedDirs]와 심볼릭 링크는 따라가지 않는다.
 Future<List<String>> listProjectFiles(String root) =>
-    Isolate.run(() => _listSync(root));
+    Isolate.run(() => listProjectFilesSync(root));
 
-List<String> _listSync(String root) {
+/// [listProjectFiles]를 지금 스레드에서 (이미 다른 isolate 안에서 돌 때).
+List<String> listProjectFilesSync(String root) {
   final out = <String>[];
   void walk(Directory dir, String prefix) {
     List<FileSystemEntity> entries;
