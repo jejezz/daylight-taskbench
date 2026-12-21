@@ -99,6 +99,8 @@ class AvaloniaDock extends DockModule {
     final t = tools;
     if (t == null) return;
     t.register(const ToolSpec('dotnet', 'dotnet (.NET SDK)'));
+    // [Taskbench에서 달라진 곳] 언어 서버 실행 파일 (설정의 "언어 서버" 칸에서 직접 지정할 수 있다).
+    t.register(const ToolSpec('csharp-ls', 'csharp-ls (C#)'));
     // vswhere 를 직접 지정하면 그 폴더가 PATH 앞에 들어가 NativeAOT 링크가 찾는다 (ToolPaths.effectivePath).
     t.register(const ToolSpec('vswhere', 'vswhere (Visual Studio Installer)'));
     final previous = t.onChanged;

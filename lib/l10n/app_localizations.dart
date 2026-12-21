@@ -8729,6 +8729,186 @@ abstract class AppLocalizations {
   /// **'{name} 서버 없음'**
   String lspMissingShort(String name);
 
+  /// No description provided for @settingsSectionLanguageServers.
+  ///
+  /// In ko, this message translates to:
+  /// **'언어 서버'**
+  String get settingsSectionLanguageServers;
+
+  /// No description provided for @lspSetupIntro.
+  ///
+  /// In ko, this message translates to:
+  /// **'에디터의 오류 표시·정의로 이동·완성·이름 바꾸기에 쓰는 서버입니다. 지금 열린 프로젝트의 칸이 쓰는 서버만 보입니다. 앱은 직접 설치하지 않습니다 — 명령을 복사하거나 터미널에서 실행하세요.'**
+  String get lspSetupIntro;
+
+  /// No description provided for @lspSetupNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'언어 서버를 쓰는 칸이 없습니다. Flutter·Avalonia·Node 프로젝트를 열면 여기에 나옵니다.'**
+  String get lspSetupNone;
+
+  /// No description provided for @lspSetupDisabled.
+  ///
+  /// In ko, this message translates to:
+  /// **'편집기 설정의 \"언어 서버 사용\"이 꺼져 있어 서버를 띄우지 않습니다.'**
+  String get lspSetupDisabled;
+
+  /// No description provided for @lspSetupRecheck.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 확인'**
+  String get lspSetupRecheck;
+
+  /// No description provided for @lspSetupRecheckTooltip.
+  ///
+  /// In ko, this message translates to:
+  /// **'서버를 다시 띄우고 설치 상태를 다시 봅니다'**
+  String get lspSetupRecheckTooltip;
+
+  /// No description provided for @lspSetupChecking.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인하는 중…'**
+  String get lspSetupChecking;
+
+  /// No description provided for @lspSetupReadyChip.
+  ///
+  /// In ko, this message translates to:
+  /// **'쓸 수 있음'**
+  String get lspSetupReadyChip;
+
+  /// No description provided for @lspSetupMissingChip.
+  ///
+  /// In ko, this message translates to:
+  /// **'설치 필요'**
+  String get lspSetupMissingChip;
+
+  /// No description provided for @lspSetupRunning.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행 중'**
+  String get lspSetupRunning;
+
+  /// No description provided for @lspSetupStarting.
+  ///
+  /// In ko, this message translates to:
+  /// **'띄우는 중'**
+  String get lspSetupStarting;
+
+  /// No description provided for @lspSetupFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'멈춤: {error}'**
+  String lspSetupFailed(String error);
+
+  /// No description provided for @lspSetupToolMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'없음'**
+  String get lspSetupToolMissing;
+
+  /// No description provided for @lspSetupToolOptional.
+  ///
+  /// In ko, this message translates to:
+  /// **'없음 (필요 없음)'**
+  String get lspSetupToolOptional;
+
+  /// No description provided for @lspSetupBrowse.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행 파일 직접 지정'**
+  String get lspSetupBrowse;
+
+  /// No description provided for @lspSetupClearPath.
+  ///
+  /// In ko, this message translates to:
+  /// **'직접 지정 지우기'**
+  String get lspSetupClearPath;
+
+  /// No description provided for @lspSetupCopy.
+  ///
+  /// In ko, this message translates to:
+  /// **'복사'**
+  String get lspSetupCopy;
+
+  /// No description provided for @lspSetupCopied.
+  ///
+  /// In ko, this message translates to:
+  /// **'명령을 복사했습니다'**
+  String get lspSetupCopied;
+
+  /// No description provided for @lspSetupRunInTerminal.
+  ///
+  /// In ko, this message translates to:
+  /// **'터미널에서 실행'**
+  String get lspSetupRunInTerminal;
+
+  /// No description provided for @lspSetupTerminalUnavailable.
+  ///
+  /// In ko, this message translates to:
+  /// **'터미널을 열 수 없습니다. 명령을 복사해 직접 실행하세요.'**
+  String get lspSetupTerminalUnavailable;
+
+  /// No description provided for @lspSetupAfterInstall.
+  ///
+  /// In ko, this message translates to:
+  /// **'설치가 끝나면 \"다시 확인\"을 누르세요.'**
+  String get lspSetupAfterInstall;
+
+  /// No description provided for @lspHintDartWithFlutter.
+  ///
+  /// In ko, this message translates to:
+  /// **'Dart는 Flutter SDK에 들어 있습니다. Flutter를 설치하거나 Flutter SDK의 bin/dart를 직접 지정하세요.'**
+  String get lspHintDartWithFlutter;
+
+  /// No description provided for @lspHintNeedDotnet.
+  ///
+  /// In ko, this message translates to:
+  /// **'.NET SDK를 먼저 설치하세요 (dotnet.microsoft.com/download).'**
+  String get lspHintNeedDotnet;
+
+  /// No description provided for @lspHintCsharpPinned.
+  ///
+  /// In ko, this message translates to:
+  /// **'csharp-ls 최신판은 .NET 11 SDK가 있어야 설치됩니다. .NET {major} SDK에서 도는 마지막 판으로 고정했습니다.'**
+  String lspHintCsharpPinned(String major);
+
+  /// No description provided for @lspHintDotnetTooOld.
+  ///
+  /// In ko, this message translates to:
+  /// **'.NET {major} SDK에서 도는 csharp-ls가 없습니다. .NET 8 이상을 설치하세요.'**
+  String lspHintDotnetTooOld(String major);
+
+  /// No description provided for @lspHintDotnetPathWarning.
+  ///
+  /// In ko, this message translates to:
+  /// **'설치할 때 \"도구 디렉터리가 PATH에 없습니다\" 경고가 나와도 괜찮습니다. 앱이 그 폴더를 직접 찾습니다.'**
+  String get lspHintDotnetPathWarning;
+
+  /// No description provided for @lspHintNeedNode.
+  ///
+  /// In ko, this message translates to:
+  /// **'Node.js를 먼저 설치하세요 (nodejs.org).'**
+  String get lspHintNeedNode;
+
+  /// No description provided for @lspHintTsNative.
+  ///
+  /// In ko, this message translates to:
+  /// **'TypeScript 7부터는 언어 서버가 들어 있어(tsc --lsp) typescript-language-server가 필요 없습니다.'**
+  String get lspHintTsNative;
+
+  /// No description provided for @lspHintTsNeedsServer.
+  ///
+  /// In ko, this message translates to:
+  /// **'TypeScript 6 이하는 typescript-language-server가 따로 있어야 합니다.'**
+  String get lspHintTsNeedsServer;
+
+  /// No description provided for @lspStatusHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'눌러서 설치 안내 보기'**
+  String get lspStatusHelp;
+
   /// No description provided for @editorOutlineTooltip.
   ///
   /// In ko, this message translates to:

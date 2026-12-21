@@ -88,15 +88,20 @@ LanguageServerLaunch? resolveTypescriptServer(String root, String? Function(Stri
   ], tsserver != null && File(tsserver).existsSync() ? {'tsserver': {'path': tsserver}} : null);
 }
 
-/// typescript 패키지 폴더의 큰 판 번호 (package.json 의 version). 없으면 null.
-int? typescriptMajor(String packageDir) {
+/// typescript 패키지 폴더의 판 (package.json 의 version). 없으면 null.
+String? typescriptVersion(String packageDir) {
   try {
     final text = File('$packageDir${Platform.pathSeparator}package.json').readAsStringSync();
-    final m = RegExp(r'"version"\s*:\s*"(\d+)\.').firstMatch(text);
-    return m == null ? null : int.parse(m.group(1)!);
+    return RegExp(r'"version"\s*:\s*"([^"]+)"').firstMatch(text)?.group(1);
   } on FileSystemException {
     return null;
   }
+}
+
+/// typescript 패키지 폴더의 큰 판 번호. 없으면 null.
+int? typescriptMajor(String packageDir) {
+  final v = typescriptVersion(packageDir);
+  return v == null ? null : int.tryParse(v.split('.').first);
 }
 
 /// `tsc` 실행 파일이 속한 typescript 패키지 폴더. macOS·Linux 는 `bin/tsc` → `../lib/node_modules/typescript/bin/tsc`

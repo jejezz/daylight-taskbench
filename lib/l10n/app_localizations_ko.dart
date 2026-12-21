@@ -5140,6 +5140,109 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get settingsSectionLanguageServers => '언어 서버';
+
+  @override
+  String get lspSetupIntro =>
+      '에디터의 오류 표시·정의로 이동·완성·이름 바꾸기에 쓰는 서버입니다. 지금 열린 프로젝트의 칸이 쓰는 서버만 보입니다. 앱은 직접 설치하지 않습니다 — 명령을 복사하거나 터미널에서 실행하세요.';
+
+  @override
+  String get lspSetupNone =>
+      '언어 서버를 쓰는 칸이 없습니다. Flutter·Avalonia·Node 프로젝트를 열면 여기에 나옵니다.';
+
+  @override
+  String get lspSetupDisabled => '편집기 설정의 \"언어 서버 사용\"이 꺼져 있어 서버를 띄우지 않습니다.';
+
+  @override
+  String get lspSetupRecheck => '다시 확인';
+
+  @override
+  String get lspSetupRecheckTooltip => '서버를 다시 띄우고 설치 상태를 다시 봅니다';
+
+  @override
+  String get lspSetupChecking => '확인하는 중…';
+
+  @override
+  String get lspSetupReadyChip => '쓸 수 있음';
+
+  @override
+  String get lspSetupMissingChip => '설치 필요';
+
+  @override
+  String get lspSetupRunning => '실행 중';
+
+  @override
+  String get lspSetupStarting => '띄우는 중';
+
+  @override
+  String lspSetupFailed(String error) {
+    return '멈춤: $error';
+  }
+
+  @override
+  String get lspSetupToolMissing => '없음';
+
+  @override
+  String get lspSetupToolOptional => '없음 (필요 없음)';
+
+  @override
+  String get lspSetupBrowse => '실행 파일 직접 지정';
+
+  @override
+  String get lspSetupClearPath => '직접 지정 지우기';
+
+  @override
+  String get lspSetupCopy => '복사';
+
+  @override
+  String get lspSetupCopied => '명령을 복사했습니다';
+
+  @override
+  String get lspSetupRunInTerminal => '터미널에서 실행';
+
+  @override
+  String get lspSetupTerminalUnavailable => '터미널을 열 수 없습니다. 명령을 복사해 직접 실행하세요.';
+
+  @override
+  String get lspSetupAfterInstall => '설치가 끝나면 \"다시 확인\"을 누르세요.';
+
+  @override
+  String get lspHintDartWithFlutter =>
+      'Dart는 Flutter SDK에 들어 있습니다. Flutter를 설치하거나 Flutter SDK의 bin/dart를 직접 지정하세요.';
+
+  @override
+  String get lspHintNeedDotnet =>
+      '.NET SDK를 먼저 설치하세요 (dotnet.microsoft.com/download).';
+
+  @override
+  String lspHintCsharpPinned(String major) {
+    return 'csharp-ls 최신판은 .NET 11 SDK가 있어야 설치됩니다. .NET $major SDK에서 도는 마지막 판으로 고정했습니다.';
+  }
+
+  @override
+  String lspHintDotnetTooOld(String major) {
+    return '.NET $major SDK에서 도는 csharp-ls가 없습니다. .NET 8 이상을 설치하세요.';
+  }
+
+  @override
+  String get lspHintDotnetPathWarning =>
+      '설치할 때 \"도구 디렉터리가 PATH에 없습니다\" 경고가 나와도 괜찮습니다. 앱이 그 폴더를 직접 찾습니다.';
+
+  @override
+  String get lspHintNeedNode => 'Node.js를 먼저 설치하세요 (nodejs.org).';
+
+  @override
+  String get lspHintTsNative =>
+      'TypeScript 7부터는 언어 서버가 들어 있어(tsc --lsp) typescript-language-server가 필요 없습니다.';
+
+  @override
+  String get lspHintTsNeedsServer =>
+      'TypeScript 6 이하는 typescript-language-server가 따로 있어야 합니다.';
+
+  @override
+  String get lspStatusHelp => '눌러서 설치 안내 보기';
+
+  @override
   String editorOutlineTooltip(String shortcut) {
     return '파일 개요 ($shortcut)';
   }

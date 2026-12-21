@@ -860,20 +860,27 @@ class _LspStatus extends StatelessWidget {
           LspState.missing => (scheme.onSurfaceVariant, l10n.lspMissingShort(name), l10n.lspMissing(name, server.spec.installHint ?? server.spec.command.first)),
           LspState.stopped => (scheme.onSurfaceVariant, name, l10n.lspStarting(name)),
         };
-        return Tooltip(
-          message: tip,
-          child: Padding(
-            key: const ValueKey('lspStatus'),
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.circle, size: 8, color: color),
-                const SizedBox(width: 4),
-                Text(label, style: Theme.of(context).textTheme.labelSmall),
+        final help = controller.onLspHelp;
+        final needsHelp = help != null && (server.state == LspState.missing || server.state == LspState.failed);
+        final body = Padding(
+          key: const ValueKey('lspStatus'),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.circle, size: 8, color: color),
+              const SizedBox(width: 4),
+              Text(label, style: Theme.of(context).textTheme.labelSmall),
+              if (needsHelp) ...[
+                const SizedBox(width: 2),
+                Icon(Icons.help_outline_rounded, size: 12, color: scheme.onSurfaceVariant),
               ],
-            ),
+            ],
           ),
+        );
+        return Tooltip(
+          message: needsHelp ? '$tip\n${l10n.lspStatusHelp}' : tip,
+          child: needsHelp ? InkWell(onTap: help, borderRadius: BorderRadius.circular(4), child: body) : body,
         );
       },
     );

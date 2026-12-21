@@ -5419,6 +5419,113 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsSectionLanguageServers => 'Language servers';
+
+  @override
+  String get lspSetupIntro =>
+      'Servers behind the editor\'s live errors, go to definition, completion, and rename. Only servers used by the runners of the open project are shown. The app doesn\'t install anything itself — copy the command or run it in the terminal.';
+
+  @override
+  String get lspSetupNone =>
+      'No runner here uses a language server. Open a Flutter, Avalonia, or Node project to see them.';
+
+  @override
+  String get lspSetupDisabled =>
+      '\"Use language servers\" is off in the editor settings, so no server is started.';
+
+  @override
+  String get lspSetupRecheck => 'Check again';
+
+  @override
+  String get lspSetupRecheckTooltip =>
+      'Restart the servers and check what\'s installed again';
+
+  @override
+  String get lspSetupChecking => 'Checking…';
+
+  @override
+  String get lspSetupReadyChip => 'Ready to use';
+
+  @override
+  String get lspSetupMissingChip => 'Needs install';
+
+  @override
+  String get lspSetupRunning => 'Running';
+
+  @override
+  String get lspSetupStarting => 'Starting';
+
+  @override
+  String lspSetupFailed(String error) {
+    return 'Stopped: $error';
+  }
+
+  @override
+  String get lspSetupToolMissing => 'Not found';
+
+  @override
+  String get lspSetupToolOptional => 'Not found (not needed)';
+
+  @override
+  String get lspSetupBrowse => 'Choose the executable';
+
+  @override
+  String get lspSetupClearPath => 'Clear the chosen path';
+
+  @override
+  String get lspSetupCopy => 'Copy';
+
+  @override
+  String get lspSetupCopied => 'Command copied';
+
+  @override
+  String get lspSetupRunInTerminal => 'Run in terminal';
+
+  @override
+  String get lspSetupTerminalUnavailable =>
+      'Couldn\'t open a terminal. Copy the command and run it yourself.';
+
+  @override
+  String get lspSetupAfterInstall =>
+      'When the install finishes, press \"Check again\".';
+
+  @override
+  String get lspHintDartWithFlutter =>
+      'Dart comes with the Flutter SDK. Install Flutter, or choose bin/dart in the Flutter SDK.';
+
+  @override
+  String get lspHintNeedDotnet =>
+      'Install the .NET SDK first (dotnet.microsoft.com/download).';
+
+  @override
+  String lspHintCsharpPinned(String major) {
+    return 'The latest csharp-ls needs the .NET 11 SDK. The command pins the last version that runs on the .NET $major SDK.';
+  }
+
+  @override
+  String lspHintDotnetTooOld(String major) {
+    return 'No csharp-ls runs on the .NET $major SDK. Install .NET 8 or later.';
+  }
+
+  @override
+  String get lspHintDotnetPathWarning =>
+      'If the install warns that the tools directory isn\'t on PATH, that\'s fine. The app looks in that folder itself.';
+
+  @override
+  String get lspHintNeedNode => 'Install Node.js first (nodejs.org).';
+
+  @override
+  String get lspHintTsNative =>
+      'TypeScript 7 and later include a language server (tsc --lsp), so typescript-language-server isn\'t needed.';
+
+  @override
+  String get lspHintTsNeedsServer =>
+      'TypeScript 6 and earlier need typescript-language-server as well.';
+
+  @override
+  String get lspStatusHelp => 'Click for install help';
+
+  @override
   String editorOutlineTooltip(String shortcut) {
     return 'File outline ($shortcut)';
   }

@@ -2,6 +2,7 @@
 // 폴더 끌어다 놓기는 창 전체가 받고 공유 영역이 반응한다 (§1.11). Dock 은 자기 DropTarget 을 두지 않는다.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show AppExitResponse;
 
@@ -24,6 +25,7 @@ import '../../editor/symbols.dart';
 import '../../lsp/language_server_spec.dart';
 import '../../lsp/lsp_manager.dart';
 import '../../lsp/lsp_types.dart';
+import '../../lsp/server_setup.dart';
 import '../../workspace/head_text.dart';
 import '../../explorer/explorer_panel.dart';
 import '../../explorer/file_opener.dart';
@@ -142,7 +144,9 @@ class _TaskbenchShellState extends State<TaskbenchShell>
         symbols: _symbols,
         rootOf: () => ws.root,
         lsp: _lsp,
-      )..pickSavePath = _pickSavePath);
+      )
+        ..pickSavePath = _pickSavePath
+        ..onLspHelp = _openLspSetup);
 
   /// 언어 서버들 (PLAN.md 단계 21). 칸이 내놓은 서버 종류를 쓰고, 진단은 문제 목록으로 보낸다.
   late final LspManager _lsp = LspManager(
@@ -200,20 +204,61 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     if (root == _lspRoot && enabled == _lspEnabled) return;
     _lspRoot = root;
     _lspEnabled = enabled;
-    final sources = {for (final s in _lsp.servers) _lspSource(s.spec)};
-    _lsp.reset().then((_) {
-      for (final s in sources) {
-        _problems.clearLive(s);
-      }
-      // 켜져 있으면 열린 탭을 새 서버에 다시 알린다.
-      final editor = _editorIfCreated;
-      if (editor != null && enabled) {
-        for (final t in editor.tabs) {
-          if (!t.isUntitled) _lsp.opened(t.path, t.controller.text);
-        }
-      }
-    });
+    unawaited(_restartLsp());
   }
+
+  /// 서버를 모두 끝내고(진단도 지운다) 켜져 있으면 열린 탭으로 다시 띄운다 — 설치한 뒤 "다시 확인"도 이것.
+  Future<void> _restartLsp() async {
+    final sources = {for (final s in _lsp.servers) _lspSource(s.spec)};
+    await _lsp.reset();
+    for (final s in sources) {
+      _problems.clearLive(s);
+    }
+    final editor = _editorIfCreated;
+    if (editor != null && _editorSettings.languageServers) {
+      for (final t in editor.tabs) {
+        if (!t.isUntitled) _lsp.opened(t.path, t.controller.text);
+      }
+    }
+  }
+
+  /// 설정 창의 "언어 서버" 칸 (설치 점검·안내).
+  late final LanguageServerSetup _lspSetup = LanguageServerSetup(
+    lsp: _lsp,
+    probe: () {
+      final root = ws.root;
+      if (root == null) return null;
+      return SetupProbe(
+        root: root,
+        locate: ws.runner.locate,
+        output: (command) async {
+          try {
+            final r = await ws.runner
+                .run(command, workingDirectory: root, quiet: true)
+                .timeout(const Duration(seconds: 15));
+            return r.ok ? '${r.stdout}\n${r.stderr}' : null;
+          } on Object {
+            return null;
+          }
+        },
+      );
+    },
+    runInTerminal: _runInTerminal,
+    restart: _restartLsp,
+  );
+
+  /// [command]를 앱의 터미널 패널 새 탭에서 돌린다 (사용자가 출력을 본다). 셸을 쓸 수 없으면 false.
+  Future<bool> _runInTerminal(String command) async {
+    await _terminals.loadShells();
+    final dir = ws.root ?? Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'] ?? Directory.current.path;
+    final session = _terminals.add(dir);
+    if (session == null) return false;
+    widget.panels.setTerminal(true);
+    session.writeInput(utf8.encode('$command\r'));
+    return true;
+  }
+
+  void _openLspSetup() => showSettingsDialog(context, initial: SettingsSection.languageServers);
 
   /// 프로젝트 심볼 색인 (에디터의 정의로 이동, 빠른 열기의 `#`).
   final _symbols = SymbolIndex();
@@ -340,6 +385,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     ws.removeListener(_syncTitle);
     ws.removeListener(_syncLsp);
     _editorSettings.removeListener(_syncLsp);
+    _lspSetup.dispose();
     _lsp.dispose();
     widget.panels.removeListener(_syncWindowMode);
     if (ws.openHandler == _openPath) ws.openHandler = null;
@@ -818,9 +864,12 @@ class _TaskbenchShellState extends State<TaskbenchShell>
           if (i < shown.length) _select(shown[i].id);
         },
     };
-    return ProblemsScope(
-      controller: _problems,
-      child: _buildShell(context, shortcuts),
+    return LanguageServerSetupScope(
+      setup: _lspSetup,
+      child: ProblemsScope(
+        controller: _problems,
+        child: _buildShell(context, shortcuts),
+      ),
     );
   }
 

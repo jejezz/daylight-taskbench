@@ -127,6 +127,9 @@ class EditorController extends ChangeNotifier {
   /// 화면(셸)이 대화상자를 띄우는 함수를 꽂는다. 없으면 제목 없는 탭은 저장할 수 없다.
   Future<String?> Function(EditorTab tab)? pickSavePath;
 
+  /// 언어 서버가 없거나 멈췄을 때 도구 줄의 상태를 누르면 (셸이 설정의 "언어 서버" 칸을 연다).
+  VoidCallback? onLspHelp;
+
   /// 제목 없는 탭이 파일이 되는 등 디스크에 파일이 생기거나 옮겨질 때 올라간다 — 탐색기가 다시 읽는 신호.
   int fileSystemRevision = 0;
 

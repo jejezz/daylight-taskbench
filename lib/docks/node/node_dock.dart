@@ -105,6 +105,10 @@ class NodeDock extends DockModule {
     if (t == null) return;
     // npm·pnpm·yarn·bun 은 node 를 지정한 폴더(PATH 앞에 들어간다)에서 먼저 찾는다 (ToolPaths 의 effectivePath).
     t.register(const ToolSpec('node', 'node (Node.js)'));
+    // [Taskbench에서 달라진 곳] 언어 서버 실행 파일 (설정의 "언어 서버" 칸에서 직접 지정할 수 있다).
+    t
+      ..register(const ToolSpec('tsc', 'typescript (tsc)'))
+      ..register(const ToolSpec('typescript-language-server', 'typescript-language-server'));
     final previous = t.onChanged;
     t.onChanged = () {
       previous?.call();

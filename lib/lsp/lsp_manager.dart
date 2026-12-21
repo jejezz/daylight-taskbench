@@ -417,6 +417,9 @@ class LspManager extends ChangeNotifier {
   /// 지금 쓸 수 있는 서버 종류 (칸들이 내놓은 것).
   final List<LanguageServerSpec> Function() specsOf;
 
+  /// 지금 쓸 수 있는 서버 종류.
+  List<LanguageServerSpec> get specs => specsOf();
+
   /// 저장소 루트. 없으면 서버를 띄우지 않는다.
   final String? Function() rootOf;
 
@@ -460,7 +463,7 @@ class LspManager extends ChangeNotifier {
         root: serverRoot,
         connect: () => connect(spec, serverRoot),
         onDiagnostics: (p, d) => onDiagnostics?.call(spec, p, d),
-        onState: notifyListeners,
+        onState: _notify,
       );
       server.start();
     } else if (server.state == LspState.failed && create) {
@@ -552,13 +555,21 @@ class LspManager extends ChangeNotifier {
     final all = _servers.values.toList();
     _servers.clear();
     _restarts.clear();
-    notifyListeners();
+    _notify();
     await Future.wait([for (final s in all) s.stop()]);
+  }
+
+  bool _disposed = false;
+
+  /// 끝낸 뒤에도 서버는 잠시 멈추는 중이다 — 그때 바뀐 상태는 알리지 않는다.
+  void _notify() {
+    if (!_disposed) notifyListeners();
   }
 
   @override
   void dispose() {
     unawaited(reset());
+    _disposed = true;
     super.dispose();
   }
 }

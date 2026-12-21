@@ -118,6 +118,8 @@ class FluttyDock extends DockModule {
     t
       ..register(const ToolSpec('flutter', 'flutter'))
       ..register(const ToolSpec('adb', 'adb (Android)'));
+    // [Taskbench에서 달라진 곳] 언어 서버 실행 파일 (설정의 "언어 서버" 칸에서 직접 지정할 수 있다).
+    t.register(const ToolSpec('dart', 'dart (Dart SDK)'));
     final previous = t.onChanged;
     t.onChanged = () {
       previous?.call();
