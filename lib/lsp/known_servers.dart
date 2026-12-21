@@ -18,7 +18,8 @@ final csharpLanguageServer = LanguageServerSpec(
   label: 'C#',
   languageIdByExtension: const {'.cs': 'csharp'},
   command: const ['csharp-ls'],
-  installHint: 'dotnet tool install --global csharp-ls',
+  // 0.29 부터는 .NET 11 SDK 용으로만 나온다 — .NET 10 에서는 0.28.0 (2026-12-21 확인).
+  installHint: 'dotnet tool install --global csharp-ls (.NET 10 SDK: --version 0.28.0)',
   rootFor: (file, root) {
     bool has(Directory d, List<String> exts) {
       try {

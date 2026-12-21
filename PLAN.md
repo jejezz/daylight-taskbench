@@ -869,7 +869,7 @@ Flutter Runner 칸의 실행 탭, 빌드 구역 아래에 "베타 설치 파일"
 - **설정** "언어 서버 사용"(`language_servers`, 기본 켬). 끄거나 저장소를 바꾸면 서버를 모두 끝낸다.
 - 테스트 약 37개 추가: 진짜 `dart language-server` 3(진단 왔다 사라짐·정의·호버·완성·두 파일 이름 바꾸기), 조각·가짜 서버 14(재시작 한도·준비 전 열기·루트별 서버), 에디터·화면 9(글 맞추기, 서버 먼저 정의, 이름 바꾸기 탭·디스크, 완성 창 거르기·↑↓·Enter·snippet 커서, Esc·Ctrl+Space·트리거, 호버, F2, 자리 계산), 문제 목록 live 1, 칸 약속 1. 전체 1076 통과 · 5 실패(앞 단계와 같은, `main` 에서도 실패하는 것). macOS 디버그 빌드 확인.
   - 테스트가 잡은 것: ① 이름 바꾸기 창이 닫히는 동안 입력 칸을 먼저 버려서 오류 → 창이 칸을 쥐게 고침. ② re_editor 는 Android·iOS 에서 단축키를 쓰지 않는다(위젯 테스트 기본 플랫폼이 Android) — 화면 테스트는 macOS 로 돌린다.
-- **알려 둠**: ① C#(`csharp-ls`)·TypeScript 서버는 이 컴퓨터에 없어 **확인하지 못했다** — 설치는 사용자가 한다(`dotnet tool install --global csharp-ls`, `npm install --global typescript typescript-language-server`). ② 완성 창·호버 창의 위치, 한글 입력(IME) 조합 중 완성, 마우스 커서 모양은 화면에서 확인하지 못했다. ③ Windows(`runInShell`로 띄우는 서버, 경로 → URI 의 드라이브 글자)는 확인하지 못했다. ④ Kotlin·Java(Gradle) 서버는 넣지 않았다 — 무겁고 설치가 번거롭다.
+- **알려 둠**: ① C#은 **csharp-ls 0.28.0 으로 확인했다**(`test/lsp/csharp_server_test.dart` — 진단·정의·호버·완성·두 파일 이름 바꾸기, 없으면 건너뜀). csharp-ls 0.29 부터는 .NET 11 SDK 용으로만 나와 .NET 10 에서는 `dotnet tool install --global csharp-ls --version 0.28.0`. macOS 설치기가 PATH 에 넣는 `~/.dotnet/tools`는 `~`가 풀리지 않아 앱이 그 폴더를 직접 본다. TypeScript 서버는 이 컴퓨터에 없어 확인하지 못했다(`npm install --global typescript typescript-language-server`). ② 완성 창·호버 창의 위치, 한글 입력(IME) 조합 중 완성, 마우스 커서 모양은 화면에서 확인하지 못했다. ③ Windows(`runInShell`로 띄우는 서버, 경로 → URI 의 드라이브 글자)는 확인하지 못했다. ④ Kotlin·Java(Gradle) 서버는 넣지 않았다 — 무겁고 설치가 번거롭다.
 
 ## 6. 위험과 결정이 필요한 것
 
