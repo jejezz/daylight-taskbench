@@ -21,6 +21,9 @@ import '../../editor/editor_settings.dart';
 import '../../editor/formatters.dart';
 import '../../editor/symbol_index.dart';
 import '../../editor/symbols.dart';
+import '../../lsp/language_server_spec.dart';
+import '../../lsp/lsp_manager.dart';
+import '../../lsp/lsp_types.dart';
 import '../../workspace/head_text.dart';
 import '../../explorer/explorer_panel.dart';
 import '../../explorer/file_opener.dart';
@@ -138,7 +141,79 @@ class _TaskbenchShellState extends State<TaskbenchShell>
         baseTextOf: _headText,
         symbols: _symbols,
         rootOf: () => ws.root,
+        lsp: _lsp,
       )..pickSavePath = _pickSavePath);
+
+  /// 언어 서버들 (PLAN.md 단계 21). 칸이 내놓은 서버 종류를 쓰고, 진단은 문제 목록으로 보낸다.
+  late final LspManager _lsp = LspManager(
+    specsOf: () => [
+      for (final d in widget.docks)
+        if (d.appliesTo(ws)) ...d.languageServers(ws),
+    ],
+    rootOf: () => ws.root,
+    connect: _connectServer,
+    onDiagnostics: _onServerDiagnostics,
+    enabled: () => _editorSettings.languageServers,
+  );
+  String? _lspRoot;
+  bool _lspEnabled = true;
+
+  /// 서버 프로세스를 띄운다. 실행 파일이 없으면 설치 안내를 보이게 [LspServerMissing].
+  Future<LspTransport> _connectServer(LanguageServerSpec spec, String root) async {
+    final exe = ws.runner.locate(spec.command.first);
+    if (exe == null) throw LspServerMissing(spec.command.first);
+    final process = await ws.runner.startRaw([exe, ...spec.command.skip(1)], workingDirectory: root);
+    return LspTransport.fromProcess(process);
+  }
+
+  String _lspSource(LanguageServerSpec spec) => '${spec.label} (LSP)';
+
+  void _onServerDiagnostics(LanguageServerSpec spec, String path, List<LspDiagnostic> list) {
+    _problems.setLive(
+      _lspSource(spec),
+      path,
+      [
+        for (final d in list)
+          Diagnostic(
+            path: path,
+            line: d.range.start.line + 1,
+            column: d.range.start.character + 1,
+            severity: switch (d.severity) {
+              1 => Severity.error,
+              2 => Severity.warning,
+              _ => Severity.info,
+            },
+            message: d.message,
+            code: d.code,
+            source: _lspSource(spec),
+          ),
+      ],
+      // Dart 서버가 있으면 저장할 때의 `dart analyze` 결과는 낡은 것이 된다.
+      replaces: spec.id == 'dart' ? 'dart analyze' : null,
+    );
+  }
+
+  /// 저장소가 바뀌었거나 설정을 껐다 — 서버를 모두 끝내고 그 진단을 지운다.
+  void _syncLsp() {
+    final root = ws.root;
+    final enabled = _editorSettings.languageServers;
+    if (root == _lspRoot && enabled == _lspEnabled) return;
+    _lspRoot = root;
+    _lspEnabled = enabled;
+    final sources = {for (final s in _lsp.servers) _lspSource(s.spec)};
+    _lsp.reset().then((_) {
+      for (final s in sources) {
+        _problems.clearLive(s);
+      }
+      // 켜져 있으면 열린 탭을 새 서버에 다시 알린다.
+      final editor = _editorIfCreated;
+      if (editor != null && enabled) {
+        for (final t in editor.tabs) {
+          if (!t.isUntitled) _lsp.opened(t.path, t.controller.text);
+        }
+      }
+    });
+  }
 
   /// 프로젝트 심볼 색인 (에디터의 정의로 이동, 빠른 열기의 `#`).
   final _symbols = SymbolIndex();
@@ -150,7 +225,9 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   void _onSaved(String path) {
     final settings = _editorSettings;
     ws.notifyFileSaved(path, hotReload: settings.hotReloadOnSave);
-    if (settings.analyzeOnSave) _problems.analyzeSoon(path);
+    // Dart 언어 서버가 돌면 입력하는 동안 진단이 오므로 따로 분석하지 않는다.
+    final live = _lsp.existingServerFor(path)?.isReady ?? false;
+    if (settings.analyzeOnSave && !live) _problems.analyzeSoon(path);
   }
 
   /// 문제 목록 — 모든 빌드 명령의 출력에서 모은다. 탐색기를 껐다 켜도 남게 셸이 쥔다 (PLAN.md 단계 19).
@@ -221,6 +298,10 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     widget.editor?.pickSavePath = _pickSavePath;
     ws.addListener(_syncTitle);
     _syncTitle();
+    _lspRoot = ws.root;
+    _lspEnabled = _editorSettings.languageServers;
+    ws.addListener(_syncLsp);
+    _editorSettings.addListener(_syncLsp);
     widget.panels.addListener(_syncWindowMode);
     _lastWindowMode = widget.panels.windowMode;
   }
@@ -257,6 +338,9 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   @override
   void dispose() {
     ws.removeListener(_syncTitle);
+    ws.removeListener(_syncLsp);
+    _editorSettings.removeListener(_syncLsp);
+    _lsp.dispose();
     widget.panels.removeListener(_syncWindowMode);
     if (ws.openHandler == _openPath) ws.openHandler = null;
     if (ws.pickFolderHandler == _pickAndOpen) ws.pickFolderHandler = null;

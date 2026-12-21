@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../lsp/language_server_spec.dart';
 import '../theme/taskbench_style.dart';
 import '../workspace/git_state.dart';
 import '../workspace/workspace.dart';
@@ -44,4 +45,8 @@ abstract class DockModule extends ChangeNotifier {
 
   /// 브랜치 전환·커밋 이동·병합 시작/끝. **접혀 있어도** 불린다 (§1.10).
   void onHeadChange(Workspace w, HeadChange change) {}
+
+  /// 이 칸이 맡는 언어의 서버 (PLAN.md 단계 21, 결정 28). [appliesTo]가 참일 때만 셸이 모아 에디터에 쓴다.
+  /// 에디터를 몰라도 된다 — 명령과 확장자만 알려 준다.
+  List<LanguageServerSpec> languageServers(Workspace w) => const [];
 }

@@ -21,6 +21,8 @@ import 'detect/avalonia_project.dart';
 import 'run/avalonia_controller.dart';
 import 'ui/avalonia_dock_body.dart';
 import 'ui/avalonia_labels.dart';
+import '../../lsp/known_servers.dart';
+import '../../lsp/language_server_spec.dart';
 
 class AvaloniaDock extends DockModule {
   // ignore: prefer_initializing_formals
@@ -78,6 +80,10 @@ class AvaloniaDock extends DockModule {
 
   @override
   bool appliesTo(Workspace w) => _projects.isNotEmpty;
+
+  // [Taskbench에서 달라진 곳] 언어 서버 (단계 21): 이 칸이 보일 때 에디터가 쓸 서버.
+  @override
+  List<LanguageServerSpec> languageServers(Workspace w) => [csharpLanguageServer];
 
   @override
   void attach(Workspace w) {

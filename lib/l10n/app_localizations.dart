@@ -8651,6 +8651,84 @@ abstract class AppLocalizations {
   /// **'마지막 커밋 이후 바뀐 곳이 없습니다'**
   String get messageNoChanges;
 
+  /// No description provided for @messageRenamed.
+  ///
+  /// In ko, this message translates to:
+  /// **'\'{name}\'(으)로 바꿨습니다: {count}곳, 파일 {files}개 (열린 탭은 저장 전)'**
+  String messageRenamed(String name, int count, int files);
+
+  /// No description provided for @messageRenameUnavailable.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 자리는 이름을 바꿀 수 없습니다 (언어 서버가 없거나 바꿀 이름이 아닙니다)'**
+  String get messageRenameUnavailable;
+
+  /// No description provided for @messageRenameFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 바꾸기 중 파일을 쓰지 못했습니다: {error}'**
+  String messageRenameFailed(String error);
+
+  /// No description provided for @settingsLanguageServers.
+  ///
+  /// In ko, this message translates to:
+  /// **'언어 서버 사용'**
+  String get settingsLanguageServers;
+
+  /// No description provided for @settingsLanguageServersNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'Dart·C#·TypeScript 언어 서버로 입력하는 동안 오류 표시, 정의로 이동, 호버, 코드 완성(Ctrl+Space), 이름 바꾸기(F2)를 합니다. 서버는 그 언어의 칸이 보일 때 처음 파일을 열면 뜹니다.'**
+  String get settingsLanguageServersNote;
+
+  /// No description provided for @renameTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 바꾸기'**
+  String get renameTitle;
+
+  /// No description provided for @renameHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 이름'**
+  String get renameHint;
+
+  /// No description provided for @renameGo.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾸기'**
+  String get renameGo;
+
+  /// No description provided for @lspReady.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 언어 서버 준비됨'**
+  String lspReady(String name);
+
+  /// No description provided for @lspStarting.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 언어 서버를 띄우는 중…'**
+  String lspStarting(String name);
+
+  /// No description provided for @lspFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 언어 서버가 멈췄습니다: {error}'**
+  String lspFailed(String name, String error);
+
+  /// No description provided for @lspMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 언어 서버가 없습니다. 설치: {hint}'**
+  String lspMissing(String name, String hint);
+
+  /// No description provided for @lspMissingShort.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 서버 없음'**
+  String lspMissingShort(String name);
+
   /// No description provided for @editorOutlineTooltip.
   ///
   /// In ko, this message translates to:

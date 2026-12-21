@@ -12,6 +12,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:re_editor/re_editor.dart';
 
+import '../lsp/lsp_manager.dart';
+import '../lsp/lsp_types.dart';
 import 'editor_tab.dart';
 import 'line_diff.dart';
 import 'navigation.dart';
@@ -47,6 +49,15 @@ enum EditorMessageKind {
 
   /// 이 파일에는 커밋 이후 바뀐 곳이 없다 (또는 Git 이 보지 않는 파일).
   noChanges,
+
+  /// 이름을 바꿨다. [EditorMessage.counts]는 [바꾼 곳, 파일 수].
+  renamed,
+
+  /// 언어 서버가 이 자리의 이름을 바꿀 수 없다고 했다 (또는 서버가 없다).
+  renameUnavailable,
+
+  /// 이름 바꾸기 중 파일을 쓰지 못했다 ([EditorMessage.arg]는 오류).
+  renameFailed,
 }
 
 /// 화면이 번역해서 보여 주는 알림 하나. [arg]는 파일 이름 또는 오류 문구.
@@ -78,7 +89,15 @@ class EditorController extends ChangeNotifier {
     this.baseTextOf,
     this.symbols,
     this.rootOf,
+    this.lsp,
   });
+
+  /// 언어 서버 (단계 21). 있으면 글을 서버와 맞추고, 정의·호버·완성·이름 바꾸기를 먼저 서버에 묻는다.
+  final LspManager? lsp;
+
+  /// 글이 바뀐 뒤 서버에 알리기까지 (입력을 모은다).
+  static const lspChangeDelay = Duration(milliseconds: 150);
+  final _lspTimers = <EditorTab, Timer>{};
 
   /// 파일의 커밋된(HEAD) 글. 셸이 git 으로 읽어 준다 — 에디터는 Git 을 모른다 (§1.13). 없거나 null 이면 변경 표시가 없다.
   final Future<String?> Function(String path)? baseTextOf;
@@ -150,6 +169,7 @@ class EditorController extends ChangeNotifier {
       tabs.add(tab);
       activeIndex = tabs.length - 1;
       unawaited(loadBase(tab));
+      lsp?.opened(path, tab.controller.text);
     } on FormatException {
       message = EditorMessage(EditorMessageKind.notUtf8Open, name);
     } on FileSystemException catch (e) {
@@ -189,8 +209,10 @@ class EditorController extends ChangeNotifier {
         newPath = '$to$rest';
       }
       if (newPath == null) continue;
+      lsp?.closed(tab.path);
       tab.bindToPath(newPath);
       unawaited(loadBase(tab));
+      lsp?.opened(newPath, tab.controller.text);
       tab.stamp = await _stampOf(newPath);
       tab.external = ExternalChange.none;
       changed = true;
@@ -214,6 +236,8 @@ class EditorController extends ChangeNotifier {
         final i = tabs.indexOf(tab);
         final wasActive = i == activeIndex;
         tabs.removeAt(i);
+        _lspTimers.remove(tab)?.cancel();
+        lsp?.closed(tab.path);
         if (activeIndex > i || (wasActive && activeIndex >= tabs.length)) activeIndex -= 1;
         Future<void>.microtask(tab.dispose);
       }
@@ -278,6 +302,8 @@ class EditorController extends ChangeNotifier {
   void closeTab(int index) {
     if (index < 0 || index >= tabs.length) return;
     final tab = tabs.removeAt(index);
+    _lspTimers.remove(tab)?.cancel();
+    if (!tab.isUntitled) lsp?.closed(tab.path);
     if (activeIndex > index || activeIndex >= tabs.length) activeIndex -= 1;
     if (tabs.isEmpty) activeIndex = -1;
     notifyListeners();
@@ -288,8 +314,13 @@ class EditorController extends ChangeNotifier {
   /// 수정 여부가 바뀔 때만 화면을 다시 그린다 (커서 이동·글자 입력마다 전체를 그리지 않는다).
   void _watch(EditorTab tab) {
     var wasDirty = false;
+    var lines = tab.controller.codeLines;
     tab.controller.addListener(() {
       tab.scheduleChanges();
+      if (!identical(lines, tab.controller.codeLines)) {
+        lines = tab.controller.codeLines;
+        _scheduleLsp(tab);
+      }
       final now = tab.dirty;
       if (now == wasDirty) return;
       wasDirty = now;
@@ -317,6 +348,7 @@ class EditorController extends ChangeNotifier {
       final picked = await pickSavePath?.call(tab);
       if (picked == null || !tabs.contains(tab)) return false; // 이름 묻기를 취소했다
       tab.bindToPath(picked);
+      lsp?.opened(picked, tab.controller.text);
       fileSystemRevision++;
       lastChangedPath = picked;
     }
@@ -336,6 +368,8 @@ class EditorController extends ChangeNotifier {
       tab.stamp = await _stampOf(tab.path);
       tab.external = ExternalChange.none;
       symbols?.invalidate();
+      flushLsp(tab);
+      lsp?.saved(tab.path);
       notifyListeners();
       onSaved?.call(tab.path);
       return true;
@@ -561,6 +595,17 @@ class EditorController extends ChangeNotifier {
   /// 커서 자리의 정의 후보. 찾지 못했으면 [message]를 남기고 빈 목록.
   Future<List<NavTarget>> definitionsAt(EditorTab tab) async {
     final sel = tab.controller.selection;
+    // 언어 서버가 있으면 그쪽이 먼저 (정확하다). 서버가 없거나 못 찾으면 정규식 색인으로.
+    final l = lsp;
+    if (l != null && !tab.isUntitled) {
+      flushLsp(tab);
+      final found = await l.definition(tab.path, sel.extentIndex, sel.extentOffset);
+      if (found != null && found.isNotEmpty) {
+        return [
+          for (final f in found) NavTarget(f.path, f.range.start.line + 1, f.range.start.character + 1),
+        ];
+      }
+    }
     final root = rootOf?.call();
     final index = symbols;
     final targets = await findDefinitions(
@@ -741,10 +786,100 @@ class EditorController extends ChangeNotifier {
     message = null;
   }
 
+  // --- 언어 서버 ---------------------------------------------------------------
+
+  void _scheduleLsp(EditorTab tab) {
+    if (lsp == null || tab.isUntitled) return;
+    _lspTimers.remove(tab)?.cancel();
+    _lspTimers[tab] = Timer(lspChangeDelay, () => flushLsp(tab));
+  }
+
+  /// 아직 알리지 않은 글을 지금 서버에 알린다 (묻기 전에).
+  void flushLsp(EditorTab tab) {
+    _lspTimers.remove(tab)?.cancel();
+    if (tab.isUntitled || !tabs.contains(tab)) return;
+    lsp?.changed(tab.path, tab.controller.text);
+  }
+
+  /// 이 탭을 맡는 언어 서버 (없으면 null). 띄우지는 않는다.
+  LspServer? serverOf(EditorTab tab) => tab.isUntitled ? null : lsp?.existingServerFor(tab.path);
+
+  /// [line]·[column](0부터) 자리의 호버 글.
+  Future<LspHover?> hoverAt(EditorTab tab, int line, int column) async {
+    final l = lsp;
+    if (l == null || tab.isUntitled) return null;
+    flushLsp(tab);
+    return l.hover(tab.path, line, column);
+  }
+
+  /// 커서 자리의 완성 후보. 서버가 없으면 null.
+  Future<LspCompletionList?> completionAt(EditorTab tab, int line, int column, {String? trigger}) async {
+    final l = lsp;
+    if (l == null || tab.isUntitled) return null;
+    flushLsp(tab);
+    return l.completion(tab.path, line, column, trigger: trigger);
+  }
+
+  /// 커서 자리의 이름을 [newName]으로 바꾼다 (언어 서버). 열린 탭은 편집 중인 글에(되돌리기 가능), 아닌 파일은 디스크에.
+  Future<bool> renameAt(EditorTab tab, String newName) async {
+    final l = lsp;
+    final sel = tab.controller.selection;
+    if (l == null || tab.isUntitled) {
+      message = const EditorMessage(EditorMessageKind.renameUnavailable);
+      notifyListeners();
+      return false;
+    }
+    flushLsp(tab);
+    final edit = await l.rename(tab.path, sel.extentIndex, sel.extentOffset, newName);
+    if (edit == null || edit.changes.isEmpty) {
+      message = const EditorMessage(EditorMessageKind.renameUnavailable);
+      notifyListeners();
+      return false;
+    }
+    try {
+      await applyWorkspaceEdit(edit);
+    } on FileSystemException catch (e) {
+      message = EditorMessage(EditorMessageKind.renameFailed, e.message);
+      notifyListeners();
+      return false;
+    }
+    message = EditorMessage(EditorMessageKind.renamed, newName, [edit.editCount, edit.changes.length]);
+    notifyListeners();
+    return true;
+  }
+
+  /// 여러 파일에 걸친 편집을 적용한다. 열린 탭은 그 글을(저장하지 않는다 — 수정됨으로 남는다), 아닌 파일은 디스크를 고친다.
+  Future<void> applyWorkspaceEdit(LspWorkspaceEdit edit) async {
+    for (final e in edit.changes.entries) {
+      final tab = tabFor(e.key);
+      if (tab != null) {
+        final c = tab.controller;
+        final sel = c.selection;
+        final updated = applyTextEdits(c.text, e.value);
+        if (updated == c.text) continue;
+        c.runRevocableOp(() => c.text = updated);
+        final last = c.codeLines.length - 1;
+        final line = sel.extentIndex.clamp(0, last);
+        c.selection = CodeLineSelection.collapsed(index: line, offset: sel.extentOffset.clamp(0, c.codeLines[line].text.length));
+        flushLsp(tab);
+      } else {
+        final file = File(e.key);
+        final text = await file.readAsString();
+        final updated = applyTextEdits(text, e.value);
+        if (updated != text) await file.writeAsString(updated);
+        fileSystemRevision++;
+      }
+    }
+    symbols?.invalidate();
+  }
+
   @override
   void dispose() {
     _disposed = true;
     _timer?.cancel();
+    for (final t in _lspTimers.values) {
+      t.cancel();
+    }
     for (final t in tabs) {
       t.dispose();
     }

@@ -5364,6 +5364,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageNoChanges => 'No changes since the last commit';
 
   @override
+  String messageRenamed(String name, int count, int files) {
+    return 'Renamed to \'$name\': $count places in $files files (open tabs are not saved yet)';
+  }
+
+  @override
+  String get messageRenameUnavailable =>
+      'Can\'t rename here (no language server, or not a renamable name)';
+
+  @override
+  String messageRenameFailed(String error) {
+    return 'Couldn\'t write a file while renaming: $error';
+  }
+
+  @override
+  String get settingsLanguageServers => 'Use language servers';
+
+  @override
+  String get settingsLanguageServersNote =>
+      'Dart, C#, and TypeScript language servers give live errors, go to definition, hover, code completion (Ctrl+Space), and rename (F2). A server starts the first time you open a file while that language\'s runner is shown.';
+
+  @override
+  String get renameTitle => 'Rename symbol';
+
+  @override
+  String get renameHint => 'New name';
+
+  @override
+  String get renameGo => 'Rename';
+
+  @override
+  String lspReady(String name) {
+    return '$name language server ready';
+  }
+
+  @override
+  String lspStarting(String name) {
+    return 'Starting the $name language server…';
+  }
+
+  @override
+  String lspFailed(String name, String error) {
+    return 'The $name language server stopped: $error';
+  }
+
+  @override
+  String lspMissing(String name, String hint) {
+    return 'No $name language server. Install: $hint';
+  }
+
+  @override
+  String lspMissingShort(String name) {
+    return 'No $name server';
+  }
+
+  @override
   String editorOutlineTooltip(String shortcut) {
     return 'File outline ($shortcut)';
   }

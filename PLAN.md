@@ -516,7 +516,7 @@ abstract class ProjectDetector {
 | **18. 에디터 IDE 묶음 A** (결정 28) | ① 언어 매핑 빈틈(`.cs`·`.axaml`·`.xaml`·`.csproj`·`.props`·`.targets`·`.slnx`·`.java`·`.toml`·`.pro` 등) ② 기본 편집 키(언어별 주석 토글 ⌘/, 줄 복제 Shift+Alt+↑↓, 줄로 가기 Ctrl+G) ③ 프로젝트 검색·바꾸기(탐색기 머리줄의 "탐색기 | 검색" 전환, ⌘/Ctrl+Shift+H) | ✅ 완료 (아래 "단계 18 결과") |
 | **19. 묶음 B — 문제 패널** | 빌드 출력에서 문제 목록·줄 표시. 러너별 오류 형식(dart analyze·MSBuild·kotlinc/javac), Flutter Runner 저장 시 hot reload | ✅ 완료 (아래 "단계 19 결과") |
 | **20. 묶음 C — 이동** | 변경 표시(gutter)·변경점 보기, 파일 개요·심볼(정규식), 러너별 이동(버전 카탈로그·Android 리소스·axaml↔cs) | ✅ 완료 (아래 "단계 20 결과") |
-| **21. 묶음 D — LSP** | 언어와 무관한 LSP 클라이언트 모듈, Dart(`dart language-server`) 먼저, 그다음 C#. 러너가 서버 명령을 알려 준다 | 〃 |
+| **21. 묶음 D — LSP** ✅ | 언어와 무관한 LSP 클라이언트 모듈, Dart(`dart language-server`) 먼저, 그다음 C#. 러너가 서버 명령을 알려 준다 | 〃 |
 
 단계 1을 먼저 하는 이유: 기능은 이미 있으므로 틀릴 수 있는 것은 **화면**이다. 자리표시자 셸로 구성을 먼저 눈으로 확정하고 나서 기능을 채운다.
 
@@ -855,6 +855,21 @@ Flutter Runner 칸의 실행 탭, 빌드 구역 아래에 "베타 설치 파일"
 - 결정 28은 러너별 규칙을 `DockModule`의 에디터 기여로 내놓게 하자고 했지만, 이번 규칙은 모두 **파일 모양만** 보고(러너 상태가 필요 없다) `editor/navigation.dart` 한 곳에 두었다. 러너가 실행 중 상태를 알아야 하는 기여(D 의 LSP 서버 명령)가 생기면 그때 `DockModule`로 연다.
 - 테스트 약 39개 추가(비교 7 — 무작위 300회 적용 검사 포함, 심볼 8, 이동·색인 11, 컨트롤러·화면 10 — 진짜 git 으로 HEAD 읽기, 띠 누르기→변경점 보기→되돌리기, F12→다른 파일, ⌘⇧.→`@` 목록, 빠른 열기 쪽 3). 전체 1048 통과 · 5 실패(단계 18·19 와 같은 `main` 에서도 실패하는 것). macOS 디버그 빌드 확인. 테스트가 **변경 표시 띠의 높이가 0이라 누를 수 없던 것**을 잡아 고쳤다(줄 번호 열이 높이를 느슨하게 준다).
 - **알려 둠**: ① 정규식 색인이라 틀릴 수 있다 — 여러 줄에 걸친 선언·문자열 안의 글, 같은 이름의 다른 선언(정확한 것은 묶음 D LSP). ② 지운 줄 삼각형은 줄 경계에 작게 그려져 누르기 어렵다 — 그 줄 위쪽을 누르거나 Alt+F5 로 간다. ③ ⌘/Ctrl+클릭·Alt+O(macOS 에서 `ø` 입력과 겹치는지)·마우스 커서 모양은 화면에서 확인하지 못했다. ④ Windows 의 `git show` 출력 인코딩(UTF-8 이 아닌 파일)은 확인하지 못했다.
+
+### 단계 21 결과 (2026-12-21) — 에디터 IDE 묶음 D: 언어 서버(LSP)
+
+- **LSP 클라이언트** (`lib/lsp/`, 언어와 무관): `lsp_client.dart` Content-Length 틀(조각·여러 바이트 글자 잘림 처리)과 요청·알림·서버 요청 답, `lsp_types.dart` 위치(0부터, UTF-16 = Dart 글자 색인)·Location/LocationLink·진단·완성·호버·WorkspaceEdit(`changes`·`documentChanges`)·편집 적용·snippet 펼치기, `lsp_manager.dart` 서버 수명(처음 그 언어 파일을 열 때 띄움 → initialize → 준비되면 열린 글을 보냄, 죽으면 진단을 지우고 다음 요청에 다시 띄움 — 세 번까지, 끄면 shutdown·exit 뒤 kill).
+- **러너가 서버를 내놓는다** (결정 28을 연 곳): `DockModule.languageServers(ws)` — Flutter Runner → Dart(`dart language-server --protocol=lsp`), Avalonia Runner → C#(`csharp-ls`, 루트는 가까운 `.sln`/`.slnx` → `.csproj`), Node Runner → TypeScript/JavaScript(`typescript-language-server --stdio`). 셸은 **보이는 칸**의 서버만 쓴다. 실행 파일은 `CommandRunner.locate`(도구 경로 설정 포함)로 찾고, 없으면 도구 줄에 "X 서버 없음" + 설치 안내 툴팁.
+- **에디터 연결** (에디터는 칸을 모른다 — `EditorController.lsp`만 받는다): 열기·고치기(0.15초 모아서 전체 글)·저장·닫기·이름 바뀜을 알린다.
+  - **진단**: 입력하는 동안 문제 목록·줄 표시로(`ProblemsController.setLive` — 출처 `Dart (LSP)`). Dart 서버가 있으면 저장할 때의 `dart analyze`는 건너뛰고 그 결과를 가린다. 서버가 끝나면 지운다.
+  - **정의로 이동**: 서버에 먼저 묻고, 없거나 못 찾으면 단계 20의 정규식 색인으로.
+  - **완성**: 낱말을 치거나 트리거 글자(`.` 등)를 치면 0.06초 뒤 묻고, 더 치면 받은 목록을 거른다(대소문자 맞는 앞부분 → 무시한 앞부분 → 글자 차례). **Ctrl+Space**(macOS 도)로 바로. ↑↓·Enter·Tab·Esc. snippet 은 첫 자리표에 커서. re_editor 의 자동 완성은 동기라서 창을 따로 띄우고, 키는 편집기 위 `Actions`(re_editor 가 `CallbackAction`일 때만 부른다)로 가로챈다.
+  - **호버**: 마우스를 낱말 위에 0.5초 두면 형·문서 창. **이름 바꾸기**: **F2** → 새 이름 → 열린 탭은 글만 고치고(되돌리기 한 번, 저장 전) 아닌 파일은 디스크를 고친다.
+  - 글 자리 ↔ 화면 자리(`editor_geometry.dart`): 줄 번호 열이 알려 주는 줄 위치 + 글꼴로 잰 폭. 테스트가 "계산한 자리를 누르면 커서가 그 자리"로 맞는지 본다.
+- **설정** "언어 서버 사용"(`language_servers`, 기본 켬). 끄거나 저장소를 바꾸면 서버를 모두 끝낸다.
+- 테스트 약 37개 추가: 진짜 `dart language-server` 3(진단 왔다 사라짐·정의·호버·완성·두 파일 이름 바꾸기), 조각·가짜 서버 14(재시작 한도·준비 전 열기·루트별 서버), 에디터·화면 9(글 맞추기, 서버 먼저 정의, 이름 바꾸기 탭·디스크, 완성 창 거르기·↑↓·Enter·snippet 커서, Esc·Ctrl+Space·트리거, 호버, F2, 자리 계산), 문제 목록 live 1, 칸 약속 1. 전체 1076 통과 · 5 실패(앞 단계와 같은, `main` 에서도 실패하는 것). macOS 디버그 빌드 확인.
+  - 테스트가 잡은 것: ① 이름 바꾸기 창이 닫히는 동안 입력 칸을 먼저 버려서 오류 → 창이 칸을 쥐게 고침. ② re_editor 는 Android·iOS 에서 단축키를 쓰지 않는다(위젯 테스트 기본 플랫폼이 Android) — 화면 테스트는 macOS 로 돌린다.
+- **알려 둠**: ① C#(`csharp-ls`)·TypeScript 서버는 이 컴퓨터에 없어 **확인하지 못했다** — 설치는 사용자가 한다(`dotnet tool install --global csharp-ls`, `npm install --global typescript typescript-language-server`). ② 완성 창·호버 창의 위치, 한글 입력(IME) 조합 중 완성, 마우스 커서 모양은 화면에서 확인하지 못했다. ③ Windows(`runInShell`로 띄우는 서버, 경로 → URI 의 드라이브 글자)는 확인하지 못했다. ④ Kotlin·Java(Gradle) 서버는 넣지 않았다 — 무겁고 설치가 번거롭다.
 
 ## 6. 위험과 결정이 필요한 것
 

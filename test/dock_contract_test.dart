@@ -75,4 +75,23 @@ void main() {
     expect(shown.map((d) => d.id), ['branch', 'run-empty']);
     ws.dispose();
   });
+
+  testWidgets('언어 서버(languageServers): 칸마다 id 가 겹치지 않고, 확장자는 점으로 시작하며, 실행 명령이 있다', (tester) async {
+    final ws = await makeWorkspace();
+    ws.attachForTest(FakeGitStateSource(const GitState(root: '/r', branch: 'main', sha: '1')));
+    final ids = <String>{};
+    final exts = <String>{};
+    for (final d in createDocks()) {
+      for (final s in d.languageServers(ws)) {
+        expect(ids.add(s.id), isTrue, reason: '${d.id}: ${s.id}');
+        expect(s.command, isNotEmpty, reason: s.id);
+        for (final e in s.languageIdByExtension.keys) {
+          expect(e, matches(RegExp(r'^\.[a-z0-9]+$')), reason: s.id);
+          expect(exts.add(e), isTrue, reason: '두 서버가 $e 를 맡는다');
+        }
+      }
+    }
+    expect(ids, containsAll(['dart', 'csharp', 'typescript']));
+    ws.dispose();
+  });
 }

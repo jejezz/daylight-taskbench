@@ -383,6 +383,14 @@ class _EditorSection extends StatelessWidget {
             value: editor.analyzeOnSave,
             onChanged: editor.setAnalyzeOnSave,
           ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: Text(l10n.settingsLanguageServers),
+            subtitle: Text(l10n.settingsLanguageServersNote),
+            value: editor.languageServers,
+            onChanged: editor.setLanguageServers,
+          ),
         ],
       ],
     );

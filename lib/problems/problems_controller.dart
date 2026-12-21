@@ -117,14 +117,52 @@ class ProblemsController extends ChangeNotifier {
       t.items.clear();
       t.keys.clear();
     }
+    _live.clear();
     _changed();
+  }
+
+  // --- 언어 서버의 진단 (단계 21) ---------------------------------------------
+  // 언어 서버는 입력하는 동안 파일별로 진단을 보낸다. 명령 출력과 따로 쥐고, 같은 언어의 "명령으로 얻은" 결과
+  // ([replaces], 예: Dart 서버가 있으면 `dart analyze`)는 숨긴다 — 낡은 결과가 섞이지 않게.
+
+  /// 출처 → 파일 키 → 진단.
+  final _live = <String, Map<String, List<Diagnostic>>>{};
+  final _liveReplaces = <String, String>{};
+
+  /// 언어 서버 [source]가 [path]에 대해 낸 진단 (빈 목록이면 지운다). [replaces]는 숨길 명령 출처.
+  void setLive(String source, String path, List<Diagnostic> diagnostics, {String? replaces}) {
+    final files = _live.putIfAbsent(source, () => {});
+    if (replaces != null) _liveReplaces[source] = replaces;
+    final key = _norm(path);
+    if (diagnostics.isEmpty) {
+      if (files.remove(key) == null) return;
+    } else {
+      files[key] = diagnostics;
+    }
+    _changed();
+  }
+
+  /// [source]의 진단을 모두 지운다 (서버가 끝났다).
+  void clearLive(String source) {
+    final had = _live.remove(source) != null;
+    _liveReplaces.remove(source);
+    if (had) _changed();
   }
 
   List<Diagnostic> _collect() {
     final seen = <String>{};
     final out = <Diagnostic>[];
+    for (final files in _live.values) {
+      for (final list in files.values) {
+        for (final d in list) {
+          if (seen.add(d._key)) out.add(d);
+        }
+      }
+    }
+    final hidden = _liveReplaces.values.toSet();
     for (final t in _tracked.values.toList().reversed) {
       for (final d in t.items) {
+        if (hidden.contains(d.source)) continue;
         if (seen.add(d._key)) out.add(d);
       }
     }

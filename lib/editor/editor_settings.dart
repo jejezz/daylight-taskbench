@@ -13,6 +13,7 @@ class EditorSettings extends ChangeNotifier {
       _formatOnSave = _prefs.getBool(formatOnSaveKey) ?? false,
       _hotReloadOnSave = _prefs.getBool(hotReloadOnSaveKey) ?? true,
       _analyzeOnSave = _prefs.getBool(analyzeOnSaveKey) ?? true,
+      _languageServers = _prefs.getBool(languageServersKey) ?? true,
       _fontFamily = _nonEmpty(_prefs.getString(fontFamilyKey)),
       _schemeId = _prefs.getString(colorSchemeKey) ?? EditorScheme.followAppId;
 
@@ -23,6 +24,7 @@ class EditorSettings extends ChangeNotifier {
   static const formatOnSaveKey = 'format_on_save';
   static const hotReloadOnSaveKey = 'hot_reload_on_save';
   static const analyzeOnSaveKey = 'analyze_on_save';
+  static const languageServersKey = 'language_servers';
   static const fontFamilyKey = 'editor_font_family';
   static const colorSchemeKey = 'editor_color_scheme';
 
@@ -31,6 +33,7 @@ class EditorSettings extends ChangeNotifier {
   bool _formatOnSave;
   bool _hotReloadOnSave;
   bool _analyzeOnSave;
+  bool _languageServers;
   String? _fontFamily;
   String _schemeId;
 
@@ -45,6 +48,9 @@ class EditorSettings extends ChangeNotifier {
 
   /// `.dart` 파일을 저장하면 그 프로젝트를 `dart analyze`해서 문제 목록을 새로 한다. 기본은 켬.
   bool get analyzeOnSave => _analyzeOnSave;
+
+  /// 언어 서버(Dart·C#·TypeScript)로 입력 중 진단·정의·호버·완성·이름 바꾸기를 한다. 기본은 켬.
+  bool get languageServers => _languageServers;
 
   /// 편집기 글꼴(고정폭). null = 앱 기본 고정폭 글꼴.
   String? get fontFamily => _fontFamily;
@@ -91,6 +97,13 @@ class EditorSettings extends ChangeNotifier {
     _hotReloadOnSave = value;
     notifyListeners();
     await _store(() => _prefs.setBool(hotReloadOnSaveKey, value));
+  }
+
+  Future<void> setLanguageServers(bool value) async {
+    if (value == _languageServers) return;
+    _languageServers = value;
+    notifyListeners();
+    await _store(() => _prefs.setBool(languageServersKey, value));
   }
 
   Future<void> setAnalyzeOnSave(bool value) async {

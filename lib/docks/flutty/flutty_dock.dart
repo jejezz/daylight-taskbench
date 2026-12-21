@@ -21,6 +21,8 @@ import 'doctor/diagnostics.dart';
 import 'flutter/flutter_project.dart';
 import 'install/flutty_controller.dart';
 import 'ui/flutty_dock_body.dart';
+import '../../lsp/known_servers.dart';
+import '../../lsp/language_server_spec.dart';
 
 class FluttyDock extends DockModule {
   // ignore: prefer_initializing_formals
@@ -83,6 +85,10 @@ class FluttyDock extends DockModule {
 
   @override
   bool appliesTo(Workspace w) => _projects.isNotEmpty;
+
+  // [Taskbench에서 달라진 곳] 언어 서버 (단계 21): 이 칸이 보일 때 에디터가 쓸 서버.
+  @override
+  List<LanguageServerSpec> languageServers(Workspace w) => [dartLanguageServer];
 
   @override
   void attach(Workspace w) {

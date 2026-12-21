@@ -134,4 +134,22 @@ void main() {
     expect(errors.first.line, 2);
     expect(c.analyzing, isFalse);
   }, timeout: const Timeout(Duration(minutes: 2)));
+
+  test('언어 서버의 진단(live)은 파일별로 바꾸고, 대신하는 명령(dart analyze)의 결과를 가린다, 서버가 끝나면 지운다', () {
+    final log = CommandLog();
+    final c = _make(log, {'/repo/a.dart', '/repo/b.dart'});
+    _finish(log, ['dart', 'analyze', '--format=machine', '.'], 'ERROR|E|Y|/repo/a.dart|2|1|1|stale', cwd: '/repo');
+    _finish(log, ['flutter', 'build', 'apk'], "b.dart:1:1: Error: build\n", cwd: '/repo');
+    expect(c.all, hasLength(2));
+    Diagnostic d(String path, int line, String msg) =>
+        Diagnostic(path: path, line: line, column: 1, severity: Severity.error, message: msg, source: 'Dart (LSP)');
+    c.setLive('Dart (LSP)', '/repo/a.dart', [d('/repo/a.dart', 5, 'live')], replaces: 'dart analyze');
+    expect(c.all.map((e) => e.message), ['live', 'build'], reason: 'dart analyze 는 가리고, flutter 결과는 남는다');
+    c.setLive('Dart (LSP)', '/repo/a.dart', const []);
+    expect(c.all.map((e) => e.message), ['build']);
+    c.setLive('Dart (LSP)', '/repo/b.dart', [d('/repo/b.dart', 3, 'live b')], replaces: 'dart analyze');
+    expect(c.forFile('/repo/b.dart').map((e) => e.message), ['build', 'live b']);
+    c.clearLive('Dart (LSP)');
+    expect(c.all.map((e) => e.message), ['stale', 'build'], reason: '서버가 없으면 dart analyze 결과가 다시 보인다');
+  });
 }

@@ -5085,6 +5085,61 @@ class AppLocalizationsKo extends AppLocalizations {
   String get messageNoChanges => '마지막 커밋 이후 바뀐 곳이 없습니다';
 
   @override
+  String messageRenamed(String name, int count, int files) {
+    return '\'$name\'(으)로 바꿨습니다: $count곳, 파일 $files개 (열린 탭은 저장 전)';
+  }
+
+  @override
+  String get messageRenameUnavailable =>
+      '이 자리는 이름을 바꿀 수 없습니다 (언어 서버가 없거나 바꿀 이름이 아닙니다)';
+
+  @override
+  String messageRenameFailed(String error) {
+    return '이름 바꾸기 중 파일을 쓰지 못했습니다: $error';
+  }
+
+  @override
+  String get settingsLanguageServers => '언어 서버 사용';
+
+  @override
+  String get settingsLanguageServersNote =>
+      'Dart·C#·TypeScript 언어 서버로 입력하는 동안 오류 표시, 정의로 이동, 호버, 코드 완성(Ctrl+Space), 이름 바꾸기(F2)를 합니다. 서버는 그 언어의 칸이 보일 때 처음 파일을 열면 뜹니다.';
+
+  @override
+  String get renameTitle => '이름 바꾸기';
+
+  @override
+  String get renameHint => '새 이름';
+
+  @override
+  String get renameGo => '바꾸기';
+
+  @override
+  String lspReady(String name) {
+    return '$name 언어 서버 준비됨';
+  }
+
+  @override
+  String lspStarting(String name) {
+    return '$name 언어 서버를 띄우는 중…';
+  }
+
+  @override
+  String lspFailed(String name, String error) {
+    return '$name 언어 서버가 멈췄습니다: $error';
+  }
+
+  @override
+  String lspMissing(String name, String hint) {
+    return '$name 언어 서버가 없습니다. 설치: $hint';
+  }
+
+  @override
+  String lspMissingShort(String name) {
+    return '$name 서버 없음';
+  }
+
+  @override
   String editorOutlineTooltip(String shortcut) {
     return '파일 개요 ($shortcut)';
   }
