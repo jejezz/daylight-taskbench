@@ -16,6 +16,8 @@ import 'file_ops.dart';
 import 'file_tree.dart';
 import 'name_dialog.dart';
 import 'native_files.dart';
+import 'project_search_controller.dart';
+import 'project_search_view.dart';
 
 class ExplorerPanel extends StatefulWidget {
   const ExplorerPanel({
@@ -27,7 +29,19 @@ class ExplorerPanel extends StatefulWidget {
     this.quickOpenShortcut = '',
     this.editor,
     this.onNewUntitled,
+    this.search,
+    this.searchShortcut = '',
+    this.onOpenAt,
   });
+
+  /// 프로젝트 검색 상태 (셸이 쥔다). 있으면 머리줄에 "탐색기 | 검색" 전환이 생긴다.
+  final ProjectSearchController? search;
+
+  /// 툴팁에 보일 검색 단축키 (예: `⌘⇧H`).
+  final String searchShortcut;
+
+  /// 검색 결과를 누르면 그 줄·칸을 연다. 없으면 [onOpenFile]로 파일만 연다.
+  final void Function(String path, int line, int column)? onOpenAt;
 
   /// 열린 편집기 탭들. 이름을 바꾸거나 옮기면 탭의 경로를 따라 바꾸고, 지우면 탭을 정리한다.
   final EditorController? editor;
@@ -343,20 +357,29 @@ class _ExplorerPanelState extends State<ExplorerPanel> implements FileTreeAction
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final search = widget.search;
     return ListenableBuilder(
-      listenable: widget.workspace,
+      listenable: Listenable.merge([widget.workspace, ?search]),
       builder: (context, _) {
         final root = widget.workspace.root;
+        final searching = search != null && search.visible && root != null;
         return Column(
           children: [
             PanelHeader(
               children: [
                 Expanded(
-                  child: Text(
-                    l10n.panelExplorer,
-                    style: theme.textTheme.titleSmall,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  child: search == null
+                      ? Text(
+                          l10n.panelExplorer,
+                          style: theme.textTheme.titleSmall,
+                          overflow: TextOverflow.ellipsis,
+                        )
+                      : _ModeTabs(
+                          searching: searching,
+                          searchTooltip: l10n.explorerSearchTooltip(widget.searchShortcut),
+                          onFiles: search.hide,
+                          onSearch: root == null ? null : () => search.show(),
+                        ),
                 ),
                 if (widget.onQuickOpen != null && root != null)
                   IconButton(
@@ -368,41 +391,118 @@ class _ExplorerPanelState extends State<ExplorerPanel> implements FileTreeAction
                     icon: const Icon(Icons.search_rounded),
                     onPressed: widget.onQuickOpen,
                   ),
-                IconButton(
-                  tooltip: l10n.explorerNewFile,
-                  style: panelHeaderButtonStyle,
-                  iconSize: 18,
-                  icon: const Icon(Icons.note_add_outlined),
-                  onPressed: root == null ? null : () => _newFile(root),
-                ),
-                IconButton(
-                  tooltip: l10n.explorerRefresh,
-                  style: panelHeaderButtonStyle,
-                  iconSize: 18,
-                  icon: const Icon(Icons.refresh_rounded),
-                  onPressed: root == null
-                      ? null
-                      : () => setState(() => _revision++),
-                ),
+                if (!searching) ...[
+                  IconButton(
+                    tooltip: l10n.explorerNewFile,
+                    style: panelHeaderButtonStyle,
+                    iconSize: 18,
+                    icon: const Icon(Icons.note_add_outlined),
+                    onPressed: root == null ? null : () => _newFile(root),
+                  ),
+                  IconButton(
+                    tooltip: l10n.explorerRefresh,
+                    style: panelHeaderButtonStyle,
+                    iconSize: 18,
+                    icon: const Icon(Icons.refresh_rounded),
+                    onPressed: root == null
+                        ? null
+                        : () => setState(() => _revision++),
+                  ),
+                ] else
+                  IconButton(
+                    tooltip: l10n.explorerRefresh,
+                    style: panelHeaderButtonStyle,
+                    iconSize: 18,
+                    icon: const Icon(Icons.refresh_rounded),
+                    onPressed: search.rerun,
+                  ),
                 if (widget.onClose != null) PanelCloseButton(onPressed: widget.onClose!),
               ],
             ),
             Expanded(
               child: root == null
                   ? const SizedBox.shrink()
-                  : FileTree(
-                      key: ValueKey(root),
-                      root: root,
-                      expandTo: widget.workspace.selectedDir,
-                      revision: _revision,
-                      selectPath: _selectPath,
-                      actions: this,
-                      onOpenFile: widget.onOpenFile,
+                  // 파일 트리는 검색 중에도 살려 둔다 (펼친 폴더·스크롤을 잃지 않게).
+                  : IndexedStack(
+                      index: searching ? 1 : 0,
+                      sizing: StackFit.expand,
+                      children: [
+                        FileTree(
+                          key: ValueKey(root),
+                          root: root,
+                          expandTo: widget.workspace.selectedDir,
+                          revision: _revision,
+                          selectPath: _selectPath,
+                          actions: this,
+                          onOpenFile: widget.onOpenFile,
+                        ),
+                        if (search != null)
+                          ProjectSearchView(
+                            controller: search,
+                            onOpenAt: widget.onOpenAt ??
+                                (path, _, _) => widget.onOpenFile(path),
+                          )
+                        else
+                          const SizedBox.shrink(),
+                      ],
                     ),
             ),
           ],
         );
       },
+    );
+  }
+}
+
+/// 머리줄의 "탐색기 | 검색" 전환. 좁은 탐색기(160px)에서도 단추 넷과 함께 들어가도록 글자 단추 둘이다.
+class _ModeTabs extends StatelessWidget {
+  const _ModeTabs({
+    required this.searching,
+    required this.searchTooltip,
+    required this.onFiles,
+    required this.onSearch,
+  });
+
+  final bool searching;
+  final String searchTooltip;
+  final VoidCallback onFiles;
+  final VoidCallback? onSearch;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    Widget tab(String label, bool selected, VoidCallback? onTap) => InkWell(
+      borderRadius: BorderRadius.circular(4),
+      onTap: selected ? null : onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: selected
+                ? theme.colorScheme.onSurface
+                : theme.colorScheme.onSurfaceVariant,
+            decoration: selected ? TextDecoration.underline : null,
+            decorationColor: theme.colorScheme.primary,
+            decorationThickness: 2,
+          ),
+        ),
+      ),
+    );
+    return Row(
+      children: [
+        Flexible(child: tab(l10n.panelExplorer, !searching, onFiles)),
+        const SizedBox(width: 2),
+        Flexible(
+          child: Tooltip(
+            message: searchTooltip,
+            child: tab(l10n.explorerTabSearch, searching, onSearch),
+          ),
+        ),
+      ],
     );
   }
 }

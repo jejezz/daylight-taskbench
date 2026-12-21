@@ -23,6 +23,7 @@ import '../../explorer/file_opener.dart';
 import '../../explorer/name_dialog.dart';
 import '../../explorer/native_files.dart';
 import '../../explorer/project_files.dart';
+import '../../explorer/project_search_controller.dart';
 import '../../explorer/quick_open.dart';
 import '../../github_admin/ui/admin_screen.dart';
 import '../../github_admin/ui/usage_line.dart';
@@ -129,6 +130,11 @@ class _TaskbenchShellState extends State<TaskbenchShell>
         formatDart: DartFormatter(widget.workspace.runner).format,
         formatOnSave: () => _editorSettings.formatOnSave,
       )..pickSavePath = _pickSavePath);
+  /// 프로젝트 검색 상태 — 탐색기를 껐다 켜도 검색어와 결과가 남게 셸이 쥔다 (PLAN.md 단계 18).
+  late final ProjectSearchController _search = ProjectSearchController(
+    rootOf: () => ws.root,
+    editor: _editor,
+  );
   TerminalSettings? _ownTerminalSettings;
   TerminalSessionsController? _ownTerminals;
   TerminalSettings get _terminalSettings =>
@@ -232,6 +238,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     WidgetsBinding.instance.removeObserver(this);
     _exitListener?.dispose();
     _ownPanelWidths?.dispose();
+    _search.dispose();
     _ownEditor?.dispose();
     _ownEditorSettings?.dispose();
     _ownTerminals?.dispose();
@@ -515,6 +522,25 @@ class _TaskbenchShellState extends State<TaskbenchShell>
 
   String get _quickOpenShortcut => Platform.isMacOS ? '⌘⇧O' : 'Ctrl+Shift+O';
 
+  /// 프로젝트에서 찾기 (⌘/Ctrl+Shift+H): 탐색기를 켜고 검색 쪽으로 바꾼다. 에디터에서 고른 글이 있으면 검색어로 채운다.
+  void _projectSearch() {
+    if (!ws.isOpen) return;
+    final panels = widget.panels;
+    if (!panels.explorer) panels.setExplorer(true);
+    final tab = _editorIfCreated?.activeTab;
+    String? selected;
+    if (tab != null && panels.editor) {
+      final s = tab.controller.selection;
+      if (!s.isCollapsed && s.isSameLine) {
+        final line = tab.controller.codeLines[s.baseIndex].text;
+        final a = s.baseOffset < s.extentOffset ? s.baseOffset : s.extentOffset;
+        final b = s.baseOffset < s.extentOffset ? s.extentOffset : s.baseOffset;
+        selected = line.substring(a.clamp(0, line.length), b.clamp(0, line.length));
+      }
+    }
+    _search.show(selected: selected);
+  }
+
   // ── 칸 ──────────────────────────────────────────────────────────────────
 
   void _select(String id) {
@@ -591,6 +617,9 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                       widths: widths,
                       onQuickOpen: _quickOpen,
                       quickOpenShortcut: _quickOpenShortcut,
+                      search: _search,
+                      searchShortcut: shortcutLabel(ShellShortcut.projectSearch),
+                      onOpenAt: _openLocation,
                       onNewUntitled: panels.embeddedEditor ? _newUntitled : null,
                     ),
                   ),
@@ -629,6 +658,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
       activatorOf(ShellShortcut.quickOpen): () {
         if (ws.isOpen) _quickOpen();
       },
+      activatorOf(ShellShortcut.projectSearch): _projectSearch,
       activatorOf(ShellShortcut.settings): () => showSettingsDialog(context),
       activatorOf(ShellShortcut.refresh): ws.refresh,
       // 패널: 저장소가 열려 있을 때만 (시작 화면에는 패널이 없다).

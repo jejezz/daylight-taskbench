@@ -5031,6 +5031,88 @@ class AppLocalizationsKo extends AppLocalizations {
   String get editorFormat => '정렬 (Ctrl+Alt+L)';
 
   @override
+  String get editorGoToLineTitle => '줄로 가기';
+
+  @override
+  String editorGoToLineHint(int total) {
+    return '줄 번호 또는 줄:칸 (1–$total)';
+  }
+
+  @override
+  String get editorGoToLineGo => '이동';
+
+  @override
+  String get editorGoToLineInvalid => '줄 번호를 숫자로 넣으세요 (예: 42 또는 42:7)';
+
+  @override
+  String get explorerTabSearch => '검색';
+
+  @override
+  String explorerSearchTooltip(String shortcut) {
+    return '프로젝트에서 찾기 ($shortcut)';
+  }
+
+  @override
+  String get searchQueryHint => '프로젝트에서 찾기';
+
+  @override
+  String get searchReplaceHint => '바꿀 글';
+
+  @override
+  String get searchMatchCase => '대소문자 구분';
+
+  @override
+  String get searchWholeWord => '단어 단위';
+
+  @override
+  String get searchRegex => '정규식 (\$1로 그룹 참조)';
+
+  @override
+  String get searchToggleReplace => '바꾸기 보이기/숨기기';
+
+  @override
+  String get searchReplaceAll => '모두 바꾸기';
+
+  @override
+  String get searchReplaceConfirmTitle => '모두 바꿀까요?';
+
+  @override
+  String searchReplaceConfirmBody(int count, int files, String replacement) {
+    return '$files개 파일의 $count곳을 \"$replacement\"(으)로 바꿉니다.\n\n에디터에 열린 파일은 편집기 글만 바뀌고(저장 전, 실행 취소 가능), 열리지 않은 파일은 디스크에 바로 저장됩니다.';
+  }
+
+  @override
+  String searchReplaceDone(int count, int files) {
+    return '$files개 파일에서 $count곳을 바꿨습니다';
+  }
+
+  @override
+  String searchReplaceSkipped(int n, String names) {
+    return '바꾸지 못한 파일 $n개: $names';
+  }
+
+  @override
+  String get searchSearching => '찾는 중…';
+
+  @override
+  String searchInvalidRegex(String error) {
+    return '정규식이 올바르지 않습니다: $error';
+  }
+
+  @override
+  String get searchNoResults => '찾은 것이 없습니다';
+
+  @override
+  String searchSummary(int count, int files) {
+    return '$files개 파일에서 $count개';
+  }
+
+  @override
+  String searchTruncated(int count) {
+    return '결과가 많아 처음 $count개만 보입니다';
+  }
+
+  @override
   String get editorEdit => '편집';
 
   @override

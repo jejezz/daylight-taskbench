@@ -5307,6 +5307,88 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorFormat => 'Format (Ctrl+Alt+L)';
 
   @override
+  String get editorGoToLineTitle => 'Go to Line';
+
+  @override
+  String editorGoToLineHint(int total) {
+    return 'Line or line:column (1–$total)';
+  }
+
+  @override
+  String get editorGoToLineGo => 'Go';
+
+  @override
+  String get editorGoToLineInvalid => 'Enter a line number (e.g. 42 or 42:7)';
+
+  @override
+  String get explorerTabSearch => 'Search';
+
+  @override
+  String explorerSearchTooltip(String shortcut) {
+    return 'Search in project ($shortcut)';
+  }
+
+  @override
+  String get searchQueryHint => 'Search in project';
+
+  @override
+  String get searchReplaceHint => 'Replace with';
+
+  @override
+  String get searchMatchCase => 'Match case';
+
+  @override
+  String get searchWholeWord => 'Whole word';
+
+  @override
+  String get searchRegex => 'Regular expression (\$1 for groups)';
+
+  @override
+  String get searchToggleReplace => 'Show/hide replace';
+
+  @override
+  String get searchReplaceAll => 'Replace all';
+
+  @override
+  String get searchReplaceConfirmTitle => 'Replace all?';
+
+  @override
+  String searchReplaceConfirmBody(int count, int files, String replacement) {
+    return 'Replaces $count matches in $files files with \"$replacement\".\n\nFiles open in the editor change in the editor only (unsaved, can be undone). Other files are saved to disk right away.';
+  }
+
+  @override
+  String searchReplaceDone(int count, int files) {
+    return 'Replaced $count matches in $files files';
+  }
+
+  @override
+  String searchReplaceSkipped(int n, String names) {
+    return 'Could not change $n files: $names';
+  }
+
+  @override
+  String get searchSearching => 'Searching…';
+
+  @override
+  String searchInvalidRegex(String error) {
+    return 'Invalid regular expression: $error';
+  }
+
+  @override
+  String get searchNoResults => 'No results';
+
+  @override
+  String searchSummary(int count, int files) {
+    return '$count results in $files files';
+  }
+
+  @override
+  String searchTruncated(int count) {
+    return 'Too many results — showing the first $count';
+  }
+
+  @override
   String get editorEdit => 'Edit';
 
   @override

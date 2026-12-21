@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../../../editor/editor_controller.dart';
 import '../../../editor/editor_host.dart';
 import '../../../explorer/explorer_panel.dart';
+import '../../../explorer/project_search_controller.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../terminal/terminal_host.dart';
 import '../../../terminal/terminal_sessions_controller.dart';
@@ -40,7 +41,15 @@ class ExpandedArea extends StatelessWidget {
     this.onQuickOpen,
     this.quickOpenShortcut = '',
     this.onNewUntitled,
+    this.search,
+    this.searchShortcut = '',
+    this.onOpenAt,
   });
+
+  /// 프로젝트 검색 상태와 결과를 여는 곳. null 이면 탐색기에 검색 쪽이 없다.
+  final ProjectSearchController? search;
+  final String searchShortcut;
+  final void Function(String path, int line, int column)? onOpenAt;
 
   /// 탐색기의 "새 파일" — 제목 없는 탭 열기 (내장 에디터를 쓸 때만).
   final VoidCallback? onNewUntitled;
@@ -98,6 +107,9 @@ class ExpandedArea extends StatelessWidget {
                       quickOpenShortcut: quickOpenShortcut,
                       editor: editor,
                       onNewUntitled: onNewUntitled,
+                      search: search,
+                      searchShortcut: searchShortcut,
+                      onOpenAt: onOpenAt,
                     ),
                   ),
                 ),

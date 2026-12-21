@@ -8561,6 +8561,138 @@ abstract class AppLocalizations {
   /// **'정렬 (Ctrl+Alt+L)'**
   String get editorFormat;
 
+  /// No description provided for @editorGoToLineTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'줄로 가기'**
+  String get editorGoToLineTitle;
+
+  /// No description provided for @editorGoToLineHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'줄 번호 또는 줄:칸 (1–{total})'**
+  String editorGoToLineHint(int total);
+
+  /// No description provided for @editorGoToLineGo.
+  ///
+  /// In ko, this message translates to:
+  /// **'이동'**
+  String get editorGoToLineGo;
+
+  /// No description provided for @editorGoToLineInvalid.
+  ///
+  /// In ko, this message translates to:
+  /// **'줄 번호를 숫자로 넣으세요 (예: 42 또는 42:7)'**
+  String get editorGoToLineInvalid;
+
+  /// No description provided for @explorerTabSearch.
+  ///
+  /// In ko, this message translates to:
+  /// **'검색'**
+  String get explorerTabSearch;
+
+  /// No description provided for @explorerSearchTooltip.
+  ///
+  /// In ko, this message translates to:
+  /// **'프로젝트에서 찾기 ({shortcut})'**
+  String explorerSearchTooltip(String shortcut);
+
+  /// No description provided for @searchQueryHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'프로젝트에서 찾기'**
+  String get searchQueryHint;
+
+  /// No description provided for @searchReplaceHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꿀 글'**
+  String get searchReplaceHint;
+
+  /// No description provided for @searchMatchCase.
+  ///
+  /// In ko, this message translates to:
+  /// **'대소문자 구분'**
+  String get searchMatchCase;
+
+  /// No description provided for @searchWholeWord.
+  ///
+  /// In ko, this message translates to:
+  /// **'단어 단위'**
+  String get searchWholeWord;
+
+  /// No description provided for @searchRegex.
+  ///
+  /// In ko, this message translates to:
+  /// **'정규식 (\$1로 그룹 참조)'**
+  String get searchRegex;
+
+  /// No description provided for @searchToggleReplace.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾸기 보이기/숨기기'**
+  String get searchToggleReplace;
+
+  /// No description provided for @searchReplaceAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'모두 바꾸기'**
+  String get searchReplaceAll;
+
+  /// No description provided for @searchReplaceConfirmTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'모두 바꿀까요?'**
+  String get searchReplaceConfirmTitle;
+
+  /// No description provided for @searchReplaceConfirmBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'{files}개 파일의 {count}곳을 \"{replacement}\"(으)로 바꿉니다.\n\n에디터에 열린 파일은 편집기 글만 바뀌고(저장 전, 실행 취소 가능), 열리지 않은 파일은 디스크에 바로 저장됩니다.'**
+  String searchReplaceConfirmBody(int count, int files, String replacement);
+
+  /// No description provided for @searchReplaceDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'{files}개 파일에서 {count}곳을 바꿨습니다'**
+  String searchReplaceDone(int count, int files);
+
+  /// No description provided for @searchReplaceSkipped.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾸지 못한 파일 {n}개: {names}'**
+  String searchReplaceSkipped(int n, String names);
+
+  /// No description provided for @searchSearching.
+  ///
+  /// In ko, this message translates to:
+  /// **'찾는 중…'**
+  String get searchSearching;
+
+  /// No description provided for @searchInvalidRegex.
+  ///
+  /// In ko, this message translates to:
+  /// **'정규식이 올바르지 않습니다: {error}'**
+  String searchInvalidRegex(String error);
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In ko, this message translates to:
+  /// **'찾은 것이 없습니다'**
+  String get searchNoResults;
+
+  /// No description provided for @searchSummary.
+  ///
+  /// In ko, this message translates to:
+  /// **'{files}개 파일에서 {count}개'**
+  String searchSummary(int count, int files);
+
+  /// No description provided for @searchTruncated.
+  ///
+  /// In ko, this message translates to:
+  /// **'결과가 많아 처음 {count}개만 보입니다'**
+  String searchTruncated(int count);
+
   /// No description provided for @editorEdit.
   ///
   /// In ko, this message translates to:

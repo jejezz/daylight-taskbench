@@ -194,6 +194,12 @@ class EditorController extends ChangeNotifier {
     await openFile(path);
     final tab = tabFor(path);
     if (tab == null) return;
+    goTo(tab, line, column);
+  }
+
+  /// 이미 열린 [tab]의 [line]/[column](1부터)에 커서를 두고 보여 준다. 범위를 넘으면 끝에 맞춘다. "줄로 가기"(Ctrl+G)가 쓴다.
+  void goTo(EditorTab tab, int line, int column) {
+    if (!tabs.contains(tab)) return;
     tab.preview = false; // Markdown 보기에서는 커서도 줄도 보이지 않는다
     activeIndex = tabs.indexOf(tab);
     final lines = tab.controller.codeLines;
@@ -525,6 +531,21 @@ class EditorController extends ChangeNotifier {
       index: line > last ? last : line,
       offset: 0,
     );
+    return true;
+  }
+
+  /// 파일이 있는 탭들의 지금 글 (경로 → 글). 프로젝트 검색이 디스크 대신 편집 중인 글에서 찾게 한다.
+  Map<String, String> openTexts() => {
+    for (final t in tabs)
+      if (!t.isUntitled) t.path: t.controller.text,
+  };
+
+  /// 프로젝트 바꾸기: 열린 탭 [path]의 글을 [text]로 바꾼다. 저장하지 않고 "수정됨"으로 남기며 실행 취소할 수 있다.
+  /// 그 파일이 열려 있지 않으면 false.
+  bool replaceOpenText(String path, String text) {
+    final tab = tabFor(path);
+    if (tab == null) return false;
+    if (_applyFormatted(tab, text)) notifyListeners();
     return true;
   }
 

@@ -513,6 +513,10 @@ abstract class ProjectDetector {
 | **15. 에디터 이식** | `daylight-editor-flutter`(`re_editor` 포크), `studio/`, 에디터 `ui/`(`editor_pane`·gutter·squiggle·find 등), `problems/`·`diff/`. workbench `ui/`의 공용 화면(`diff_view`·`compare_dialog` 등)은 에디터용과 공용으로 **나눠서** 옮긴다. 도크·Git 코드가 에디터를 참조하지 않는 경계 테스트 추가 | 에디터 켜짐/꺼짐 양쪽에서 같은 빌드로 동작, 경계 테스트 통과 |
 | **16. 연결** | 에디터↔터미널 전환·패널 단축키(§1.5 표 + 충돌 검사), **브랜치가 바뀔 때 열린 파일 처리**(§1.10 확장: 저장 안 된 변경이 있는 파일, 다른 브랜치에 없는 파일), 빌드 오류 위치 → 에디터/VS Code(Flutty에 이미 있는지 확인 후), Git 칸 변경 파일 ↔ 에디터 | §1.7 + 확장 모드 시나리오 4개(VS Code 사용자 · 빠른 수정 · 빌드 실패 추적 · 터미널만) 실제 앱으로 통과 |
 | **17. 릴리스·정리** | README(영·한)·스크린샷 갱신, 버전은 기능 추가이므로 minor(`v0.3.0` 제안), `flutter-app-release-check`, workbench 보관 안내(README·릴리스 노트에 이동 경로. 저장소 archive는 사용자가 직접) | 태그 가능. workbench 사용자가 옮겨 올 안내가 있음 |
+| **18. 에디터 IDE 묶음 A** (결정 28) | ① 언어 매핑 빈틈(`.cs`·`.axaml`·`.xaml`·`.csproj`·`.props`·`.targets`·`.slnx`·`.java`·`.toml`·`.pro` 등) ② 기본 편집 키(언어별 주석 토글 ⌘/, 줄 복제 Shift+Alt+↑↓, 줄로 가기 Ctrl+G) ③ 프로젝트 검색·바꾸기(탐색기 머리줄의 "탐색기 | 검색" 전환, ⌘/Ctrl+Shift+H) | ✅ 완료 (아래 "단계 18 결과") |
+| **19. 묶음 B — 문제 패널** | `output_links`를 오류/경고 + 메시지로 넓혀 문제 목록·줄 표시. 러너별 오류 형식(dart analyze·MSBuild·kotlinc/javac), Flutter Runner 저장 시 hot reload | 계획 확정 후 |
+| **20. 묶음 C — 이동** | 변경 표시(gutter)·변경점 보기, 파일 개요·심볼(정규식), 러너별 이동(버전 카탈로그·Android 리소스·axaml↔cs) | 〃 |
+| **21. 묶음 D — LSP** | 언어와 무관한 LSP 클라이언트 모듈, Dart(`dart language-server`) 먼저, 그다음 C#. 러너가 서버 명령을 알려 준다 | 〃 |
 
 단계 1을 먼저 하는 이유: 기능은 이미 있으므로 틀릴 수 있는 것은 **화면**이다. 자리표시자 셸로 구성을 먼저 눈으로 확정하고 나서 기능을 채운다.
 
@@ -813,6 +817,18 @@ Flutter Runner 칸의 실행 탭, 빌드 구역 아래에 "베타 설치 파일"
 - CI를 쓰려면 릴리스를 만드는 워크플로(`publish` 입력, 또는 태그 push)가 있어야 한다. 공개 저장소에 없으면 ① 점검에 알린다.
 - 태그는 있는데 릴리스가 없으면 릴리스 탭 카드에 "이 컴퓨터 패키지 올리기"(비공개) 또는 CI 실행(공개) 버튼을 보인다. 전에는 아무것도 보이지 않아 다른 컴퓨터에서 이어 갈 수 없었다.
 
+### 단계 18 결과 (2026-12-21) — 에디터 IDE 묶음 A
+
+결정 28의 첫 묶음. 포크(`daylight-editor-flutter`)를 확인해 보니 **줄 이동(Alt+↑↓)·줄 삭제·Tab 들여쓰기·괄호 자동 닫기는 이미 있었고**, ⌘/ 주석은 키만 있고 주석 기호를 넘기지 않아 아무 일도 하지 않았다. 포크는 고치지 않았다.
+- **언어 매핑** (`file_language.dart`): C#(`.cs`), AXAML·XAML, MSBuild(`.csproj`·`.props`·`.targets`·`.slnx`·`Directory.Build.*`), `.resx`·`.nuspec`·`.config`, Java, Groovy, TOML(`libs.versions.toml`, ini 규칙), ProGuard(`.pro`, `#` 주석만), TypeScript, Objective-C, Rust, Go, Ruby(`Podfile`·`Gemfile`·`Fastfile`), SCSS, Protobuf, Makefile, `gradlew`, `.gitignore` 등을 더했다. 이름 전체로 정하는 표(`_byName`)가 확장자보다 먼저다.
+- **주석 토글**: 언어마다 한 줄·여러 줄 주석 기호를 두고 `LanguageCommentFormatter`로 넘긴다. ⌘/Ctrl+/ 는 한 줄 주석, ⌘⇧/ 는 여러 줄. XML·AXAML·CSS·Markdown처럼 한 줄 주석이 없는 언어는 ⌘/ 도 **고른 줄 전체**를 `<!-- -->`로 감싸고 다시 누르면 푼다(포크의 기본 동작은 커서 자리에 빈 주석을 넣는다).
+- **줄 복제**: Shift+Alt+↓/↑ (VS Code와 같다). 여러 줄 선택을 통째로, 실행 취소 한 번.
+- **줄로 가기**: Ctrl+G (macOS도 Ctrl — VS Code와 같다). `42`, `42:7`, `42,7`을 받는다. `EditorController.goTo`로 `openAt`과 같은 이동을 쓴다(제목 없는 탭도 된다).
+- **프로젝트 검색·바꾸기**: ⌘/Ctrl+Shift+H, 또는 탐색기 머리줄의 **"탐색기 | 검색"** 전환. 에디터에서 한 줄 안을 골라 두면 그 글로 채운다. 대소문자·단어 단위·정규식, 결과는 파일별로 묶어 접을 수 있고 누르면 그 줄·칸을 연다(내장 에디터 또는 외부 편집기 — 기존 `_openLocation` 규칙). 파일 목록은 빠른 열기와 같다(`skippedDirs` 제외, 2MB 초과·바이너리·UTF-8 아님은 건너뜀, 2000개에서 멈춤). 찾기와 바꾸기가 같은 Dart 정규식·줄 단위 규칙이라 결과가 어긋나지 않는다. **열린 파일은 편집 중인 글에서 찾고**, 모두 바꾸기는 확인 창을 거쳐 **열린 파일은 편집기 글만**(저장 전·실행 취소 가능), **나머지는 디스크에 바로** 쓴다. 정규식이면 `$1`·`$&`·`$$`. CRLF는 지킨다. 상태(`ProjectSearchController`)는 셸이 쥐어 탐색기를 껐다 켜도 남고, 저장소가 바뀌면 앞 결과는 보이지 않는다.
+- 단축키 표에 `projectSearch`를 더했다(충돌 검사 통과, 터미널에서도 앱으로 돌려준다).
+- 테스트 38개 추가(`test/editor_ide/` + 셸 안에서 ⌘⇧H). 전체 986 통과 · 5 실패 — 실패 5개(`file_ops` 대소문자만 바꾸기, Gradle 환경 의존 4개)는 `main`에서도 같다. macOS 디버그 빌드 확인.
+- **알려 둠**: ① `.gitignore`를 따르지 않는다(빠른 열기와 같은 건너뛸 폴더 목록만). ② 여러 줄에 걸친 일치는 찾지 않는다. ③ 디스크에 바로 쓴 바꾸기는 앱에서 되돌릴 수 없다(git으로 되돌린다) — 확인 창에 적었다. ④ 화면으로 직접 눌러 본 확인(한글 입력, Windows의 Shift+Alt+화살표·Ctrl+G)은 사용자 몫이다.
+
 ## 6. 위험과 결정이 필요한 것
 
 **위험**
@@ -862,3 +878,4 @@ Flutter Runner 칸의 실행 탭, 빌드 구역 아래에 "베타 설치 파일"
 25. ✅ **Gradle Runner가 Compose 데스크톱 앱의 `run`을 지원한다** (2026-11-05, 사용자 확정). 계획서(GRADLE_RUNNER §1)는 "Compose Multiplatform 데스크톱 타깃"을 하지 않는 것에 두었지만, 같은 JVM 프로젝트라 칸이 이미 빌드·테스트·작업 선택은 해 주고 `run`만 막혀 있었다. 근거: 실제 Compose 데스크톱 프로젝트에서 `./gradlew --console=plain run`이 뜨는 것과, 막히던 두 곳을 확인했다 — ① 루트에 `application` 플러그인이 없어 모듈 없음(`noModule`)이 되어 `build`·`test`·`check`·`run` 바로가기가 전부 막힘, ② Compose 플러그인의 작업이 설명 없이 이름만 한 줄로 나와 `parseTasks`가 `run`·`packageDmg`를 빠뜨림. 고친 것: `isComposeDesktopApplication`(Compose 플러그인 + `compose.desktop { application { … } }` 블록)이면 `jvmApp`으로 보고, `parseTasks`는 그룹 안의 한 단어 줄도 작업으로 읽는다. **하지 않은 것**: Android·iOS·웹 타깃, `packageDmg` 같은 패키징 바로가기(작업 선택기로는 고를 수 있다), 버전 칩(이 프로젝트는 `version = appVersion`처럼 문자열이 아니라 못 읽는다). **알려 둠**: JDK를 지정하지 않으면 `java_home`의 JDK로 `run`이 실행된다 — `run`은 `jvmToolchain`을 따르지 않고 Gradle을 돌리는 JDK를 쓰므로, 특정 JDK가 필요하면 설정 창의 `java` 경로를 지정한다. `test/gradle/gradle_controller_test.dart`의 "실행 파일이 없으면(127)"은 시스템에 `gradle`이 설치돼 있으면 실패한다(이번 변경과 무관, `main`에서도 같음).
 26. ✅ **Electron runner를 `Node Runner`로 넓힌다** (2026-11-20, 사용자 확정). `package.json` 하나로 Electron 앱·웹 프런트엔드·서버·일반 Node를 같은 방식으로 다룰 수 있으므로 칸은 **프로젝트 종류별이 아니라 `package.json` 기준**으로 하나만 둔다. Electron은 칸 안의 종류(패키징 산출물 폴더 열기, `ELECTRON_RUN_AS_NODE` 점검)다. id `node`, 설정 키 접두어 `node.`(예약해 둔 `electron.`은 `node.`로 바꾼다), 칸 제목 `Node Runner`. `package.json`에는 "실행 명령" 표시가 없으므로 스크립트 이름·값으로 역할을 **추정**하고, 틀리면 스크립트 목록에서 직접 고른다. 계획서 [docs/NODE_RUNNER.md](docs/NODE_RUNNER.md).
 27. ✅ **공유 막대에서 "편집기에서 열기"와 "항상 위에 표시" 단추를 없앤다** (2026-12-19, 사용자 요청). 결정 11(편집기 단추의 기본 폴더)은 이것으로 대체한다. 파일을 외부 편집기로 여는 기능(탐색기·변경 파일)과 설정의 편집기 명령은 그대로 둔다.
+28. ✅ **에디터를 "라이트 IDE"로 키운다 — 묶음 A~D** (2026-12-21, 사용자 확정 "A묶음부터 시작"). Flutter·Gradle·Avalonia 공통으로 비용이 적은 것(A: 언어 매핑·편집 키·프로젝트 검색)부터, 문제 패널(B), 이동(C), LSP(D) 순서. 러너마다 다른 부분(오류 형식·정렬 명령·저장 시 할 일·이동 규칙)은 나중에 `DockModule`의 에디터 기여로 내놓게 해 에디터가 도크를 참조하지 않는 방향(§1.13)을 지킨다. 프로젝트 검색 단축키는 ⌘/Ctrl+Shift+F가 Git 칸의 Fetch라서 ⌘/Ctrl+Shift+H(VS Code의 "파일에서 바꾸기")로 한다.

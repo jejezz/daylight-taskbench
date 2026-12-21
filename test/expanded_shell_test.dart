@@ -6,6 +6,7 @@ import 'package:daylight_taskbench/l10n/app_localizations.dart';
 import 'package:daylight_taskbench/settings/app_settings.dart';
 import 'package:daylight_taskbench/theme/app_theme.dart';
 import 'package:daylight_taskbench/explorer/explorer_panel.dart';
+import 'package:daylight_taskbench/explorer/project_search_view.dart';
 import 'package:daylight_taskbench/ui/shell/panels/expanded_area.dart';
 import 'package:daylight_taskbench/ui/shell/panels/panel_layout.dart';
 import 'package:daylight_taskbench/ui/shell/panels/panel_widths.dart';
@@ -13,7 +14,9 @@ import 'package:daylight_taskbench/ui/shell/taskbench_shell.dart';
 import 'package:daylight_taskbench/workspace/git_state.dart';
 import 'package:daylight_taskbench/workspace/workspace.dart';
 import 'package:daylight_taskbench/ui/shell/shared_bar.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -361,5 +364,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(panels.expanded, isTrue);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('⌘/Ctrl+Shift+H: 탐색기가 켜지고 검색 쪽이 보이며, "탐색기"를 누르면 트리로 돌아간다 (단계 18)', (tester) async {
+    final panels = await _pump(tester);
+    expect(panels.explorer, isFalse);
+    final mac = defaultTargetPlatform == TargetPlatform.macOS;
+    final primary = mac ? LogicalKeyboardKey.metaLeft : LogicalKeyboardKey.controlLeft;
+    await tester.sendKeyDownEvent(primary);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyH);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyUpEvent(primary);
+    await tester.pump();
+    await tester.pump();
+    expect(panels.explorer, isTrue);
+    expect(find.byType(ProjectSearchView), findsOneWidget);
+    final query = find.byKey(const ValueKey('projectSearchQuery'));
+    expect(query.hitTestable(), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(of: find.byType(ExplorerPanel), matching: find.text('탐색기')),
+    );
+    await tester.pump();
+    expect(query.hitTestable(), findsNothing);
   });
 }

@@ -21,6 +21,7 @@ import 'editor_settings.dart';
 import 'find_panel.dart';
 import 'fold_plan.dart';
 import 'indent_guides.dart';
+import 'line_edits.dart';
 import 'markdown_view.dart';
 
 class EditorPane extends StatelessWidget {
@@ -82,6 +83,25 @@ class EditorPane extends StatelessWidget {
                       alt: true,
                     ): controller.formatActive,
                     ..._zoomBindings(EditorZoomScope.maybeOf(context)),
+                    // 줄 복제 (VS Code 와 같다). re_editor 는 Alt+↑↓(줄 이동)만 쓰고 Shift 를 더한 조합은 비어 있다.
+                    const SingleActivator(
+                      LogicalKeyboardKey.arrowDown,
+                      shift: true,
+                      alt: true,
+                    ): () =>
+                        duplicateLines(tab.controller, down: true),
+                    const SingleActivator(
+                      LogicalKeyboardKey.arrowUp,
+                      shift: true,
+                      alt: true,
+                    ): () =>
+                        duplicateLines(tab.controller, down: false),
+                    // 줄로 가기: VS Code 처럼 macOS 에서도 Ctrl+G (⌘G 는 "다음 찾기"로 남겨 둔다).
+                    const SingleActivator(
+                      LogicalKeyboardKey.keyG,
+                      control: true,
+                    ): () =>
+                        showGoToLine(context, controller, tab),
                   },
                   child: tab.language.isMarkdown && tab.preview
                       ? MarkdownView(
@@ -262,6 +282,9 @@ class _CodeViewState extends State<_CodeView> {
         findBuilder: (context, find, readOnly) =>
             FindPanel(controller: find, readOnly: readOnly),
         padding: const EdgeInsets.all(AppSpacing.sm),
+        commentFormatter: tab.language.canComment
+            ? LanguageCommentFormatter(tab.language)
+            : null,
         chunkAnalyzer: tab.language.isDart
             ? const DartChunkAnalyzer()
             : const DefaultCodeChunkAnalyzer(),
@@ -512,4 +535,60 @@ Future<void> closeTabWithPrompt(
   } else if (choice == 'discard') {
     controller.closeTab(index);
   }
+}
+
+/// "줄로 가기" (Ctrl+G): 줄 번호(또는 `줄:칸`)를 받아 그 자리로 커서를 옮긴다.
+Future<void> showGoToLine(
+  BuildContext context,
+  EditorController controller,
+  EditorTab tab,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final total = tab.controller.codeLines.length;
+  final current = tab.controller.selection.extentIndex + 1;
+  final input = TextEditingController(text: '$current');
+  input.selection = TextSelection(baseOffset: 0, extentOffset: input.text.length);
+  String? error;
+  final target = await showDialog<(int, int)>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) {
+        void submit() {
+          final parsed = parseGoToLine(input.text);
+          if (parsed == null) {
+            setState(() => error = l10n.editorGoToLineInvalid);
+            return;
+          }
+          Navigator.pop(context, parsed);
+        }
+
+        return AlertDialog(
+          title: Text(l10n.editorGoToLineTitle),
+          content: TextField(
+            controller: input,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              hintText: l10n.editorGoToLineHint(total),
+              errorText: error,
+            ),
+            onSubmitted: (_) => submit(),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.commonCancel),
+            ),
+            FilledButton(
+              onPressed: submit,
+              child: Text(l10n.editorGoToLineGo),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+  input.dispose();
+  if (target == null) return;
+  controller.goTo(tab, target.$1, target.$2);
 }
