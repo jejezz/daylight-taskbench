@@ -18,7 +18,9 @@ import '../editor/editor_settings.dart';
 import '../terminal/terminal_settings.dart';
 import '../ui/shell/panels/panel_layout.dart';
 import '../workspace/workspace_scope.dart';
+import '../lsp/server_setup.dart';
 import 'app_settings.dart';
+import 'language_servers_section.dart';
 import 'settings_fonts.dart';
 import 'settings_menus.dart';
 
@@ -26,6 +28,7 @@ enum SettingsSection {
   appearance(Icons.palette_outlined),
   language(Icons.language_rounded),
   editor(Icons.edit_note_rounded),
+  languageServers(Icons.hub_outlined),
   terminal(Icons.terminal_rounded),
   branch(Icons.call_split_rounded),
   tools(Icons.build_outlined),
@@ -39,6 +42,7 @@ enum SettingsSection {
     appearance => l10n.settingsSectionAppearance,
     language => l10n.settingsSectionLanguage,
     editor => l10n.settingsSectionEditor,
+    languageServers => l10n.settingsSectionLanguageServers,
     terminal => l10n.settingsSectionTerminal,
     branch => l10n.dockBranchTitle,
     tools => l10n.settingsSectionTools,
@@ -49,10 +53,17 @@ enum SettingsSection {
 Future<void> showSettingsDialog(
   BuildContext context, {
   SettingsSection initial = SettingsSection.appearance,
-}) => showDialog<void>(
-  context: context,
-  builder: (_) => SettingsDialog(initial: initial),
-);
+}) {
+  // 언어 서버 점검은 셸(앱 루트 아래)에 있다 — 창은 루트 Navigator 위에 뜨므로 부른 자리에서 가져가 다시 내린다.
+  final lsp = LanguageServerSetupScope.maybeOf(context);
+  return showDialog<void>(
+    context: context,
+    builder: (_) {
+      final dialog = SettingsDialog(initial: initial);
+      return lsp == null ? dialog : LanguageServerSetupScope(setup: lsp, child: dialog);
+    },
+  );
+}
 
 /// 구역 목록을 왼쪽 열로 두는 최소 너비 (이 아래면 위쪽 칩).
 const double settingsWideWidth = 560;
@@ -67,11 +78,12 @@ class SettingsDialog extends StatefulWidget {
 }
 
 class _SettingsDialogState extends State<SettingsDialog> {
-  late SettingsSection _section = widget.initial;
+  late SettingsSection _section = _available(widget.initial) ? widget.initial : SettingsSection.appearance;
 
   /// 칸·도구 구역은 해당 객체가 앱 루트에서 내려와 있을 때만 (설정 창이 앱 안 어디서나 같은 코드로 뜬다).
   bool _available(SettingsSection s) => switch (s) {
     SettingsSection.editor => PanelLayoutScope.maybeOf(context) != null,
+    SettingsSection.languageServers => LanguageServerSetupScope.maybeOf(context) != null,
     SettingsSection.terminal => TerminalSettingsScope.maybeOf(context) != null,
     SettingsSection.branch => WorkspaceScope.maybeOf(context) != null,
     SettingsSection.tools => ToolPathsScope.maybeOf(context) != null,
@@ -215,6 +227,7 @@ class _Content extends StatelessWidget {
       SettingsSection.appearance => const _AppearanceSection(),
       SettingsSection.language => const _LanguageSection(),
       SettingsSection.editor => const _EditorSection(),
+      SettingsSection.languageServers => LanguageServersSection(setup: LanguageServerSetupScope.maybeOf(context)!),
       SettingsSection.terminal => const _TerminalSection(),
       SettingsSection.branch => const _BranchSection(),
       SettingsSection.tools => const _ToolsSection(),
@@ -366,6 +379,30 @@ class _EditorSection extends StatelessWidget {
             subtitle: Text(l10n.settingsFormatOnSaveNote),
             value: editor.formatOnSave,
             onChanged: editor.setFormatOnSave,
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: Text(l10n.settingsHotReloadOnSave),
+            subtitle: Text(l10n.settingsHotReloadOnSaveNote),
+            value: editor.hotReloadOnSave,
+            onChanged: editor.setHotReloadOnSave,
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: Text(l10n.settingsAnalyzeOnSave),
+            subtitle: Text(l10n.settingsAnalyzeOnSaveNote),
+            value: editor.analyzeOnSave,
+            onChanged: editor.setAnalyzeOnSave,
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: Text(l10n.settingsLanguageServers),
+            subtitle: Text(l10n.settingsLanguageServersNote),
+            value: editor.languageServers,
+            onChanged: editor.setLanguageServers,
           ),
         ],
       ],

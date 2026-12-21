@@ -5031,6 +5031,343 @@ class AppLocalizationsKo extends AppLocalizations {
   String get editorFormat => '정렬 (Ctrl+Alt+L)';
 
   @override
+  String get explorerTabFiles => '파일';
+
+  @override
+  String get explorerTabProblems => '문제';
+
+  @override
+  String explorerProblemsTooltip(String shortcut) {
+    return '문제 목록 ($shortcut)';
+  }
+
+  @override
+  String problemsSummary(int errors, int warnings) {
+    return '오류 $errors · 경고 $warnings';
+  }
+
+  @override
+  String get problemsAnalyzing => '분석하는 중…';
+
+  @override
+  String get problemsAnalyze => '다시 분석 (dart analyze)';
+
+  @override
+  String get problemsClear => '목록 비우기';
+
+  @override
+  String get problemsEmpty =>
+      '문제가 없습니다.\n빌드·실행하거나 Dart 파일을 저장하면 오류와 경고가 여기에 나타납니다.';
+
+  @override
+  String quickOpenGoToLine(int line) {
+    return '$line번째 줄로 가기';
+  }
+
+  @override
+  String get quickOpenNoSymbols => '맞는 심볼이 없습니다 (# 뒤에 이름을 입력하세요)';
+
+  @override
+  String get quickOpenSymbolHint => '파일 이름 · @ 이 파일의 심볼 · # 프로젝트 심볼 · : 줄 번호';
+
+  @override
+  String messageNoDefinition(String word) {
+    return '\'$word\'의 정의를 찾지 못했습니다';
+  }
+
+  @override
+  String get messageNoDefinitionHere => '커서 자리에 찾을 이름이 없습니다';
+
+  @override
+  String get messageNoCompanion => '짝 파일이 없습니다 (axaml ↔ cs, 코드 ↔ 테스트, 헤더 ↔ 구현)';
+
+  @override
+  String get messageNoChanges => '마지막 커밋 이후 바뀐 곳이 없습니다';
+
+  @override
+  String messageRenamed(String name, int count, int files) {
+    return '\'$name\'(으)로 바꿨습니다: $count곳, 파일 $files개 (열린 탭은 저장 전)';
+  }
+
+  @override
+  String get messageRenameUnavailable =>
+      '이 자리는 이름을 바꿀 수 없습니다 (언어 서버가 없거나 바꿀 이름이 아닙니다)';
+
+  @override
+  String messageRenameFailed(String error) {
+    return '이름 바꾸기 중 파일을 쓰지 못했습니다: $error';
+  }
+
+  @override
+  String get settingsLanguageServers => '언어 서버 사용';
+
+  @override
+  String get settingsLanguageServersNote =>
+      'Dart·C#·TypeScript 언어 서버로 입력하는 동안 오류 표시, 정의로 이동, 호버, 코드 완성(Ctrl+Space), 이름 바꾸기(F2)를 합니다. 서버는 그 언어의 칸이 보일 때 처음 파일을 열면 뜹니다.';
+
+  @override
+  String get renameTitle => '이름 바꾸기';
+
+  @override
+  String get renameHint => '새 이름';
+
+  @override
+  String get renameGo => '바꾸기';
+
+  @override
+  String lspReady(String name) {
+    return '$name 언어 서버 준비됨';
+  }
+
+  @override
+  String lspStarting(String name) {
+    return '$name 언어 서버를 띄우는 중…';
+  }
+
+  @override
+  String lspFailed(String name, String error) {
+    return '$name 언어 서버가 멈췄습니다: $error';
+  }
+
+  @override
+  String lspMissing(String name, String hint) {
+    return '$name 언어 서버가 없습니다. 설치: $hint';
+  }
+
+  @override
+  String lspMissingShort(String name) {
+    return '$name 서버 없음';
+  }
+
+  @override
+  String get settingsSectionLanguageServers => '언어 서버';
+
+  @override
+  String get lspSetupIntro =>
+      '에디터의 오류 표시·정의로 이동·완성·이름 바꾸기에 쓰는 서버입니다. 지금 열린 프로젝트의 칸이 쓰는 서버만 보입니다. 앱은 직접 설치하지 않습니다 — 명령을 복사하거나 터미널에서 실행하세요.';
+
+  @override
+  String get lspSetupNone =>
+      '언어 서버를 쓰는 칸이 없습니다. Flutter·Avalonia·Node 프로젝트를 열면 여기에 나옵니다.';
+
+  @override
+  String get lspSetupDisabled => '편집기 설정의 \"언어 서버 사용\"이 꺼져 있어 서버를 띄우지 않습니다.';
+
+  @override
+  String get lspSetupRecheck => '다시 확인';
+
+  @override
+  String get lspSetupRecheckTooltip => '서버를 다시 띄우고 설치 상태를 다시 봅니다';
+
+  @override
+  String get lspSetupChecking => '확인하는 중…';
+
+  @override
+  String get lspSetupReadyChip => '쓸 수 있음';
+
+  @override
+  String get lspSetupMissingChip => '설치 필요';
+
+  @override
+  String get lspSetupRunning => '실행 중';
+
+  @override
+  String get lspSetupStarting => '띄우는 중';
+
+  @override
+  String lspSetupFailed(String error) {
+    return '멈춤: $error';
+  }
+
+  @override
+  String get lspSetupToolMissing => '없음';
+
+  @override
+  String get lspSetupToolOptional => '없음 (필요 없음)';
+
+  @override
+  String get lspSetupBrowse => '실행 파일 직접 지정';
+
+  @override
+  String get lspSetupClearPath => '직접 지정 지우기';
+
+  @override
+  String get lspSetupCopy => '복사';
+
+  @override
+  String get lspSetupCopied => '명령을 복사했습니다';
+
+  @override
+  String get lspSetupRunInTerminal => '터미널에서 실행';
+
+  @override
+  String get lspSetupTerminalUnavailable => '터미널을 열 수 없습니다. 명령을 복사해 직접 실행하세요.';
+
+  @override
+  String get lspSetupAfterInstall => '설치가 끝나면 \"다시 확인\"을 누르세요.';
+
+  @override
+  String get lspHintDartWithFlutter =>
+      'Dart는 Flutter SDK에 들어 있습니다. Flutter를 설치하거나 Flutter SDK의 bin/dart를 직접 지정하세요.';
+
+  @override
+  String get lspHintNeedDotnet =>
+      '.NET SDK를 먼저 설치하세요 (dotnet.microsoft.com/download).';
+
+  @override
+  String lspHintCsharpPinned(String major) {
+    return 'csharp-ls 최신판은 .NET 11 SDK가 있어야 설치됩니다. .NET $major SDK에서 도는 마지막 판으로 고정했습니다.';
+  }
+
+  @override
+  String lspHintDotnetTooOld(String major) {
+    return '.NET $major SDK에서 도는 csharp-ls가 없습니다. .NET 8 이상을 설치하세요.';
+  }
+
+  @override
+  String get lspHintDotnetPathWarning =>
+      '설치할 때 \"도구 디렉터리가 PATH에 없습니다\" 경고가 나와도 괜찮습니다. 앱이 그 폴더를 직접 찾습니다.';
+
+  @override
+  String get lspHintNeedNode => 'Node.js를 먼저 설치하세요 (nodejs.org).';
+
+  @override
+  String get lspHintTsNative =>
+      'TypeScript 7부터는 언어 서버가 들어 있어(tsc --lsp) typescript-language-server가 필요 없습니다.';
+
+  @override
+  String get lspHintTsNeedsServer =>
+      'TypeScript 6 이하는 typescript-language-server가 따로 있어야 합니다.';
+
+  @override
+  String get lspStatusHelp => '눌러서 설치 안내 보기';
+
+  @override
+  String editorOutlineTooltip(String shortcut) {
+    return '파일 개요 ($shortcut)';
+  }
+
+  @override
+  String editorCompanionTooltip(String shortcut) {
+    return '짝 파일 열기 ($shortcut)';
+  }
+
+  @override
+  String editorDefinitionsTitle(String word, int count) {
+    return '\'$word\' 정의 $count곳';
+  }
+
+  @override
+  String changePeekTitle(int line, int index, int count) {
+    return '$line번째 줄의 바뀐 곳 ($index/$count)';
+  }
+
+  @override
+  String get changePrev => '이전';
+
+  @override
+  String get changeNext => '다음';
+
+  @override
+  String get changeRevert => '되돌리기';
+
+  @override
+  String get settingsHotReloadOnSave => '저장하면 hot reload';
+
+  @override
+  String get settingsHotReloadOnSaveNote =>
+      'Flutter Runner에서 flutter run이 도는 동안 그 프로젝트의 Dart 파일을 저장하면 hot reload 합니다.';
+
+  @override
+  String get settingsAnalyzeOnSave => '저장하면 분석';
+
+  @override
+  String get settingsAnalyzeOnSaveNote =>
+      'Dart 파일을 저장하면 그 프로젝트를 dart analyze 해서 문제 목록과 줄 표시를 새로 합니다.';
+
+  @override
+  String get editorGoToLineTitle => '줄로 가기';
+
+  @override
+  String editorGoToLineHint(int total) {
+    return '줄 번호 또는 줄:칸 (1–$total)';
+  }
+
+  @override
+  String get editorGoToLineGo => '이동';
+
+  @override
+  String get editorGoToLineInvalid => '줄 번호를 숫자로 넣으세요 (예: 42 또는 42:7)';
+
+  @override
+  String get explorerTabSearch => '검색';
+
+  @override
+  String explorerSearchTooltip(String shortcut) {
+    return '프로젝트에서 찾기 ($shortcut)';
+  }
+
+  @override
+  String get searchQueryHint => '프로젝트에서 찾기';
+
+  @override
+  String get searchReplaceHint => '바꿀 글';
+
+  @override
+  String get searchMatchCase => '대소문자 구분';
+
+  @override
+  String get searchWholeWord => '단어 단위';
+
+  @override
+  String get searchRegex => '정규식 (\$1로 그룹 참조)';
+
+  @override
+  String get searchToggleReplace => '바꾸기 보이기/숨기기';
+
+  @override
+  String get searchReplaceAll => '모두 바꾸기';
+
+  @override
+  String get searchReplaceConfirmTitle => '모두 바꿀까요?';
+
+  @override
+  String searchReplaceConfirmBody(int count, int files, String replacement) {
+    return '$files개 파일의 $count곳을 \"$replacement\"(으)로 바꿉니다.\n\n에디터에 열린 파일은 편집기 글만 바뀌고(저장 전, 실행 취소 가능), 열리지 않은 파일은 디스크에 바로 저장됩니다.';
+  }
+
+  @override
+  String searchReplaceDone(int count, int files) {
+    return '$files개 파일에서 $count곳을 바꿨습니다';
+  }
+
+  @override
+  String searchReplaceSkipped(int n, String names) {
+    return '바꾸지 못한 파일 $n개: $names';
+  }
+
+  @override
+  String get searchSearching => '찾는 중…';
+
+  @override
+  String searchInvalidRegex(String error) {
+    return '정규식이 올바르지 않습니다: $error';
+  }
+
+  @override
+  String get searchNoResults => '찾은 것이 없습니다';
+
+  @override
+  String searchSummary(int count, int files) {
+    return '$files개 파일에서 $count개';
+  }
+
+  @override
+  String searchTruncated(int count) {
+    return '결과가 많아 처음 $count개만 보입니다';
+  }
+
+  @override
   String get editorEdit => '편집';
 
   @override

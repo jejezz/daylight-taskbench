@@ -8561,6 +8561,552 @@ abstract class AppLocalizations {
   /// **'정렬 (Ctrl+Alt+L)'**
   String get editorFormat;
 
+  /// No description provided for @explorerTabFiles.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일'**
+  String get explorerTabFiles;
+
+  /// No description provided for @explorerTabProblems.
+  ///
+  /// In ko, this message translates to:
+  /// **'문제'**
+  String get explorerTabProblems;
+
+  /// No description provided for @explorerProblemsTooltip.
+  ///
+  /// In ko, this message translates to:
+  /// **'문제 목록 ({shortcut})'**
+  String explorerProblemsTooltip(String shortcut);
+
+  /// No description provided for @problemsSummary.
+  ///
+  /// In ko, this message translates to:
+  /// **'오류 {errors} · 경고 {warnings}'**
+  String problemsSummary(int errors, int warnings);
+
+  /// No description provided for @problemsAnalyzing.
+  ///
+  /// In ko, this message translates to:
+  /// **'분석하는 중…'**
+  String get problemsAnalyzing;
+
+  /// No description provided for @problemsAnalyze.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 분석 (dart analyze)'**
+  String get problemsAnalyze;
+
+  /// No description provided for @problemsClear.
+  ///
+  /// In ko, this message translates to:
+  /// **'목록 비우기'**
+  String get problemsClear;
+
+  /// No description provided for @problemsEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'문제가 없습니다.\n빌드·실행하거나 Dart 파일을 저장하면 오류와 경고가 여기에 나타납니다.'**
+  String get problemsEmpty;
+
+  /// No description provided for @quickOpenGoToLine.
+  ///
+  /// In ko, this message translates to:
+  /// **'{line}번째 줄로 가기'**
+  String quickOpenGoToLine(int line);
+
+  /// No description provided for @quickOpenNoSymbols.
+  ///
+  /// In ko, this message translates to:
+  /// **'맞는 심볼이 없습니다 (# 뒤에 이름을 입력하세요)'**
+  String get quickOpenNoSymbols;
+
+  /// No description provided for @quickOpenSymbolHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일 이름 · @ 이 파일의 심볼 · # 프로젝트 심볼 · : 줄 번호'**
+  String get quickOpenSymbolHint;
+
+  /// No description provided for @messageNoDefinition.
+  ///
+  /// In ko, this message translates to:
+  /// **'\'{word}\'의 정의를 찾지 못했습니다'**
+  String messageNoDefinition(String word);
+
+  /// No description provided for @messageNoDefinitionHere.
+  ///
+  /// In ko, this message translates to:
+  /// **'커서 자리에 찾을 이름이 없습니다'**
+  String get messageNoDefinitionHere;
+
+  /// No description provided for @messageNoCompanion.
+  ///
+  /// In ko, this message translates to:
+  /// **'짝 파일이 없습니다 (axaml ↔ cs, 코드 ↔ 테스트, 헤더 ↔ 구현)'**
+  String get messageNoCompanion;
+
+  /// No description provided for @messageNoChanges.
+  ///
+  /// In ko, this message translates to:
+  /// **'마지막 커밋 이후 바뀐 곳이 없습니다'**
+  String get messageNoChanges;
+
+  /// No description provided for @messageRenamed.
+  ///
+  /// In ko, this message translates to:
+  /// **'\'{name}\'(으)로 바꿨습니다: {count}곳, 파일 {files}개 (열린 탭은 저장 전)'**
+  String messageRenamed(String name, int count, int files);
+
+  /// No description provided for @messageRenameUnavailable.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 자리는 이름을 바꿀 수 없습니다 (언어 서버가 없거나 바꿀 이름이 아닙니다)'**
+  String get messageRenameUnavailable;
+
+  /// No description provided for @messageRenameFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 바꾸기 중 파일을 쓰지 못했습니다: {error}'**
+  String messageRenameFailed(String error);
+
+  /// No description provided for @settingsLanguageServers.
+  ///
+  /// In ko, this message translates to:
+  /// **'언어 서버 사용'**
+  String get settingsLanguageServers;
+
+  /// No description provided for @settingsLanguageServersNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'Dart·C#·TypeScript 언어 서버로 입력하는 동안 오류 표시, 정의로 이동, 호버, 코드 완성(Ctrl+Space), 이름 바꾸기(F2)를 합니다. 서버는 그 언어의 칸이 보일 때 처음 파일을 열면 뜹니다.'**
+  String get settingsLanguageServersNote;
+
+  /// No description provided for @renameTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 바꾸기'**
+  String get renameTitle;
+
+  /// No description provided for @renameHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 이름'**
+  String get renameHint;
+
+  /// No description provided for @renameGo.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾸기'**
+  String get renameGo;
+
+  /// No description provided for @lspReady.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 언어 서버 준비됨'**
+  String lspReady(String name);
+
+  /// No description provided for @lspStarting.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 언어 서버를 띄우는 중…'**
+  String lspStarting(String name);
+
+  /// No description provided for @lspFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 언어 서버가 멈췄습니다: {error}'**
+  String lspFailed(String name, String error);
+
+  /// No description provided for @lspMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 언어 서버가 없습니다. 설치: {hint}'**
+  String lspMissing(String name, String hint);
+
+  /// No description provided for @lspMissingShort.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name} 서버 없음'**
+  String lspMissingShort(String name);
+
+  /// No description provided for @settingsSectionLanguageServers.
+  ///
+  /// In ko, this message translates to:
+  /// **'언어 서버'**
+  String get settingsSectionLanguageServers;
+
+  /// No description provided for @lspSetupIntro.
+  ///
+  /// In ko, this message translates to:
+  /// **'에디터의 오류 표시·정의로 이동·완성·이름 바꾸기에 쓰는 서버입니다. 지금 열린 프로젝트의 칸이 쓰는 서버만 보입니다. 앱은 직접 설치하지 않습니다 — 명령을 복사하거나 터미널에서 실행하세요.'**
+  String get lspSetupIntro;
+
+  /// No description provided for @lspSetupNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'언어 서버를 쓰는 칸이 없습니다. Flutter·Avalonia·Node 프로젝트를 열면 여기에 나옵니다.'**
+  String get lspSetupNone;
+
+  /// No description provided for @lspSetupDisabled.
+  ///
+  /// In ko, this message translates to:
+  /// **'편집기 설정의 \"언어 서버 사용\"이 꺼져 있어 서버를 띄우지 않습니다.'**
+  String get lspSetupDisabled;
+
+  /// No description provided for @lspSetupRecheck.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 확인'**
+  String get lspSetupRecheck;
+
+  /// No description provided for @lspSetupRecheckTooltip.
+  ///
+  /// In ko, this message translates to:
+  /// **'서버를 다시 띄우고 설치 상태를 다시 봅니다'**
+  String get lspSetupRecheckTooltip;
+
+  /// No description provided for @lspSetupChecking.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인하는 중…'**
+  String get lspSetupChecking;
+
+  /// No description provided for @lspSetupReadyChip.
+  ///
+  /// In ko, this message translates to:
+  /// **'쓸 수 있음'**
+  String get lspSetupReadyChip;
+
+  /// No description provided for @lspSetupMissingChip.
+  ///
+  /// In ko, this message translates to:
+  /// **'설치 필요'**
+  String get lspSetupMissingChip;
+
+  /// No description provided for @lspSetupRunning.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행 중'**
+  String get lspSetupRunning;
+
+  /// No description provided for @lspSetupStarting.
+  ///
+  /// In ko, this message translates to:
+  /// **'띄우는 중'**
+  String get lspSetupStarting;
+
+  /// No description provided for @lspSetupFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'멈춤: {error}'**
+  String lspSetupFailed(String error);
+
+  /// No description provided for @lspSetupToolMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'없음'**
+  String get lspSetupToolMissing;
+
+  /// No description provided for @lspSetupToolOptional.
+  ///
+  /// In ko, this message translates to:
+  /// **'없음 (필요 없음)'**
+  String get lspSetupToolOptional;
+
+  /// No description provided for @lspSetupBrowse.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행 파일 직접 지정'**
+  String get lspSetupBrowse;
+
+  /// No description provided for @lspSetupClearPath.
+  ///
+  /// In ko, this message translates to:
+  /// **'직접 지정 지우기'**
+  String get lspSetupClearPath;
+
+  /// No description provided for @lspSetupCopy.
+  ///
+  /// In ko, this message translates to:
+  /// **'복사'**
+  String get lspSetupCopy;
+
+  /// No description provided for @lspSetupCopied.
+  ///
+  /// In ko, this message translates to:
+  /// **'명령을 복사했습니다'**
+  String get lspSetupCopied;
+
+  /// No description provided for @lspSetupRunInTerminal.
+  ///
+  /// In ko, this message translates to:
+  /// **'터미널에서 실행'**
+  String get lspSetupRunInTerminal;
+
+  /// No description provided for @lspSetupTerminalUnavailable.
+  ///
+  /// In ko, this message translates to:
+  /// **'터미널을 열 수 없습니다. 명령을 복사해 직접 실행하세요.'**
+  String get lspSetupTerminalUnavailable;
+
+  /// No description provided for @lspSetupAfterInstall.
+  ///
+  /// In ko, this message translates to:
+  /// **'설치가 끝나면 \"다시 확인\"을 누르세요.'**
+  String get lspSetupAfterInstall;
+
+  /// No description provided for @lspHintDartWithFlutter.
+  ///
+  /// In ko, this message translates to:
+  /// **'Dart는 Flutter SDK에 들어 있습니다. Flutter를 설치하거나 Flutter SDK의 bin/dart를 직접 지정하세요.'**
+  String get lspHintDartWithFlutter;
+
+  /// No description provided for @lspHintNeedDotnet.
+  ///
+  /// In ko, this message translates to:
+  /// **'.NET SDK를 먼저 설치하세요 (dotnet.microsoft.com/download).'**
+  String get lspHintNeedDotnet;
+
+  /// No description provided for @lspHintCsharpPinned.
+  ///
+  /// In ko, this message translates to:
+  /// **'csharp-ls 최신판은 .NET 11 SDK가 있어야 설치됩니다. .NET {major} SDK에서 도는 마지막 판으로 고정했습니다.'**
+  String lspHintCsharpPinned(String major);
+
+  /// No description provided for @lspHintDotnetTooOld.
+  ///
+  /// In ko, this message translates to:
+  /// **'.NET {major} SDK에서 도는 csharp-ls가 없습니다. .NET 8 이상을 설치하세요.'**
+  String lspHintDotnetTooOld(String major);
+
+  /// No description provided for @lspHintDotnetPathWarning.
+  ///
+  /// In ko, this message translates to:
+  /// **'설치할 때 \"도구 디렉터리가 PATH에 없습니다\" 경고가 나와도 괜찮습니다. 앱이 그 폴더를 직접 찾습니다.'**
+  String get lspHintDotnetPathWarning;
+
+  /// No description provided for @lspHintNeedNode.
+  ///
+  /// In ko, this message translates to:
+  /// **'Node.js를 먼저 설치하세요 (nodejs.org).'**
+  String get lspHintNeedNode;
+
+  /// No description provided for @lspHintTsNative.
+  ///
+  /// In ko, this message translates to:
+  /// **'TypeScript 7부터는 언어 서버가 들어 있어(tsc --lsp) typescript-language-server가 필요 없습니다.'**
+  String get lspHintTsNative;
+
+  /// No description provided for @lspHintTsNeedsServer.
+  ///
+  /// In ko, this message translates to:
+  /// **'TypeScript 6 이하는 typescript-language-server가 따로 있어야 합니다.'**
+  String get lspHintTsNeedsServer;
+
+  /// No description provided for @lspStatusHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'눌러서 설치 안내 보기'**
+  String get lspStatusHelp;
+
+  /// No description provided for @editorOutlineTooltip.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일 개요 ({shortcut})'**
+  String editorOutlineTooltip(String shortcut);
+
+  /// No description provided for @editorCompanionTooltip.
+  ///
+  /// In ko, this message translates to:
+  /// **'짝 파일 열기 ({shortcut})'**
+  String editorCompanionTooltip(String shortcut);
+
+  /// No description provided for @editorDefinitionsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'\'{word}\' 정의 {count}곳'**
+  String editorDefinitionsTitle(String word, int count);
+
+  /// No description provided for @changePeekTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{line}번째 줄의 바뀐 곳 ({index}/{count})'**
+  String changePeekTitle(int line, int index, int count);
+
+  /// No description provided for @changePrev.
+  ///
+  /// In ko, this message translates to:
+  /// **'이전'**
+  String get changePrev;
+
+  /// No description provided for @changeNext.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음'**
+  String get changeNext;
+
+  /// No description provided for @changeRevert.
+  ///
+  /// In ko, this message translates to:
+  /// **'되돌리기'**
+  String get changeRevert;
+
+  /// No description provided for @settingsHotReloadOnSave.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장하면 hot reload'**
+  String get settingsHotReloadOnSave;
+
+  /// No description provided for @settingsHotReloadOnSaveNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'Flutter Runner에서 flutter run이 도는 동안 그 프로젝트의 Dart 파일을 저장하면 hot reload 합니다.'**
+  String get settingsHotReloadOnSaveNote;
+
+  /// No description provided for @settingsAnalyzeOnSave.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장하면 분석'**
+  String get settingsAnalyzeOnSave;
+
+  /// No description provided for @settingsAnalyzeOnSaveNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'Dart 파일을 저장하면 그 프로젝트를 dart analyze 해서 문제 목록과 줄 표시를 새로 합니다.'**
+  String get settingsAnalyzeOnSaveNote;
+
+  /// No description provided for @editorGoToLineTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'줄로 가기'**
+  String get editorGoToLineTitle;
+
+  /// No description provided for @editorGoToLineHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'줄 번호 또는 줄:칸 (1–{total})'**
+  String editorGoToLineHint(int total);
+
+  /// No description provided for @editorGoToLineGo.
+  ///
+  /// In ko, this message translates to:
+  /// **'이동'**
+  String get editorGoToLineGo;
+
+  /// No description provided for @editorGoToLineInvalid.
+  ///
+  /// In ko, this message translates to:
+  /// **'줄 번호를 숫자로 넣으세요 (예: 42 또는 42:7)'**
+  String get editorGoToLineInvalid;
+
+  /// No description provided for @explorerTabSearch.
+  ///
+  /// In ko, this message translates to:
+  /// **'검색'**
+  String get explorerTabSearch;
+
+  /// No description provided for @explorerSearchTooltip.
+  ///
+  /// In ko, this message translates to:
+  /// **'프로젝트에서 찾기 ({shortcut})'**
+  String explorerSearchTooltip(String shortcut);
+
+  /// No description provided for @searchQueryHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'프로젝트에서 찾기'**
+  String get searchQueryHint;
+
+  /// No description provided for @searchReplaceHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꿀 글'**
+  String get searchReplaceHint;
+
+  /// No description provided for @searchMatchCase.
+  ///
+  /// In ko, this message translates to:
+  /// **'대소문자 구분'**
+  String get searchMatchCase;
+
+  /// No description provided for @searchWholeWord.
+  ///
+  /// In ko, this message translates to:
+  /// **'단어 단위'**
+  String get searchWholeWord;
+
+  /// No description provided for @searchRegex.
+  ///
+  /// In ko, this message translates to:
+  /// **'정규식 (\$1로 그룹 참조)'**
+  String get searchRegex;
+
+  /// No description provided for @searchToggleReplace.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾸기 보이기/숨기기'**
+  String get searchToggleReplace;
+
+  /// No description provided for @searchReplaceAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'모두 바꾸기'**
+  String get searchReplaceAll;
+
+  /// No description provided for @searchReplaceConfirmTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'모두 바꿀까요?'**
+  String get searchReplaceConfirmTitle;
+
+  /// No description provided for @searchReplaceConfirmBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'{files}개 파일의 {count}곳을 \"{replacement}\"(으)로 바꿉니다.\n\n에디터에 열린 파일은 편집기 글만 바뀌고(저장 전, 실행 취소 가능), 열리지 않은 파일은 디스크에 바로 저장됩니다.'**
+  String searchReplaceConfirmBody(int count, int files, String replacement);
+
+  /// No description provided for @searchReplaceDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'{files}개 파일에서 {count}곳을 바꿨습니다'**
+  String searchReplaceDone(int count, int files);
+
+  /// No description provided for @searchReplaceSkipped.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾸지 못한 파일 {n}개: {names}'**
+  String searchReplaceSkipped(int n, String names);
+
+  /// No description provided for @searchSearching.
+  ///
+  /// In ko, this message translates to:
+  /// **'찾는 중…'**
+  String get searchSearching;
+
+  /// No description provided for @searchInvalidRegex.
+  ///
+  /// In ko, this message translates to:
+  /// **'정규식이 올바르지 않습니다: {error}'**
+  String searchInvalidRegex(String error);
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In ko, this message translates to:
+  /// **'찾은 것이 없습니다'**
+  String get searchNoResults;
+
+  /// No description provided for @searchSummary.
+  ///
+  /// In ko, this message translates to:
+  /// **'{files}개 파일에서 {count}개'**
+  String searchSummary(int count, int files);
+
+  /// No description provided for @searchTruncated.
+  ///
+  /// In ko, this message translates to:
+  /// **'결과가 많아 처음 {count}개만 보입니다'**
+  String searchTruncated(int count);
+
   /// No description provided for @editorEdit.
   ///
   /// In ko, this message translates to:

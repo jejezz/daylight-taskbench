@@ -4,6 +4,7 @@
 // 고른 프로젝트를 [FluttyController]에 넘긴다. 칸이 접혀 있어도 이 객체는 살아 있어 빌드가 이어지고,
 // 브랜치가 바뀌면(onHeadChange) 프로젝트를 다시 찾고 실행 중이었다면 배너로 알린다 (§1.10, 중단하지 않음).
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -20,6 +21,8 @@ import 'doctor/diagnostics.dart';
 import 'flutter/flutter_project.dart';
 import 'install/flutty_controller.dart';
 import 'ui/flutty_dock_body.dart';
+import '../../lsp/known_servers.dart';
+import '../../lsp/language_server_spec.dart';
 
 class FluttyDock extends DockModule {
   // ignore: prefer_initializing_formals
@@ -83,6 +86,10 @@ class FluttyDock extends DockModule {
   @override
   bool appliesTo(Workspace w) => _projects.isNotEmpty;
 
+  // [Taskbench에서 달라진 곳] 언어 서버 (단계 21): 이 칸이 보일 때 에디터가 쓸 서버.
+  @override
+  List<LanguageServerSpec> languageServers(Workspace w) => [dartLanguageServer];
+
   @override
   void attach(Workspace w) {
     _workspace = w;
@@ -97,8 +104,13 @@ class FluttyDock extends DockModule {
     _controller!.addListener(_onController);
     _registerTools();
     w.addListener(_onWorkspace);
+    _saved = w.savedFiles.listen((e) {
+      if (e.hotReload) _controller?.hotReloadOnSave(e.path);
+    });
     _onWorkspace();
   }
+
+  StreamSubscription<FileSaved>? _saved;
 
   void _registerTools() {
     final t = tools;
@@ -106,6 +118,8 @@ class FluttyDock extends DockModule {
     t
       ..register(const ToolSpec('flutter', 'flutter'))
       ..register(const ToolSpec('adb', 'adb (Android)'));
+    // [Taskbench에서 달라진 곳] 언어 서버 실행 파일 (설정의 "언어 서버" 칸에서 직접 지정할 수 있다).
+    t.register(const ToolSpec('dart', 'dart (Dart SDK)'));
     final previous = t.onChanged;
     t.onChanged = () {
       previous?.call();
@@ -116,6 +130,8 @@ class FluttyDock extends DockModule {
   @override
   void detach(Workspace w) {
     w.removeListener(_onWorkspace);
+    _saved?.cancel();
+    _saved = null;
     _controller?.removeListener(_onController);
     _workspace = null;
     _generation++; // 진행 중이던 검색 결과는 버린다

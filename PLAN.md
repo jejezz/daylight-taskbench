@@ -513,6 +513,10 @@ abstract class ProjectDetector {
 | **15. 에디터 이식** | `daylight-editor-flutter`(`re_editor` 포크), `studio/`, 에디터 `ui/`(`editor_pane`·gutter·squiggle·find 등), `problems/`·`diff/`. workbench `ui/`의 공용 화면(`diff_view`·`compare_dialog` 등)은 에디터용과 공용으로 **나눠서** 옮긴다. 도크·Git 코드가 에디터를 참조하지 않는 경계 테스트 추가 | 에디터 켜짐/꺼짐 양쪽에서 같은 빌드로 동작, 경계 테스트 통과 |
 | **16. 연결** | 에디터↔터미널 전환·패널 단축키(§1.5 표 + 충돌 검사), **브랜치가 바뀔 때 열린 파일 처리**(§1.10 확장: 저장 안 된 변경이 있는 파일, 다른 브랜치에 없는 파일), 빌드 오류 위치 → 에디터/VS Code(Flutty에 이미 있는지 확인 후), Git 칸 변경 파일 ↔ 에디터 | §1.7 + 확장 모드 시나리오 4개(VS Code 사용자 · 빠른 수정 · 빌드 실패 추적 · 터미널만) 실제 앱으로 통과 |
 | **17. 릴리스·정리** | README(영·한)·스크린샷 갱신, 버전은 기능 추가이므로 minor(`v0.3.0` 제안), `flutter-app-release-check`, workbench 보관 안내(README·릴리스 노트에 이동 경로. 저장소 archive는 사용자가 직접) | 태그 가능. workbench 사용자가 옮겨 올 안내가 있음 |
+| **18. 에디터 IDE 묶음 A** (결정 28) | ① 언어 매핑 빈틈(`.cs`·`.axaml`·`.xaml`·`.csproj`·`.props`·`.targets`·`.slnx`·`.java`·`.toml`·`.pro` 등) ② 기본 편집 키(언어별 주석 토글 ⌘/, 줄 복제 Shift+Alt+↑↓, 줄로 가기 Ctrl+G) ③ 프로젝트 검색·바꾸기(탐색기 머리줄의 "탐색기 | 검색" 전환, ⌘/Ctrl+Shift+H) | ✅ 완료 (아래 "단계 18 결과") |
+| **19. 묶음 B — 문제 패널** | 빌드 출력에서 문제 목록·줄 표시. 러너별 오류 형식(dart analyze·MSBuild·kotlinc/javac), Flutter Runner 저장 시 hot reload | ✅ 완료 (아래 "단계 19 결과") |
+| **20. 묶음 C — 이동** | 변경 표시(gutter)·변경점 보기, 파일 개요·심볼(정규식), 러너별 이동(버전 카탈로그·Android 리소스·axaml↔cs) | ✅ 완료 (아래 "단계 20 결과") |
+| **21. 묶음 D — LSP** ✅ | 언어와 무관한 LSP 클라이언트 모듈, Dart(`dart language-server`) 먼저, 그다음 C#. 러너가 서버 명령을 알려 준다 | 〃 |
 
 단계 1을 먼저 하는 이유: 기능은 이미 있으므로 틀릴 수 있는 것은 **화면**이다. 자리표시자 셸로 구성을 먼저 눈으로 확정하고 나서 기능을 채운다.
 
@@ -813,6 +817,65 @@ Flutter Runner 칸의 실행 탭, 빌드 구역 아래에 "베타 설치 파일"
 - CI를 쓰려면 릴리스를 만드는 워크플로(`publish` 입력, 또는 태그 push)가 있어야 한다. 공개 저장소에 없으면 ① 점검에 알린다.
 - 태그는 있는데 릴리스가 없으면 릴리스 탭 카드에 "이 컴퓨터 패키지 올리기"(비공개) 또는 CI 실행(공개) 버튼을 보인다. 전에는 아무것도 보이지 않아 다른 컴퓨터에서 이어 갈 수 없었다.
 
+### 단계 18 결과 (2026-12-21) — 에디터 IDE 묶음 A
+
+결정 28의 첫 묶음. 포크(`daylight-editor-flutter`)를 확인해 보니 **줄 이동(Alt+↑↓)·줄 삭제·Tab 들여쓰기·괄호 자동 닫기는 이미 있었고**, ⌘/ 주석은 키만 있고 주석 기호를 넘기지 않아 아무 일도 하지 않았다. 포크는 고치지 않았다.
+- **언어 매핑** (`file_language.dart`): C#(`.cs`), AXAML·XAML, MSBuild(`.csproj`·`.props`·`.targets`·`.slnx`·`Directory.Build.*`), `.resx`·`.nuspec`·`.config`, Java, Groovy, TOML(`libs.versions.toml`, ini 규칙), ProGuard(`.pro`, `#` 주석만), TypeScript, Objective-C, Rust, Go, Ruby(`Podfile`·`Gemfile`·`Fastfile`), SCSS, Protobuf, Makefile, `gradlew`, `.gitignore` 등을 더했다. 이름 전체로 정하는 표(`_byName`)가 확장자보다 먼저다.
+- **주석 토글**: 언어마다 한 줄·여러 줄 주석 기호를 두고 `LanguageCommentFormatter`로 넘긴다. ⌘/Ctrl+/ 는 한 줄 주석, ⌘⇧/ 는 여러 줄. XML·AXAML·CSS·Markdown처럼 한 줄 주석이 없는 언어는 ⌘/ 도 **고른 줄 전체**를 `<!-- -->`로 감싸고 다시 누르면 푼다(포크의 기본 동작은 커서 자리에 빈 주석을 넣는다).
+- **줄 복제**: Shift+Alt+↓/↑ (VS Code와 같다). 여러 줄 선택을 통째로, 실행 취소 한 번.
+- **줄로 가기**: Ctrl+G (macOS도 Ctrl — VS Code와 같다). `42`, `42:7`, `42,7`을 받는다. `EditorController.goTo`로 `openAt`과 같은 이동을 쓴다(제목 없는 탭도 된다).
+- **프로젝트 검색·바꾸기**: ⌘/Ctrl+Shift+H, 또는 탐색기 머리줄의 **"탐색기 | 검색"** 전환. 에디터에서 한 줄 안을 골라 두면 그 글로 채운다. 대소문자·단어 단위·정규식, 결과는 파일별로 묶어 접을 수 있고 누르면 그 줄·칸을 연다(내장 에디터 또는 외부 편집기 — 기존 `_openLocation` 규칙). 파일 목록은 빠른 열기와 같다(`skippedDirs` 제외, 2MB 초과·바이너리·UTF-8 아님은 건너뜀, 2000개에서 멈춤). 찾기와 바꾸기가 같은 Dart 정규식·줄 단위 규칙이라 결과가 어긋나지 않는다. **열린 파일은 편집 중인 글에서 찾고**, 모두 바꾸기는 확인 창을 거쳐 **열린 파일은 편집기 글만**(저장 전·실행 취소 가능), **나머지는 디스크에 바로** 쓴다. 정규식이면 `$1`·`$&`·`$$`. CRLF는 지킨다. 상태(`ProjectSearchController`)는 셸이 쥐어 탐색기를 껐다 켜도 남고, 저장소가 바뀌면 앞 결과는 보이지 않는다.
+- 단축키 표에 `projectSearch`를 더했다(충돌 검사 통과, 터미널에서도 앱으로 돌려준다).
+- 테스트 38개 추가(`test/editor_ide/` + 셸 안에서 ⌘⇧H). 전체 986 통과 · 5 실패 — 실패 5개(`file_ops` 대소문자만 바꾸기, Gradle 환경 의존 4개)는 `main`에서도 같다. macOS 디버그 빌드 확인.
+- **알려 둠**: ① `.gitignore`를 따르지 않는다(빠른 열기와 같은 건너뛸 폴더 목록만). ② 여러 줄에 걸친 일치는 찾지 않는다. ③ 디스크에 바로 쓴 바꾸기는 앱에서 되돌릴 수 없다(git으로 되돌린다) — 확인 창에 적었다. ④ 화면으로 직접 눌러 본 확인(한글 입력, Windows의 Shift+Alt+화살표·Ctrl+G)은 사용자 몫이다.
+
+### 단계 19 결과 (2026-12-21) — 에디터 IDE 묶음 B: 문제 패널 · 저장하면 hot reload
+
+- **문제 모으기** (`lib/problems/`): 모든 명령이 지나는 `CommandLog`를 지켜보다가 빌드 도구(`flutter`·`dart`·`dotnet`·`gradlew`·`javac`·`npm` …, git 은 아님)의 출력에서 오류·경고·정보를 읽는다. 러너 칸은 아무것도 알릴 필요가 없다. 로그 항목에 **명령 폴더**(`workingDirectory`)를 남기게 해서 상대 경로를 명령 폴더 → 선택한 폴더 → 저장소 루트 순으로 풀고, 실제로 있는 파일만 남긴다.
+  - 형식: `dart analyze --format=machine`·글 형식, `flutter analyze`(•), Dart 컴파일러(`flutter run`/`build`), MSBuild(`dotnet build` — 한국어 메시지·`[프로젝트]` 꼬리), tsc, javac, Kotlin(`e:`/`w:` 새·옛 형식, `build.gradle.kts`), clang·swift·AAPT. dart·javac·dotnet 은 **실제 출력을 떠서** 테스트 고정값으로 썼다.
+  - **명령별로 쥔다**: 같은 명령(인자·폴더)을 다시 돌리면 앞 결과를 버린다. `flutter run`처럼 도는 명령은 줄이 끝날 때마다 읽고, `Performing hot reload/restart`가 나오면 그 명령의 문제를 비운다(고친 오류가 남지 않게). MSBuild 가 같은 오류를 두 번 찍어도 한 번만. 명령 12개·명령당 1000개까지.
+- **dart analyze**: `.dart`를 저장하면(설정 "저장하면 분석", 기본 켬) 가장 가까운 `pubspec.yaml` 폴더를 0.8초 뒤 `dart analyze --format=machine`. 분석 중에 또 저장하면 끝난 뒤 한 번 더. 명령은 기록을 거쳐 같은 길로 들어온다. 문제 쪽의 "다시 분석" 단추도 있다.
+- **화면**: 탐색기 머리줄 아래에 **"파일 | 검색 | 문제 N"** 전환 줄(오류가 있으면 빨간 글자). 단계 18의 머리줄 전환은 이것으로 바꿨다 — 세 개가 240px 머리줄에 아이콘 넷과 함께 들어가지 않아서. 창 높이가 아주 낮으면 전환 줄은 숨긴다. 문제 쪽은 파일별로 묶고(오류 있는 파일 먼저) 누르면 그 줄·칸을 연다. **⌘/Ctrl+Shift+M**(VS Code 와 같다)으로 바로 연다.
+- **에디터 줄 표시**: 줄 번호 왼쪽에 등급 색 점(오류 error·경고 warning·정보 primary), 마우스를 올리면 문구. 편집기가 줄 위치를 배치 중에 알려 주므로 위젯을 다시 짓지 않고 **그리기만** 다시 한다(들여쓰기 선과 같은 방식).
+- **저장하면 hot reload**: 에디터가 저장을 알리면(`EditorController.onSaved`) 셸이 `Workspace.notifyFileSaved`로 넘기고, Flutter Runner 가 듣는다 — 에디터와 칸은 서로 모른다(§1.13). `flutter run`이 도는 동안 **그 프로젝트의 `.dart` 파일**이면 `r`을 보낸다. 설정 "저장하면 hot reload"(기본 켬).
+- 설정 키 `hot_reload_on_save`·`analyze_on_save`(keys_test 에 더함). 단축키 `problems` 추가(충돌 검사 통과, 터미널에서도 앱으로).
+- 테스트 약 23개 추가(형식 읽기 12, 컨트롤러 9 — 진짜 `dart analyze` 포함, hot reload 1, 셸 안에서 ⌘⇧M → 목록 → 에디터 줄 표시 1). 전체 1009 통과 · 5 실패(단계 18 과 같은 `main` 에서도 실패하는 것). macOS 디버그 빌드 확인.
+- **알려 둠**: ① 물결 밑줄은 없다 — 줄 옆 점과 문구만. ② 문제는 저장한 내용 기준이다(입력 중에는 바뀌지 않는다). ③ `flutter run`의 컴파일 오류와 `dart analyze` 결과는 문구가 달라 같은 오류가 두 번 보일 수 있다. ④ hot reload 는 내장 에디터에서 저장할 때만이다(외부 편집기 저장은 모른다). ⑤ "다시 분석"은 저장소 루트·선택한 폴더의 프로젝트만 본다. ⑥ 마우스를 올렸을 때 문구가 뜨는 것, Windows 경로 형식은 화면에서 확인하지 못했다.
+
+### 단계 20 결과 (2026-12-21) — 에디터 IDE 묶음 C: 변경 표시 · 개요·심볼 · 정의로 이동 · 러너별 이동
+
+- **변경 표시** (`editor/line_diff.dart`·`change_marks.dart`): 줄 번호 오른쪽에 마지막 커밋(HEAD) 이후 바뀐 줄을 띠로 보인다 — 더한 줄 초록(success), 고친 줄 파랑(primary), 지운 자리 빨간 삼각형(error). 비교는 앞뒤 공통 줄을 걷은 Myers O(ND)이고 편집 거리 1000을 넘으면 표시하지 않는다. 입력은 0.2초 모아서 비교한다. CRLF 와 LF 는 같게 본다.
+  - HEAD 글은 셸이 `git show HEAD:./이름`(파일 폴더에서, 기록에 남기지 않음 — `workspace/head_text.dart`)으로 읽어 `EditorController.baseTextOf`로 꽂는다. 에디터는 Git 을 모른다(§1.13). 파일을 열 때·옮길 때·HEAD 가 바뀔 때(커밋·브랜치 전환) 다시 읽는다. Git 밖·커밋 안 된 파일은 표시가 없다.
+  - 띠를 누르면 **변경점 보기**: 옛 줄(−)·새 줄(+), 이전·다음, **되돌리기**(되돌리기 한 번으로 취소). **Alt+F5 / Shift+Alt+F5** 다음·이전 바뀐 곳(VS Code 와 같다).
+- **심볼** (`editor/symbols.dart`): 정규식으로 줄마다 선언을 찾는다 — Dart·C#·Java·Kotlin·Gradle(작업·`tasks.register`)·Swift·TS/JS·Rust·Go·Python·C/C++/Obj-C·Proto·SQL, XAML `x:Name`/`x:Key`, Android `name="…"`/`@+id/…`, MSBuild `Target`, TOML 표·키, YAML·JSON 키(2단계), Markdown 제목. 들여쓰기로 품은 타입을 쫓아 메서드·필드에 붙이고, **함수 본문 안은 보지 않는다**(지역 변수·호출이 섞이지 않게). C# 처럼 `{`를 다음 줄에 두는 꼴도 된다.
+- **프로젝트 색인** (`editor/symbol_index.dart`): 코드·XAML·버전 카탈로그만(설정·문서 제외, 512KB 넘는 파일 제외, 20만 개까지) 다른 isolate 에서 모은다. 저장·HEAD 변화에 버리고, 앱 밖 수정(터미널의 Claude Code)을 모르므로 **30초** 지나면 다시 만든다.
+- **빠른 열기 쪽 바꾸기**: `@` 지금 파일의 심볼, `#` 프로젝트 심볼(처음 쓸 때 색인), `:` 줄(`:42:3`). 에디터의 **개요** 단추·**⌘/Ctrl+Shift+.**(VS Code 의 "탐색 경로" 키)는 `@`로 연다.
+- **정의로 이동** (`editor/navigation.dart`): **F12**, **⌘/Ctrl+클릭**. 순서: ① Dart `import`/`export`/`part` (상대 경로, 이 패키지, `.dart_tool/package_config.json`) ② Gradle 버전 카탈로그 `libs.x.y`·`libs.plugins.…`·`libs.versions.…` → 가까운 `gradle/libs.versions.toml`의 그 줄(`-`·`_`·`.`을 같게) ③ Android 리소스 `R.string.x`·`@layout/x`·`R.id.x`·`@drawable/x`(그림은 디스크의 `res/` 를 본다) ④ 커서 밑 낱말의 선언 — 지금 파일 먼저(선언 줄 자신은 뒤로), 없으면 색인에서 같은 언어 먼저(없으면 전부: XAML 의 `{Binding Prop}`·`{StaticResource Key}`가 C#·다른 axaml 로 간다), 타입 선언이 있으면 그것만. 여러 곳이면 고르는 창.
+- **짝 파일** (**Alt+O**, 도구 줄 단추): `X.axaml` ↔ `X.axaml.cs`(`.xaml` 도), Dart `lib/a.dart` ↔ `test/a_test.dart`, Kotlin·Java `src/main/…/X.kt` ↔ `src/test/…/XTest.kt`, 헤더 ↔ 구현.
+- 결정 28은 러너별 규칙을 `DockModule`의 에디터 기여로 내놓게 하자고 했지만, 이번 규칙은 모두 **파일 모양만** 보고(러너 상태가 필요 없다) `editor/navigation.dart` 한 곳에 두었다. 러너가 실행 중 상태를 알아야 하는 기여(D 의 LSP 서버 명령)가 생기면 그때 `DockModule`로 연다.
+- 테스트 약 39개 추가(비교 7 — 무작위 300회 적용 검사 포함, 심볼 8, 이동·색인 11, 컨트롤러·화면 10 — 진짜 git 으로 HEAD 읽기, 띠 누르기→변경점 보기→되돌리기, F12→다른 파일, ⌘⇧.→`@` 목록, 빠른 열기 쪽 3). 전체 1048 통과 · 5 실패(단계 18·19 와 같은 `main` 에서도 실패하는 것). macOS 디버그 빌드 확인. 테스트가 **변경 표시 띠의 높이가 0이라 누를 수 없던 것**을 잡아 고쳤다(줄 번호 열이 높이를 느슨하게 준다).
+- **알려 둠**: ① 정규식 색인이라 틀릴 수 있다 — 여러 줄에 걸친 선언·문자열 안의 글, 같은 이름의 다른 선언(정확한 것은 묶음 D LSP). ② 지운 줄 삼각형은 줄 경계에 작게 그려져 누르기 어렵다 — 그 줄 위쪽을 누르거나 Alt+F5 로 간다. ③ ⌘/Ctrl+클릭·Alt+O(macOS 에서 `ø` 입력과 겹치는지)·마우스 커서 모양은 화면에서 확인하지 못했다. ④ Windows 의 `git show` 출력 인코딩(UTF-8 이 아닌 파일)은 확인하지 못했다.
+
+### 단계 21 결과 (2026-12-21) — 에디터 IDE 묶음 D: 언어 서버(LSP)
+
+- **LSP 클라이언트** (`lib/lsp/`, 언어와 무관): `lsp_client.dart` Content-Length 틀(조각·여러 바이트 글자 잘림 처리)과 요청·알림·서버 요청 답, `lsp_types.dart` 위치(0부터, UTF-16 = Dart 글자 색인)·Location/LocationLink·진단·완성·호버·WorkspaceEdit(`changes`·`documentChanges`)·편집 적용·snippet 펼치기, `lsp_manager.dart` 서버 수명(처음 그 언어 파일을 열 때 띄움 → initialize → 준비되면 열린 글을 보냄, 죽으면 진단을 지우고 다음 요청에 다시 띄움 — 세 번까지, 끄면 shutdown·exit 뒤 kill).
+- **러너가 서버를 내놓는다** (결정 28을 연 곳): `DockModule.languageServers(ws)` — Flutter Runner → Dart(`dart language-server --protocol=lsp`), Avalonia Runner → C#(`csharp-ls`, 루트는 가까운 `.sln`/`.slnx` → `.csproj`), Node Runner → TypeScript/JavaScript(`typescript-language-server --stdio`). 셸은 **보이는 칸**의 서버만 쓴다. 실행 파일은 `CommandRunner.locate`(도구 경로 설정 포함)로 찾고, 없으면 도구 줄에 "X 서버 없음" + 설치 안내 툴팁.
+- **에디터 연결** (에디터는 칸을 모른다 — `EditorController.lsp`만 받는다): 열기·고치기(0.15초 모아서 전체 글)·저장·닫기·이름 바뀜을 알린다.
+  - **진단**: 입력하는 동안 문제 목록·줄 표시로(`ProblemsController.setLive` — 출처 `Dart (LSP)`). Dart 서버가 있으면 저장할 때의 `dart analyze`는 건너뛰고 그 결과를 가린다. 서버가 끝나면 지운다.
+  - **정의로 이동**: 서버에 먼저 묻고, 없거나 못 찾으면 단계 20의 정규식 색인으로.
+  - **완성**: 낱말을 치거나 트리거 글자(`.` 등)를 치면 0.06초 뒤 묻고, 더 치면 받은 목록을 거른다(대소문자 맞는 앞부분 → 무시한 앞부분 → 글자 차례). **Ctrl+Space**(macOS 도)로 바로. ↑↓·Enter·Tab·Esc. snippet 은 첫 자리표에 커서. re_editor 의 자동 완성은 동기라서 창을 따로 띄우고, 키는 편집기 위 `Actions`(re_editor 가 `CallbackAction`일 때만 부른다)로 가로챈다.
+  - **호버**: 마우스를 낱말 위에 0.5초 두면 형·문서 창. **이름 바꾸기**: **F2** → 새 이름 → 열린 탭은 글만 고치고(되돌리기 한 번, 저장 전) 아닌 파일은 디스크를 고친다.
+  - 글 자리 ↔ 화면 자리(`editor_geometry.dart`): 줄 번호 열이 알려 주는 줄 위치 + 글꼴로 잰 폭. 테스트가 "계산한 자리를 누르면 커서가 그 자리"로 맞는지 본다.
+- **설정** "언어 서버 사용"(`language_servers`, 기본 켬). 끄거나 저장소를 바꾸면 서버를 모두 끝낸다.
+- 테스트 약 37개 추가: 진짜 `dart language-server` 3(진단 왔다 사라짐·정의·호버·완성·두 파일 이름 바꾸기), 조각·가짜 서버 14(재시작 한도·준비 전 열기·루트별 서버), 에디터·화면 9(글 맞추기, 서버 먼저 정의, 이름 바꾸기 탭·디스크, 완성 창 거르기·↑↓·Enter·snippet 커서, Esc·Ctrl+Space·트리거, 호버, F2, 자리 계산), 문제 목록 live 1, 칸 약속 1. 전체 1076 통과 · 5 실패(앞 단계와 같은, `main` 에서도 실패하는 것). macOS 디버그 빌드 확인.
+  - 테스트가 잡은 것: ① 이름 바꾸기 창이 닫히는 동안 입력 칸을 먼저 버려서 오류 → 창이 칸을 쥐게 고침. ② re_editor 는 Android·iOS 에서 단축키를 쓰지 않는다(위젯 테스트 기본 플랫폼이 Android) — 화면 테스트는 macOS 로 돌린다.
+- **알려 둠**: ① C#은 **csharp-ls 0.28.0 으로 확인했다**(`test/lsp/csharp_server_test.dart` — 진단·정의·호버·완성·두 파일 이름 바꾸기, 없으면 건너뜀). csharp-ls 0.29 부터는 .NET 11 SDK 용으로만 나와 .NET 10 에서는 `dotnet tool install --global csharp-ls --version 0.28.0`. macOS 설치기가 PATH 에 넣는 `~/.dotnet/tools`는 `~`가 풀리지 않아 앱이 그 폴더를 직접 본다. TypeScript 는 **TypeScript 7.1 의 `tsc --lsp --stdio`로 확인했다**(`test/lsp/typescript_server_test.dart`). TypeScript 7 은 Go 로 새로 쓴 판이라 `tsserver.js`가 없어 typescript-language-server 로는 띄울 수 없다 — 그래서 서버를 판으로 고른다(`resolveTypescriptServer`): 프로젝트 `node_modules/typescript` 7 이상 → 그 `tsc --lsp`, 6 이하 → typescript-language-server, 없으면 전역 `tsc`의 판으로 같게(6 이하면 전역 `tsserver.js` 경로를 넘긴다 — 스스로 찾지 못한다). TypeScript 7 은 진단을 **물어야 주는**(LSP 3.17 pull) 서버라 클라이언트에 pull 진단을 더했다(열기·고치기·저장 0.3초 뒤 열린 글 모두, `workspace/diagnostic/refresh`, 닫으면 지움). 이름 바꾸기는 가져온 이름을 쓰는 곳에서 하면 TypeScript 가 그 파일의 import 만 고친다(`{ User as Person }`) — 선언에서 해야 두 파일이 바뀐다. ② 완성 창·호버 창의 위치, 한글 입력(IME) 조합 중 완성, 마우스 커서 모양은 화면에서 확인하지 못했다. ③ Windows(`runInShell`로 띄우는 서버, 경로 → URI 의 드라이브 글자)는 확인하지 못했다. ④ Kotlin·Java(Gradle) 서버는 넣지 않았다 — 무겁고 설치가 번거롭다.
+
+- **설정의 "언어 서버" 칸** (2026-12-21 추가, `lsp/server_setup.dart`·`settings/language_servers_section.dart`): 보이는 칸의 서버마다 필요한 실행 파일(경로·판), 상태(쓸 수 있음·설치 필요·실행 중·멈춤), 이 컴퓨터에 맞는 설치 명령과 안내를 보인다. 명령은 **복사**하거나 **터미널에서 실행**(앱의 터미널 패널 새 탭에 쳐 넣고 설정 창을 닫는다 — 앱이 몰래 설치하지 않는다). **다시 확인**은 서버를 다시 띄우고 다시 점검한다. 실행 파일은 직접 지정할 수 있다(도구 경로 `tool_path_*` — 칸이 `dart`·`csharp-ls`·`tsc`·`typescript-language-server`를 등록한다). 에디터 도구 줄의 "X 서버 없음"·멈춤 표시를 누르면 이 칸이 열린다.
+  - 명령 고르기: C# — .NET SDK 큰 판으로 csharp-ls 판을 고정(11 이상 최신, 10 → 0.28.0, 9 → 0.20.0, 8 → 0.16.0, 7 이하는 SDK 를 올리라고; NuGet 패키지의 `tools/netX.0` 폴더로 확인), .NET 이 없으면 먼저 설치. TypeScript — Node 가 없으면 먼저, typescript 가 없거나 7 이상이면 `npm install --global typescript`, 6 이하면 typescript-language-server. Dart — Flutter SDK 에 들어 있다고 안내(명령 없음).
+  - 테스트 9개(판별 명령·안내, 창 열기·터미널 실행·다시 확인, 도구 줄에서 열기). 이 컴퓨터의 실제 도구로 세 서버 모두 "쓸 수 있음"과 판(dart 3.14.3, dotnet 10.0.403 + csharp-ls 0.28.0, node 22 + TypeScript 7.1.2)을 읽는 것을 확인했다. 테스트가 잡은 것: `LspManager`를 버린 뒤 멈추던 서버가 상태를 알려 오류가 나던 것(앱을 끌 때도 났을 것).
+  - 확인하지 못한 것: 실제 앱에서 "터미널에서 실행"(셸이 뜨기 전에 쳐 넣은 명령이 실행되는지 — Windows PowerShell 포함), 좁은 도킹 창에서 칸의 배치.
+
 ## 6. 위험과 결정이 필요한 것
 
 **위험**
@@ -862,3 +925,4 @@ Flutter Runner 칸의 실행 탭, 빌드 구역 아래에 "베타 설치 파일"
 25. ✅ **Gradle Runner가 Compose 데스크톱 앱의 `run`을 지원한다** (2026-11-05, 사용자 확정). 계획서(GRADLE_RUNNER §1)는 "Compose Multiplatform 데스크톱 타깃"을 하지 않는 것에 두었지만, 같은 JVM 프로젝트라 칸이 이미 빌드·테스트·작업 선택은 해 주고 `run`만 막혀 있었다. 근거: 실제 Compose 데스크톱 프로젝트에서 `./gradlew --console=plain run`이 뜨는 것과, 막히던 두 곳을 확인했다 — ① 루트에 `application` 플러그인이 없어 모듈 없음(`noModule`)이 되어 `build`·`test`·`check`·`run` 바로가기가 전부 막힘, ② Compose 플러그인의 작업이 설명 없이 이름만 한 줄로 나와 `parseTasks`가 `run`·`packageDmg`를 빠뜨림. 고친 것: `isComposeDesktopApplication`(Compose 플러그인 + `compose.desktop { application { … } }` 블록)이면 `jvmApp`으로 보고, `parseTasks`는 그룹 안의 한 단어 줄도 작업으로 읽는다. **하지 않은 것**: Android·iOS·웹 타깃, `packageDmg` 같은 패키징 바로가기(작업 선택기로는 고를 수 있다), 버전 칩(이 프로젝트는 `version = appVersion`처럼 문자열이 아니라 못 읽는다). **알려 둠**: JDK를 지정하지 않으면 `java_home`의 JDK로 `run`이 실행된다 — `run`은 `jvmToolchain`을 따르지 않고 Gradle을 돌리는 JDK를 쓰므로, 특정 JDK가 필요하면 설정 창의 `java` 경로를 지정한다. `test/gradle/gradle_controller_test.dart`의 "실행 파일이 없으면(127)"은 시스템에 `gradle`이 설치돼 있으면 실패한다(이번 변경과 무관, `main`에서도 같음).
 26. ✅ **Electron runner를 `Node Runner`로 넓힌다** (2026-11-20, 사용자 확정). `package.json` 하나로 Electron 앱·웹 프런트엔드·서버·일반 Node를 같은 방식으로 다룰 수 있으므로 칸은 **프로젝트 종류별이 아니라 `package.json` 기준**으로 하나만 둔다. Electron은 칸 안의 종류(패키징 산출물 폴더 열기, `ELECTRON_RUN_AS_NODE` 점검)다. id `node`, 설정 키 접두어 `node.`(예약해 둔 `electron.`은 `node.`로 바꾼다), 칸 제목 `Node Runner`. `package.json`에는 "실행 명령" 표시가 없으므로 스크립트 이름·값으로 역할을 **추정**하고, 틀리면 스크립트 목록에서 직접 고른다. 계획서 [docs/NODE_RUNNER.md](docs/NODE_RUNNER.md).
 27. ✅ **공유 막대에서 "편집기에서 열기"와 "항상 위에 표시" 단추를 없앤다** (2026-12-19, 사용자 요청). 결정 11(편집기 단추의 기본 폴더)은 이것으로 대체한다. 파일을 외부 편집기로 여는 기능(탐색기·변경 파일)과 설정의 편집기 명령은 그대로 둔다.
+28. ✅ **에디터를 "라이트 IDE"로 키운다 — 묶음 A~D** (2026-12-21, 사용자 확정 "A묶음부터 시작"). Flutter·Gradle·Avalonia 공통으로 비용이 적은 것(A: 언어 매핑·편집 키·프로젝트 검색)부터, 문제 패널(B), 이동(C), LSP(D) 순서. 러너마다 다른 부분(오류 형식·정렬 명령·저장 시 할 일·이동 규칙)은 나중에 `DockModule`의 에디터 기여로 내놓게 해 에디터가 도크를 참조하지 않는 방향(§1.13)을 지킨다. 프로젝트 검색 단축키는 ⌘/Ctrl+Shift+F가 Git 칸의 Fetch라서 ⌘/Ctrl+Shift+H(VS Code의 "파일에서 바꾸기")로 한다.

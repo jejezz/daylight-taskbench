@@ -5307,6 +5307,350 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorFormat => 'Format (Ctrl+Alt+L)';
 
   @override
+  String get explorerTabFiles => 'Files';
+
+  @override
+  String get explorerTabProblems => 'Problems';
+
+  @override
+  String explorerProblemsTooltip(String shortcut) {
+    return 'Problems ($shortcut)';
+  }
+
+  @override
+  String problemsSummary(int errors, int warnings) {
+    return '$errors errors · $warnings warnings';
+  }
+
+  @override
+  String get problemsAnalyzing => 'Analyzing…';
+
+  @override
+  String get problemsAnalyze => 'Analyze again (dart analyze)';
+
+  @override
+  String get problemsClear => 'Clear list';
+
+  @override
+  String get problemsEmpty =>
+      'No problems.\nErrors and warnings show up here when you build, run, or save a Dart file.';
+
+  @override
+  String quickOpenGoToLine(int line) {
+    return 'Go to line $line';
+  }
+
+  @override
+  String get quickOpenNoSymbols => 'No matching symbols (type a name after #)';
+
+  @override
+  String get quickOpenSymbolHint =>
+      'File name · @ symbols in this file · # project symbols · : line number';
+
+  @override
+  String messageNoDefinition(String word) {
+    return 'No definition found for \'$word\'';
+  }
+
+  @override
+  String get messageNoDefinitionHere =>
+      'There is no name at the cursor to look up';
+
+  @override
+  String get messageNoCompanion =>
+      'No companion file (axaml ↔ cs, code ↔ test, header ↔ implementation)';
+
+  @override
+  String get messageNoChanges => 'No changes since the last commit';
+
+  @override
+  String messageRenamed(String name, int count, int files) {
+    return 'Renamed to \'$name\': $count places in $files files (open tabs are not saved yet)';
+  }
+
+  @override
+  String get messageRenameUnavailable =>
+      'Can\'t rename here (no language server, or not a renamable name)';
+
+  @override
+  String messageRenameFailed(String error) {
+    return 'Couldn\'t write a file while renaming: $error';
+  }
+
+  @override
+  String get settingsLanguageServers => 'Use language servers';
+
+  @override
+  String get settingsLanguageServersNote =>
+      'Dart, C#, and TypeScript language servers give live errors, go to definition, hover, code completion (Ctrl+Space), and rename (F2). A server starts the first time you open a file while that language\'s runner is shown.';
+
+  @override
+  String get renameTitle => 'Rename symbol';
+
+  @override
+  String get renameHint => 'New name';
+
+  @override
+  String get renameGo => 'Rename';
+
+  @override
+  String lspReady(String name) {
+    return '$name language server ready';
+  }
+
+  @override
+  String lspStarting(String name) {
+    return 'Starting the $name language server…';
+  }
+
+  @override
+  String lspFailed(String name, String error) {
+    return 'The $name language server stopped: $error';
+  }
+
+  @override
+  String lspMissing(String name, String hint) {
+    return 'No $name language server. Install: $hint';
+  }
+
+  @override
+  String lspMissingShort(String name) {
+    return 'No $name server';
+  }
+
+  @override
+  String get settingsSectionLanguageServers => 'Language servers';
+
+  @override
+  String get lspSetupIntro =>
+      'Servers behind the editor\'s live errors, go to definition, completion, and rename. Only servers used by the runners of the open project are shown. The app doesn\'t install anything itself — copy the command or run it in the terminal.';
+
+  @override
+  String get lspSetupNone =>
+      'No runner here uses a language server. Open a Flutter, Avalonia, or Node project to see them.';
+
+  @override
+  String get lspSetupDisabled =>
+      '\"Use language servers\" is off in the editor settings, so no server is started.';
+
+  @override
+  String get lspSetupRecheck => 'Check again';
+
+  @override
+  String get lspSetupRecheckTooltip =>
+      'Restart the servers and check what\'s installed again';
+
+  @override
+  String get lspSetupChecking => 'Checking…';
+
+  @override
+  String get lspSetupReadyChip => 'Ready to use';
+
+  @override
+  String get lspSetupMissingChip => 'Needs install';
+
+  @override
+  String get lspSetupRunning => 'Running';
+
+  @override
+  String get lspSetupStarting => 'Starting';
+
+  @override
+  String lspSetupFailed(String error) {
+    return 'Stopped: $error';
+  }
+
+  @override
+  String get lspSetupToolMissing => 'Not found';
+
+  @override
+  String get lspSetupToolOptional => 'Not found (not needed)';
+
+  @override
+  String get lspSetupBrowse => 'Choose the executable';
+
+  @override
+  String get lspSetupClearPath => 'Clear the chosen path';
+
+  @override
+  String get lspSetupCopy => 'Copy';
+
+  @override
+  String get lspSetupCopied => 'Command copied';
+
+  @override
+  String get lspSetupRunInTerminal => 'Run in terminal';
+
+  @override
+  String get lspSetupTerminalUnavailable =>
+      'Couldn\'t open a terminal. Copy the command and run it yourself.';
+
+  @override
+  String get lspSetupAfterInstall =>
+      'When the install finishes, press \"Check again\".';
+
+  @override
+  String get lspHintDartWithFlutter =>
+      'Dart comes with the Flutter SDK. Install Flutter, or choose bin/dart in the Flutter SDK.';
+
+  @override
+  String get lspHintNeedDotnet =>
+      'Install the .NET SDK first (dotnet.microsoft.com/download).';
+
+  @override
+  String lspHintCsharpPinned(String major) {
+    return 'The latest csharp-ls needs the .NET 11 SDK. The command pins the last version that runs on the .NET $major SDK.';
+  }
+
+  @override
+  String lspHintDotnetTooOld(String major) {
+    return 'No csharp-ls runs on the .NET $major SDK. Install .NET 8 or later.';
+  }
+
+  @override
+  String get lspHintDotnetPathWarning =>
+      'If the install warns that the tools directory isn\'t on PATH, that\'s fine. The app looks in that folder itself.';
+
+  @override
+  String get lspHintNeedNode => 'Install Node.js first (nodejs.org).';
+
+  @override
+  String get lspHintTsNative =>
+      'TypeScript 7 and later include a language server (tsc --lsp), so typescript-language-server isn\'t needed.';
+
+  @override
+  String get lspHintTsNeedsServer =>
+      'TypeScript 6 and earlier need typescript-language-server as well.';
+
+  @override
+  String get lspStatusHelp => 'Click for install help';
+
+  @override
+  String editorOutlineTooltip(String shortcut) {
+    return 'File outline ($shortcut)';
+  }
+
+  @override
+  String editorCompanionTooltip(String shortcut) {
+    return 'Open companion file ($shortcut)';
+  }
+
+  @override
+  String editorDefinitionsTitle(String word, int count) {
+    return '$count definitions of \'$word\'';
+  }
+
+  @override
+  String changePeekTitle(int line, int index, int count) {
+    return 'Change at line $line ($index/$count)';
+  }
+
+  @override
+  String get changePrev => 'Previous';
+
+  @override
+  String get changeNext => 'Next';
+
+  @override
+  String get changeRevert => 'Revert';
+
+  @override
+  String get settingsHotReloadOnSave => 'Hot reload on save';
+
+  @override
+  String get settingsHotReloadOnSaveNote =>
+      'While flutter run is running in Flutter Runner, saving a Dart file of that project hot reloads it.';
+
+  @override
+  String get settingsAnalyzeOnSave => 'Analyze on save';
+
+  @override
+  String get settingsAnalyzeOnSaveNote =>
+      'Saving a Dart file runs dart analyze on its project and refreshes the problem list and line marks.';
+
+  @override
+  String get editorGoToLineTitle => 'Go to Line';
+
+  @override
+  String editorGoToLineHint(int total) {
+    return 'Line or line:column (1–$total)';
+  }
+
+  @override
+  String get editorGoToLineGo => 'Go';
+
+  @override
+  String get editorGoToLineInvalid => 'Enter a line number (e.g. 42 or 42:7)';
+
+  @override
+  String get explorerTabSearch => 'Search';
+
+  @override
+  String explorerSearchTooltip(String shortcut) {
+    return 'Search in project ($shortcut)';
+  }
+
+  @override
+  String get searchQueryHint => 'Search in project';
+
+  @override
+  String get searchReplaceHint => 'Replace with';
+
+  @override
+  String get searchMatchCase => 'Match case';
+
+  @override
+  String get searchWholeWord => 'Whole word';
+
+  @override
+  String get searchRegex => 'Regular expression (\$1 for groups)';
+
+  @override
+  String get searchToggleReplace => 'Show/hide replace';
+
+  @override
+  String get searchReplaceAll => 'Replace all';
+
+  @override
+  String get searchReplaceConfirmTitle => 'Replace all?';
+
+  @override
+  String searchReplaceConfirmBody(int count, int files, String replacement) {
+    return 'Replaces $count matches in $files files with \"$replacement\".\n\nFiles open in the editor change in the editor only (unsaved, can be undone). Other files are saved to disk right away.';
+  }
+
+  @override
+  String searchReplaceDone(int count, int files) {
+    return 'Replaced $count matches in $files files';
+  }
+
+  @override
+  String searchReplaceSkipped(int n, String names) {
+    return 'Could not change $n files: $names';
+  }
+
+  @override
+  String get searchSearching => 'Searching…';
+
+  @override
+  String searchInvalidRegex(String error) {
+    return 'Invalid regular expression: $error';
+  }
+
+  @override
+  String get searchNoResults => 'No results';
+
+  @override
+  String searchSummary(int count, int files) {
+    return '$count results in $files files';
+  }
+
+  @override
+  String searchTruncated(int count) {
+    return 'Too many results — showing the first $count';
+  }
+
+  @override
   String get editorEdit => 'Edit';
 
   @override

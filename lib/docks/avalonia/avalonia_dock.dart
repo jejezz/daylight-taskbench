@@ -21,6 +21,8 @@ import 'detect/avalonia_project.dart';
 import 'run/avalonia_controller.dart';
 import 'ui/avalonia_dock_body.dart';
 import 'ui/avalonia_labels.dart';
+import '../../lsp/known_servers.dart';
+import '../../lsp/language_server_spec.dart';
 
 class AvaloniaDock extends DockModule {
   // ignore: prefer_initializing_formals
@@ -79,6 +81,10 @@ class AvaloniaDock extends DockModule {
   @override
   bool appliesTo(Workspace w) => _projects.isNotEmpty;
 
+  // [Taskbench에서 달라진 곳] 언어 서버 (단계 21): 이 칸이 보일 때 에디터가 쓸 서버.
+  @override
+  List<LanguageServerSpec> languageServers(Workspace w) => [csharpLanguageServer];
+
   @override
   void attach(Workspace w) {
     _workspace = w;
@@ -93,6 +99,8 @@ class AvaloniaDock extends DockModule {
     final t = tools;
     if (t == null) return;
     t.register(const ToolSpec('dotnet', 'dotnet (.NET SDK)'));
+    // [Taskbench에서 달라진 곳] 언어 서버 실행 파일 (설정의 "언어 서버" 칸에서 직접 지정할 수 있다).
+    t.register(const ToolSpec('csharp-ls', 'csharp-ls (C#)'));
     // vswhere 를 직접 지정하면 그 폴더가 PATH 앞에 들어가 NativeAOT 링크가 찾는다 (ToolPaths.effectivePath).
     t.register(const ToolSpec('vswhere', 'vswhere (Visual Studio Installer)'));
     final previous = t.onChanged;

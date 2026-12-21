@@ -2,6 +2,7 @@
 // 폴더 끌어다 놓기는 창 전체가 받고 공유 영역이 반응한다 (§1.11). Dock 은 자기 DropTarget 을 두지 않는다.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show AppExitResponse;
 
@@ -19,10 +20,20 @@ import '../../editor/editor_pane.dart' show tabTitle;
 import '../../editor/editor_tab.dart';
 import '../../editor/editor_settings.dart';
 import '../../editor/formatters.dart';
+import '../../editor/symbol_index.dart';
+import '../../editor/symbols.dart';
+import '../../lsp/language_server_spec.dart';
+import '../../lsp/lsp_manager.dart';
+import '../../lsp/lsp_types.dart';
+import '../../lsp/server_setup.dart';
+import '../../workspace/head_text.dart';
+import '../../explorer/explorer_panel.dart';
 import '../../explorer/file_opener.dart';
 import '../../explorer/name_dialog.dart';
 import '../../explorer/native_files.dart';
 import '../../explorer/project_files.dart';
+import '../../explorer/project_search_controller.dart';
+import '../../problems/problems_controller.dart';
 import '../../explorer/quick_open.dart';
 import '../../github_admin/ui/admin_screen.dart';
 import '../../github_admin/ui/usage_line.dart';
@@ -128,7 +139,156 @@ class _TaskbenchShellState extends State<TaskbenchShell>
       (_ownEditor ??= EditorController(
         formatDart: DartFormatter(widget.workspace.runner).format,
         formatOnSave: () => _editorSettings.formatOnSave,
-      )..pickSavePath = _pickSavePath);
+        onSaved: _onSaved,
+        baseTextOf: _headText,
+        symbols: _symbols,
+        rootOf: () => ws.root,
+        lsp: _lsp,
+      )
+        ..pickSavePath = _pickSavePath
+        ..onLspHelp = _openLspSetup);
+
+  /// 언어 서버들 (PLAN.md 단계 21). 칸이 내놓은 서버 종류를 쓰고, 진단은 문제 목록으로 보낸다.
+  late final LspManager _lsp = LspManager(
+    specsOf: () => [
+      for (final d in widget.docks)
+        if (d.appliesTo(ws)) ...d.languageServers(ws),
+    ],
+    rootOf: () => ws.root,
+    connect: _connectServer,
+    onDiagnostics: _onServerDiagnostics,
+    enabled: () => _editorSettings.languageServers,
+  );
+  String? _lspRoot;
+  bool _lspEnabled = true;
+
+  /// 서버 프로세스를 띄운다. 실행 파일이 없으면 설치 안내를 보이게 [LspServerMissing].
+  Future<LspTransport> _connectServer(LanguageServerSpec spec, String root) async {
+    final launch = spec.launchFor(root, ws.runner.locate);
+    if (launch == null) throw LspServerMissing(spec.command.first);
+    final process = await ws.runner.startRaw(launch.command, workingDirectory: root);
+    return LspTransport.fromProcess(process, initializationOptions: launch.initializationOptions);
+  }
+
+  String _lspSource(LanguageServerSpec spec) => '${spec.label} (LSP)';
+
+  void _onServerDiagnostics(LanguageServerSpec spec, String path, List<LspDiagnostic> list) {
+    _problems.setLive(
+      _lspSource(spec),
+      path,
+      [
+        for (final d in list)
+          Diagnostic(
+            path: path,
+            line: d.range.start.line + 1,
+            column: d.range.start.character + 1,
+            severity: switch (d.severity) {
+              1 => Severity.error,
+              2 => Severity.warning,
+              _ => Severity.info,
+            },
+            message: d.message,
+            code: d.code,
+            source: _lspSource(spec),
+          ),
+      ],
+      // Dart 서버가 있으면 저장할 때의 `dart analyze` 결과는 낡은 것이 된다.
+      replaces: spec.id == 'dart' ? 'dart analyze' : null,
+    );
+  }
+
+  /// 저장소가 바뀌었거나 설정을 껐다 — 서버를 모두 끝내고 그 진단을 지운다.
+  void _syncLsp() {
+    final root = ws.root;
+    final enabled = _editorSettings.languageServers;
+    if (root == _lspRoot && enabled == _lspEnabled) return;
+    _lspRoot = root;
+    _lspEnabled = enabled;
+    unawaited(_restartLsp());
+  }
+
+  /// 서버를 모두 끝내고(진단도 지운다) 켜져 있으면 열린 탭으로 다시 띄운다 — 설치한 뒤 "다시 확인"도 이것.
+  Future<void> _restartLsp() async {
+    final sources = {for (final s in _lsp.servers) _lspSource(s.spec)};
+    await _lsp.reset();
+    for (final s in sources) {
+      _problems.clearLive(s);
+    }
+    final editor = _editorIfCreated;
+    if (editor != null && _editorSettings.languageServers) {
+      for (final t in editor.tabs) {
+        if (!t.isUntitled) _lsp.opened(t.path, t.controller.text);
+      }
+    }
+  }
+
+  /// 설정 창의 "언어 서버" 칸 (설치 점검·안내).
+  late final LanguageServerSetup _lspSetup = LanguageServerSetup(
+    lsp: _lsp,
+    probe: () {
+      final root = ws.root;
+      if (root == null) return null;
+      return SetupProbe(
+        root: root,
+        locate: ws.runner.locate,
+        output: (command) async {
+          try {
+            final r = await ws.runner
+                .run(command, workingDirectory: root, quiet: true)
+                .timeout(const Duration(seconds: 15));
+            return r.ok ? '${r.stdout}\n${r.stderr}' : null;
+          } on Object {
+            return null;
+          }
+        },
+      );
+    },
+    runInTerminal: _runInTerminal,
+    restart: _restartLsp,
+  );
+
+  /// [command]를 앱의 터미널 패널 새 탭에서 돌린다 (사용자가 출력을 본다). 셸을 쓸 수 없으면 false.
+  Future<bool> _runInTerminal(String command) async {
+    await _terminals.loadShells();
+    final dir = ws.root ?? Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'] ?? Directory.current.path;
+    final session = _terminals.add(dir);
+    if (session == null) return false;
+    widget.panels.setTerminal(true);
+    session.writeInput(utf8.encode('$command\r'));
+    return true;
+  }
+
+  void _openLspSetup() => showSettingsDialog(context, initial: SettingsSection.languageServers);
+
+  /// 프로젝트 심볼 색인 (에디터의 정의로 이동, 빠른 열기의 `#`).
+  final _symbols = SymbolIndex();
+
+  /// 파일의 커밋된(HEAD) 글 — 에디터의 변경 표시 기준 (단계 20).
+  Future<String?> _headText(String path) => headTextOf(ws.runner, path);
+
+  /// 내장 에디터가 파일을 저장했다 (PLAN.md 단계 19): 칸에 알리고(Flutter Runner 의 hot reload), Dart 면 분석한다.
+  void _onSaved(String path) {
+    final settings = _editorSettings;
+    ws.notifyFileSaved(path, hotReload: settings.hotReloadOnSave);
+    // Dart 언어 서버가 돌면 입력하는 동안 진단이 오므로 따로 분석하지 않는다.
+    final live = _lsp.existingServerFor(path)?.isReady ?? false;
+    if (settings.analyzeOnSave && !live) _problems.analyzeSoon(path);
+  }
+
+  /// 문제 목록 — 모든 빌드 명령의 출력에서 모은다. 탐색기를 껐다 켜도 남게 셸이 쥔다 (PLAN.md 단계 19).
+  late final ProblemsController _problems = ProblemsController(
+    log: ws.runner.log,
+    runner: ws.runner,
+    basesOf: () => [?ws.selectedDir, ?ws.root],
+  );
+
+  /// 탐색기가 보이는 쪽 (파일·검색·문제).
+  final _explorerView = ValueNotifier(ExplorerView.files);
+  /// 프로젝트 검색 상태 — 탐색기를 껐다 켜도 검색어와 결과가 남게 셸이 쥔다 (PLAN.md 단계 18).
+  late final ProjectSearchController _search = ProjectSearchController(
+    rootOf: () => ws.root,
+    editor: _editor,
+  );
   TerminalSettings? _ownTerminalSettings;
   TerminalSessionsController? _ownTerminals;
   TerminalSettings get _terminalSettings =>
@@ -183,6 +343,10 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     widget.editor?.pickSavePath = _pickSavePath;
     ws.addListener(_syncTitle);
     _syncTitle();
+    _lspRoot = ws.root;
+    _lspEnabled = _editorSettings.languageServers;
+    ws.addListener(_syncLsp);
+    _editorSettings.addListener(_syncLsp);
     widget.panels.addListener(_syncWindowMode);
     _lastWindowMode = widget.panels.windowMode;
   }
@@ -219,6 +383,10 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   @override
   void dispose() {
     ws.removeListener(_syncTitle);
+    ws.removeListener(_syncLsp);
+    _editorSettings.removeListener(_syncLsp);
+    _lspSetup.dispose();
+    _lsp.dispose();
     widget.panels.removeListener(_syncWindowMode);
     if (ws.openHandler == _openPath) ws.openHandler = null;
     if (ws.pickFolderHandler == _pickAndOpen) ws.pickFolderHandler = null;
@@ -232,6 +400,9 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     WidgetsBinding.instance.removeObserver(this);
     _exitListener?.dispose();
     _ownPanelWidths?.dispose();
+    _search.dispose();
+    _problems.dispose();
+    _explorerView.dispose();
     _ownEditor?.dispose();
     _ownEditorSettings?.dispose();
     _ownTerminals?.dispose();
@@ -505,15 +676,46 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   Future<void> _quickOpen() async {
     final root = ws.root;
     if (root == null) return;
-    final picked = await showQuickOpen(
+    // 내장 에디터가 보이고 파일이 열려 있으면 `@`(그 파일의 심볼)·`:`(줄)도 쓸 수 있다.
+    final tab = widget.panels.editor ? _editorIfCreated?.activeTab : null;
+    final current = tab == null || tab.isUntitled ? null : tab;
+    final picked = await showQuickOpenAt(
       context,
       root: root,
       files: listProjectFiles(root),
+      currentPath: current?.path,
+      currentSymbols: current == null ? null : () => extractSymbols(current.controller.text, current.language.id),
+      projectSymbols: () => _symbols.symbols(root),
     );
-    if (picked != null && mounted) await _openFile(picked);
+    if (picked == null || !mounted) return;
+    if (picked.line > 0) {
+      await _openLocation(picked.path, picked.line, picked.column);
+    } else {
+      await _openFile(picked.path);
+    }
   }
 
   String get _quickOpenShortcut => Platform.isMacOS ? '⌘⇧O' : 'Ctrl+Shift+O';
+
+  /// 프로젝트에서 찾기 (⌘/Ctrl+Shift+H): 탐색기를 켜고 검색 쪽으로 바꾼다. 에디터에서 고른 글이 있으면 검색어로 채운다.
+  void _projectSearch() {
+    if (!ws.isOpen) return;
+    final panels = widget.panels;
+    if (!panels.explorer) panels.setExplorer(true);
+    _explorerView.value = ExplorerView.search;
+    final tab = _editorIfCreated?.activeTab;
+    String? selected;
+    if (tab != null && panels.editor) {
+      final s = tab.controller.selection;
+      if (!s.isCollapsed && s.isSameLine) {
+        final line = tab.controller.codeLines[s.baseIndex].text;
+        final a = s.baseOffset < s.extentOffset ? s.baseOffset : s.extentOffset;
+        final b = s.baseOffset < s.extentOffset ? s.extentOffset : s.baseOffset;
+        selected = line.substring(a.clamp(0, line.length), b.clamp(0, line.length));
+      }
+    }
+    _search.show(selected: selected);
+  }
 
   // ── 칸 ──────────────────────────────────────────────────────────────────
 
@@ -591,6 +793,12 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                       widths: widths,
                       onQuickOpen: _quickOpen,
                       quickOpenShortcut: _quickOpenShortcut,
+                      view: _explorerView,
+                      search: _search,
+                      searchShortcut: shortcutLabel(ShellShortcut.projectSearch),
+                      problems: _problems,
+                      problemsShortcut: shortcutLabel(ShellShortcut.problems),
+                      onOpenAt: _openLocation,
                       onNewUntitled: panels.embeddedEditor ? _newUntitled : null,
                     ),
                   ),
@@ -621,13 +829,17 @@ class _TaskbenchShellState extends State<TaskbenchShell>
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final settings = AppSettingsScope.of(context);
     // 키 조합은 shell_shortcuts.dart 의 표 한곳에서 정한다 (겹침 검사·터미널 전달 목록과 같은 표).
     final shortcuts = <ShortcutActivator, VoidCallback>{
       activatorOf(ShellShortcut.openFolder): _pickAndOpen,
       activatorOf(ShellShortcut.quickOpen): () {
         if (ws.isOpen) _quickOpen();
+      },
+      activatorOf(ShellShortcut.projectSearch): _projectSearch,
+      activatorOf(ShellShortcut.problems): () {
+        if (!ws.isOpen) return;
+        if (!widget.panels.explorer) widget.panels.setExplorer(true);
+        _explorerView.value = ExplorerView.problems;
       },
       activatorOf(ShellShortcut.settings): () => showSettingsDialog(context),
       activatorOf(ShellShortcut.refresh): ws.refresh,
@@ -652,6 +864,18 @@ class _TaskbenchShellState extends State<TaskbenchShell>
           if (i < shown.length) _select(shown[i].id);
         },
     };
+    return LanguageServerSetupScope(
+      setup: _lspSetup,
+      child: ProblemsScope(
+        controller: _problems,
+        child: _buildShell(context, shortcuts),
+      ),
+    );
+  }
+
+  Widget _buildShell(BuildContext context, Map<ShortcutActivator, VoidCallback> shortcuts) {
+    final l10n = AppLocalizations.of(context);
+    final settings = AppSettingsScope.of(context);
     return CallbackShortcuts(
       bindings: shortcuts,
       child: Focus(

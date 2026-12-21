@@ -221,6 +221,18 @@ class CommandRunner {
         if (name == 'git') 'LC_ALL': 'C',
       };
 
+  /// 오래 도는 프로세스를 그대로 띄운다 (언어 서버처럼 표준 입출력으로 계속 주고받는 것). 기록에 남기지 않고,
+  /// PATH·지정한 실행 파일은 [run]과 같게 쓴다. 끝내는 것은 부른 쪽의 일이다.
+  Future<Process> startRaw(List<String> args, {String? workingDirectory}) {
+    return Process.start(
+      executableFor(args.first),
+      args.sublist(1),
+      workingDirectory: workingDirectory ?? Directory.systemTemp.path,
+      environment: _env(args.first),
+      runInShell: Platform.isWindows,
+    );
+  }
+
   /// 명령을 실행하고 로그에 남긴다.
   ///
   /// - [quiet]면 로그에 남기지 않는다 (상태 새로 고침처럼 자주 도는 읽기 명령).
@@ -240,7 +252,7 @@ class CommandRunner {
     void Function(String chunk)? onOutput,
   }) async {
     final h = handle ?? cancel;
-    final entry = quiet ? null : log.start(args);
+    final entry = quiet ? null : log.start(args, workingDirectory: workingDirectory);
     final watch = Stopwatch()..start();
     void finish(int code) {
       entry
@@ -379,6 +391,8 @@ Future<String> resolvePath() async {
           // Node (Node Runner): 설치 폴더와 전역 npm 폴더. nvm·fnm 처럼 셸 초기화에 기대는 것은 넣지 않는다.
           '$pf\\nodejs',
           if (env['APPDATA'] != null) '${env['APPDATA']}\\npm',
+          // .NET 전역 도구 (csharp-ls 등).
+          if (env['USERPROFILE'] != null) '${env['USERPROFILE']}\\.dotnet\\tools',
         ]),
       ].join(sep),
     );
@@ -400,6 +414,9 @@ List<String> _commonToolDirs() {
       '$home/flutter/bin',
       '$home/fvm/default/bin',
       '$home/.volta/bin',
+      // .NET 전역 도구(csharp-ls 등). macOS 설치기는 `/etc/paths.d`에 `~/.dotnet/tools`를 글자 그대로 넣어
+      // `~`가 풀리지 않으므로 여기서 직접 더한다.
+      '$home/.dotnet/tools',
     ],
   ];
 }

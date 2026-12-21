@@ -21,6 +21,8 @@ import 'detect/node_project.dart';
 import 'run/node_controller.dart';
 import 'run/node_plan.dart';
 import 'ui/node_dock_body.dart';
+import '../../lsp/known_servers.dart';
+import '../../lsp/language_server_spec.dart';
 
 class NodeDock extends DockModule {
   // ignore: prefer_initializing_formals
@@ -79,6 +81,10 @@ class NodeDock extends DockModule {
   @override
   bool appliesTo(Workspace w) => _projects.isNotEmpty;
 
+  // [Taskbench에서 달라진 곳] 언어 서버 (단계 21): 이 칸이 보일 때 에디터가 쓸 서버.
+  @override
+  List<LanguageServerSpec> languageServers(Workspace w) => [typescriptLanguageServer];
+
   @override
   void attach(Workspace w) {
     _workspace = w;
@@ -99,6 +105,10 @@ class NodeDock extends DockModule {
     if (t == null) return;
     // npm·pnpm·yarn·bun 은 node 를 지정한 폴더(PATH 앞에 들어간다)에서 먼저 찾는다 (ToolPaths 의 effectivePath).
     t.register(const ToolSpec('node', 'node (Node.js)'));
+    // [Taskbench에서 달라진 곳] 언어 서버 실행 파일 (설정의 "언어 서버" 칸에서 직접 지정할 수 있다).
+    t
+      ..register(const ToolSpec('tsc', 'typescript (tsc)'))
+      ..register(const ToolSpec('typescript-language-server', 'typescript-language-server'));
     final previous = t.onChanged;
     t.onChanged = () {
       previous?.call();

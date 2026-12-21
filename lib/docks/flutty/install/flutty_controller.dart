@@ -391,8 +391,12 @@ class FluttyController extends ChangeNotifier {
     notifyListeners();
     final out = await _session.run(p.steps, indices, onStatus: (i, status) {
       statuses[i] = status;
+      if (p.steps[i].interactive) {
+        _liveRunDir = status == StepStatus.running ? project?.path : null;
+      }
       notifyListeners();
     });
+    _liveRunDir = null;
     final failed = out.failedIndex;
     if (failed != null) {
       final r = out.failedResult!;
@@ -449,6 +453,22 @@ class FluttyController extends ChangeNotifier {
 
   /// 실행 중인 `flutter run`에 키를 보낸다: `r` 핫 리로드, `R` 핫 리스타트, `q` 종료.
   void sendKey(String key) => _session.send(key);
+
+  /// 지금 `flutter run`이 도는 프로젝트 폴더. 돌지 않으면 null.
+  String? get liveRunDir => _liveRunDir;
+  String? _liveRunDir;
+
+  /// 앱 안에서 저장한 [path]가 지금 도는 `flutter run` 프로젝트의 Dart 파일이면 hot reload 한다 (PLAN.md 단계 19).
+  /// 했으면 true.
+  bool hotReloadOnSave(String path) {
+    final dir = _liveRunDir;
+    if (dir == null || !path.endsWith('.dart')) return false;
+    String n(String p) => p.replaceAll('\\', '/').toLowerCase();
+    final base = n(dir).endsWith('/') ? n(dir) : '${n(dir)}/';
+    if (!n(path).startsWith(base)) return false;
+    sendKey('r');
+    return true;
+  }
 
   /// 브랜치가 바뀐 뒤 점검 결과를 오래된 것으로 표시한다. 칸이 시작되고 결과가 있을 때만 의미가 있다.
   void markDiagnosticsStale() {
