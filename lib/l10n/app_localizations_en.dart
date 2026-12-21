@@ -6609,4 +6609,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String ghAdminDeleting(String repo, String name) {
     return 'Deleting $repo · $name…';
   }
+
+  @override
+  String get fdBetaTitle => 'Beta installer';
+
+  @override
+  String get fdBetaHelp =>
+      'Builds an installer for this computer from the current code, without bumping the version, committing or tagging. It goes into the build/beta folder.';
+
+  @override
+  String fdBetaVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get fdBetaReading => 'Reading version and signing info…';
+
+  @override
+  String get fdBetaNoVersion => 'Can\'t read the version in pubspec.yaml.';
+
+  @override
+  String fdBetaSignedWith(String identity) {
+    return 'Signed with $identity';
+  }
+
+  @override
+  String get fdBetaUnsigned =>
+      'No Developer ID certificate, so it isn\'t signed for distribution. On another Mac, the first launch needs \"Open Anyway\" in System Settings → Privacy & Security.';
+
+  @override
+  String get fdBetaNotarize =>
+      'Notarize (takes a few minutes — opens directly on other Macs)';
+
+  @override
+  String get fdBetaZipNote =>
+      'No installer/windows/app.iss, so the app is packed as a zip instead of an installer.';
+
+  @override
+  String get fdBetaNoInno =>
+      'Inno Setup is missing. Install it: winget install JRSoftware.InnoSetup';
+
+  @override
+  String get fdBetaNoAppName =>
+      'Can\'t read the app name (PRODUCT_NAME in macos/Runner/Configs/AppInfo.xcconfig, BINARY_NAME in windows/CMakeLists.txt).';
+
+  @override
+  String get fdBetaAction => 'Make beta installer';
+
+  @override
+  String get fdBetaRefresh => 'Read again';
+
+  @override
+  String get fdBetaDone => 'Done';
+
+  @override
+  String get fdBetaReveal => 'Show in folder';
+
+  @override
+  String get fdBetaFailed =>
+      'Couldn\'t make it. Check the output in the Log tab.';
+
+  @override
+  String get fdBetaNotaryFailed =>
+      'Notarization failed. If there\'s no notary profile, store one once in Terminal: xcrun notarytool store-credentials daylight-notary --apple-id <Apple ID> --team-id <Team ID>';
+
+  @override
+  String get fdBetaStepBuild => 'Release build';
+
+  @override
+  String get fdBetaStepSign => 'Sign with Developer ID';
+
+  @override
+  String get fdBetaStepCopy => 'Copy the app for the DMG';
+
+  @override
+  String get fdBetaStepImage => 'Make the DMG';
+
+  @override
+  String get fdBetaStepNotarize => 'Notarize';
+
+  @override
+  String get fdBetaStepStaple => 'Staple the ticket';
+
+  @override
+  String get fdBetaStepInstaller => 'Make the installer';
+
+  @override
+  String get fdBetaStepZip => 'Pack as zip';
 }

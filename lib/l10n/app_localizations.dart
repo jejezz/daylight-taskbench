@@ -10642,6 +10642,156 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'{repo} · {name} 삭제 중…'**
   String ghAdminDeleting(String repo, String name);
+
+  /// No description provided for @fdBetaTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'베타 설치 파일'**
+  String get fdBetaTitle;
+
+  /// No description provided for @fdBetaHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'버전 올림·커밋·태그 없이 지금 코드로 이 컴퓨터용 설치 파일을 만듭니다. 결과는 build/beta 폴더에 생깁니다.'**
+  String get fdBetaHelp;
+
+  /// No description provided for @fdBetaVersion.
+  ///
+  /// In ko, this message translates to:
+  /// **'버전 {version}'**
+  String fdBetaVersion(String version);
+
+  /// No description provided for @fdBetaReading.
+  ///
+  /// In ko, this message translates to:
+  /// **'버전과 서명 정보를 읽는 중…'**
+  String get fdBetaReading;
+
+  /// No description provided for @fdBetaNoVersion.
+  ///
+  /// In ko, this message translates to:
+  /// **'pubspec.yaml의 버전을 읽을 수 없습니다.'**
+  String get fdBetaNoVersion;
+
+  /// No description provided for @fdBetaSignedWith.
+  ///
+  /// In ko, this message translates to:
+  /// **'서명: {identity}'**
+  String fdBetaSignedWith(String identity);
+
+  /// No description provided for @fdBetaUnsigned.
+  ///
+  /// In ko, this message translates to:
+  /// **'Developer ID 인증서가 없어 따로 서명하지 않습니다. 다른 Mac에서는 처음 열 때 시스템 설정 → 개인정보 보호 및 보안에서 \'그래도 열기\'를 눌러야 합니다.'**
+  String get fdBetaUnsigned;
+
+  /// No description provided for @fdBetaNotarize.
+  ///
+  /// In ko, this message translates to:
+  /// **'공증하기 (몇 분 걸림 — 다른 Mac에서 바로 열림)'**
+  String get fdBetaNotarize;
+
+  /// No description provided for @fdBetaZipNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'installer/windows/app.iss가 없어 설치 프로그램 대신 zip으로 묶습니다.'**
+  String get fdBetaZipNote;
+
+  /// No description provided for @fdBetaNoInno.
+  ///
+  /// In ko, this message translates to:
+  /// **'Inno Setup이 없습니다. 설치하세요: winget install JRSoftware.InnoSetup'**
+  String get fdBetaNoInno;
+
+  /// No description provided for @fdBetaNoAppName.
+  ///
+  /// In ko, this message translates to:
+  /// **'앱 이름을 읽을 수 없습니다 (macos/Runner/Configs/AppInfo.xcconfig의 PRODUCT_NAME, windows/CMakeLists.txt의 BINARY_NAME).'**
+  String get fdBetaNoAppName;
+
+  /// No description provided for @fdBetaAction.
+  ///
+  /// In ko, this message translates to:
+  /// **'베타 설치 파일 만들기'**
+  String get fdBetaAction;
+
+  /// No description provided for @fdBetaRefresh.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 읽기'**
+  String get fdBetaRefresh;
+
+  /// No description provided for @fdBetaDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'만들었습니다'**
+  String get fdBetaDone;
+
+  /// No description provided for @fdBetaReveal.
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더에서 보기'**
+  String get fdBetaReveal;
+
+  /// No description provided for @fdBetaFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'만들지 못했습니다. 기록 탭에서 출력을 확인하세요.'**
+  String get fdBetaFailed;
+
+  /// No description provided for @fdBetaNotaryFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'공증에 실패했습니다. 공증 프로필이 없으면 터미널에서 한 번 등록하세요: xcrun notarytool store-credentials daylight-notary --apple-id <Apple ID> --team-id <Team ID>'**
+  String get fdBetaNotaryFailed;
+
+  /// No description provided for @fdBetaStepBuild.
+  ///
+  /// In ko, this message translates to:
+  /// **'release 빌드'**
+  String get fdBetaStepBuild;
+
+  /// No description provided for @fdBetaStepSign.
+  ///
+  /// In ko, this message translates to:
+  /// **'Developer ID로 서명'**
+  String get fdBetaStepSign;
+
+  /// No description provided for @fdBetaStepCopy.
+  ///
+  /// In ko, this message translates to:
+  /// **'DMG에 담을 앱 복사'**
+  String get fdBetaStepCopy;
+
+  /// No description provided for @fdBetaStepImage.
+  ///
+  /// In ko, this message translates to:
+  /// **'DMG 만들기'**
+  String get fdBetaStepImage;
+
+  /// No description provided for @fdBetaStepNotarize.
+  ///
+  /// In ko, this message translates to:
+  /// **'공증'**
+  String get fdBetaStepNotarize;
+
+  /// No description provided for @fdBetaStepStaple.
+  ///
+  /// In ko, this message translates to:
+  /// **'공증 결과 붙이기'**
+  String get fdBetaStepStaple;
+
+  /// No description provided for @fdBetaStepInstaller.
+  ///
+  /// In ko, this message translates to:
+  /// **'설치 프로그램 만들기'**
+  String get fdBetaStepInstaller;
+
+  /// No description provided for @fdBetaStepZip.
+  ///
+  /// In ko, this message translates to:
+  /// **'zip으로 묶기'**
+  String get fdBetaStepZip;
 }
 
 class _AppLocalizationsDelegate

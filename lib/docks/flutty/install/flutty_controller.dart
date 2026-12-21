@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/command_runner.dart';
 import '../../../core/run_session.dart';
+import '../beta/beta_controller.dart';
 import '../devices/device_service.dart';
 import '../doctor/checks.dart';
 import '../doctor/diagnostics.dart';
@@ -34,7 +35,25 @@ class FluttyController extends ChangeNotifier {
     bool? hostIsMac,
     bool? hostIsWindows,
   }) : hostIsMac = hostIsMac ?? Platform.isMacOS,
-       hostIsWindows = hostIsWindows ?? Platform.isWindows;
+       hostIsWindows = hostIsWindows ?? Platform.isWindows {
+    beta = BetaController(
+      runner: runner,
+      hostIsMac: this.hostIsMac,
+      hostIsWindows: this.hostIsWindows,
+      windowsArch: _windowsArch,
+      isBusyElsewhere: () => running || cleaning,
+    )..addListener(notifyListeners);
+  }
+
+  /// 베타 설치 파일 만들기 (Run 탭 아래 구역). 이 칸의 프로젝트·빌드 옵션을 그대로 쓴다.
+  late final BetaController beta;
+
+  /// Windows ARM에서는 산출물이 build\windows\arm64 아래에 생긴다.
+  static String get _windowsArch =>
+      Platform.environment['PROCESSOR_ARCHITECTURE']?.toUpperCase() == 'ARM64' ? 'arm64' : 'x64';
+
+  /// 빌드·정리·베타 중 하나라도 도는 중인지.
+  bool get busy => running || cleaning || beta.running;
 
   /// 이 앱이 도는 OS. 이 컴퓨터를 빌드 대상으로 보여 줄지(데스크톱)와 iOS 설치 가능 여부가 여기에 달렸다.
   final bool hostIsMac;
@@ -157,11 +176,7 @@ class FluttyController extends ChangeNotifier {
     mode: mode,
     teamId: effectiveTeamId,
     hostIsMac: hostIsMac,
-    // Windows ARM에서는 산출물이 build\windows\arm64 아래에 생긴다.
-    windowsArch:
-        Platform.environment['PROCESSOR_ARCHITECTURE']?.toUpperCase() == 'ARM64'
-        ? 'arm64'
-        : 'x64',
+    windowsArch: _windowsArch,
     options: options,
   );
 
@@ -236,6 +251,7 @@ class FluttyController extends ChangeNotifier {
       hint = null;
       if (next != null && device == null) _pickDefaultDevice();
     }
+    beta.update(next, options);
     notifyListeners();
     if (started) await runDiagnostics();
   }
@@ -329,6 +345,7 @@ class FluttyController extends ChangeNotifier {
         _prefs?.setString(key, value.encode());
       }
     }
+    beta.update(p, value);
     notifyListeners();
   }
 
@@ -357,7 +374,7 @@ class FluttyController extends ChangeNotifier {
   /// 다른 단계의 이전 결과(체크 표시)는 그대로 둔다.
   Future<void> start({RunPhase phase = RunPhase.all}) async {
     final p = plan;
-    if (running || !p.runnable) return;
+    if (running || beta.running || !p.runnable) return;
     final indices = p.indicesOf(phase);
     if (indices.isEmpty) return;
     running = true;
@@ -397,7 +414,7 @@ class FluttyController extends ChangeNotifier {
   /// 둘 다 성공하면 true. 명령은 기록 탭에도 남는다.
   Future<bool> cleanProject() async {
     final p = project;
-    if (p == null || running || cleaning) return false;
+    if (p == null || running || cleaning || beta.running) return false;
     cleaning = true;
     cleanResult = null;
     missingCommand = null;
@@ -423,6 +440,12 @@ class FluttyController extends ChangeNotifier {
   }
 
   void cancel() => _session.cancel();
+
+  @override
+  void dispose() {
+    beta.dispose();
+    super.dispose();
+  }
 
   /// 실행 중인 `flutter run`에 키를 보낸다: `r` 핫 리로드, `R` 핫 리스타트, `q` 종료.
   void sendKey(String key) => _session.send(key);

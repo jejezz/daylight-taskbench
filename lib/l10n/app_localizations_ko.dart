@@ -6304,4 +6304,89 @@ class AppLocalizationsKo extends AppLocalizations {
   String ghAdminDeleting(String repo, String name) {
     return '$repo · $name 삭제 중…';
   }
+
+  @override
+  String get fdBetaTitle => '베타 설치 파일';
+
+  @override
+  String get fdBetaHelp =>
+      '버전 올림·커밋·태그 없이 지금 코드로 이 컴퓨터용 설치 파일을 만듭니다. 결과는 build/beta 폴더에 생깁니다.';
+
+  @override
+  String fdBetaVersion(String version) {
+    return '버전 $version';
+  }
+
+  @override
+  String get fdBetaReading => '버전과 서명 정보를 읽는 중…';
+
+  @override
+  String get fdBetaNoVersion => 'pubspec.yaml의 버전을 읽을 수 없습니다.';
+
+  @override
+  String fdBetaSignedWith(String identity) {
+    return '서명: $identity';
+  }
+
+  @override
+  String get fdBetaUnsigned =>
+      'Developer ID 인증서가 없어 따로 서명하지 않습니다. 다른 Mac에서는 처음 열 때 시스템 설정 → 개인정보 보호 및 보안에서 \'그래도 열기\'를 눌러야 합니다.';
+
+  @override
+  String get fdBetaNotarize => '공증하기 (몇 분 걸림 — 다른 Mac에서 바로 열림)';
+
+  @override
+  String get fdBetaZipNote =>
+      'installer/windows/app.iss가 없어 설치 프로그램 대신 zip으로 묶습니다.';
+
+  @override
+  String get fdBetaNoInno =>
+      'Inno Setup이 없습니다. 설치하세요: winget install JRSoftware.InnoSetup';
+
+  @override
+  String get fdBetaNoAppName =>
+      '앱 이름을 읽을 수 없습니다 (macos/Runner/Configs/AppInfo.xcconfig의 PRODUCT_NAME, windows/CMakeLists.txt의 BINARY_NAME).';
+
+  @override
+  String get fdBetaAction => '베타 설치 파일 만들기';
+
+  @override
+  String get fdBetaRefresh => '다시 읽기';
+
+  @override
+  String get fdBetaDone => '만들었습니다';
+
+  @override
+  String get fdBetaReveal => '폴더에서 보기';
+
+  @override
+  String get fdBetaFailed => '만들지 못했습니다. 기록 탭에서 출력을 확인하세요.';
+
+  @override
+  String get fdBetaNotaryFailed =>
+      '공증에 실패했습니다. 공증 프로필이 없으면 터미널에서 한 번 등록하세요: xcrun notarytool store-credentials daylight-notary --apple-id <Apple ID> --team-id <Team ID>';
+
+  @override
+  String get fdBetaStepBuild => 'release 빌드';
+
+  @override
+  String get fdBetaStepSign => 'Developer ID로 서명';
+
+  @override
+  String get fdBetaStepCopy => 'DMG에 담을 앱 복사';
+
+  @override
+  String get fdBetaStepImage => 'DMG 만들기';
+
+  @override
+  String get fdBetaStepNotarize => '공증';
+
+  @override
+  String get fdBetaStepStaple => '공증 결과 붙이기';
+
+  @override
+  String get fdBetaStepInstaller => '설치 프로그램 만들기';
+
+  @override
+  String get fdBetaStepZip => 'zip으로 묶기';
 }
