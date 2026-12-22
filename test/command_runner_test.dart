@@ -60,6 +60,27 @@ void main() {
     });
   });
 
+  group('공백 있는 경로의 exe (Windows)', () {
+    test('전체 경로를 아는 .exe 만 셸 없이 돌린다', () {
+      expect(needsShell(r'C:\Program Files\Inno Setup 6\ISCC.exe', windows: true), isFalse);
+      expect(needsShell('npm', windows: true), isTrue);
+      expect(needsShell('ISCC.exe', windows: true), isTrue);
+      expect(needsShell(r'C:\nodejs\npm.cmd', windows: true), isTrue);
+      expect(needsShell('/usr/bin/git', windows: false), isFalse);
+    });
+
+    test('경로와 인자에 모두 공백이 있어도 실행된다', () async {
+      final tmp = await Directory.systemTemp.createTemp('space test ');
+      addTearDown(() => tmp.delete(recursive: true));
+      final exe = '${tmp.path}\\cmd.exe';
+      await File('${Platform.environment['SystemRoot']}\\System32\\cmd.exe').copy(exe);
+      final runner = CommandRunner(log: CommandLog(), path: Platform.environment['PATH']!);
+      final r = await runner.run([exe, '/c', 'echo', 'Daylight Tube']);
+      expect(r.exitCode, 0, reason: r.stderr);
+      expect(r.stdout, contains('Daylight Tube'));
+    }, skip: Platform.isWindows ? false : 'Windows 전용');
+  });
+
   group('출력 해석 (Flutty)', () {
     test('UTF-8 출력은 그대로 읽는다', () => expect(decodeProcessOutput(utf8.encode('한글 ok')), '한글 ok'));
     test('UTF-8이 아니면 대체 코덱으로 읽는다', () => expect(decodeProcessOutput([0xE9, 0x61], fallback: latin1), 'éa'));

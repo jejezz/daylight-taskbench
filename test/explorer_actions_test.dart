@@ -63,6 +63,19 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('메뉴는 오른쪽 단추를 뗄 때 줄의 것 하나만 열린다', (tester) async {
+    await pumpPanel(tester);
+    final g = await tester.startGesture(tester.getCenter(find.text('a.txt')), buttons: kSecondaryMouseButton);
+    // 누름(tapDown)에 열면 겹친 감지기(줄 + 빈 곳)가 둘 다 열 수 있다.
+    await tester.pump(kPressTimeout * 2);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('경로 복사'), findsNothing);
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(find.text('경로 복사'), findsOneWidget);
+    expect(find.text('이름 바꾸기'), findsOneWidget);
+  });
+
   testWidgets('메뉴 → 이름 바꾸기: 파일이 바뀐 이름으로 보이고, 열린 탭 경로도 따라간다', (tester) async {
     await pumpPanel(tester);
     await tester.runAsync(() => editor.openFile(p.join(root.path, 'a.txt')));

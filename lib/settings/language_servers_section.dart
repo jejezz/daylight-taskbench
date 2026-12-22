@@ -151,7 +151,8 @@ class _ServerCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(_hint(l10n, h, r.arg ?? ''), style: theme.textTheme.bodySmall),
               ),
-            if (r.command != null) _CommandBox(setup: setup, command: r.command!),
+            if (r.command != null)
+              InstallCommandBox(command: r.command!, runInTerminal: setup.runInTerminal, note: l10n.lspSetupAfterInstall),
           ],
         ],
       ),
@@ -231,18 +232,23 @@ class _ToolLine extends StatelessWidget {
 }
 
 /// 설치 명령: 고정폭 글 + 복사 + 터미널에서 실행.
-class _CommandBox extends StatelessWidget {
-  const _CommandBox({required this.setup, required this.command});
+class InstallCommandBox extends StatelessWidget {
+  const InstallCommandBox({super.key, required this.command, required this.runInTerminal, required this.note});
 
-  final LanguageServerSetup setup;
   final String command;
+
+  /// 없으면 복사만 된다.
+  final Future<bool> Function(String command)? runInTerminal;
+
+  /// 설치한 뒤 할 일.
+  final String note;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final messenger = ScaffoldMessenger.maybeOf(context);
-    final run = setup.runInTerminal;
+    final run = runInTerminal;
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: Column(
@@ -287,7 +293,7 @@ class _CommandBox extends StatelessWidget {
                   icon: const Icon(Icons.terminal_rounded, size: 16),
                   label: Text(l10n.lspSetupRunInTerminal),
                 ),
-              Text(l10n.lspSetupAfterInstall, style: theme.textTheme.bodySmall),
+              Text(note, style: theme.textTheme.bodySmall),
             ],
           ),
         ],

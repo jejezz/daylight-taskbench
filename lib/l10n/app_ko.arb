@@ -519,6 +519,9 @@
     }
   },
   "settingsSectionTools": "도구",
+  "toolsAfterInstall": "설치가 끝나면 \"다시 확인\"을 누르세요. 그래도 못 찾으면 앱을 다시 시작하세요.",
+  "fdBetaOpenTools": "도구 설치·찾기",
+  "toolsInstallGuide": "설치 방법",
   "toolsIntro": "앱이 실행하는 외부 도구의 위치입니다. 비워 두면 PATH에서 찾습니다. 직접 지정하면 그 파일을 씁니다.",
   "toolsFound": "찾음: {path}",
   "@toolsFound": {
@@ -3600,7 +3603,7 @@
   "lspSetupClearPath": "직접 지정 지우기",
   "lspSetupCopy": "복사",
   "lspSetupCopied": "명령을 복사했습니다",
-  "lspSetupRunInTerminal": "터미널에서 실행",
+  "lspSetupRunInTerminal": "설치 (터미널에서 실행)",
   "lspSetupTerminalUnavailable": "터미널을 열 수 없습니다. 명령을 복사해 직접 실행하세요.",
   "lspSetupAfterInstall": "설치가 끝나면 \"다시 확인\"을 누르세요.",
   "lspHintDartWithFlutter": "Dart는 Flutter SDK에 들어 있습니다. Flutter를 설치하거나 Flutter SDK의 bin/dart를 직접 지정하세요.",
@@ -4312,7 +4315,7 @@
   "fdBetaUnsigned": "Developer ID 인증서가 없어 따로 서명하지 않습니다. 다른 Mac에서는 처음 열 때 시스템 설정 → 개인정보 보호 및 보안에서 '그래도 열기'를 눌러야 합니다.",
   "fdBetaNotarize": "공증하기 (몇 분 걸림 — 다른 Mac에서 바로 열림)",
   "fdBetaZipNote": "installer/windows/app.iss가 없어 설치 프로그램 대신 zip으로 묶습니다.",
-  "fdBetaNoInno": "Inno Setup이 없습니다. 설치하세요: winget install JRSoftware.InnoSetup",
+  "fdBetaNoInno": "Inno Setup이 없습니다. 설정의 \"도구\"에서 설치하거나 ISCC.exe를 지정하세요.",
   "fdBetaNoAppName": "앱 이름을 읽을 수 없습니다 (macos/Runner/Configs/AppInfo.xcconfig의 PRODUCT_NAME, windows/CMakeLists.txt의 BINARY_NAME).",
   "fdBetaAction": "베타 설치 파일 만들기",
   "fdBetaRefresh": "다시 읽기",

@@ -843,6 +843,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionTools => 'Tools';
 
   @override
+  String get toolsAfterInstall =>
+      'When the install finishes, press \"Check again\". If it is still not found, restart the app.';
+
+  @override
+  String get fdBetaOpenTools => 'Install or locate tools';
+
+  @override
+  String get toolsInstallGuide => 'How to install';
+
+  @override
   String get toolsIntro =>
       'Locations of the external tools this app runs. Leave empty to search PATH; set a path to use that file.';
 
@@ -5479,7 +5489,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lspSetupCopied => 'Command copied';
 
   @override
-  String get lspSetupRunInTerminal => 'Run in terminal';
+  String get lspSetupRunInTerminal => 'Install (in terminal)';
 
   @override
   String get lspSetupTerminalUnavailable =>
@@ -6991,7 +7001,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fdBetaNoInno =>
-      'Inno Setup is missing. Install it: winget install JRSoftware.InnoSetup';
+      'Inno Setup is missing. Install it or choose ISCC.exe in Settings → Tools.';
 
   @override
   String get fdBetaNoAppName =>

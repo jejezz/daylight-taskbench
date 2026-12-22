@@ -118,6 +118,8 @@ class FluttyDock extends DockModule {
     t
       ..register(const ToolSpec('flutter', 'flutter'))
       ..register(const ToolSpec('adb', 'adb (Android)'));
+    // Windows 설치 파일(베타·릴리스)을 만드는 Inno Setup.
+    if (Platform.isWindows) t.register(const ToolSpec('iscc', 'Inno Setup (ISCC.exe)'));
     // [Taskbench에서 달라진 곳] 언어 서버 실행 파일 (설정의 "언어 서버" 칸에서 직접 지정할 수 있다).
     t.register(const ToolSpec('dart', 'dart (Dart SDK)'));
     final previous = t.onChanged;

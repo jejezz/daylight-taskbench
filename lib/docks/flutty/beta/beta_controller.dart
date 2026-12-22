@@ -254,7 +254,7 @@ class BetaController extends ChangeNotifier {
           break;
         }
       }
-      if (iss != null) iscc = await _findIscc(dir);
+      if (iss != null) iscc = runner.locate('iscc');
     }
     var debugSigned = false;
     if (p.hasAndroid) {
@@ -274,22 +274,6 @@ class BetaController extends ChangeNotifier {
       iscc: iscc,
       androidDebugSigned: debugSigned,
     );
-  }
-
-  /// Inno Setup 6의 `ISCC.exe`: `ISCC` 환경 변수 → 흔한 설치 위치 → PATH.
-  Future<String?> _findIscc(String dir) async {
-    final env = Platform.environment;
-    final candidates = [
-      ?env['ISCC'],
-      r'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
-      r'C:\Program Files\Inno Setup 6\ISCC.exe',
-      if (env['LOCALAPPDATA'] != null) '${env['LOCALAPPDATA']}\\Programs\\Inno Setup 6\\ISCC.exe',
-    ];
-    for (final c in candidates) {
-      if (File(c).existsSync()) return c;
-    }
-    final where = await _out(['where', 'ISCC.exe'], dir);
-    return where?.split(RegExp(r'\r?\n')).firstOrNull?.trim().nonEmpty;
   }
 
   /// 사실을 새로 읽고(버전·변경 여부가 지금 것이게) 계획을 차례로 실행한다.
@@ -374,8 +358,4 @@ class BetaController extends ChangeNotifier {
     _pubspecSettle?.cancel();
     super.dispose();
   }
-}
-
-extension on String {
-  String? get nonEmpty => isEmpty ? null : this;
 }

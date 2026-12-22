@@ -40,6 +40,7 @@ import '../../github_admin/ui/usage_line.dart';
 import '../../github_admin/usage_api.dart';
 import '../../github_admin/usage_store.dart';
 import '../../l10n/app_localizations.dart';
+import '../../terminal/system_terminal.dart';
 import '../../terminal/terminal_sessions_controller.dart';
 import '../../terminal/terminal_settings.dart';
 import '../../settings/app_settings.dart';
@@ -249,16 +250,24 @@ class _TaskbenchShellState extends State<TaskbenchShell>
 
   /// [command]를 앱의 터미널 패널 새 탭에서 돌린다 (사용자가 출력을 본다). 셸을 쓸 수 없으면 false.
   Future<bool> _runInTerminal(String command) async {
+    // 시작 화면에는 터미널 패널이 없다 — OS 의 터미널 창에서 돌려야 출력이 보인다.
+    if (!ws.isOpen) return runInSystemTerminal(command);
     await _terminals.loadShells();
     final dir = ws.root ?? Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'] ?? Directory.current.path;
     final session = _terminals.add(dir);
     if (session == null) return false;
-    widget.panels.setTerminal(true);
+    widget.panels
+      ..setTerminal(true)
+      ..showCenter(CenterView.terminal);
     session.writeInput(utf8.encode('$command\r'));
     return true;
   }
 
-  void _openLspSetup() => showSettingsDialog(context, initial: SettingsSection.languageServers);
+  /// 셸에서 설정 창을 연다. 설치 단추가 터미널에 닿도록 점검 객체를 함께 넘긴다.
+  Future<void> _openSettings([SettingsSection initial = SettingsSection.appearance]) =>
+      showSettingsDialog(context, initial: initial, languageServers: _lspSetup);
+
+  void _openLspSetup() => _openSettings(SettingsSection.languageServers);
 
   /// 프로젝트 심볼 색인 (에디터의 정의로 이동, 빠른 열기의 `#`).
   final _symbols = SymbolIndex();
@@ -741,7 +750,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
         workspace: ws,
         onOpenFolder: _pickAndOpen,
         onOpenRecent: _openPath,
-        onSettings: () => showSettingsDialog(context),
+        onSettings: _openSettings,
         onAbout: widget.onAbout,
         onGithubAdmin: () => _openGithubAdmin(),
         panels: widget.panels,
@@ -841,7 +850,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
         if (!widget.panels.explorer) widget.panels.setExplorer(true);
         _explorerView.value = ExplorerView.problems;
       },
-      activatorOf(ShellShortcut.settings): () => showSettingsDialog(context),
+      activatorOf(ShellShortcut.settings): _openSettings,
       activatorOf(ShellShortcut.refresh): ws.refresh,
       // 패널: 저장소가 열려 있을 때만 (시작 화면에는 패널이 없다).
       activatorOf(ShellShortcut.explorer): () {
@@ -969,10 +978,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                                   onCheckEnvironment: ws.checkEnvironment,
                                   onClone: _clone,
                                   onLogin: _login,
-                                  onSetToolPath: (_) => showSettingsDialog(
-                                    context,
-                                    initial: SettingsSection.tools,
-                                  ),
+                                  onSetToolPath: (_) => _openSettings(SettingsSection.tools),
                                   dragging: _dragging,
                                 ),
                               ),

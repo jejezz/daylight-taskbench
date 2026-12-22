@@ -502,6 +502,9 @@
     }
   },
   "settingsSectionTools": "Tools",
+  "toolsAfterInstall": "When the install finishes, press \"Check again\". If it is still not found, restart the app.",
+  "fdBetaOpenTools": "Install or locate tools",
+  "toolsInstallGuide": "How to install",
   "toolsIntro": "Locations of the external tools this app runs. Leave empty to search PATH; set a path to use that file.",
   "toolsFound": "Found: {path}",
   "@toolsFound": {
@@ -3537,7 +3540,7 @@
   "lspSetupClearPath": "Clear the chosen path",
   "lspSetupCopy": "Copy",
   "lspSetupCopied": "Command copied",
-  "lspSetupRunInTerminal": "Run in terminal",
+  "lspSetupRunInTerminal": "Install (in terminal)",
   "lspSetupTerminalUnavailable": "Couldn't open a terminal. Copy the command and run it yourself.",
   "lspSetupAfterInstall": "When the install finishes, press \"Check again\".",
   "lspHintDartWithFlutter": "Dart comes with the Flutter SDK. Install Flutter, or choose bin/dart in the Flutter SDK.",
@@ -4234,7 +4237,7 @@
   "fdBetaUnsigned": "No Developer ID certificate, so it isn't signed for distribution. On another Mac, the first launch needs \"Open Anyway\" in System Settings → Privacy & Security.",
   "fdBetaNotarize": "Notarize (takes a few minutes — opens directly on other Macs)",
   "fdBetaZipNote": "No installer/windows/app.iss, so the app is packed as a zip instead of an installer.",
-  "fdBetaNoInno": "Inno Setup is missing. Install it: winget install JRSoftware.InnoSetup",
+  "fdBetaNoInno": "Inno Setup is missing. Install it or choose ISCC.exe in Settings → Tools.",
   "fdBetaNoAppName": "Can't read the app name (PRODUCT_NAME in macos/Runner/Configs/AppInfo.xcconfig, BINARY_NAME in windows/CMakeLists.txt).",
   "fdBetaAction": "Make beta installer",
   "fdBetaRefresh": "Read again",

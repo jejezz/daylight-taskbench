@@ -59,6 +59,13 @@ class ToolPaths extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// 앱 밖에서 도구를 설치한 뒤 다시 찾는다. 설치하면서 생긴 폴더도 PATH 에 더한다.
+  Future<void> recheck() async {
+    runner.path = await resolvePath();
+    notifyListeners();
+    onChanged?.call();
+  }
+
   String? customPath(String name) => runner.toolPaths[name];
 
   /// 실제로 실행하게 될 파일. 지정이 없으면 PATH 에서 찾고, 못 찾으면 null.

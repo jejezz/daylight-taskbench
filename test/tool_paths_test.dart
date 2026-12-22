@@ -85,6 +85,20 @@ void main() {
     ws.dispose();
   });
 
+  testWidgets('못 찾은 도구에는 설치 명령과 설치 방법 링크가 있다', (tester) async {
+    final ws = await makeWorkspace();
+    ws.runner.path = '';
+    final tools = ToolPaths(runner: ws.runner, prefs: ws.prefs, known: const [ToolSpec('tsc', 'tsc'), ToolSpec('dart', 'dart')]);
+    await pumpSettings(tester, tools: tools);
+    await tester.tap(find.widgetWithText(ChoiceChip, '도구'));
+    await tester.pumpAndSettle();
+    expect(find.text('npm install --global typescript'), findsOneWidget);
+    expect(find.byKey(const ValueKey('toolGuide-tsc')), findsOneWidget);
+    expect(find.byKey(const ValueKey('toolGuide-dart')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    ws.dispose();
+  });
+
   testWidgets('도구 줄: 지정 상태가 "직접 지정"으로 보이고, 지우기 단추가 지정을 지운다', (tester) async {
     // 입력창에 글을 치는 흐름은 포커스된 TextField 의 커서 깜빡임 때문에 위젯 테스트로 안정적이지 않다.
     // 저장·반영은 위 단위 테스트가 지키고, 여기서는 이미 지정된 값이 화면에 반영되는지만 본다.

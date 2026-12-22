@@ -1511,6 +1511,24 @@ abstract class AppLocalizations {
   /// **'도구'**
   String get settingsSectionTools;
 
+  /// No description provided for @toolsAfterInstall.
+  ///
+  /// In ko, this message translates to:
+  /// **'설치가 끝나면 \"다시 확인\"을 누르세요. 그래도 못 찾으면 앱을 다시 시작하세요.'**
+  String get toolsAfterInstall;
+
+  /// No description provided for @fdBetaOpenTools.
+  ///
+  /// In ko, this message translates to:
+  /// **'도구 설치·찾기'**
+  String get fdBetaOpenTools;
+
+  /// No description provided for @toolsInstallGuide.
+  ///
+  /// In ko, this message translates to:
+  /// **'설치 방법'**
+  String get toolsInstallGuide;
+
   /// No description provided for @toolsIntro.
   ///
   /// In ko, this message translates to:
@@ -8840,7 +8858,7 @@ abstract class AppLocalizations {
   /// No description provided for @lspSetupRunInTerminal.
   ///
   /// In ko, this message translates to:
-  /// **'터미널에서 실행'**
+  /// **'설치 (터미널에서 실행)'**
   String get lspSetupRunInTerminal;
 
   /// No description provided for @lspSetupTerminalUnavailable.
@@ -11246,7 +11264,7 @@ abstract class AppLocalizations {
   /// No description provided for @fdBetaNoInno.
   ///
   /// In ko, this message translates to:
-  /// **'Inno Setup이 없습니다. 설치하세요: winget install JRSoftware.InnoSetup'**
+  /// **'Inno Setup이 없습니다. 설정의 \"도구\"에서 설치하거나 ISCC.exe를 지정하세요.'**
   String get fdBetaNoInno;
 
   /// No description provided for @fdBetaNoAppName.
