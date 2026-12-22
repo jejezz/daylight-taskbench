@@ -419,8 +419,10 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(runner.ran, isEmpty);
       c.show();
-      await Future<void>.delayed(Duration.zero);
-      await Future<void>.delayed(Duration.zero);
+      // 명령 전에 파일을 읽으므로 몇 틱이 걸릴지 정해져 있지 않다.
+      for (var i = 0; i < 100 && runner.ran.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
       expect(runner.ran, isNotEmpty);
     });
 

@@ -6,6 +6,7 @@ import '../../../core/ui/command_text.dart';
 import '../../../core/ui/step_status_icon.dart';
 import '../../../explorer/native_files.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../settings/settings_dialog.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/style/status_pill.dart';
 import '../beta/beta_controller.dart';
@@ -73,6 +74,18 @@ class _BetaSectionState extends State<BetaSection> {
             BetaBlocker.noInnoSetup => l10n.fdBetaNoInno,
           }, style: error),
         );
+        if (b == BetaBlocker.noInnoSetup) {
+          notes.add(
+            TextButton.icon(
+              onPressed: () async {
+                await showSettingsDialog(context, initial: SettingsSection.tools);
+                await c.refresh();
+              },
+              icon: const Icon(Icons.build_outlined, size: 16),
+              label: Text(l10n.fdBetaOpenTools),
+            ),
+          );
+        }
       }
     }
 

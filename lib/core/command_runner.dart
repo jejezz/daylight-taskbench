@@ -165,7 +165,7 @@ class CommandRunner {
   String? locate(String name) {
     final custom = _custom(name);
     if (custom != null) return File(custom).existsSync() ? custom : null;
-    return findExecutable(name, effectivePath);
+    return findExecutable(name, effectivePath) ?? (name == 'iscc' ? findInnoSetup(Platform.environment) : null);
   }
 
   /// Windows에서 PATH의 `bash`는 WSL의 `System32\bash.exe`가 먼저 잡히는 일이 많다.
@@ -229,7 +229,7 @@ class CommandRunner {
       args.sublist(1),
       workingDirectory: workingDirectory ?? Directory.systemTemp.path,
       environment: _env(args.first),
-      runInShell: Platform.isWindows,
+      runInShell: needsShell(executableFor(args.first)),
     );
   }
 
@@ -265,7 +265,7 @@ class CommandRunner {
     try {
       var executable = executableFor(args.first);
       var arguments = args.sublist(1);
-      var viaShell = Platform.isWindows;
+      var viaShell = needsShell(executable);
       final bash = args.first == 'flutter' ? gitBashPath() : null;
       if (bash != null) {
         // Windows의 cmd/PowerShell로 `flutter.bat`을 돌리면 오류가 많다 — Git Bash에서
@@ -318,6 +318,30 @@ class CommandRunner {
       return CommandResult(127, '', e.message);
     }
   }
+}
+
+/// Windows에서 `cmd`를 거쳐 실행해야 하는가. 이름만 있는 명령(`npm`, `dart`)과 `.bat`·`.cmd`는 그래야 하고,
+/// 전체 경로를 아는 `.exe`는 직접 실행한다 — `cmd`를 거치면 `...\Inno Setup 6\ISCC.exe`처럼 공백이 있는 경로에
+/// 공백 있는 인자를 함께 줄 때 따옴표가 벗겨져 경로가 첫 공백에서 잘린다.
+bool needsShell(String executable, {bool? windows}) {
+  if (!(windows ?? Platform.isWindows)) return false;
+  final isExePath = executable.toLowerCase().endsWith('.exe') && executable.contains(RegExp(r'[\\/]'));
+  return !isExePath;
+}
+
+/// Windows의 Inno Setup 6 컴파일러 `ISCC.exe`: `ISCC` 환경 변수 → 흔한 설치 위치. 없으면 null.
+/// 설치해도 PATH에 들어가지 않는다.
+String? findInnoSetup(Map<String, String> env) {
+  final candidates = [
+    ?env['ISCC'],
+    for (final base in [env['ProgramFiles(x86)'], env['ProgramFiles']])
+      if (base != null) '$base\\Inno Setup 6\\ISCC.exe',
+    if (env['LOCALAPPDATA'] != null) '${env['LOCALAPPDATA']}\\Programs\\Inno Setup 6\\ISCC.exe',
+  ];
+  for (final c in candidates) {
+    if (File(c).existsSync()) return c;
+  }
+  return null;
 }
 
 /// `flutter` 명령에 해당하는 셸 스크립트(`bin/flutter`, 확장자 없음) 경로. 없으면 null.

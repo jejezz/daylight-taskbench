@@ -822,6 +822,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSectionTools => '도구';
 
   @override
+  String get toolsAfterInstall =>
+      '설치가 끝나면 \"다시 확인\"을 누르세요. 그래도 못 찾으면 앱을 다시 시작하세요.';
+
+  @override
+  String get fdBetaOpenTools => '도구 설치·찾기';
+
+  @override
   String get toolsIntro =>
       '앱이 실행하는 외부 도구의 위치입니다. 비워 두면 PATH에서 찾습니다. 직접 지정하면 그 파일을 씁니다.';
 
@@ -6678,7 +6685,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get fdBetaNoInno =>
-      'Inno Setup이 없습니다. 설치하세요: winget install JRSoftware.InnoSetup';
+      'Inno Setup이 없습니다. 설정의 \"도구\"에서 설치하거나 ISCC.exe를 지정하세요.';
 
   @override
   String get fdBetaNoAppName =>

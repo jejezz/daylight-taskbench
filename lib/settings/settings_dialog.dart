@@ -10,6 +10,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../core/tool_install.dart';
 import '../core/tool_paths.dart';
 import '../docks/branch/repo/repo_prefs.dart';
 import '../docks/flutty/secrets/secrets_screen.dart';
@@ -491,6 +492,13 @@ class _ToolsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(l10n.toolsIntro, style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          key: const ValueKey('toolsRecheck'),
+          onPressed: tools.recheck,
+          icon: const Icon(Icons.refresh_rounded, size: 18),
+          label: Text(l10n.lspSetupRecheck),
+        ),
         for (final t in tools.known) _ToolRow(tools: tools, spec: t),
       ],
     );
@@ -562,6 +570,14 @@ class _ToolRowState extends State<_ToolRow> {
                   Text(l10n.toolsCustom, style: theme.textTheme.labelSmall),
               ],
             ),
+            if (found == null)
+              if (installCommandFor(widget.spec.name) case final command?) ...[
+                InstallCommandBox(
+                  command: command,
+                  runInTerminal: LanguageServerSetupScope.maybeOf(context)?.runInTerminal,
+                  note: l10n.toolsAfterInstall,
+                ),
+              ],
             const SizedBox(height: 6),
             Row(
               children: [
