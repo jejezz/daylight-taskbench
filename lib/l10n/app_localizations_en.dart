@@ -5536,6 +5536,90 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lspStatusHelp => 'Click for install help';
 
   @override
+  String get editorCmdDefinition => 'Go to definition';
+
+  @override
+  String get editorCmdRename => 'Rename…';
+
+  @override
+  String get editorCmdComplete => 'Suggest completions';
+
+  @override
+  String get editorCmdOutline => 'File outline…';
+
+  @override
+  String get editorCmdCompanion => 'Open companion file';
+
+  @override
+  String get editorCmdGoToLine => 'Go to line…';
+
+  @override
+  String get editorCmdCut => 'Cut';
+
+  @override
+  String get editorCmdCopy => 'Copy';
+
+  @override
+  String get editorCmdPaste => 'Paste';
+
+  @override
+  String get editorCmdSelectAll => 'Select all';
+
+  @override
+  String get editorCmdFind => 'Find';
+
+  @override
+  String get editorCmdReplace => 'Replace';
+
+  @override
+  String get editorCmdComment => 'Toggle comment';
+
+  @override
+  String get editorCmdDuplicate => 'Duplicate line down';
+
+  @override
+  String get editorCmdDuplicateUp => 'Duplicate line up';
+
+  @override
+  String get editorCmdMoveUp => 'Move line up';
+
+  @override
+  String get editorCmdMoveDown => 'Move line down';
+
+  @override
+  String get editorCmdFormat => 'Format file';
+
+  @override
+  String get editorCmdNextChange => 'Next change';
+
+  @override
+  String get editorCmdPreviousChange => 'Previous change';
+
+  @override
+  String get editorCmdShowChange => 'Show change on this line';
+
+  @override
+  String get editorWhySaveFirst => 'Save the file first';
+
+  @override
+  String get editorWhyNoServer => 'No language server';
+
+  @override
+  String get editorWhyNoChanges => 'No changes';
+
+  @override
+  String get editorWhyNotChangedLine => 'Line not changed';
+
+  @override
+  String get editorWhyNoCompanion => 'No companion file';
+
+  @override
+  String get editorWhyNoComment => 'No comments in this format';
+
+  @override
+  String get editorWhyNoFormat => 'Dart and JSON only';
+
+  @override
   String editorOutlineTooltip(String shortcut) {
     return 'File outline ($shortcut)';
   }

@@ -56,6 +56,18 @@ class EditorGeometry {
     return null;
   }
 
+  /// 화면(전역) 자리 [global]의 줄 번호. 보이는 줄 밖이면 null.
+  int? lineAt(Offset global) {
+    final box = _box;
+    final value = indicator.value;
+    if (box == null || value == null) return null;
+    final y = box.globalToLocal(global).dy;
+    for (final p in value.paragraphs) {
+      if (y >= p.top && y < p.top + p.height) return p.index;
+    }
+    return null;
+  }
+
   /// 화면(전역) 자리 [global]에 있는 글자의 (줄, 칸). 글 밖이면 null.
   (int, int)? positionAt(Offset global) {
     final box = _box;
