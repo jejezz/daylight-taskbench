@@ -380,6 +380,8 @@ class _FileTreeState extends State<FileTree> {
       context: context,
       position: RelativeRect.fromRect(global & const Size(1, 1), Offset.zero & overlay.size),
       items: entries,
+      // 기본 300ms 는 굼떠 보인다. 닫힐 때도 같은 시간을 쓴다.
+      popUpAnimationStyle: const AnimationStyle(duration: Duration(milliseconds: 60)),
     );
     run?.call();
   }
@@ -512,7 +514,9 @@ class _FileTreeState extends State<FileTree> {
       child: GestureDetector(
         behavior: HitTestBehavior.translucent,
         // 줄 밖의 빈 곳을 오른쪽으로 누르면 루트 폴더의 메뉴.
-        onSecondaryTapDown: actions == null
+        // 누름(tapDown)이 아니라 뗌에 연다. tapDown 은 겹친 감지기(줄 + 여기) 모두에게
+        // 올 수 있어 메뉴가 두 개 뜬다. tapUp 은 이긴 하나에게만 온다.
+        onSecondaryTapUp: actions == null
             ? null
             : (d) => _showMenu(d.globalPosition, widget.root, isDir: true),
         child: ListView.builder(
@@ -531,7 +535,7 @@ class _FileTreeState extends State<FileTree> {
               onPointerCancel: _onPointerEnd,
               child: GestureDetector(
                 behavior: HitTestBehavior.deferToChild,
-                onSecondaryTapDown: actions == null || !r.selectable
+                onSecondaryTapUp: actions == null || !r.selectable
                     ? null
                     : (d) {
                         _focus.requestFocus();
