@@ -8927,6 +8927,174 @@ abstract class AppLocalizations {
   /// **'눌러서 설치 안내 보기'**
   String get lspStatusHelp;
 
+  /// No description provided for @editorCmdDefinition.
+  ///
+  /// In ko, this message translates to:
+  /// **'정의로 이동'**
+  String get editorCmdDefinition;
+
+  /// No description provided for @editorCmdRename.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 바꾸기…'**
+  String get editorCmdRename;
+
+  /// No description provided for @editorCmdComplete.
+  ///
+  /// In ko, this message translates to:
+  /// **'완성 제안'**
+  String get editorCmdComplete;
+
+  /// No description provided for @editorCmdOutline.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일 개요…'**
+  String get editorCmdOutline;
+
+  /// No description provided for @editorCmdCompanion.
+  ///
+  /// In ko, this message translates to:
+  /// **'짝 파일 열기'**
+  String get editorCmdCompanion;
+
+  /// No description provided for @editorCmdGoToLine.
+  ///
+  /// In ko, this message translates to:
+  /// **'줄로 가기…'**
+  String get editorCmdGoToLine;
+
+  /// No description provided for @editorCmdCut.
+  ///
+  /// In ko, this message translates to:
+  /// **'잘라내기'**
+  String get editorCmdCut;
+
+  /// No description provided for @editorCmdCopy.
+  ///
+  /// In ko, this message translates to:
+  /// **'복사'**
+  String get editorCmdCopy;
+
+  /// No description provided for @editorCmdPaste.
+  ///
+  /// In ko, this message translates to:
+  /// **'붙여넣기'**
+  String get editorCmdPaste;
+
+  /// No description provided for @editorCmdSelectAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'모두 선택'**
+  String get editorCmdSelectAll;
+
+  /// No description provided for @editorCmdFind.
+  ///
+  /// In ko, this message translates to:
+  /// **'찾기'**
+  String get editorCmdFind;
+
+  /// No description provided for @editorCmdReplace.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾸기'**
+  String get editorCmdReplace;
+
+  /// No description provided for @editorCmdComment.
+  ///
+  /// In ko, this message translates to:
+  /// **'주석 토글'**
+  String get editorCmdComment;
+
+  /// No description provided for @editorCmdDuplicate.
+  ///
+  /// In ko, this message translates to:
+  /// **'아래로 줄 복제'**
+  String get editorCmdDuplicate;
+
+  /// No description provided for @editorCmdDuplicateUp.
+  ///
+  /// In ko, this message translates to:
+  /// **'위로 줄 복제'**
+  String get editorCmdDuplicateUp;
+
+  /// No description provided for @editorCmdMoveUp.
+  ///
+  /// In ko, this message translates to:
+  /// **'줄 위로 옮기기'**
+  String get editorCmdMoveUp;
+
+  /// No description provided for @editorCmdMoveDown.
+  ///
+  /// In ko, this message translates to:
+  /// **'줄 아래로 옮기기'**
+  String get editorCmdMoveDown;
+
+  /// No description provided for @editorCmdFormat.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일 정렬'**
+  String get editorCmdFormat;
+
+  /// No description provided for @editorCmdNextChange.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음 바뀐 곳'**
+  String get editorCmdNextChange;
+
+  /// No description provided for @editorCmdPreviousChange.
+  ///
+  /// In ko, this message translates to:
+  /// **'이전 바뀐 곳'**
+  String get editorCmdPreviousChange;
+
+  /// No description provided for @editorCmdShowChange.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 줄의 바뀐 내용 보기'**
+  String get editorCmdShowChange;
+
+  /// No description provided for @editorWhySaveFirst.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장 후 사용'**
+  String get editorWhySaveFirst;
+
+  /// No description provided for @editorWhyNoServer.
+  ///
+  /// In ko, this message translates to:
+  /// **'언어 서버 없음'**
+  String get editorWhyNoServer;
+
+  /// No description provided for @editorWhyNoChanges.
+  ///
+  /// In ko, this message translates to:
+  /// **'바뀐 곳 없음'**
+  String get editorWhyNoChanges;
+
+  /// No description provided for @editorWhyNotChangedLine.
+  ///
+  /// In ko, this message translates to:
+  /// **'바뀐 줄이 아님'**
+  String get editorWhyNotChangedLine;
+
+  /// No description provided for @editorWhyNoCompanion.
+  ///
+  /// In ko, this message translates to:
+  /// **'짝 파일 없음'**
+  String get editorWhyNoCompanion;
+
+  /// No description provided for @editorWhyNoComment.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 형식은 주석 없음'**
+  String get editorWhyNoComment;
+
+  /// No description provided for @editorWhyNoFormat.
+  ///
+  /// In ko, this message translates to:
+  /// **'Dart·JSON만 가능'**
+  String get editorWhyNoFormat;
+
   /// No description provided for @editorOutlineTooltip.
   ///
   /// In ko, this message translates to:
