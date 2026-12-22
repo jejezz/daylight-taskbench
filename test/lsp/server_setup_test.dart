@@ -180,7 +180,7 @@ void main() {
       final (setup, ran, events) = await pump(tester);
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('터미널에서 실행'));
+      await tester.tap(find.text('설치 (터미널에서 실행)'));
       await tester.pumpAndSettle();
       expect(ran, ['dotnet tool install --global csharp-ls --version 0.28.0']);
       expect(find.byKey(const ValueKey('lspSetup-csharp')), findsNothing, reason: '터미널이 보이게 창을 닫는다');
@@ -192,7 +192,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(events, ['restart', 'check']);
       expect(find.text('쓸 수 있음'), findsOneWidget);
-      expect(find.text('터미널에서 실행'), findsNothing);
+      expect(find.text('설치 (터미널에서 실행)'), findsNothing);
     });
 
   });

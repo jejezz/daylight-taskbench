@@ -1523,6 +1523,12 @@ abstract class AppLocalizations {
   /// **'도구 설치·찾기'**
   String get fdBetaOpenTools;
 
+  /// No description provided for @toolsInstallGuide.
+  ///
+  /// In ko, this message translates to:
+  /// **'설치 방법'**
+  String get toolsInstallGuide;
+
   /// No description provided for @toolsIntro.
   ///
   /// In ko, this message translates to:
@@ -8852,7 +8858,7 @@ abstract class AppLocalizations {
   /// No description provided for @lspSetupRunInTerminal.
   ///
   /// In ko, this message translates to:
-  /// **'터미널에서 실행'**
+  /// **'설치 (터미널에서 실행)'**
   String get lspSetupRunInTerminal;
 
   /// No description provided for @lspSetupTerminalUnavailable.

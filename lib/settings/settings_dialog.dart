@@ -9,6 +9,7 @@ import 'dart:math' as math;
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../core/tool_install.dart';
 import '../core/tool_paths.dart';
@@ -570,14 +571,7 @@ class _ToolRowState extends State<_ToolRow> {
                   Text(l10n.toolsCustom, style: theme.textTheme.labelSmall),
               ],
             ),
-            if (found == null)
-              if (installCommandFor(widget.spec.name) case final command?) ...[
-                InstallCommandBox(
-                  command: command,
-                  runInTerminal: LanguageServerSetupScope.maybeOf(context)?.runInTerminal,
-                  note: l10n.toolsAfterInstall,
-                ),
-              ],
+            if (found == null) _InstallHelp(tools: widget.tools, name: widget.spec.name),
             const SizedBox(height: 6),
             Row(
               children: [
@@ -612,6 +606,68 @@ class _ToolRowState extends State<_ToolRow> {
           ],
         );
       },
+    );
+  }
+}
+
+/// 못 찾은 도구 아래: 설치 명령(설치 단추·복사)과 공식 문서 링크.
+class _InstallHelp extends StatefulWidget {
+  const _InstallHelp({required this.tools, required this.name});
+
+  final ToolPaths tools;
+  final String name;
+
+  @override
+  State<_InstallHelp> createState() => _InstallHelpState();
+}
+
+class _InstallHelpState extends State<_InstallHelp> {
+  String? _command;
+
+  @override
+  void initState() {
+    super.initState();
+    _command = installCommandFor(widget.name);
+    widget.tools.addListener(_find);
+    _find();
+  }
+
+  Future<void> _find() async {
+    final command = await findInstallCommand(widget.name, widget.tools.runner);
+    if (mounted && command != _command) setState(() => _command = command);
+  }
+
+  @override
+  void dispose() {
+    widget.tools.removeListener(_find);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final style = Theme.of(context).textTheme.bodySmall;
+    final command = _command;
+    final guide = installGuides[widget.name];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.name == 'dart') Text(l10n.lspHintDartWithFlutter, style: style),
+        if (widget.name == 'csharp-ls' && command == null) Text(l10n.lspHintNeedDotnet, style: style),
+        if (command != null)
+          InstallCommandBox(
+            command: command,
+            runInTerminal: LanguageServerSetupScope.maybeOf(context)?.runInTerminal,
+            note: l10n.toolsAfterInstall,
+          ),
+        if (guide != null)
+          TextButton.icon(
+            key: ValueKey('toolGuide-${widget.name}'),
+            onPressed: () => launchUrl(Uri.parse(guide)),
+            icon: const Icon(Icons.open_in_new_rounded, size: 16),
+            label: Text(l10n.toolsInstallGuide),
+          ),
+      ],
     );
   }
 }

@@ -7,5 +7,12 @@ void main() {
     expect(installCommandFor('iscc', windows: false), isNull);
     expect(installCommandFor('gh', windows: false), 'brew install gh');
     expect(installCommandFor('flutter', windows: true), isNull);
+    expect(installCommandFor('tsc', windows: true), 'npm install --global typescript');
+  });
+
+  test('도구마다 설치 방법 문서가 있다', () {
+    for (final name in ['git', 'gh', 'flutter', 'dart', 'adb', 'node', 'tsc', 'typescript-language-server', 'dotnet', 'csharp-ls', 'vswhere', 'java', 'iscc']) {
+      expect(installGuides[name], startsWith('https://'), reason: name);
+    }
   });
 }

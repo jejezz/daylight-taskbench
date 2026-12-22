@@ -165,7 +165,12 @@ class CommandRunner {
   String? locate(String name) {
     final custom = _custom(name);
     if (custom != null) return File(custom).existsSync() ? custom : null;
-    return findExecutable(name, effectivePath) ?? (name == 'iscc' ? findInnoSetup(Platform.environment) : null);
+    return findExecutable(name, effectivePath) ??
+        switch (name) {
+          'iscc' => findInnoSetup(Platform.environment),
+          'vswhere' => findVsWhere(Platform.environment),
+          _ => null,
+        };
   }
 
   /// Windows에서 PATH의 `bash`는 WSL의 `System32\bash.exe`가 먼저 잡히는 일이 많다.
@@ -344,6 +349,14 @@ String? findInnoSetup(Map<String, String> env) {
   return null;
 }
 
+/// Visual Studio Installer 의 `vswhere.exe` — 늘 같은 곳에 있고 PATH 에는 없다. 없으면 null.
+String? findVsWhere(Map<String, String> env) {
+  final base = env['ProgramFiles(x86)'];
+  if (base == null) return null;
+  final f = File('$base\\Microsoft Visual Studio\\Installer\\vswhere.exe');
+  return f.existsSync() ? f.path : null;
+}
+
 /// `flutter` 명령에 해당하는 셸 스크립트(`bin/flutter`, 확장자 없음) 경로. 없으면 null.
 String? flutterShellScript(String executable, String path) {
   var file = executable;
@@ -407,6 +420,7 @@ Future<String> resolvePath() async {
       [
         '$pf\\Git\\cmd',
         '$pf\\GitHub CLI',
+        ..._existing(['$pf\\dotnet']),
         if (local != null) '$local\\Microsoft\\WinGet\\Links',
         ..._existing([
           if (local != null) '$local\\Android\\Sdk\\platform-tools',

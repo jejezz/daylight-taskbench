@@ -850,6 +850,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fdBetaOpenTools => 'Install or locate tools';
 
   @override
+  String get toolsInstallGuide => 'How to install';
+
+  @override
   String get toolsIntro =>
       'Locations of the external tools this app runs. Leave empty to search PATH; set a path to use that file.';
 
@@ -5486,7 +5489,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lspSetupCopied => 'Command copied';
 
   @override
-  String get lspSetupRunInTerminal => 'Run in terminal';
+  String get lspSetupRunInTerminal => 'Install (in terminal)';
 
   @override
   String get lspSetupTerminalUnavailable =>

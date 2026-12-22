@@ -829,6 +829,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get fdBetaOpenTools => '도구 설치·찾기';
 
   @override
+  String get toolsInstallGuide => '설치 방법';
+
+  @override
   String get toolsIntro =>
       '앱이 실행하는 외부 도구의 위치입니다. 비워 두면 PATH에서 찾습니다. 직접 지정하면 그 파일을 씁니다.';
 
@@ -5205,7 +5208,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get lspSetupCopied => '명령을 복사했습니다';
 
   @override
-  String get lspSetupRunInTerminal => '터미널에서 실행';
+  String get lspSetupRunInTerminal => '설치 (터미널에서 실행)';
 
   @override
   String get lspSetupTerminalUnavailable => '터미널을 열 수 없습니다. 명령을 복사해 직접 실행하세요.';
