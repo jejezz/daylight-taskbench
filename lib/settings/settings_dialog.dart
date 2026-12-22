@@ -55,9 +55,11 @@ enum SettingsSection {
 Future<void> showSettingsDialog(
   BuildContext context, {
   SettingsSection initial = SettingsSection.appearance,
+  LanguageServerSetup? languageServers,
 }) {
   // 언어 서버 점검은 셸(앱 루트 아래)에 있다 — 창은 루트 Navigator 위에 뜨므로 부른 자리에서 가져가 다시 내린다.
-  final lsp = LanguageServerSetupScope.maybeOf(context);
+  // 셸 자신의 context 는 [LanguageServerSetupScope] 위라 찾지 못한다 — 셸은 [languageServers]로 넘긴다.
+  final lsp = languageServers ?? LanguageServerSetupScope.maybeOf(context);
   return showDialog<void>(
     context: context,
     builder: (_) {

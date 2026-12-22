@@ -122,6 +122,13 @@ void main() {
     expect(tester.getSize(name).width, greaterThan(120));
   });
 
+  testWidgets('머리줄의 설정 단추로 연 창에도 언어 서버 칸이 있다 (터미널 설치 단추가 여기에 기댄다)', (tester) async {
+    await _pump(tester, size: const Size(900, 700));
+    await tester.tap(find.byTooltip('설정').first);
+    await tester.pumpAndSettle();
+    expect(find.text('언어 서버'), findsOneWidget);
+  });
+
   testWidgets('좁은 막대의 더 보기 메뉴: 새로 고침과 GitHub 관리만 있다', (tester) async {
     await _pump(tester, size: const Size(380, 560));
     await tester.tap(find.byIcon(Icons.more_horiz_rounded));
