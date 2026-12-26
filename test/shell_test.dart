@@ -129,14 +129,19 @@ void main() {
     expect(find.text('언어 서버'), findsOneWidget);
   });
 
-  testWidgets('좁은 막대의 더 보기 메뉴: 새로 고침과 GitHub 관리만 있다', (tester) async {
-    await _pump(tester, size: const Size(380, 560));
-    await tester.tap(find.byIcon(Icons.more_horiz_rounded));
-    await tester.pumpAndSettle();
-    expect(find.byWidgetPredicate((w) => w is PopupMenuItem), findsNWidgets(2));
-    expect(find.text('GitHub 관리'), findsOneWidget);
-    expect(find.text('항상 위에 표시'), findsNothing);
-  });
+  for (final width in const [380.0, 900.0]) {
+    testWidgets('GitHub 관리는 단추 줄이 아니라 폴더 메뉴에 있다 (폭 $width)', (tester) async {
+      await _pump(tester, size: Size(width, 700));
+      expect(find.byTooltip('GitHub 관리'), findsNothing);
+      expect(find.byTooltip('새로 고침'), findsWidgets);
+      await tester.tap(find.byIcon(Icons.arrow_drop_down_rounded).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('GitHub 관리'));
+      await tester.pumpAndSettle();
+      expect(find.text('저장 공간'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('끌어다 놓기 규칙: 파일만 → 안내, 비-git 폴더 → 열린 저장소 유지 (§1.11)', (tester) async {
     final (ws, _, _) = await _pump(tester);
@@ -181,7 +186,7 @@ void flutterDockTests() {
 void githubAdminShellTests() {
   testWidgets('GitHub 관리는 저장소 없이도 열리고, 닫으면 원래 화면으로 돌아온다', (tester) async {
     await _pump(tester, open: false, size: const Size(960, 700));
-    await tester.tap(find.byTooltip('GitHub 관리'));
+    await tester.tap(find.text('GitHub 관리'));
     await tester.pumpAndSettle();
     expect(find.text('저장 공간'), findsOneWidget);
     await tester.tap(find.byTooltip('닫기'));

@@ -576,7 +576,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   }
 
   Future<void> _clone() async {
-    final path = await showCloneSheet(context);
+    final path = await showCloneSheet(context, runner: ws.runner, pickFolder: widget.pickFolder);
     if (path != null) await _openPath(path);
   }
 
@@ -587,6 +587,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     showLoginSheet(
       context,
       ws.environment,
+      runner: ws.runner,
       onChanged: ws.checkEnvironment,
       preferSsh: sshPreferred(remoteIsSsh: origin?.location?.ssh ?? false),
     );
@@ -608,7 +609,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
             store: store,
             focusRepo: focusRepo,
             environment: () => ws.environment,
-            onLogin: (context) => showLoginSheet(context, ws.environment, onChanged: ws.checkEnvironment),
+            onLogin: (context) => showLoginSheet(context, ws.environment, runner: ws.runner, onChanged: ws.checkEnvironment),
           ),
         ),
       );
@@ -977,6 +978,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                                   onOpenPath: _openPath,
                                   onCheckEnvironment: ws.checkEnvironment,
                                   onClone: _clone,
+                                  onGithubAdmin: _openGithubAdmin,
                                   onLogin: _login,
                                   onSetToolPath: (_) => _openSettings(SettingsSection.tools),
                                   dragging: _dragging,

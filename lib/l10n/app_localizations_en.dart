@@ -312,9 +312,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workspaceRecent => 'Recent repositories';
 
   @override
-  String get moreTooltip => 'More';
-
-  @override
   String get refreshTooltip => 'Refresh';
 
   @override
@@ -3030,15 +3027,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bdCloneEmpty => 'No repositories';
 
   @override
-  String get bdCloneNoFolder => 'Choose where to clone';
+  String get bdCloneNoFolder => 'Not chosen yet';
 
   @override
   String get bdCloneChooseFolder => 'Choose folder';
 
   @override
   String bdCloneExists(String path) {
-    return 'That folder already exists: $path';
+    return 'A folder with that name already exists. Choose another parent folder: $path';
   }
+
+  @override
+  String get bdCloneParentLabel =>
+      'Parent folder (a new folder is created inside)';
+
+  @override
+  String get bdCloneParentHint =>
+      'Cloning creates a new folder named after the repository. You do not need to create it first.';
+
+  @override
+  String bdCloneTarget(String path) {
+    return 'New folder: $path';
+  }
+
+  @override
+  String get bdClonePickConfirm => 'Clone inside this folder';
+
+  @override
+  String get bdCloneListFailed => 'Could not load your repositories';
+
+  @override
+  String get bdCloneReload => 'Reload';
+
+  @override
+  String get bdCloneFailed => 'Could not clone';
 
   @override
   String get bdCloneConfirm => 'Clone and open';
@@ -5534,6 +5556,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lspStatusHelp => 'Click for install help';
+
+  @override
+  String get editorCmdDefinition => 'Go to definition';
+
+  @override
+  String get editorCmdRename => 'Rename…';
+
+  @override
+  String get editorCmdComplete => 'Suggest completions';
+
+  @override
+  String get editorCmdOutline => 'File outline…';
+
+  @override
+  String get editorCmdCompanion => 'Open companion file';
+
+  @override
+  String get editorCmdGoToLine => 'Go to line…';
+
+  @override
+  String get editorCmdCut => 'Cut';
+
+  @override
+  String get editorCmdCopy => 'Copy';
+
+  @override
+  String get editorCmdPaste => 'Paste';
+
+  @override
+  String get editorCmdSelectAll => 'Select all';
+
+  @override
+  String get editorCmdFind => 'Find';
+
+  @override
+  String get editorCmdReplace => 'Replace';
+
+  @override
+  String get editorCmdComment => 'Toggle comment';
+
+  @override
+  String get editorCmdDuplicate => 'Duplicate line down';
+
+  @override
+  String get editorCmdDuplicateUp => 'Duplicate line up';
+
+  @override
+  String get editorCmdMoveUp => 'Move line up';
+
+  @override
+  String get editorCmdMoveDown => 'Move line down';
+
+  @override
+  String get editorCmdFormat => 'Format file';
+
+  @override
+  String get editorCmdNextChange => 'Next change';
+
+  @override
+  String get editorCmdPreviousChange => 'Previous change';
+
+  @override
+  String get editorCmdShowChange => 'Show change on this line';
+
+  @override
+  String get editorWhySaveFirst => 'Save the file first';
+
+  @override
+  String get editorWhyNoServer => 'No language server';
+
+  @override
+  String get editorWhyNoChanges => 'No changes';
+
+  @override
+  String get editorWhyNotChangedLine => 'Line not changed';
+
+  @override
+  String get editorWhyNoCompanion => 'No companion file';
+
+  @override
+  String get editorWhyNoComment => 'No comments in this format';
+
+  @override
+  String get editorWhyNoFormat => 'Dart and JSON only';
 
   @override
   String editorOutlineTooltip(String shortcut) {

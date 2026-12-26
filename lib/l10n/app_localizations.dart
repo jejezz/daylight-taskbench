@@ -611,12 +611,6 @@ abstract class AppLocalizations {
   /// **'최근 저장소'**
   String get workspaceRecent;
 
-  /// No description provided for @moreTooltip.
-  ///
-  /// In ko, this message translates to:
-  /// **'더 보기'**
-  String get moreTooltip;
-
   /// No description provided for @refreshTooltip.
   ///
   /// In ko, this message translates to:
@@ -4994,20 +4988,62 @@ abstract class AppLocalizations {
   /// No description provided for @bdCloneNoFolder.
   ///
   /// In ko, this message translates to:
-  /// **'복제할 위치를 고르세요'**
+  /// **'아직 고르지 않았습니다'**
   String get bdCloneNoFolder;
 
   /// No description provided for @bdCloneChooseFolder.
   ///
   /// In ko, this message translates to:
-  /// **'위치 고르기'**
+  /// **'폴더 고르기'**
   String get bdCloneChooseFolder;
 
   /// No description provided for @bdCloneExists.
   ///
   /// In ko, this message translates to:
-  /// **'이미 있는 폴더입니다: {path}'**
+  /// **'같은 이름의 폴더가 이미 있습니다. 다른 상위 폴더를 고르세요: {path}'**
   String bdCloneExists(String path);
+
+  /// No description provided for @bdCloneParentLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'상위 폴더 (이 안에 새 폴더가 생깁니다)'**
+  String get bdCloneParentLabel;
+
+  /// No description provided for @bdCloneParentHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장소 이름으로 새 폴더를 만들어 복제합니다. 폴더를 미리 만들 필요는 없습니다.'**
+  String get bdCloneParentHint;
+
+  /// No description provided for @bdCloneTarget.
+  ///
+  /// In ko, this message translates to:
+  /// **'새로 만들 폴더: {path}'**
+  String bdCloneTarget(String path);
+
+  /// No description provided for @bdClonePickConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 폴더 안에 복제'**
+  String get bdClonePickConfirm;
+
+  /// No description provided for @bdCloneListFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장소 목록을 불러오지 못했습니다'**
+  String get bdCloneListFailed;
+
+  /// No description provided for @bdCloneReload.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 불러오기'**
+  String get bdCloneReload;
+
+  /// No description provided for @bdCloneFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'복제하지 못했습니다'**
+  String get bdCloneFailed;
 
   /// No description provided for @bdCloneConfirm.
   ///
@@ -8926,6 +8962,174 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'눌러서 설치 안내 보기'**
   String get lspStatusHelp;
+
+  /// No description provided for @editorCmdDefinition.
+  ///
+  /// In ko, this message translates to:
+  /// **'정의로 이동'**
+  String get editorCmdDefinition;
+
+  /// No description provided for @editorCmdRename.
+  ///
+  /// In ko, this message translates to:
+  /// **'이름 바꾸기…'**
+  String get editorCmdRename;
+
+  /// No description provided for @editorCmdComplete.
+  ///
+  /// In ko, this message translates to:
+  /// **'완성 제안'**
+  String get editorCmdComplete;
+
+  /// No description provided for @editorCmdOutline.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일 개요…'**
+  String get editorCmdOutline;
+
+  /// No description provided for @editorCmdCompanion.
+  ///
+  /// In ko, this message translates to:
+  /// **'짝 파일 열기'**
+  String get editorCmdCompanion;
+
+  /// No description provided for @editorCmdGoToLine.
+  ///
+  /// In ko, this message translates to:
+  /// **'줄로 가기…'**
+  String get editorCmdGoToLine;
+
+  /// No description provided for @editorCmdCut.
+  ///
+  /// In ko, this message translates to:
+  /// **'잘라내기'**
+  String get editorCmdCut;
+
+  /// No description provided for @editorCmdCopy.
+  ///
+  /// In ko, this message translates to:
+  /// **'복사'**
+  String get editorCmdCopy;
+
+  /// No description provided for @editorCmdPaste.
+  ///
+  /// In ko, this message translates to:
+  /// **'붙여넣기'**
+  String get editorCmdPaste;
+
+  /// No description provided for @editorCmdSelectAll.
+  ///
+  /// In ko, this message translates to:
+  /// **'모두 선택'**
+  String get editorCmdSelectAll;
+
+  /// No description provided for @editorCmdFind.
+  ///
+  /// In ko, this message translates to:
+  /// **'찾기'**
+  String get editorCmdFind;
+
+  /// No description provided for @editorCmdReplace.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾸기'**
+  String get editorCmdReplace;
+
+  /// No description provided for @editorCmdComment.
+  ///
+  /// In ko, this message translates to:
+  /// **'주석 토글'**
+  String get editorCmdComment;
+
+  /// No description provided for @editorCmdDuplicate.
+  ///
+  /// In ko, this message translates to:
+  /// **'아래로 줄 복제'**
+  String get editorCmdDuplicate;
+
+  /// No description provided for @editorCmdDuplicateUp.
+  ///
+  /// In ko, this message translates to:
+  /// **'위로 줄 복제'**
+  String get editorCmdDuplicateUp;
+
+  /// No description provided for @editorCmdMoveUp.
+  ///
+  /// In ko, this message translates to:
+  /// **'줄 위로 옮기기'**
+  String get editorCmdMoveUp;
+
+  /// No description provided for @editorCmdMoveDown.
+  ///
+  /// In ko, this message translates to:
+  /// **'줄 아래로 옮기기'**
+  String get editorCmdMoveDown;
+
+  /// No description provided for @editorCmdFormat.
+  ///
+  /// In ko, this message translates to:
+  /// **'파일 정렬'**
+  String get editorCmdFormat;
+
+  /// No description provided for @editorCmdNextChange.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음 바뀐 곳'**
+  String get editorCmdNextChange;
+
+  /// No description provided for @editorCmdPreviousChange.
+  ///
+  /// In ko, this message translates to:
+  /// **'이전 바뀐 곳'**
+  String get editorCmdPreviousChange;
+
+  /// No description provided for @editorCmdShowChange.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 줄의 바뀐 내용 보기'**
+  String get editorCmdShowChange;
+
+  /// No description provided for @editorWhySaveFirst.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장 후 사용'**
+  String get editorWhySaveFirst;
+
+  /// No description provided for @editorWhyNoServer.
+  ///
+  /// In ko, this message translates to:
+  /// **'언어 서버 없음'**
+  String get editorWhyNoServer;
+
+  /// No description provided for @editorWhyNoChanges.
+  ///
+  /// In ko, this message translates to:
+  /// **'바뀐 곳 없음'**
+  String get editorWhyNoChanges;
+
+  /// No description provided for @editorWhyNotChangedLine.
+  ///
+  /// In ko, this message translates to:
+  /// **'바뀐 줄이 아님'**
+  String get editorWhyNotChangedLine;
+
+  /// No description provided for @editorWhyNoCompanion.
+  ///
+  /// In ko, this message translates to:
+  /// **'짝 파일 없음'**
+  String get editorWhyNoCompanion;
+
+  /// No description provided for @editorWhyNoComment.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 형식은 주석 없음'**
+  String get editorWhyNoComment;
+
+  /// No description provided for @editorWhyNoFormat.
+  ///
+  /// In ko, this message translates to:
+  /// **'Dart·JSON만 가능'**
+  String get editorWhyNoFormat;
 
   /// No description provided for @editorOutlineTooltip.
   ///

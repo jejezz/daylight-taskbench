@@ -689,7 +689,7 @@ void main() {
     const loggedOut = EnvironmentStatus(gitVersion: '2.50.1', ghVersion: '2.101.0', checked: true);
     await pump(tester, Builder(builder: (context) {
       return TextButton(
-        onPressed: () => showLoginSheet(context, loggedOut, onChanged: () {}, preferSsh: true),
+        onPressed: () => showLoginSheet(context, loggedOut, runner: services.runner, onChanged: () {}, preferSsh: true),
         child: const Text('login'),
       );
     }));

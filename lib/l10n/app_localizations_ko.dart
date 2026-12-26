@@ -302,9 +302,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get workspaceRecent => '최근 저장소';
 
   @override
-  String get moreTooltip => '더 보기';
-
-  @override
   String get refreshTooltip => '새로 고침';
 
   @override
@@ -2883,15 +2880,39 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bdCloneEmpty => '저장소가 없습니다';
 
   @override
-  String get bdCloneNoFolder => '복제할 위치를 고르세요';
+  String get bdCloneNoFolder => '아직 고르지 않았습니다';
 
   @override
-  String get bdCloneChooseFolder => '위치 고르기';
+  String get bdCloneChooseFolder => '폴더 고르기';
 
   @override
   String bdCloneExists(String path) {
-    return '이미 있는 폴더입니다: $path';
+    return '같은 이름의 폴더가 이미 있습니다. 다른 상위 폴더를 고르세요: $path';
   }
+
+  @override
+  String get bdCloneParentLabel => '상위 폴더 (이 안에 새 폴더가 생깁니다)';
+
+  @override
+  String get bdCloneParentHint =>
+      '저장소 이름으로 새 폴더를 만들어 복제합니다. 폴더를 미리 만들 필요는 없습니다.';
+
+  @override
+  String bdCloneTarget(String path) {
+    return '새로 만들 폴더: $path';
+  }
+
+  @override
+  String get bdClonePickConfirm => '이 폴더 안에 복제';
+
+  @override
+  String get bdCloneListFailed => '저장소 목록을 불러오지 못했습니다';
+
+  @override
+  String get bdCloneReload => '다시 불러오기';
+
+  @override
+  String get bdCloneFailed => '복제하지 못했습니다';
 
   @override
   String get bdCloneConfirm => '복제하고 열기';
@@ -5251,6 +5272,90 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get lspStatusHelp => '눌러서 설치 안내 보기';
+
+  @override
+  String get editorCmdDefinition => '정의로 이동';
+
+  @override
+  String get editorCmdRename => '이름 바꾸기…';
+
+  @override
+  String get editorCmdComplete => '완성 제안';
+
+  @override
+  String get editorCmdOutline => '파일 개요…';
+
+  @override
+  String get editorCmdCompanion => '짝 파일 열기';
+
+  @override
+  String get editorCmdGoToLine => '줄로 가기…';
+
+  @override
+  String get editorCmdCut => '잘라내기';
+
+  @override
+  String get editorCmdCopy => '복사';
+
+  @override
+  String get editorCmdPaste => '붙여넣기';
+
+  @override
+  String get editorCmdSelectAll => '모두 선택';
+
+  @override
+  String get editorCmdFind => '찾기';
+
+  @override
+  String get editorCmdReplace => '바꾸기';
+
+  @override
+  String get editorCmdComment => '주석 토글';
+
+  @override
+  String get editorCmdDuplicate => '아래로 줄 복제';
+
+  @override
+  String get editorCmdDuplicateUp => '위로 줄 복제';
+
+  @override
+  String get editorCmdMoveUp => '줄 위로 옮기기';
+
+  @override
+  String get editorCmdMoveDown => '줄 아래로 옮기기';
+
+  @override
+  String get editorCmdFormat => '파일 정렬';
+
+  @override
+  String get editorCmdNextChange => '다음 바뀐 곳';
+
+  @override
+  String get editorCmdPreviousChange => '이전 바뀐 곳';
+
+  @override
+  String get editorCmdShowChange => '이 줄의 바뀐 내용 보기';
+
+  @override
+  String get editorWhySaveFirst => '저장 후 사용';
+
+  @override
+  String get editorWhyNoServer => '언어 서버 없음';
+
+  @override
+  String get editorWhyNoChanges => '바뀐 곳 없음';
+
+  @override
+  String get editorWhyNotChangedLine => '바뀐 줄이 아님';
+
+  @override
+  String get editorWhyNoCompanion => '짝 파일 없음';
+
+  @override
+  String get editorWhyNoComment => '이 형식은 주석 없음';
+
+  @override
+  String get editorWhyNoFormat => 'Dart·JSON만 가능';
 
   @override
   String editorOutlineTooltip(String shortcut) {

@@ -187,7 +187,6 @@
   "workspaceOpenFolder": "Open another folder…",
   "workspaceCloseRepo": "Close repository",
   "workspaceRecent": "Recent repositories",
-  "moreTooltip": "More",
   "refreshTooltip": "Refresh",
   "branchChipTooltip": "Branch {branch}",
   "@branchChipTooltip": {
@@ -2017,9 +2016,9 @@
   "bdCloneTitle": "Clone from GitHub",
   "bdCloneSearch": "Find one of your repositories",
   "bdCloneEmpty": "No repositories",
-  "bdCloneNoFolder": "Choose where to clone",
+  "bdCloneNoFolder": "Not chosen yet",
   "bdCloneChooseFolder": "Choose folder",
-  "bdCloneExists": "That folder already exists: {path}",
+  "bdCloneExists": "A folder with that name already exists. Choose another parent folder: {path}",
   "@bdCloneExists": {
     "placeholders": {
       "path": {
@@ -2027,6 +2026,20 @@
       }
     }
   },
+  "bdCloneParentLabel": "Parent folder (a new folder is created inside)",
+  "bdCloneParentHint": "Cloning creates a new folder named after the repository. You do not need to create it first.",
+  "bdCloneTarget": "New folder: {path}",
+  "@bdCloneTarget": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "bdClonePickConfirm": "Clone inside this folder",
+  "bdCloneListFailed": "Could not load your repositories",
+  "bdCloneReload": "Reload",
+  "bdCloneFailed": "Could not clone",
   "bdCloneConfirm": "Clone and open",
   "bdCloneRunning": "Cloning…",
   "bdLoginTitle": "Log in to GitHub",
@@ -3552,6 +3565,34 @@
   "lspHintTsNative": "TypeScript 7 and later include a language server (tsc --lsp), so typescript-language-server isn't needed.",
   "lspHintTsNeedsServer": "TypeScript 6 and earlier need typescript-language-server as well.",
   "lspStatusHelp": "Click for install help",
+  "editorCmdDefinition": "Go to definition",
+  "editorCmdRename": "Rename…",
+  "editorCmdComplete": "Suggest completions",
+  "editorCmdOutline": "File outline…",
+  "editorCmdCompanion": "Open companion file",
+  "editorCmdGoToLine": "Go to line…",
+  "editorCmdCut": "Cut",
+  "editorCmdCopy": "Copy",
+  "editorCmdPaste": "Paste",
+  "editorCmdSelectAll": "Select all",
+  "editorCmdFind": "Find",
+  "editorCmdReplace": "Replace",
+  "editorCmdComment": "Toggle comment",
+  "editorCmdDuplicate": "Duplicate line down",
+  "editorCmdDuplicateUp": "Duplicate line up",
+  "editorCmdMoveUp": "Move line up",
+  "editorCmdMoveDown": "Move line down",
+  "editorCmdFormat": "Format file",
+  "editorCmdNextChange": "Next change",
+  "editorCmdPreviousChange": "Previous change",
+  "editorCmdShowChange": "Show change on this line",
+  "editorWhySaveFirst": "Save the file first",
+  "editorWhyNoServer": "No language server",
+  "editorWhyNoChanges": "No changes",
+  "editorWhyNotChangedLine": "Line not changed",
+  "editorWhyNoCompanion": "No companion file",
+  "editorWhyNoComment": "No comments in this format",
+  "editorWhyNoFormat": "Dart and JSON only",
   "editorOutlineTooltip": "File outline ({shortcut})",
   "editorCompanionTooltip": "Open companion file ({shortcut})",
   "editorDefinitionsTitle": "{count} definitions of '{word}'",

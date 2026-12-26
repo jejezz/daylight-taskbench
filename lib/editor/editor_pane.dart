@@ -23,6 +23,7 @@ import '../lsp/lsp_types.dart';
 import 'change_marks.dart';
 import 'completion.dart';
 import 'dart_chunk_analyzer.dart';
+import 'editor_commands.dart';
 import 'editor_controller.dart';
 import 'editor_geometry.dart';
 import 'editor_tab.dart';
@@ -87,52 +88,9 @@ class EditorPane extends StatelessWidget {
                       meta: true,
                     ): () =>
                         controller.save(tab),
-                    const SingleActivator(
-                      LogicalKeyboardKey.keyL,
-                      control: true,
-                      alt: true,
-                    ): controller.formatActive,
-                    const SingleActivator(
-                      LogicalKeyboardKey.keyF,
-                      shift: true,
-                      alt: true,
-                    ): controller.formatActive,
                     ..._zoomBindings(EditorZoomScope.maybeOf(context)),
-                    // 줄 복제 (VS Code 와 같다). re_editor 는 Alt+↑↓(줄 이동)만 쓰고 Shift 를 더한 조합은 비어 있다.
-                    const SingleActivator(
-                      LogicalKeyboardKey.arrowDown,
-                      shift: true,
-                      alt: true,
-                    ): () =>
-                        duplicateLines(tab.controller, down: true),
-                    const SingleActivator(
-                      LogicalKeyboardKey.arrowUp,
-                      shift: true,
-                      alt: true,
-                    ): () =>
-                        duplicateLines(tab.controller, down: false),
-                    // 정의로 이동·짝 파일·바뀐 곳 이동·개요 (단계 20, VS Code 와 같은 키).
-                    const SingleActivator(LogicalKeyboardKey.f12): () =>
-                        goToDefinition(context, controller, tab),
-                    const SingleActivator(LogicalKeyboardKey.keyO, alt: true): () =>
-                        controller.openCompanion(tab),
-                    const SingleActivator(LogicalKeyboardKey.f5, alt: true): () =>
-                        controller.goToChange(tab, forward: true),
-                    const SingleActivator(LogicalKeyboardKey.f5, alt: true, shift: true): () =>
-                        controller.goToChange(tab, forward: false),
-                    SingleActivator(
-                      LogicalKeyboardKey.period,
-                      shift: true,
-                      meta: _mac,
-                      control: !_mac,
-                    ): () =>
-                        showOutline(context, controller, tab),
-                    // 줄로 가기: VS Code 처럼 macOS 에서도 Ctrl+G (⌘G 는 "다음 찾기"로 남겨 둔다).
-                    const SingleActivator(
-                      LogicalKeyboardKey.keyG,
-                      control: true,
-                    ): () =>
-                        showGoToLine(context, controller, tab),
+                    // 나머지 키는 명령 표에서 온다 (오른쪽 단추 메뉴와 같은 표).
+                    ...editorBindings(editorCommands(l10n, controller, tab, _commandActions(context, controller, tab))),
                   },
                   child: tab.language.isMarkdown && tab.preview
                       ? MarkdownView(
@@ -164,6 +122,21 @@ bool get _mac => defaultTargetPlatform == TargetPlatform.macOS;
 
 /// 개요 단축키 글자.
 String get outlineShortcutLabel => _mac ? '⌘⇧.' : 'Ctrl+Shift+.';
+
+/// 명령 표에 넘길 화면 동작. [complete]는 언어 서버가 있을 때만 준다.
+EditorCommandActions _commandActions(
+  BuildContext context,
+  EditorController controller,
+  EditorTab tab, {
+  VoidCallback? complete,
+}) => EditorCommandActions(
+  goToDefinition: () => goToDefinition(context, controller, tab),
+  rename: () => showRename(context, controller, tab),
+  showOutline: () => showOutline(context, controller, tab),
+  showGoToLine: () => showGoToLine(context, controller, tab),
+  showChange: (h) => showChangePeek(context, controller, tab, h),
+  complete: complete,
+);
 
 /// 커서 자리의 정의로 간다 (F12·⌘/Ctrl+클릭). 여러 곳이면 고르게 한다.
 Future<void> goToDefinition(BuildContext context, EditorController controller, EditorTab tab) async {
@@ -649,6 +622,56 @@ class _CodeViewState extends State<_CodeView> {
     _hoverAt = null;
   }
 
+  // --- 오른쪽 단추 메뉴 ------------------------------------------------------
+
+  /// 누른 곳이 고른 글 밖이면 커서를 먼저 그리 옮긴다 — "정의로 이동"이 마우스 밑 낱말에 듣도록.
+  void _moveCaretTo(Offset global) {
+    final g = _geometry;
+    if (g == null) return;
+    var pos = g.positionAt(global);
+    if (pos == null) {
+      final line = g.lineAt(global);
+      if (line == null) return;
+      pos = (line, _tab.controller.codeLines[line].text.length);
+    }
+    final (line, column) = pos;
+    final s = _tab.controller.selection;
+    final inside =
+        !s.isCollapsed &&
+        (line > s.startIndex || (line == s.startIndex && column >= s.startOffset)) &&
+        (line < s.endIndex || (line == s.endIndex && column <= s.endOffset));
+    if (!inside) _tab.controller.selection = CodeLineSelection.collapsed(index: line, offset: column);
+  }
+
+  Future<void> _showContextMenu(Offset global) async {
+    _closeCompletion();
+    _hideHover();
+    _tab.focusNode.requestFocus();
+    _moveCaretTo(global);
+    final picked = await showEditorMenu(
+      context,
+      global,
+      editorCommands(
+        AppLocalizations.of(context),
+        widget.controller,
+        _tab,
+        _commandActions(
+          context,
+          widget.controller,
+          _tab,
+          complete: _hasServer ? () => _requestCompletion(explicit: true) : null,
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    _tab.focusNode.requestFocus();
+    // 메뉴가 닫히고 편집기가 포커스를 되찾은 다음에 실행한다.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) picked.run();
+    });
+    WidgetsBinding.instance.scheduleFrame();
+  }
+
   // --- 키 ------------------------------------------------------------------
 
   KeyEventResult _onKey(FocusNode node, KeyEvent e) {
@@ -682,6 +705,7 @@ class _CodeViewState extends State<_CodeView> {
       controller: tab.controller,
       findController: tab.find,
       focusNode: tab.focusNode,
+      toolbarController: EditorMenuController(_showContextMenu),
       shortcutsActivatorsBuilder: const EditorShortcuts(),
       shortcutOverrideActions: {
         CodeShortcutSaveIntent: CallbackAction<CodeShortcutSaveIntent>(
