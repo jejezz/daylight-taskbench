@@ -978,6 +978,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                                   onOpenPath: _openPath,
                                   onCheckEnvironment: ws.checkEnvironment,
                                   onClone: _clone,
+                                  onGithubAdmin: _openGithubAdmin,
                                   onLogin: _login,
                                   onSetToolPath: (_) => _openSettings(SettingsSection.tools),
                                   dragging: _dragging,

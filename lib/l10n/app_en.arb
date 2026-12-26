@@ -187,7 +187,6 @@
   "workspaceOpenFolder": "Open another folder…",
   "workspaceCloseRepo": "Close repository",
   "workspaceRecent": "Recent repositories",
-  "moreTooltip": "More",
   "refreshTooltip": "Refresh",
   "branchChipTooltip": "Branch {branch}",
   "@branchChipTooltip": {

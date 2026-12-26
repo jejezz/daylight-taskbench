@@ -24,6 +24,7 @@ class StartScreen extends StatelessWidget {
     required this.onOpenPath,
     required this.onCheckEnvironment,
     this.onClone,
+    this.onGithubAdmin,
     this.onLogin,
     this.onSetToolPath,
     this.dragging = false,
@@ -37,6 +38,9 @@ class StartScreen extends StatelessWidget {
   /// GitHub 에서 복제 (gh 로그인이 있을 때). 로그인 안내. git/gh 경로 지정(설정 창의 도구 구역으로).
   final VoidCallback? onClone;
   final VoidCallback? onLogin;
+
+  /// GitHub 관리 열기. 로그인 전에도 보인다 (그 화면이 로그인을 안내한다).
+  final VoidCallback? onGithubAdmin;
   final ValueChanged<String>? onSetToolPath;
   final bool dragging;
 
@@ -109,6 +113,14 @@ class StartScreen extends StatelessWidget {
                         onPressed: onClone,
                         icon: const Icon(Icons.download_rounded, size: 16),
                         label: Text(l10n.bdCloneTitle),
+                      ),
+                    ],
+                    if (onGithubAdmin != null) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      TextButton.icon(
+                        onPressed: onGithubAdmin,
+                        icon: const Icon(Icons.data_usage_rounded, size: 16),
+                        label: Text(l10n.ghAdminTitle),
                       ),
                     ],
                   ]),
