@@ -2017,9 +2017,9 @@
   "bdCloneTitle": "Clone from GitHub",
   "bdCloneSearch": "Find one of your repositories",
   "bdCloneEmpty": "No repositories",
-  "bdCloneNoFolder": "Choose where to clone",
+  "bdCloneNoFolder": "Not chosen yet",
   "bdCloneChooseFolder": "Choose folder",
-  "bdCloneExists": "That folder already exists: {path}",
+  "bdCloneExists": "A folder with that name already exists. Choose another parent folder: {path}",
   "@bdCloneExists": {
     "placeholders": {
       "path": {
@@ -2027,6 +2027,20 @@
       }
     }
   },
+  "bdCloneParentLabel": "Parent folder (a new folder is created inside)",
+  "bdCloneParentHint": "Cloning creates a new folder named after the repository. You do not need to create it first.",
+  "bdCloneTarget": "New folder: {path}",
+  "@bdCloneTarget": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "bdClonePickConfirm": "Clone inside this folder",
+  "bdCloneListFailed": "Could not load your repositories",
+  "bdCloneReload": "Reload",
+  "bdCloneFailed": "Could not clone",
   "bdCloneConfirm": "Clone and open",
   "bdCloneRunning": "Cloning…",
   "bdLoginTitle": "Log in to GitHub",

@@ -2883,15 +2883,39 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bdCloneEmpty => '저장소가 없습니다';
 
   @override
-  String get bdCloneNoFolder => '복제할 위치를 고르세요';
+  String get bdCloneNoFolder => '아직 고르지 않았습니다';
 
   @override
-  String get bdCloneChooseFolder => '위치 고르기';
+  String get bdCloneChooseFolder => '폴더 고르기';
 
   @override
   String bdCloneExists(String path) {
-    return '이미 있는 폴더입니다: $path';
+    return '같은 이름의 폴더가 이미 있습니다. 다른 상위 폴더를 고르세요: $path';
   }
+
+  @override
+  String get bdCloneParentLabel => '상위 폴더 (이 안에 새 폴더가 생깁니다)';
+
+  @override
+  String get bdCloneParentHint =>
+      '저장소 이름으로 새 폴더를 만들어 복제합니다. 폴더를 미리 만들 필요는 없습니다.';
+
+  @override
+  String bdCloneTarget(String path) {
+    return '새로 만들 폴더: $path';
+  }
+
+  @override
+  String get bdClonePickConfirm => '이 폴더 안에 복제';
+
+  @override
+  String get bdCloneListFailed => '저장소 목록을 불러오지 못했습니다';
+
+  @override
+  String get bdCloneReload => '다시 불러오기';
+
+  @override
+  String get bdCloneFailed => '복제하지 못했습니다';
 
   @override
   String get bdCloneConfirm => '복제하고 열기';

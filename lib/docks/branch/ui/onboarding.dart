@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -9,23 +10,27 @@ import '../git/commands.dart';
 import '../github/onboarding.dart';
 import 'package:daylight_taskbench/l10n/app_localizations.dart';
 import '../repo/environment.dart';
+import 'package:daylight_taskbench/core/command_runner.dart';
 import 'package:daylight_taskbench/theme/app_theme.dart';
 import 'action_sheet.dart';
-import 'services.dart';
 import 'widgets.dart';
 
 /// 로그인 안내 (PLAN.md 3.1, UI_UX.md §8): SSH | HTTPS. SSH를 고르면 5단계 —
 /// 키 확인 → 로그인(기기 코드) → 공개 키 올리기 → 연결 확인 → 프로토콜.
 /// 키와 암호 문구는 앱이 받지 않는다. 키 만들기는 명령을 복사해 터미널에서.
+///
+/// [Taskbench에서 달라진 곳] [runner]를 직접 받는다. 시작 화면·GitHub 관리에서도 여는데 그곳은 Branch 칸의
+/// `ServicesScope` 밖이라 거기서 찾으면 예외가 난다.
 Future<void> showLoginSheet(
   BuildContext context,
   EnvironmentStatus env, {
+  required CommandRunner runner,
   required VoidCallback onChanged,
   bool preferSsh = false,
 }) {
   return showActionSheet<void>(
     context,
-    (context) => _LoginSheet(env: env, onChanged: onChanged, preferSsh: preferSsh),
+    (context) => _LoginSheet(env: env, runner: runner, onChanged: onChanged, preferSsh: preferSsh),
   );
 }
 
@@ -34,9 +39,10 @@ bool sshPreferred({bool remoteIsSsh = false}) =>
     remoteIsSsh || (Platform.environment['SSH_CONNECTION']?.isNotEmpty ?? false);
 
 class _LoginSheet extends StatefulWidget {
-  const _LoginSheet({required this.env, required this.onChanged, required this.preferSsh});
+  const _LoginSheet({required this.env, required this.runner, required this.onChanged, required this.preferSsh});
 
   final EnvironmentStatus env;
+  final CommandRunner runner;
   final VoidCallback onChanged;
   final bool preferSsh;
 
@@ -69,7 +75,7 @@ class _LoginSheetState extends State<_LoginSheet> {
     super.dispose();
   }
 
-  Map<String, String> get _env => {'PATH': ServicesScope.of(context).runner.path, 'NO_COLOR': '1'};
+  Map<String, String> get _env => {'PATH': widget.runner.effectivePath, 'NO_COLOR': '1'};
 
   /// `gh auth login --web`을 띄우고 출력에서 일회용 코드를 읽는다.
   /// 사용자가 브라우저에서 코드를 넣으면 프로세스가 끝난다.
@@ -310,23 +316,40 @@ class _LoginSheetState extends State<_LoginSheet> {
   }
 }
 
-/// GitHub에서 복제 (PLAN.md 3.1): 내 저장소 목록에서 고르고 폴더를 정한다.
-Future<String?> showCloneSheet(BuildContext context) =>
-    showActionSheet<String>(context, (context) => const _CloneSheet());
+/// GitHub에서 복제 (PLAN.md 3.1): 내 저장소 목록에서 고르고, 새 폴더를 만들 상위 폴더를 정한다.
+/// 복제한 폴더의 경로를 돌려준다. [runner]를 직접 받는 까닭은 [showLoginSheet]와 같다.
+Future<String?> showCloneSheet(
+  BuildContext context, {
+  required CommandRunner runner,
+  Future<String?> Function()? pickFolder,
+}) =>
+    showActionSheet<String>(context, (context) => _CloneSheet(runner: runner, pickFolder: pickFolder));
 
 class _CloneSheet extends StatefulWidget {
-  const _CloneSheet();
+  const _CloneSheet({required this.runner, this.pickFolder});
+
+  final CommandRunner runner;
+
+  /// 폴더 고르기 창 (테스트에서 바꿔 끼운다).
+  final Future<String?> Function()? pickFolder;
 
   @override
   State<_CloneSheet> createState() => _CloneSheetState();
 }
 
 class _CloneSheetState extends State<_CloneSheet> {
+  /// 네트워크가 막혀 `gh`가 돌아오지 않아도 끝없이 돌지 않게 한다.
+  static const _listTimeout = Duration(seconds: 30);
+
+  /// null이면 불러오는 중 ([_listError]가 없을 때).
   List<RepoSummary>? _repos;
+  String? _listError;
+  RunHandle? _listing;
   final _filter = TextEditingController();
   RepoSummary? _chosen;
   String? _parent;
   bool _cloning = false;
+  String? _cloneError;
 
   @override
   void initState() {
@@ -337,86 +360,142 @@ class _CloneSheetState extends State<_CloneSheet> {
 
   @override
   void dispose() {
+    _listing?.cancel();
     _filter.dispose();
     super.dispose();
   }
 
   Future<void> _load() async {
-    final services = ServicesScope.of(context);
-    final r = await services.runner.run(GhCommands.repoList(), workingDirectory: Directory.systemTemp.path, quiet: true);
+    final handle = _listing = RunHandle();
+    final timer = Timer(_listTimeout, handle.cancel);
+    final CommandResult r;
+    try {
+      r = await widget.runner.run(GhCommands.repoList(), quiet: true, handle: handle);
+    } finally {
+      timer.cancel();
+      _listing = null;
+    }
     if (!mounted) return;
-    setState(() => _repos = r.ok ? RepoSummary.parseList(r.stdout) : const []);
+    setState(() {
+      if (r.ok) {
+        _repos = RepoSummary.parseList(r.stdout);
+      } else {
+        _listError = r.combined.trim();
+      }
+    });
+  }
+
+  void _retry() {
+    setState(() => _listError = null);
+    _load();
+  }
+
+  Future<void> _pickParent() async {
+    final l10n = AppLocalizations.of(context);
+    final pick = widget.pickFolder ??
+        () => getDirectoryPath(initialDirectory: _parent, confirmButtonText: l10n.bdClonePickConfirm, canCreateDirectories: true);
+    final dir = await pick();
+    if (dir != null && mounted) setState(() => _parent = dir);
+  }
+
+  Future<void> _clone(List<String> command, String target) async {
+    setState(() {
+      _cloning = true;
+      _cloneError = null;
+    });
+    final r = await widget.runner.run(command, workingDirectory: _parent!);
+    if (!mounted) return;
+    if (r.ok) {
+      Navigator.pop(context, target);
+      return;
+    }
+    // 스낵바는 시트 뒤에 가려지므로 시트 안에 보인다.
+    setState(() {
+      _cloning = false;
+      _cloneError = r.combined.trim();
+    });
+  }
+
+  Widget _repoList(AppLocalizations l10n, ThemeData theme) {
+    if (_listError case final error?) {
+      return Center(
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(l10n.bdCloneListFailed, style: theme.textTheme.titleSmall),
+            if (error.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              SelectableText(error, style: AppFonts.mono.copyWith(fontSize: 11, color: theme.colorScheme.error)),
+            ],
+            TextButton(onPressed: _retry, child: Text(l10n.bdCloneReload)),
+          ]),
+        ),
+      );
+    }
+    final all = _repos;
+    if (all == null) return const Center(child: CircularProgressIndicator());
+    final q = _filter.text.trim().toLowerCase();
+    final repos = all.where((r) => q.isEmpty || r.nameWithOwner.toLowerCase().contains(q)).toList();
+    if (repos.isEmpty) return Center(child: Text(l10n.bdCloneEmpty, style: theme.textTheme.bodySmall));
+    return ListView(children: [
+      for (final r in repos)
+        ListTile(
+          dense: true,
+          selected: _chosen?.nameWithOwner == r.nameWithOwner,
+          leading: Icon(r.private ? Icons.lock_outline_rounded : Icons.public_rounded, size: 16),
+          title: Text(r.nameWithOwner, style: AppFonts.userContent),
+          subtitle: r.description.isEmpty ? null : Text(r.description, maxLines: 1, overflow: TextOverflow.ellipsis),
+          onTap: _cloning ? null : () => setState(() => _chosen = r),
+        ),
+    ]);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final q = _filter.text.trim().toLowerCase();
-    final repos = (_repos ?? const <RepoSummary>[]).where((r) => q.isEmpty || r.nameWithOwner.toLowerCase().contains(q)).toList();
-    final target = _chosen == null || _parent == null ? null : '$_parent${Platform.pathSeparator}${_chosen!.name}';
-    final exists = target != null && FileSystemEntity.typeSync(target) != FileSystemEntityType.notFound;
-    final command = GhCommands.repoClone(_chosen?.nameWithOwner ?? 'owner/repo', target ?? '<folder>');
+    final sep = Platform.pathSeparator;
+    final parent = _parent;
+    // 드라이브 루트(`C:\`)나 `/`를 고르면 구분자가 이미 붙어 있다.
+    final prefix = parent == null || parent.endsWith(sep) ? parent : '$parent$sep';
+    final target = _chosen == null || prefix == null ? null : '$prefix${_chosen!.name}';
+    final exists = !_cloning && target != null && FileSystemEntity.typeSync(target) != FileSystemEntityType.notFound;
+    final command = GhCommands.repoClone(
+      _chosen?.nameWithOwner ?? 'owner/repo',
+      target ?? '${prefix ?? '<folder>$sep'}${_chosen?.name ?? 'repo'}',
+    );
+    final userSmall = theme.textTheme.bodySmall?.merge(AppFonts.userContent);
 
     return ActionSheetBody(
       title: l10n.bdCloneTitle,
       commands: [command],
       confirmLabel: _cloning ? l10n.bdCloneRunning : l10n.bdCloneConfirm,
-      onConfirm: target == null || exists || _cloning
-          ? null
-          : () async {
-              setState(() => _cloning = true);
-              final services = ServicesScope.of(context);
-              final r = await services.runner.run(command, workingDirectory: _parent!);
-              if (!context.mounted) return;
-              setState(() => _cloning = false);
-              if (r.ok) {
-                Navigator.pop(context, target);
-              } else {
-                showCommandError(context, r);
-              }
-            },
+      onConfirm: target == null || exists || _cloning ? null : () => _clone(command, target),
       children: [
         TextField(
           controller: _filter,
           decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search_rounded, size: 18), hintText: l10n.bdCloneSearch),
         ),
         const SizedBox(height: AppSpacing.sm),
-        SizedBox(
-          height: 220,
-          child: _repos == null
-              ? const Center(child: CircularProgressIndicator())
-              : repos.isEmpty
-                  ? Center(child: Text(l10n.bdCloneEmpty, style: theme.textTheme.bodySmall))
-                  : ListView(children: [
-                      for (final r in repos)
-                        ListTile(
-                          dense: true,
-                          selected: _chosen?.nameWithOwner == r.nameWithOwner,
-                          leading: Icon(r.private ? Icons.lock_outline_rounded : Icons.public_rounded, size: 16),
-                          title: Text(r.nameWithOwner, style: AppFonts.userContent),
-                          subtitle: r.description.isEmpty
-                              ? null
-                              : Text(r.description, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          onTap: () => setState(() => _chosen = r),
-                        ),
-                    ]),
-        ),
-        const SizedBox(height: AppSpacing.sm),
+        SizedBox(height: 220, child: _repoList(l10n, theme)),
+        const SizedBox(height: AppSpacing.md),
+        Text(l10n.bdCloneParentLabel, style: theme.textTheme.labelMedium),
         Row(children: [
           Expanded(
-            child: Text(_parent ?? l10n.bdCloneNoFolder,
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall?.merge(AppFonts.userContent)),
+            child: Text(parent ?? l10n.bdCloneNoFolder, maxLines: 1, overflow: TextOverflow.ellipsis, style: userSmall),
           ),
-          TextButton(
-            onPressed: () async {
-              final dir = await getDirectoryPath();
-              if (dir != null) setState(() => _parent = dir);
-            },
-            child: Text(l10n.bdCloneChooseFolder),
-          ),
+          TextButton(onPressed: _cloning ? null : _pickParent, child: Text(l10n.bdCloneChooseFolder)),
         ]),
-        if (exists) Text(l10n.bdCloneExists(target), style: TextStyle(color: theme.colorScheme.error)),
+        if (exists)
+          Text(l10n.bdCloneExists(target), style: TextStyle(color: theme.colorScheme.error))
+        else if (target != null)
+          Text(l10n.bdCloneTarget(target), style: userSmall)
+        else
+          Text(l10n.bdCloneParentHint, style: theme.textTheme.bodySmall),
+        if (_cloneError case final error?) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(l10n.bdCloneFailed, style: theme.textTheme.titleSmall),
+          SelectableText(error, style: AppFonts.mono.copyWith(fontSize: 11, color: theme.colorScheme.error)),
+        ],
       ],
     );
   }

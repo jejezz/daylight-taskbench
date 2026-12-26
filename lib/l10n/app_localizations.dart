@@ -4994,20 +4994,62 @@ abstract class AppLocalizations {
   /// No description provided for @bdCloneNoFolder.
   ///
   /// In ko, this message translates to:
-  /// **'복제할 위치를 고르세요'**
+  /// **'아직 고르지 않았습니다'**
   String get bdCloneNoFolder;
 
   /// No description provided for @bdCloneChooseFolder.
   ///
   /// In ko, this message translates to:
-  /// **'위치 고르기'**
+  /// **'폴더 고르기'**
   String get bdCloneChooseFolder;
 
   /// No description provided for @bdCloneExists.
   ///
   /// In ko, this message translates to:
-  /// **'이미 있는 폴더입니다: {path}'**
+  /// **'같은 이름의 폴더가 이미 있습니다. 다른 상위 폴더를 고르세요: {path}'**
   String bdCloneExists(String path);
+
+  /// No description provided for @bdCloneParentLabel.
+  ///
+  /// In ko, this message translates to:
+  /// **'상위 폴더 (이 안에 새 폴더가 생깁니다)'**
+  String get bdCloneParentLabel;
+
+  /// No description provided for @bdCloneParentHint.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장소 이름으로 새 폴더를 만들어 복제합니다. 폴더를 미리 만들 필요는 없습니다.'**
+  String get bdCloneParentHint;
+
+  /// No description provided for @bdCloneTarget.
+  ///
+  /// In ko, this message translates to:
+  /// **'새로 만들 폴더: {path}'**
+  String bdCloneTarget(String path);
+
+  /// No description provided for @bdClonePickConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 폴더 안에 복제'**
+  String get bdClonePickConfirm;
+
+  /// No description provided for @bdCloneListFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장소 목록을 불러오지 못했습니다'**
+  String get bdCloneListFailed;
+
+  /// No description provided for @bdCloneReload.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 불러오기'**
+  String get bdCloneReload;
+
+  /// No description provided for @bdCloneFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'복제하지 못했습니다'**
+  String get bdCloneFailed;
 
   /// No description provided for @bdCloneConfirm.
   ///

@@ -3030,15 +3030,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bdCloneEmpty => 'No repositories';
 
   @override
-  String get bdCloneNoFolder => 'Choose where to clone';
+  String get bdCloneNoFolder => 'Not chosen yet';
 
   @override
   String get bdCloneChooseFolder => 'Choose folder';
 
   @override
   String bdCloneExists(String path) {
-    return 'That folder already exists: $path';
+    return 'A folder with that name already exists. Choose another parent folder: $path';
   }
+
+  @override
+  String get bdCloneParentLabel =>
+      'Parent folder (a new folder is created inside)';
+
+  @override
+  String get bdCloneParentHint =>
+      'Cloning creates a new folder named after the repository. You do not need to create it first.';
+
+  @override
+  String bdCloneTarget(String path) {
+    return 'New folder: $path';
+  }
+
+  @override
+  String get bdClonePickConfirm => 'Clone inside this folder';
+
+  @override
+  String get bdCloneListFailed => 'Could not load your repositories';
+
+  @override
+  String get bdCloneReload => 'Reload';
+
+  @override
+  String get bdCloneFailed => 'Could not clone';
 
   @override
   String get bdCloneConfirm => 'Clone and open';
