@@ -44,7 +44,10 @@ class StatusPill extends StatelessWidget {
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[Icon(icon, size: 14, color: color), const SizedBox(width: 4)],
-        Text(label, strutStyle: pillStrut, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: color)),
+        // 자리가 모자라면 넘치지 않고 말줄임한다.
+        Flexible(
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, strutStyle: pillStrut, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: color)),
+        ),
       ]),
     );
     return tooltip == null ? pill : Tooltip(message: tooltip!, child: pill);
