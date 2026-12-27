@@ -266,8 +266,11 @@ abstract final class AppTheme {
         labelMedium: TextStyle(fontSize: small, fontWeight: FontWeight.w500, color: mid),
         labelSmall: TextStyle(fontSize: small - 0.5, color: textLow),
       ),
+      // [Taskbench에서 달라진 곳] 앱 바는 투명하지 않고 surface 단색이다: OS 제목 표시줄은 단색만 칠할 수 있어
+      // 그라디언트 배경이 비치면 이음매가 보인다 (title-bar.md §1). 셸의 앱 바와 제목 표시줄도 이 값을 읽는다.
       appBarTheme: AppBarTheme(
-        backgroundColor: Colors.transparent,
+        backgroundColor: scheme.surface,
+        shape: Border(bottom: BorderSide(color: scheme.outlineVariant)),
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,

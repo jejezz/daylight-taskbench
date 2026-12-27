@@ -90,7 +90,9 @@ class _GithubAdminScreenState extends State<GithubAdminScreen> {
                 final store = widget.store;
                 return Column(
                   children: [
-                    Padding(
+                    // 제목 표시줄과 이어지는 윗줄이라 앱 바와 같은 색이다 (title-bar.md §1).
+                    Container(
+                      color: theme.appBarTheme.backgroundColor,
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                       child: Row(
                         children: [

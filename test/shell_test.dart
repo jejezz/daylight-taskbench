@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:daylight_taskbench/app_identity.dart';
 import 'package:daylight_taskbench/docks/branch/branch_dock.dart';
 import 'package:daylight_taskbench/docks/dock_module.dart';
 import 'package:daylight_taskbench/docks/flutty/flutty_dock.dart';
@@ -7,7 +8,9 @@ import 'package:daylight_taskbench/l10n/app_localizations.dart';
 import 'package:daylight_taskbench/settings/app_settings.dart';
 import 'package:daylight_taskbench/theme/app_theme.dart';
 import 'package:daylight_taskbench/ui/shell/panels/panel_layout.dart';
+import 'package:daylight_taskbench/ui/shell/shared_bar.dart';
 import 'package:daylight_taskbench/ui/shell/taskbench_shell.dart';
+import 'package:daylight_taskbench/ui/style/status_pill.dart';
 import 'package:daylight_taskbench/workspace/git_state.dart';
 import 'package:daylight_taskbench/workspace/workspace.dart';
 import 'package:flutter/material.dart';
@@ -120,6 +123,52 @@ void main() {
     // 이름이 차지하는 폭. 전에는 남는 폭을 Spacer 와 반씩 나눠 약 60px 만 받았다.
     // 확장 단추(32px)가 좁은 막대에도 보이게 되면서 이름 몫이 128px 로 줄었다 — 약 60px 이던 때보다는 충분히 크다.
     expect(tester.getSize(name).width, greaterThan(120));
+  });
+
+  for (final width in const [380.0, 440.0, 1200.0]) {
+    testWidgets('앱 바에는 앱 이름, 아랫줄은 왼쪽 폴더·오른쪽 끝 브랜치와 상태 (폭 $width)', (tester) async {
+      await _pump(tester, size: Size(width, 700));
+      final app = tester.getRect(find.text(AppIdentity.displayName));
+      final folder = tester.getRect(find.byIcon(Icons.arrow_drop_down_rounded).first);
+      final branch = tester.getRect(find.text('main'));
+      expect(app.bottom, lessThanOrEqualTo(44));
+      expect(folder.top, greaterThanOrEqualTo(44));
+      expect(folder.left, lessThan(branch.left));
+      expect(branch.left, greaterThan(width * 0.4));
+      final pill = find.byType(StatusPill).evaluate().map((e) => tester.getRect(find.byWidget(e.widget))).where((r) => r.top < 80);
+      expect(pill.map((r) => r.right).reduce((a, b) => a > b ? a : b), greaterThan(width - 20)); // 오른쪽 끝에 붙는다
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('글자를 가장 크게 해도 최소 창의 공유 영역이 넘치지 않는다 (충돌 안내 포함)', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = AppSettings.maxTextScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final ws = await makeWorkspace();
+    final source = FakeGitStateSource(const GitState(root: '/work/long_project_name', branch: 'feature/long-branch', sha: 'a', upstream: 'o', ahead: 12, behind: 3, changedCount: 45));
+    ws.attachForTest(source);
+    for (final width in const [380.0, 440.0, 640.0]) {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = Size(width, 300);
+      addTearDown(tester.view.reset);
+      for (final op in [RepoOperation.none, RepoOperation.merging, RepoOperation.cherryPicking]) {
+        source.set(GitState(root: '/work/long_project_name', branch: 'feature/long-branch', sha: 'a', upstream: 'o', ahead: 12, behind: 3, changedCount: 45, operation: op, conflictCount: 2));
+        await tester.pumpWidget(MaterialApp(
+          theme: AppTheme.light(),
+          locale: const Locale('ko'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Column(children: [
+              WorkspaceBar(key: UniqueKey(), workspace: ws, onSettings: () {}, onAbout: () {}),
+              WorkspaceInfoBar(key: UniqueKey(), workspace: ws, onOpenFolder: () {}, onOpenRecent: (_) {}),
+            ]),
+          ),
+        ));
+        expect(tester.takeException(), isNull, reason: '$width $op');
+      }
+    }
   });
 
   testWidgets('머리줄의 설정 단추로 연 창에도 언어 서버 칸이 있다 (터미널 설치 단추가 여기에 기댄다)', (tester) async {
