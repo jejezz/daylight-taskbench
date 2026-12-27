@@ -1,8 +1,9 @@
-// 모든 칸 위에 고정되는 공유 영역 두 줄 (PLAN.md §1.9): 디렉터리 바(44) + 브랜치 줄(32).
+// 모든 칸 위에 고정되는 공유 영역 두 줄 (PLAN.md §1.9): 앱 바(44) + 폴더·브랜치 줄(36).
 // 상태의 주인은 Workspace 하나이고 여기서는 읽기만 한다.
 
 import 'package:flutter/material.dart';
 
+import '../../app_identity.dart';
 import '../../docks/branch/git/refs.dart' show Branch;
 import '../../docks/branch/ui/repo_actions.dart';
 import '../../l10n/app_localizations.dart';
@@ -17,143 +18,64 @@ import '../style/status_pill.dart';
 const double sharedBarHeight = 44;
 const double branchBarHeight = 36;
 
-/// 이 폭보다 좁으면 아이콘 단추를 좁혀 폴더 이름에 자리를 준다.
+/// 이 폭보다 좁으면 아이콘 단추를 좁혀 앱 이름에 자리를 준다.
 const double _narrowBelow = 420;
 const double _narrowIconWidth = 32;
+
+/// 브랜치·상태 몫이 이보다 좁으면 상태 pill 을 하나만 보인다 (글자 크기 배율 1 기준).
+const double _compactPillsBelow = 240;
+
+/// 충돌 안내가 있을 때 폴더 이름에 남기는 폭.
+const double _folderMinWidth = 96;
 
 String _name(String path) =>
     path.split(RegExp(r'[\\/]')).where((s) => s.isNotEmpty).lastOrNull ?? path;
 
-/// ① 디렉터리 바.
+/// ① 앱 바: 아이콘 · 앱 이름 · 단추 (conventions/title-bar.md §3). 배경은 OS 제목 표시줄과 같은 단색이다.
 class WorkspaceBar extends StatelessWidget {
   const WorkspaceBar({
     super.key,
     required this.workspace,
-    required this.onOpenFolder,
-    required this.onOpenRecent,
     required this.onSettings,
     required this.onAbout,
-    this.onGithubAdmin,
     this.panels,
   });
 
   /// 확장 패널 상태. null이면 패널 단추를 보이지 않는다.
   final PanelLayout? panels;
   final Workspace workspace;
-  final VoidCallback onOpenFolder;
-  final ValueChanged<String> onOpenRecent;
   final VoidCallback onSettings;
   final VoidCallback onAbout;
-
-  /// "GitHub 관리" 열기 — 폴더 메뉴의 마지막 항목. 지금 저장소가 아니라 계정 전체를 다루므로 단추 줄에 두지 않는다.
-  /// 저장소를 열지 않았을 때는 시작 화면에 있다.
-  final VoidCallback? onGithubAdmin;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final root = workspace.root;
-    final sel = workspace.selectedDir;
-    // [Taskbench에서 달라진 곳] 폴더 이름이 이 줄에서 가장 중요하다 (최소 창 380에서도 읽혀야 한다).
-    // ① 이름이 남는 폭을 모두 받게 했다. 전에는 Spacer 와 남는 폭을 반씩
-    //    나눠 가져서 이름이 절반으로 잘렸다. ② 좁으면 오른쪽 아이콘 단추의 간격을 줄인다.
     return LayoutBuilder(builder: (context, constraints) {
     final narrow = constraints.maxWidth < _narrowBelow;
-    return SizedBox(
+    return Container(
       height: sharedBarHeight,
+      decoration: ShapeDecoration(
+        color: theme.appBarTheme.backgroundColor,
+        shape: theme.appBarTheme.shape ?? const Border(),
+      ),
       child: Row(
         children: [
           const SizedBox(width: AppSpacing.md),
-          const AppMark(size: 24),
-          const SizedBox(width: AppSpacing.sm),
+          const ExcludeSemantics(child: AppMark(size: 32)),
+          const SizedBox(width: 10),
           Expanded(
             child: Row(children: [
-          Flexible(
-            child: root == null
-                ? const SizedBox.shrink()
-                : PopupMenuButton<String>(
-                    tooltip: sel ?? root,
-                    position: PopupMenuPosition.under,
-                    onSelected: (v) {
-                      switch (v) {
-                        case '\u0000open':
-                          onOpenFolder();
-                        case '\u0000close':
-                          workspace.close();
-                        case '\u0000github':
-                          onGithubAdmin?.call();
-                        default:
-                          onOpenRecent(v);
-                      }
-                    },
-                    itemBuilder: (_) => [
-                      PopupMenuItem(
-                        enabled: false,
-                        height: 28,
-                        child: Text(
-                          l10n.workspaceRecent,
-                          style: theme.textTheme.labelMedium,
-                        ),
-                      ),
-                      for (final p in workspace.recent.take(8))
-                        PopupMenuItem(
-                          value: p,
-                          child: Text(
-                            _name(p),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      const PopupMenuDivider(),
-                      PopupMenuItem(
-                        value: '\u0000open',
-                        child: Text(l10n.workspaceOpenFolder),
-                      ),
-                      PopupMenuItem(
-                        value: '\u0000close',
-                        child: Text(l10n.workspaceCloseRepo),
-                      ),
-                      if (onGithubAdmin != null) ...[
-                        const PopupMenuDivider(),
-                        PopupMenuItem(
-                          value: '\u0000github',
-                          child: Text(l10n.ghAdminTitle),
-                        ),
-                      ],
-                    ],
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: _name(root),
-                                  style: theme.textTheme.titleSmall,
-                                ),
-                                if (sel != null &&
-                                    sel != root &&
-                                    sel.startsWith(root))
-                                  TextSpan(
-                                    text:
-                                        ' / ${sel.substring(root.length).replaceFirst(RegExp(r'^[\\/]'), '')}',
-                                    style: theme.textTheme.bodySmall,
-                                  ),
-                              ],
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        Icon(
-                          Icons.arrow_drop_down_rounded,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ],
-                    ),
-                  ),
-          ),
+              // 폴더 이름은 아랫줄에 있다 (WorkspaceInfoBar). 앱 이름은 앱 바가 제목 표시줄 대신 보인다.
+              Flexible(
+                child: Text(
+                  AppIdentity.displayName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.appBarTheme.titleTextStyle,
+                ),
+              ),
             ]),
           ),
           if (root != null)
@@ -196,20 +118,134 @@ class WorkspaceBar extends StatelessWidget {
   }
 }
 
-/// ② 브랜치 줄: 브랜치 칩 + 상태 pill.
-class BranchBar extends StatelessWidget {
-  const BranchBar({super.key, required this.workspace, this.onBranchTap});
+/// 폴더 이름. 누르면 최근 저장소 · 폴더 열기 · 닫기 · GitHub 관리 메뉴가 열린다.
+class _FolderButton extends StatelessWidget {
+  const _FolderButton({
+    required this.workspace,
+    required this.onOpenFolder,
+    required this.onOpenRecent,
+    this.onGithubAdmin,
+  });
 
   final Workspace workspace;
+  final VoidCallback onOpenFolder;
+  final ValueChanged<String> onOpenRecent;
+  final VoidCallback? onGithubAdmin;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final root = workspace.root;
+    final sel = workspace.selectedDir;
+    if (root == null) return const SizedBox.shrink();
+    return PopupMenuButton<String>(
+      tooltip: sel ?? root,
+      position: PopupMenuPosition.under,
+      onSelected: (v) {
+        switch (v) {
+          case '\u0000open':
+            onOpenFolder();
+          case '\u0000close':
+            workspace.close();
+          case '\u0000github':
+            onGithubAdmin?.call();
+          default:
+            onOpenRecent(v);
+        }
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          enabled: false,
+          height: 28,
+          child: Text(
+            l10n.workspaceRecent,
+            style: theme.textTheme.labelMedium,
+          ),
+        ),
+        for (final p in workspace.recent.take(8))
+          PopupMenuItem(
+            value: p,
+            child: Text(
+              _name(p),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        const PopupMenuDivider(),
+        PopupMenuItem(
+          value: '\u0000open',
+          child: Text(l10n.workspaceOpenFolder),
+        ),
+        PopupMenuItem(
+          value: '\u0000close',
+          child: Text(l10n.workspaceCloseRepo),
+        ),
+        if (onGithubAdmin != null) ...[
+          const PopupMenuDivider(),
+          PopupMenuItem(
+            value: '\u0000github',
+            child: Text(l10n.ghAdminTitle),
+          ),
+        ],
+      ],
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: _name(root),
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  if (sel != null &&
+                      sel != root &&
+                      sel.startsWith(root))
+                    TextSpan(
+                      text:
+                          ' / ${sel.substring(root.length).replaceFirst(RegExp(r'^[\\/]'), '')}',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                ],
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Icon(
+            Icons.arrow_drop_down_rounded,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// ② 폴더·브랜치 줄: 왼쪽에 폴더 이름(열기 메뉴), 오른쪽 끝에 브랜치 칩 + 상태 pill.
+class WorkspaceInfoBar extends StatelessWidget {
+  const WorkspaceInfoBar({
+    super.key,
+    required this.workspace,
+    required this.onOpenFolder,
+    required this.onOpenRecent,
+    this.onGithubAdmin,
+    this.onBranchTap,
+  });
+
+  final Workspace workspace;
+  final VoidCallback onOpenFolder;
+  final ValueChanged<String> onOpenRecent;
+
+  /// "GitHub 관리" 열기 — 폴더 메뉴의 마지막 항목. 지금 저장소가 아니라 계정 전체를 다루므로 단추 줄에 두지 않는다.
+  /// 저장소를 열지 않았을 때는 시작 화면에 있다.
+  final VoidCallback? onGithubAdmin;
   final VoidCallback? onBranchTap;
 
   @override
   Widget build(BuildContext context) {
     final g = workspace.git;
-    if (g == null) return const SizedBox(height: branchBarHeight);
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final branch = g.branch ?? l10n.branchDetached;
     return SizedBox(
       height: branchBarHeight,
       child: Padding(
@@ -219,69 +255,102 @@ class BranchBar extends StatelessWidget {
         ),
         child: LayoutBuilder(
           builder: (context, c) {
-            final compact = c.maxWidth < 340;
+            // 긴 브랜치 이름이 폴더 이름을 밀어내지 않게 오른쪽 몫을 제한한다. 남는 폭은 폴더가 받는다.
+            // 충돌 안내는 길고 가장 급하므로 폴더에는 최소 폭만 남기고 오른쪽에 준다.
+            final busy = g != null && g.operation != RepoOperation.none;
+            final right = busy ? c.maxWidth - _folderMinWidth : c.maxWidth * 0.58;
             return Row(
               children: [
-                Flexible(
-                  child: Tooltip(
-                    message: l10n.branchChipTooltip(branch),
-                    child: PopupMenuButton<String>(
-                      tooltip: '',
-                      position: PopupMenuPosition.under,
-                      enabled: workspace.repo != null,
-                      onSelected: (name) => _select(context, name),
-                      itemBuilder: (_) => _menu(context, l10n),
-                      // 칩을 누르면 로컬 브랜치 목록 — 고르면 바로 전환한다. Dock 이 접혀 있어도 된다.
-                      child: Container(
-                        // pill 과 같은 높이·가운데 정렬 — 아이콘·이름·pill 의 눈높이가 한 줄로 맞는다.
-                        height: pillHeight,
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.call_split_rounded,
-                              size: 20,
-                              color: g.detached
-                                  ? toneColor(context, Tone.warning)
-                                  : theme.colorScheme.primary,
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                branch,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                strutStyle: const StrutStyle(
-                                  fontSize: 15,
-                                  height: 1.2,
-                                  forceStrutHeight: true,
-                                  leading: 0,
-                                ),
-                                style: theme.textTheme.titleMedium?.copyWith(
-                                  fontSize: 15,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: _FolderButton(
+                      workspace: workspace,
+                      onOpenFolder: onOpenFolder,
+                      onOpenRecent: onOpenRecent,
+                      onGithubAdmin: onGithubAdmin,
                     ),
                   ),
                 ),
-                if (!compact) ...[
+                if (g != null) ...[
                   const SizedBox(width: AppSpacing.sm),
-                  ..._pills(l10n, g),
-                ] else ...[
-                  const SizedBox(width: 4),
-                  ..._pills(l10n, g).take(1),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: right - AppSpacing.sm),
+                    child: _branch(context, g, right),
+                  ),
                 ],
               ],
             );
           },
         ),
       ),
+    );
+  }
+
+  Widget _branch(BuildContext context, GitState g, double width) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final branch = g.branch ?? l10n.branchDetached;
+    // 글자 크기 설정이 크면 pill 도 넓어지므로 기준도 함께 키운다.
+    final compact = width < MediaQuery.textScalerOf(context).scale(_compactPillsBelow);
+    final pills = _pills(l10n, g);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Tooltip(
+            message: l10n.branchChipTooltip(branch),
+            child: PopupMenuButton<String>(
+              tooltip: '',
+              position: PopupMenuPosition.under,
+              enabled: workspace.repo != null,
+              onSelected: (name) => _select(context, name),
+              itemBuilder: (_) => _menu(context, l10n),
+              // 칩을 누르면 로컬 브랜치 목록 — 고르면 바로 전환한다. Dock 이 접혀 있어도 된다.
+              child: Container(
+                // pill 과 같은 높이·가운데 정렬 — 아이콘·이름·pill 의 눈높이가 한 줄로 맞는다.
+                height: pillHeight,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.call_split_rounded,
+                      size: 20,
+                      color: g.detached
+                          ? toneColor(context, Tone.warning)
+                          : theme.colorScheme.primary,
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        branch,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        strutStyle: const StrutStyle(
+                          fontSize: 15,
+                          height: 1.2,
+                          forceStrutHeight: true,
+                          leading: 0,
+                        ),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontSize: 15,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 4),
+        if (g.operation != RepoOperation.none)
+          Flexible(flex: 3, child: pills.first)
+        else
+          ...compact ? pills.take(1) : pills,
+      ],
     );
   }
 
@@ -346,6 +415,7 @@ class BranchBar extends StatelessWidget {
           label: label,
           tone: Tone.danger,
           icon: Icons.warning_amber_rounded,
+          tooltip: label,
         ),
       ];
     }

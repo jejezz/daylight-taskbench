@@ -46,7 +46,6 @@ import '../../terminal/terminal_settings.dart';
 import '../../settings/app_settings.dart';
 import '../../settings/settings_dialog.dart';
 import '../../theme/taskbench_style.dart';
-import '../../window/focus_tint.dart';
 import '../../workspace/git_state.dart';
 import '../../workspace/workspace.dart';
 import '../../docks/branch/ui/branch_dock_body.dart' show branchTabBranches;
@@ -370,7 +369,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
 
   String? _title;
 
-  /// 창 제목에 저장소와 브랜치를 보인다 (PLAN.md §1.10).
+  /// 창 제목에 저장소와 브랜치를 보인다 (PLAN.md §1.10). 제목 표시줄에는 숨겨지고 작업 표시줄·Alt+Tab 이 읽는다.
   void _syncTitle() {
     if (!_desktop) return;
     final root = ws.root;
@@ -381,7 +380,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     final branch = ws.git?.branch;
     final title = name == null
         ? AppIdentity.displayName
-        : '${AppIdentity.displayName} — $name${branch == null ? '' : ' ($branch)'}';
+        : '$name${branch == null ? '' : ' ($branch)'} - ${AppIdentity.displayName}';
     if (title == _title) return;
     _title = title;
     windowManager.setTitle(title).catchError((Object _) {});
@@ -744,19 +743,11 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     return TaskbenchMood.idle;
   }
 
-  Widget _workspaceBar() => Stack(
-    children: [
-      const Positioned.fill(child: FocusTint()),
-      WorkspaceBar(
-        workspace: ws,
-        onOpenFolder: _pickAndOpen,
-        onOpenRecent: _openPath,
-        onSettings: _openSettings,
-        onAbout: widget.onAbout,
-        onGithubAdmin: () => _openGithubAdmin(),
-        panels: widget.panels,
-      ),
-    ],
+  Widget _workspaceBar() => WorkspaceBar(
+    workspace: ws,
+    onSettings: _openSettings,
+    onAbout: widget.onAbout,
+    panels: widget.panels,
   );
 
   /// 제목 줄·브랜치 줄([top])은 두 모드 모두 창 전체 폭으로 맨 위에 있고, 그 아래가 [accordion]이다.
@@ -939,8 +930,11 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                               child: Column(
                                 children: [
                                   _workspaceBar(),
-                                  BranchBar(
+                                  WorkspaceInfoBar(
                                     workspace: ws,
+                                    onOpenFolder: _pickAndOpen,
+                                    onOpenRecent: _openPath,
+                                    onGithubAdmin: () => _openGithubAdmin(),
                                     onBranchTap: () {
                                       final branch = widget.docks
                                           .whereType<BranchDock>()

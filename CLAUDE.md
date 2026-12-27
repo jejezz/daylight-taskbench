@@ -31,6 +31,8 @@ https://github.com/jejezz/application-release-templates/tree/main/conventions
 - 색·글꼴·간격 값은 `lib/theme/`에만 둔다. 화면 코드는 `Colors.*`, `AppColors.*`를 직접 쓰지 않고
   `Theme.of(context)`(`colorScheme`, `dividerColor`)에서 읽는다 (settings.md "색을 테마에서 읽기").
 
+- 제목 표시줄 규약(`title-bar.md`)을 적용했다 (2026-12-27, PLAN.md 결정 29. macOS는 **미확인**). 러너 코드와 `lib/window/title_bar_style.dart`는 규약 저장소의 사본이다. 색은 `appBarTheme.backgroundColor` 한곳에서 정한다. 규약과 다른 점: ① 앱 바가 투명이 아니라 `surface` 단색이다 — 창 배경이 그라디언트라 비치면 제목 표시줄과 이음매가 보인다. ② 앱 바에 파일 이름을 두지 않는다 — 파일이 아니라 폴더 기준 앱이라 폴더·브랜치를 바로 아랫줄에 보인다. 창 제목도 파일 대신 `폴더 (브랜치) - 앱 이름`이다.
+
 - 설정 규약은 `settings.md`와 `settings-screen.md`가 어긋난다 — 충돌한 곳은 `settings.md`/`localization.md` 쪽을 따랐다 (PLAN.md "단계 1 결과").
 - 새 칸(runner)은 `lib/docks/registry.dart`에 한 줄 + `test/dock_contract_test.dart` 통과로 붙인다.
 - 위젯 테스트 함정: 실제 파일 I/O 는 `tester.runAsync` 안에서, 포커스된 TextField 가 있으면 `pumpAndSettle` 대신 `pump` (안 그러면 테스트가 멈춘다).
