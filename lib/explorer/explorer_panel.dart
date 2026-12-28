@@ -100,7 +100,11 @@ class _ExplorerPanelState extends State<ExplorerPanel> implements FileTreeAction
     super.initState();
     _seenFsRevision = widget.editor?.fileSystemRevision ?? 0;
     widget.editor?.addListener(_onEditorChanged);
+    _refreshRequests = widget.workspace.refreshRequests.listen((_) => _refresh());
   }
+
+  /// 앱 바의 새로 고침을 누르면 트리도 다시 읽는다.
+  StreamSubscription<void>? _refreshRequests;
 
   @override
   void didUpdateWidget(ExplorerPanel old) {
@@ -113,6 +117,7 @@ class _ExplorerPanelState extends State<ExplorerPanel> implements FileTreeAction
 
   @override
   void dispose() {
+    _refreshRequests?.cancel();
     widget.editor?.removeListener(_onEditorChanged);
     super.dispose();
   }

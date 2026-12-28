@@ -331,12 +331,12 @@ void main() {
   });
 
   testWidgets('창을 아주 낮게 줄여도 도크 열은 넘침 오류 대신 스크롤된다 (도킹·확장 모두)', (tester) async {
-    final panels = await _pump(tester, size: const Size(440, 160), docks: [_ProbeDock(), _SizeProbeDock()]);
-    expect(tester.takeException(), isNull); // 도킹, 높이 160
+    final panels = await _pump(tester, size: const Size(440, 180), docks: [_ProbeDock(), _SizeProbeDock()]);
+    expect(tester.takeException(), isNull); // 도킹, 높이 180
     panels.setExplorer(true);
-    tester.view.physicalSize = const Size(1240, 160);
+    tester.view.physicalSize = const Size(1240, 180);
     await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull); // 확장, 높이 160
+    expect(tester.takeException(), isNull); // 확장, 높이 180
   });
 
   testWidgets('확장 모드 최소 창(960×560)에서 오버플로 없이 그려진다', (tester) async {

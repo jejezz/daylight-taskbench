@@ -203,7 +203,7 @@ class _BranchDockBodyState extends State<BranchDockBody> with TickerProviderStat
     final items = <PaletteItem>[
       PaletteItem(title: l10n.bdMenuOpenFolder, icon: Icons.folder_open_rounded, group: actions, shortcut: shortcutLabel('O'), onRun: ws.requestPickFolder, keywords: 'open'),
       if (repo != null) ...[
-        PaletteItem(title: l10n.bdAppBarRefresh, icon: Icons.refresh_rounded, group: actions, shortcut: shortcutLabel('R'), onRun: repo.refresh, keywords: 'refresh reload'),
+        PaletteItem(title: l10n.bdAppBarRefresh, icon: Icons.refresh_rounded, group: actions, shortcut: shortcutLabel('R'), onRun: ws.requestRefresh, keywords: 'refresh reload'),
         PaletteItem(title: l10n.bdHeaderFetch, icon: Icons.sync_rounded, group: actions, shortcut: shortcutLabel('F', shift: true), onRun: () => RepoActions.fetch(context, repo), enabled: repo.remotes.isNotEmpty, keywords: 'fetch'),
         PaletteItem(title: l10n.bdHeaderPull, icon: Icons.south_rounded, group: actions, shortcut: shortcutLabel('P', shift: true), onRun: () => RepoActions.pull(context, repo), enabled: repo.status.hasUpstream, keywords: 'pull'),
         PaletteItem(title: repo.needsPublish ? l10n.bdHeaderPublish : l10n.bdHeaderPush, icon: Icons.north_rounded, group: actions, shortcut: shortcutLabel('P'), onRun: () => RepoActions.push(context, repo), enabled: repo.remotes.isNotEmpty && !repo.status.detached, keywords: 'push publish'),
@@ -263,7 +263,7 @@ class _BranchDockBodyState extends State<BranchDockBody> with TickerProviderStat
       key(LogicalKeyboardKey.keyK): () => _openPalette(context),
       key(LogicalKeyboardKey.keyJ): () => setState(() => _logExpanded = !_logExpanded),
       if (repo != null) ...{
-        const SingleActivator(LogicalKeyboardKey.f5): repo.refresh,
+        const SingleActivator(LogicalKeyboardKey.f5): ws.requestRefresh,
         for (var i = 0; i < branchTabCount; i++) key(LogicalKeyboardKey(LogicalKeyboardKey.digit1.keyId + i)): () => _tabs.animateTo(i),
         key(LogicalKeyboardKey.keyT): () {
           if (repo.status.unborn) return;

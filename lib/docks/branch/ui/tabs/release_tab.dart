@@ -102,7 +102,7 @@ class _Overview extends StatelessWidget {
           ),
         ),
         // 릴리스 관리 (PLAN.md 3.8.6)
-        if (github) ReleaseList(repo: repo),
+        if (github) ReleaseList(key: ValueKey(repo.remoteViewEpoch), repo: repo),
       ],
     );
   }

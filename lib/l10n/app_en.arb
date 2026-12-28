@@ -188,6 +188,16 @@
   "workspaceCloseRepo": "Close repository",
   "workspaceRecent": "Recent repositories",
   "refreshTooltip": "Refresh",
+  "refreshDone": "Refreshed",
+  "refreshDoneRemote": "Refreshed, including the remote",
+  "branchReturnTooltip": "Back to {branch}",
+  "@branchReturnTooltip": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
   "branchChipTooltip": "Branch {branch}",
   "@branchChipTooltip": {
     "placeholders": {

@@ -315,6 +315,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refreshTooltip => 'Refresh';
 
   @override
+  String get refreshDone => 'Refreshed';
+
+  @override
+  String get refreshDoneRemote => 'Refreshed, including the remote';
+
+  @override
+  String branchReturnTooltip(String branch) {
+    return 'Back to $branch';
+  }
+
+  @override
   String branchChipTooltip(String branch) {
     return 'Branch $branch';
   }
