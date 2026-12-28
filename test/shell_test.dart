@@ -14,6 +14,7 @@ import 'package:daylight_taskbench/ui/style/status_pill.dart';
 import 'package:daylight_taskbench/workspace/git_state.dart';
 import 'package:daylight_taskbench/workspace/workspace.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -125,17 +126,27 @@ void main() {
     expect(tester.getSize(name).width, greaterThan(120));
   });
 
-  for (final width in const [380.0, 440.0, 1200.0]) {
-    testWidgets('앱 바에는 앱 이름, 아랫줄은 왼쪽 폴더·오른쪽 끝 브랜치와 상태 (폭 $width)', (tester) async {
-      await _pump(tester, size: Size(width, 700));
+  for (final (width, stacked) in const [(380.0, true), (440.0, true), (1200.0, false)]) {
+    testWidgets('앱 바에는 앱 이름, 그 아래 큰 폴더 이름 — 넓으면 브랜치와 한 줄, 좁으면 두 줄 (폭 $width)', (tester) async {
+      await _pump(tester, size: Size(width, 700), dir: '/work/taskbench');
       final app = tester.getRect(find.text(AppIdentity.displayName));
       final folder = tester.getRect(find.byIcon(Icons.arrow_drop_down_rounded).first);
       final branch = tester.getRect(find.text('main'));
       expect(app.bottom, lessThanOrEqualTo(44));
       expect(folder.top, greaterThanOrEqualTo(44));
-      expect(folder.left, lessThan(branch.left));
-      expect(branch.left, greaterThan(width * 0.4));
-      final pill = find.byType(StatusPill).evaluate().map((e) => tester.getRect(find.byWidget(e.widget))).where((r) => r.top < 80);
+      final name = tester.renderObject<RenderParagraph>(find.descendant(
+        of: find.byType(WorkspaceInfoBar),
+        matching: find.textContaining('taskbench', findRichText: true),
+      ));
+      expect(name.didExceedMaxLines, isFalse); // 이름은 잘리지 않는다
+      if (stacked) {
+        expect(branch.top, greaterThanOrEqualTo(folder.bottom));
+        expect(branch.left, lessThan(60));
+      } else {
+        expect((branch.center.dy - folder.center.dy).abs(), lessThan(3));
+        expect(branch.left, greaterThan(width * 0.4));
+      }
+      final pill = find.byType(StatusPill).evaluate().map((e) => tester.getRect(find.byWidget(e.widget))).where((r) => r.top < (stacked ? 122 : 100));
       expect(pill.map((r) => r.right).reduce((a, b) => a > b ? a : b), greaterThan(width - 20)); // 오른쪽 끝에 붙는다
       expect(tester.takeException(), isNull);
     });

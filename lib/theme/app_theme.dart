@@ -106,6 +106,10 @@ abstract final class AppFonts {
   /// 파일 이름·경로 등 앱이 통제하지 않는 문자열 (fonts.md §3).
   static const userContent = TextStyle(fontFamilyFallback: fallback);
 
+  /// 공유 영역의 프로젝트(폴더) 이름 크기: 브랜치와 한 줄일 때 / 좁아서 이름이 한 줄을 다 쓸 때.
+  static const double projectNameInline = 22;
+  static const double projectNameStacked = 26;
+
   /// 로그, 16진수, 체크섬 (fonts.md §4). 'monospace'는 데스크톱에서 해석되지 않는다.
   static const mono = TextStyle(fontFamily: 'Menlo', fontFamilyFallback: [
     'SF Mono', 'Consolas', 'Cascadia Mono', 'DejaVu Sans Mono', 'Noto Sans Mono', 'Courier New',
