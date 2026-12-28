@@ -4,6 +4,7 @@
 // 고른 프로젝트의 모듈을 읽어 보여 준다. Run·Devices·Doctor 탭은 이어지는 단계에서 붙는다.
 // 브랜치가 바뀌면(onHeadChange) 접혀 있어도 다시 찾는다 (§1.10).
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -178,6 +179,16 @@ class GradleDock extends DockModule {
     _controller?.invalidateCaches();
     if (change.kind == HeadChangeKind.branch) _controller?.markDiagnosticsStale();
     _detect(w);
+  }
+
+  @override
+  Future<void> onRefresh(Workspace w) async {
+    _controller?.invalidateCaches();
+    await _detect(w);
+    final c = _controller;
+    if (c == null || !c.started) return;
+    if (c.isAndroid) unawaited(c.refreshDevices());
+    unawaited(c.runDiagnostics());
   }
 
   /// 병합·rebase 등이 진행 중이면 빌드 결과를 믿기 어렵다 (§1.10).

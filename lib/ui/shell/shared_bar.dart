@@ -84,8 +84,10 @@ class WorkspaceBar extends StatelessWidget {
               style: narrow ? IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
               constraints: narrow ? const BoxConstraints.tightFor(width: _narrowIconWidth, height: sharedBarHeight) : null,
               tooltip: l10n.refreshTooltip,
-              icon: const Icon(Icons.refresh_rounded),
-              onPressed: workspace.refresh,
+              icon: workspace.refreshing
+                  ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.refresh_rounded),
+              onPressed: workspace.refreshing ? null : workspace.requestRefresh,
             ),
           // 확장(탐색기·에디터·터미널 모두 켜기/끄기) — 도킹 모드에서도 보여야 해서 앱 바에 둔다 (§1.13).
           // 좁아도 가리지 않는다 — 가장 자주 쓰는 단추다.
@@ -294,9 +296,20 @@ class WorkspaceInfoBar extends StatelessWidget {
     // 글자 크기 설정이 크면 pill 도 넓어지므로 기준도 함께 키운다.
     final compact = width < MediaQuery.textScalerOf(context).scale(_compactPillsBelow);
     final pills = _pills(l10n, g);
+    final home = _returnTarget(g);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (home != null)
+          IconButton(
+            tooltip: l10n.branchReturnTooltip(home),
+            iconSize: 18,
+            padding: EdgeInsets.zero,
+            style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+            constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+            icon: const Icon(Icons.keyboard_return_rounded),
+            onPressed: () => _returnToDefault(context, home),
+          ),
         Flexible(
           child: Tooltip(
             message: l10n.branchChipTooltip(branch),
@@ -351,6 +364,26 @@ class WorkspaceInfoBar extends StatelessWidget {
         else
           ...compact ? pills.take(1) : pills,
       ],
+    );
+  }
+
+  /// 돌아갈 기본 브랜치(main 등). 이미 거기 있거나, 병합·rebase 중이라 전환할 수 없으면 null.
+  String? _returnTarget(GitState g) {
+    final base = workspace.repo?.defaultBranch;
+    if (base == null || base == g.branch || g.operation != RepoOperation.none) return null;
+    return base;
+  }
+
+  /// 전환만 한다 (pull 은 하지 않는다). 커밋하지 않은 변경에 막히면 임시 저장하고 다시 하기를 제안한다.
+  Future<void> _returnToDefault(BuildContext context, String name) async {
+    final repo = workspace.repo;
+    if (repo == null || repo.busy) return;
+    await RepoActions.withStashRetry(
+      context,
+      repo,
+      repo.switchToDefault,
+      done: AppLocalizations.of(context).bdDoneSwitch(name),
+      openRepo: workspace.requestOpen,
     );
   }
 

@@ -3,6 +3,7 @@
 // 공유 영역의 폴더에서 Avalonia 프로젝트를 depth 0 → 1 로 찾고(여럿이면 드롭다운), 고른 프로젝트의 솔루션과 앱 csproj 를 읽는다.
 // 브랜치가 바뀌면(onHeadChange) 접혀 있어도 다시 찾는다 (§1.10). 구조는 Gradle 칸과 같다.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -185,6 +186,14 @@ class AvaloniaDock extends DockModule {
     }
     if (change.kind == HeadChangeKind.branch) _controller?.markDiagnosticsStale();
     _detect(w);
+  }
+
+  @override
+  Future<void> onRefresh(Workspace w) async {
+    await _detect(w);
+    final c = _controller;
+    if (c == null || !c.started) return;
+    unawaited(c.runDiagnostics());
   }
 
   /// 병합·rebase 등이 진행 중이면 빌드 결과를 믿기 어렵다 (§1.10).

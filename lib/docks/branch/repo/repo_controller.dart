@@ -289,6 +289,17 @@ class RepoController extends ChangeNotifier {
     }
   }
 
+  /// 사용자가 새로 고침을 누를 때마다 올라간다. GitHub에서 읽은 목록(PR·CI·릴리스)을 보이는 탭이 이 값이
+  /// 바뀌면 다시 읽는다 — 그 목록들은 브랜치가 바뀔 때만 스스로 읽기 때문이다.
+  int remoteViewEpoch = 0;
+
+  Future<void> reloadRemoteViews() async {
+    if (_disposed) return;
+    remoteViewEpoch++;
+    notifyListeners();
+    await loadHeadPr(force: true);
+  }
+
   /// 푸시까지 끝났는데 PR이 없는 작업 브랜치 — "PR 만들기"를 권한다.
   bool get shouldSuggestPr =>
       headPrKnown &&

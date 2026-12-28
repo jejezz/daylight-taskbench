@@ -617,6 +617,24 @@ abstract class AppLocalizations {
   /// **'새로 고침'**
   String get refreshTooltip;
 
+  /// No description provided for @refreshDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'새로 고쳤습니다'**
+  String get refreshDone;
+
+  /// No description provided for @refreshDoneRemote.
+  ///
+  /// In ko, this message translates to:
+  /// **'원격까지 새로 고쳤습니다'**
+  String get refreshDoneRemote;
+
+  /// No description provided for @branchReturnTooltip.
+  ///
+  /// In ko, this message translates to:
+  /// **'{branch} 브랜치로 돌아가기'**
+  String branchReturnTooltip(String branch);
+
   /// No description provided for @branchChipTooltip.
   ///
   /// In ko, this message translates to:

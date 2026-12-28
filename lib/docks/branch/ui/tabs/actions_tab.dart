@@ -30,6 +30,7 @@ class ActionsTab extends StatefulWidget {
 class _ActionsTabState extends State<ActionsTab> {
   List<WorkflowRun>? _runs;
   String? _loadedFor;
+  int? _loadedEpoch;
   int? _expanded;
   final Map<int, WorkflowRun> _details = {};
   final Map<int, String> _failedLogs = {};
@@ -49,6 +50,7 @@ class _ActionsTabState extends State<ActionsTab> {
     final head = repo.status.head;
     if (head == null || _loading) return;
     _loading = true;
+    final epoch = repo.remoteViewEpoch;
     final r = await repo.read(GhCommands.runList(branch: head, limit: 10));
     _loading = false;
     if (!mounted) return;
@@ -62,6 +64,7 @@ class _ActionsTabState extends State<ActionsTab> {
     setState(() {
       _runs = runs;
       _loadedFor = head;
+      _loadedEpoch = epoch;
     });
     if (_expanded != null) await _loadDetail(_expanded!);
     _poll?.cancel();
@@ -108,7 +111,8 @@ class _ActionsTabState extends State<ActionsTab> {
         message: repo.githubRemote == null ? l10n.bdCiNotGitHubMessage : ghUnavailableText(l10n, env),
       );
     }
-    if (head != _loadedFor && !_loading) {
+    // 브랜치가 바뀌었거나 앱 바의 새로 고침을 눌렀다.
+    if ((head != _loadedFor || repo.remoteViewEpoch != _loadedEpoch) && !_loading) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _load();
       });

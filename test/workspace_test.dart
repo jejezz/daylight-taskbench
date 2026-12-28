@@ -131,6 +131,42 @@ void main() {
     expect(ws.git?.branch, 'other');
   });
 
+  test('새로 고침은 원격까지 fetch 하고, 칸·탐색기에 알린다', () async {
+    final upstream = await repo('refreshUp');
+    final base = await tempDir('refreshClone');
+    cleanup.add(base);
+    await git(base.path, ['clone', upstream.path, 'work']);
+    await ws.open(paths.join(base.path, 'work'));
+    expect(ws.git?.behind, 0);
+    File('${upstream.path}/b.txt').writeAsStringSync('b');
+    await git(upstream.path, ['add', '-A']);
+    await git(upstream.path, ['commit', '-m', 'second']);
+
+    var requests = 0;
+    final sub = ws.refreshRequests.listen((_) => requests++);
+    final epoch = ws.repo!.remoteViewEpoch;
+    final running = ws.refresh();
+    expect(ws.refreshing, isTrue);
+    expect(await ws.refresh(), isNull); // 도는 중에 또 누르면 겹쳐 돌지 않는다
+    final result = await running;
+    await sub.cancel();
+    expect(result?.ok, isTrue);
+    expect(ws.refreshing, isFalse);
+    expect(requests, 1);
+    expect(ws.git?.behind, 1);
+    expect(ws.repo!.remoteViewEpoch, epoch + 1);
+  });
+
+  test('새로 고침: 원격이 없으면 로컬만 읽고, 원격이 사라졌으면 실패를 돌려준다', () async {
+    final r = await repo('refreshLocal');
+    await ws.open(r.path);
+    expect(await ws.refresh(), isNull);
+    await git(r.path, ['remote', 'add', 'origin', '${r.path}/none']);
+    final result = await ws.refresh();
+    expect(result?.ok, isFalse);
+    expect(ws.refreshing, isFalse);
+  });
+
   test('HeadChange.between: branch > operation > commit, 다른 루트는 무시', () {
     const a = GitState(root: '/r', branch: 'main', sha: '1');
     expect(HeadChange.between(a, const GitState(root: '/r', branch: 'x', sha: '2'))?.kind, HeadChangeKind.branch);

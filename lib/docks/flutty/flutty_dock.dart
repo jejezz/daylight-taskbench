@@ -209,6 +209,14 @@ class FluttyDock extends DockModule {
     _detect(w);
   }
 
+  @override
+  Future<void> onRefresh(Workspace w) async {
+    // 점검은 _detect → setProject 가 다시 읽는다.
+    _detect(w);
+    final c = _controller;
+    if (c != null && c.started) unawaited(c.refreshDevices());
+  }
+
   /// 병합·rebase 등이 진행 중이면 빌드 결과를 믿기 어렵다 (§1.10).
   bool operationInProgress(Workspace w) => (w.git?.operation ?? RepoOperation.none) != RepoOperation.none;
 

@@ -50,6 +50,7 @@ import '../../workspace/git_state.dart';
 import '../../workspace/workspace.dart';
 import '../../docks/branch/ui/branch_dock_body.dart' show branchTabBranches;
 import '../../docks/branch/ui/onboarding.dart';
+import '../../docks/branch/ui/widgets.dart' show showCommandError, showDone;
 import '../repo_choice.dart';
 import '../start_screen.dart';
 import '../../window/window_mode.dart';
@@ -341,6 +342,14 @@ class _TaskbenchShellState extends State<TaskbenchShell>
       // 열린 편집기 파일도 바로 정리한다: 다시 읽기·이 브랜치에 없는 탭 닫기·고치던 것은 그대로 (§1.10).
       _editorIfCreated?.handleHeadChange();
     });
+    // 사용자가 새로 고침을 누르면 접힌 칸·열린 파일도 함께 다시 읽는다 (탐색기는 스스로 듣는다).
+    _refreshRequests = ws.refreshRequests.listen((_) {
+      for (final d in widget.docks) {
+        d.onRefresh(ws);
+      }
+      _editorIfCreated?.checkExternalChanges();
+    });
+    ws.refreshHandler = _refresh;
     // 앱을 끄려 할 때(창 닫기·⌘Q) 저장하지 않은 수정이 있으면 먼저 묻는다.
     _exitListener = AppLifecycleListener(onExitRequested: _onExitRequested);
     ws.registerBusyCheck(_anyBusy);
@@ -386,6 +395,23 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     windowManager.setTitle(title).catchError((Object _) {});
   }
 
+  StreamSubscription<void>? _refreshRequests;
+
+  /// 새로 고침 단추·단축키·명령 팔레트. 달라진 것이 없어도 읽었다는 것을 알린다.
+  Future<void> _refresh() async {
+    if (!ws.isOpen || ws.refreshing) return;
+    final fetched = await ws.refresh();
+    if (!mounted || !ws.isOpen) return;
+    final l10n = AppLocalizations.of(context);
+    if (fetched == null) {
+      showDone(context, l10n.refreshDone);
+    } else if (fetched.ok) {
+      showDone(context, l10n.refreshDoneRemote);
+    } else {
+      showCommandError(context, fetched);
+    }
+  }
+
   bool _anyBusy() => widget.docks.any((d) => d.busy(ws));
 
   @override
@@ -396,12 +422,14 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     _lspSetup.dispose();
     _lsp.dispose();
     widget.panels.removeListener(_syncWindowMode);
+    if (ws.refreshHandler == _refresh) ws.refreshHandler = null;
     if (ws.openHandler == _openPath) ws.openHandler = null;
     if (ws.pickFolderHandler == _pickAndOpen) ws.pickFolderHandler = null;
     if (ws.openFileHandler == _openFile) ws.openFileHandler = null;
     if (ws.openLocationHandler == _openLocation) ws.openLocationHandler = null;
     ws.unregisterBusyCheck(_anyBusy);
     _heads?.cancel();
+    _refreshRequests?.cancel();
     for (final d in widget.docks) {
       d.detach(ws);
     }
@@ -843,7 +871,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
         _explorerView.value = ExplorerView.problems;
       },
       activatorOf(ShellShortcut.settings): _openSettings,
-      activatorOf(ShellShortcut.refresh): ws.refresh,
+      activatorOf(ShellShortcut.refresh): _refresh,
       // 패널: 저장소가 열려 있을 때만 (시작 화면에는 패널이 없다).
       activatorOf(ShellShortcut.explorer): () {
         if (ws.isOpen) widget.panels.toggleExplorer();
