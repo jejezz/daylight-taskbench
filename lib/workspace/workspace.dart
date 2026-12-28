@@ -273,9 +273,41 @@ class Workspace extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> refresh() async {
-    await _source?.refresh();
+  /// 사용자가 누른 새로 고침이 도는 중인가 (단추의 진행 표시).
+  bool get refreshing => _refreshing;
+  bool _refreshing = false;
+  bool _disposed = false;
+
+  /// 사용자가 새로 고침을 눌렀다. git 상태 밖의 것(탐색기 트리·열린 파일·실행기 칸)이 듣고 스스로 다시 읽는다.
+  Stream<void> get refreshRequests => _refreshRequests.stream;
+  final _refreshRequests = StreamController<void>.broadcast(sync: true);
+
+  /// 셸이 등록하는 새로 고침 처리 (결과 안내 포함). 단추·단축키·명령 팔레트가 모두 [requestRefresh]를 부른다.
+  Future<void> Function()? refreshHandler;
+  Future<void> requestRefresh() async => refreshHandler != null ? refreshHandler!() : await refresh();
+
+  /// 사용자가 누른 새로 고침: 로컬 상태 → 칸·탐색기·열린 파일 → 원격(fetch)·PR·CI.
+  /// 로컬 상태는 파일 감시가 이미 따라가므로, 원격까지 읽지 않으면 눌러도 달라지는 것이 없다.
+  /// fetch 를 했으면 그 결과를, 하지 않았으면(원격 없음·다른 명령 실행 중) null 을 돌려준다.
+  Future<CommandResult?> refresh() async {
+    final source = _source;
+    if (source == null || _refreshing) return null;
+    _refreshing = true;
     notifyListeners();
+    try {
+      await source.refresh();
+      if (_disposed || !identical(source, _source)) return null;
+      _refreshRequests.add(null);
+      final repo = this.repo;
+      if (repo == null || repo.remotes.isEmpty || repo.busy) return null;
+      final result = await repo.fetch();
+      if (_disposed || !identical(source, _source)) return null;
+      if (result.ok) await repo.reloadRemoteViews();
+      return result;
+    } finally {
+      _refreshing = false;
+      if (!_disposed) notifyListeners();
+    }
   }
 
   /// 창이 다시 활성화될 때 — 감시가 놓친 변화를 잡는다.
@@ -343,9 +375,11 @@ class Workspace extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _sub?.cancel();
     _source?.dispose();
     _headChanges.close();
+    _refreshRequests.close();
     _savedFiles.close();
     super.dispose();
   }

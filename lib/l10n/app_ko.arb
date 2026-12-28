@@ -205,6 +205,16 @@
   "workspaceCloseRepo": "저장소 닫기",
   "workspaceRecent": "최근 저장소",
   "refreshTooltip": "새로 고침",
+  "refreshDone": "새로 고쳤습니다",
+  "refreshDoneRemote": "원격까지 새로 고쳤습니다",
+  "branchReturnTooltip": "{branch} 브랜치로 돌아가기",
+  "@branchReturnTooltip": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
   "branchChipTooltip": "브랜치 {branch}",
   "@branchChipTooltip": {
     "placeholders": {

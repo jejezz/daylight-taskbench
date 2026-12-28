@@ -46,6 +46,10 @@ abstract class DockModule extends ChangeNotifier {
   /// 브랜치 전환·커밋 이동·병합 시작/끝. **접혀 있어도** 불린다 (§1.10).
   void onHeadChange(Workspace w, HeadChange change) {}
 
+  /// 사용자가 새로 고침을 눌렀다. **접혀 있어도** 불린다. 프로젝트를 다시 찾고, 이미 읽은 기기·점검도 다시 읽는다.
+  /// git 상태·원격은 Workspace 가 읽으므로 여기서 하지 않는다.
+  void onRefresh(Workspace w) {}
+
   /// 이 칸이 맡는 언어의 서버 (PLAN.md 단계 21, 결정 28). [appliesTo]가 참일 때만 셸이 모아 에디터에 쓴다.
   /// 에디터를 몰라도 된다 — 명령과 확장자만 알려 준다.
   List<LanguageServerSpec> languageServers(Workspace w) => const [];

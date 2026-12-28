@@ -27,6 +27,7 @@ class PrTab extends StatefulWidget {
 class _PrTabState extends State<PrTab> {
   PullRequest? _pr;
   String? _loadedFor;
+  int _epoch = 0;
   bool _loading = false;
   final _list = GlobalKey<_PrListState>();
 
@@ -70,7 +71,16 @@ class _PrTabState extends State<PrTab> {
       );
     }
     if (head != _loadedFor && !_loading) {
+      _epoch = repo.remoteViewEpoch;
       WidgetsBinding.instance.addPostFrameCallback((_) => _load(repo));
+    } else if (_epoch != repo.remoteViewEpoch && !_loading) {
+      // 앱 바의 새로 고침: 이 브랜치의 PR과 아래 목록을 함께 다시 읽는다.
+      _epoch = repo.remoteViewEpoch;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _load(repo);
+        _list.currentState?._load(keepItems: true);
+      });
     }
 
     final onDefault = head == repo.defaultBranch;

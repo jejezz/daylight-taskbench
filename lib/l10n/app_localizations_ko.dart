@@ -305,6 +305,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get refreshTooltip => '새로 고침';
 
   @override
+  String get refreshDone => '새로 고쳤습니다';
+
+  @override
+  String get refreshDoneRemote => '원격까지 새로 고쳤습니다';
+
+  @override
+  String branchReturnTooltip(String branch) {
+    return '$branch 브랜치로 돌아가기';
+  }
+
+  @override
   String branchChipTooltip(String branch) {
     return '브랜치 $branch';
   }

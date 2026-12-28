@@ -171,6 +171,57 @@ void main() {
     }
   });
 
+  testWidgets('새로 고침 단추는 칸에 알리고 끝났다고 보인다', (tester) async {
+    final (ws, _, _) = await _pump(tester);
+    var requests = 0;
+    final sub = ws.refreshRequests.listen((_) => requests++);
+    addTearDown(sub.cancel);
+    await tester.tap(find.byTooltip('새로 고침').first);
+    await tester.pumpAndSettle();
+    expect(requests, 1);
+    expect(find.text('새로 고쳤습니다'), findsOneWidget);
+  });
+
+  testWidgets('기본 브랜치가 아니면 돌아가는 단추가 보이고, 누르면 전환한다', (tester) async {
+    tester.view.physicalSize = const Size(380, 200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    late Workspace ws;
+    await tester.runAsync(() async {
+      final r = await makeRepo('returnmain');
+      addTearDown(() => r.deleteSync(recursive: true));
+      await git(r.path, ['switch', '-c', 'feature/a-rather-long-branch-name']);
+      ws = await makeWorkspace();
+      await ws.open(r.path);
+    });
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light(),
+      locale: const Locale('ko'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: ListenableBuilder(
+          listenable: ws,
+          builder: (_, _) => WorkspaceInfoBar(workspace: ws, onOpenFolder: () {}, onOpenRecent: (_) {}),
+        ),
+      ),
+    ));
+    final button = find.byTooltip('main 브랜치로 돌아가기');
+    expect(button, findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.runAsync(() async {
+      await tester.tap(button);
+      for (var i = 0; i < 100 && (ws.git?.branch != 'main' || ws.repo!.busy); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    });
+    await tester.pump();
+    expect(ws.git?.branch, 'main');
+    expect(button, findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async => ws.dispose());
+  });
+
   testWidgets('머리줄의 설정 단추로 연 창에도 언어 서버 칸이 있다 (터미널 설치 단추가 여기에 기댄다)', (tester) async {
     await _pump(tester, size: const Size(900, 700));
     await tester.tap(find.byTooltip('설정').first);
@@ -225,6 +276,12 @@ void flutterDockTests() {
     await Future<void>.delayed(const Duration(milliseconds: 200));
     expect(dock.appliesTo(ws), isTrue);
     expect(dock.projects.single.name, 'demo_app');
+    // 새로 고침도 다시 찾는다 — 밖에서 pubspec 이 바뀌어도 HEAD 는 그대로다.
+    File('${d.path}/pubspec.yaml').writeAsStringSync('name: renamed_app\nversion: 2.0.0+1\ndependencies:\n  flutter:\n    sdk: flutter\n');
+    ws.refreshRequests.listen((_) => dock.onRefresh(ws));
+    await ws.refresh();
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(dock.projects.single.name, 'renamed_app');
     dock.detach(ws);
     dock.dispose();
     ws.dispose();
