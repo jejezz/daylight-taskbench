@@ -1,4 +1,4 @@
-// 모든 칸 위에 고정되는 공유 영역 두 줄 (PLAN.md §1.9): 앱 바(44) + 폴더·브랜치 줄(36).
+// 모든 칸 위에 고정되는 공유 영역 두 줄 (PLAN.md §1.9): 앱 바(44) + 폴더·브랜치 줄(44).
 // 상태의 주인은 Workspace 하나이고 여기서는 읽기만 한다.
 
 import 'dart:math' as math;
@@ -19,8 +19,11 @@ import '../style/status_pill.dart';
 
 const double sharedBarHeight = 44;
 
-/// 폴더·브랜치 줄이 한 줄일 때의 높이. 좁아서 두 줄로 나뉘면 약 78이다.
-const double branchBarHeight = 56;
+/// 폴더·브랜치 줄이 한 줄일 때의 높이. 좁아서 두 줄로 나뉘면 약 72다.
+const double branchBarHeight = 44;
+
+/// 두 줄 배치에서 폴더 이름 줄의 높이 (누르는 자리).
+const double _folderRowHeight = 28;
 
 /// 이 폭보다 좁으면 아이콘 단추를 좁혀 앱 이름에 자리를 준다.
 const double _narrowBelow = 420;
@@ -131,21 +134,22 @@ class WorkspaceBar extends StatelessWidget {
 }
 
 /// 프로젝트 이름과, 하위 폴더를 골랐으면 그 경로. 저장소가 없으면 null.
-TextSpan? _folderText(BuildContext context, Workspace workspace, double fontSize) {
+/// 이름은 앱 제목과 같은 크기의 대문자다. 글자만 바꿔 보이고 툴팁·메뉴에는 실제 이름이 나온다 (결정 32).
+TextSpan? _folderText(BuildContext context, Workspace workspace) {
   final root = workspace.root;
   if (root == null) return null;
   final sel = workspace.selectedDir;
-  final text = Theme.of(context).textTheme;
+  final theme = Theme.of(context);
   return TextSpan(
     children: [
       TextSpan(
-        text: _name(root),
-        style: text.titleLarge?.copyWith(fontSize: fontSize, fontWeight: FontWeight.w800, height: 1.2),
+        text: _name(root).toUpperCase(),
+        style: theme.appBarTheme.titleTextStyle,
       ),
       if (sel != null && sel != root && sel.startsWith(root))
         TextSpan(
           text: ' / ${sel.substring(root.length).replaceFirst(RegExp(r'^[\\/]'), '')}',
-          style: text.bodySmall,
+          style: theme.textTheme.bodySmall,
         ),
     ],
   );
@@ -158,14 +162,12 @@ class _FolderButton extends StatelessWidget {
     required this.onOpenFolder,
     required this.onOpenRecent,
     this.onGithubAdmin,
-    this.fontSize = AppFonts.projectNameInline,
   });
 
   final Workspace workspace;
   final VoidCallback onOpenFolder;
   final ValueChanged<String> onOpenRecent;
   final VoidCallback? onGithubAdmin;
-  final double fontSize;
 
   @override
   Widget build(BuildContext context) {
@@ -228,7 +230,7 @@ class _FolderButton extends StatelessWidget {
         children: [
           Flexible(
             child: Text.rich(
-              _folderText(context, workspace, fontSize)!,
+              _folderText(context, workspace)!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -244,7 +246,7 @@ class _FolderButton extends StatelessWidget {
   }
 }
 
-/// ② 폴더·브랜치 줄: 크게 보이는 폴더 이름(열기 메뉴)과 브랜치 칩 + 상태 pill.
+/// ② 폴더·브랜치 줄: 대문자로 보이는 폴더 이름(열기 메뉴)과 브랜치 칩 + 상태 pill.
 /// 넓으면 한 줄(왼쪽 폴더 · 오른쪽 끝 브랜치), 좁으면 두 줄(폴더 / 브랜치 · 오른쪽 끝 상태)이다 (결정 31).
 class WorkspaceInfoBar extends StatelessWidget {
   const WorkspaceInfoBar({
@@ -278,14 +280,14 @@ class WorkspaceInfoBar extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         final inner = c.maxWidth - AppSpacing.md - AppSpacing.sm;
-        final nameWidth = _folderWidth(context, AppFonts.projectNameInline);
+        final nameWidth = _folderWidth(context);
         // 이름을 다 보이고도 브랜치·상태 자리가 남으면 한 줄, 아니면 두 줄로 나눈다 (결정 31).
         // 브랜치·상태의 실제 길이는 보지 않는다 — 브랜치를 바꿀 때마다 줄 수가 바뀌면 화면이 출렁인다.
         final inline = inner - nameWidth >= scaler.scale(_branchRoom);
         if (inline) {
           final right = inner - nameWidth - AppSpacing.sm;
           return Container(
-            height: math.max(branchBarHeight, scaler.scale(AppFonts.projectNameInline) * 1.3 + 16),
+            height: math.max(branchBarHeight, scaler.scale(branchBarHeight - 16) + 16),
             padding: const EdgeInsets.only(left: AppSpacing.md, right: AppSpacing.sm),
             child: Row(
               children: [
@@ -308,18 +310,9 @@ class WorkspaceInfoBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                height: scaler.scale(AppFonts.projectNameStacked) * 1.3,
+                height: scaler.scale(_folderRowHeight),
                 padding: const EdgeInsets.only(left: AppSpacing.md - _branchInset),
-                child: _FolderButton(
-                  workspace: workspace,
-                  onOpenFolder: onOpenFolder,
-                  onOpenRecent: onOpenRecent,
-                  onGithubAdmin: onGithubAdmin,
-                  // 큰 글자로 다 들어가지 않는 긴 이름은 한 단계 줄이고, 그래도 넘치면 말줄임한다.
-                  fontSize: _folderWidth(context, AppFonts.projectNameStacked) <= inner
-                      ? AppFonts.projectNameStacked
-                      : AppFonts.projectNameInline,
-                ),
+                child: folder,
               ),
               if (g != null) SizedBox(height: 32, child: _branch(context, g, inner, stacked: true)),
             ],
@@ -330,8 +323,8 @@ class WorkspaceInfoBar extends StatelessWidget {
   }
 
   /// 폴더 단추가 잘리지 않고 다 보이는 데 필요한 폭 (이름 + 하위 폴더 + 화살표).
-  double _folderWidth(BuildContext context, double fontSize) {
-    final span = _folderText(context, workspace, fontSize);
+  double _folderWidth(BuildContext context) {
+    final span = _folderText(context, workspace);
     if (span == null) return 0;
     final painter = TextPainter(
       text: TextSpan(style: DefaultTextStyle.of(context).style, children: [span]),
