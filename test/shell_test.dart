@@ -55,7 +55,7 @@ void main() {
 
   testWidgets('열리면 공유 영역(디렉터리·브랜치)과 Branch 칸이 보인다 (§1.1)', (tester) async {
     await _pump(tester);
-    expect(find.text('r'), findsWidgets); // 디렉터리 이름
+    expect(find.text('R'), findsWidgets); // 디렉터리 이름
     expect(find.text('main'), findsOneWidget); // 브랜치 칩
     expect(find.text('↑2'), findsOneWidget); // 공유 줄에만 (칸 제목 요약은 "다음 행동")
     expect(find.text('Push ↑2 가능'), findsOneWidget);
@@ -104,7 +104,7 @@ void main() {
   testWidgets('380×560(최소 창)에서 오버플로 없이 제목과 공유 영역이 모두 보인다 (§1.7)', (tester) async {
     await _pump(tester, size: const Size(380, 560));
     expect(tester.takeException(), isNull);
-    expect(find.text('r'), findsWidgets);
+    expect(find.text('R'), findsWidgets);
     expect(find.text('Run'), findsOneWidget);
   });
 
@@ -119,7 +119,7 @@ void main() {
   testWidgets('최소 창(380)에서도 폴더 이름이 먼저 읽힌다: 아이콘 단추에 밀려 "andr…"로 잘리지 않는다', (tester) async {
     await _pump(tester, size: const Size(380, 560), dir: '/work/android_project_with_a_long_name');
     expect(tester.takeException(), isNull);
-    final name = find.textContaining('android_project', findRichText: true);
+    final name = find.textContaining('ANDROID_PROJECT', findRichText: true);
     expect(name, findsOneWidget);
     // 이름이 차지하는 폭. 전에는 남는 폭을 Spacer 와 반씩 나눠 약 60px 만 받았다.
     // 확장 단추(32px)가 좁은 막대에도 보이게 되면서 이름 몫이 128px 로 줄었다 — 약 60px 이던 때보다는 충분히 크다.
@@ -127,7 +127,7 @@ void main() {
   });
 
   for (final (width, stacked) in const [(380.0, true), (440.0, true), (1200.0, false)]) {
-    testWidgets('앱 바에는 앱 이름, 그 아래 큰 폴더 이름 — 넓으면 브랜치와 한 줄, 좁으면 두 줄 (폭 $width)', (tester) async {
+    testWidgets('앱 바에는 앱 이름, 그 아래 같은 크기의 대문자 폴더 이름 — 넓으면 브랜치와 한 줄, 좁으면 두 줄 (폭 $width)', (tester) async {
       await _pump(tester, size: Size(width, 700), dir: '/work/taskbench');
       final app = tester.getRect(find.text(AppIdentity.displayName));
       final folder = tester.getRect(find.byIcon(Icons.arrow_drop_down_rounded).first);
@@ -136,9 +136,20 @@ void main() {
       expect(folder.top, greaterThanOrEqualTo(44));
       final name = tester.renderObject<RenderParagraph>(find.descendant(
         of: find.byType(WorkspaceInfoBar),
-        matching: find.textContaining('taskbench', findRichText: true),
+        matching: find.textContaining('TASKBENCH', findRichText: true),
       ));
       expect(name.didExceedMaxLines, isFalse); // 이름은 잘리지 않는다
+      double? size(InlineSpan span) {
+        double? found;
+        span.visitChildren((s) {
+          if (s is TextSpan && s.text != null) found ??= s.style?.fontSize;
+          return true;
+        });
+        return found;
+      }
+
+      expect(size(name.text), 16);
+      expect(tester.widget<Text>(find.text(AppIdentity.displayName)).style?.fontSize, 16); // 앱 제목과 같다
       if (stacked) {
         expect(branch.top, greaterThanOrEqualTo(folder.bottom));
         expect(branch.left, lessThan(60));
