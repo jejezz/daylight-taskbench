@@ -1,8 +1,6 @@
 [server]
 # openssl rand -hex 32 로 만든 값. Taskbench 에도 같은 값을 적는다.
 token =
-listen = 127.0.0.1
-port = 8790
 
 [pc]
 # 깨울 PC. 집 안 IP 와 유선 랜카드의 MAC.

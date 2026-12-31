@@ -11,7 +11,7 @@ import unittest
 import wake_server as w
 
 TOKEN = "a" * 64
-CONFIG = w.Config("127.0.0.1", 0, TOKEN, bytes.fromhex("AABBCCDDEEFF"), "192.168.0.10", "192.168.0.255")
+CONFIG = w.Config(TOKEN, bytes.fromhex("AABBCCDDEEFF"), "192.168.0.10", "192.168.0.255")
 
 
 def load(text):
@@ -25,7 +25,7 @@ def load(text):
 class ConfigTest(unittest.TestCase):
     def test_reads_and_fills_defaults(self):
         c = load(f"[server]\ntoken = {TOKEN}\n[pc]\nip = 192.168.0.10\nmac = aa-bb-cc-dd-ee-ff\n")
-        self.assertEqual(c, CONFIG._replace(port=8790))
+        self.assertEqual(c, CONFIG)
 
     def test_refuses_missing_or_wrong_values(self):
         good = {"token": TOKEN, "ip": "192.168.0.10", "mac": "AA:BB:CC:DD:EE:FF"}
@@ -67,7 +67,7 @@ class ServerTest(unittest.TestCase):
                 raise self.error
             self.woken.append(config.mac)
 
-        self.server = w.make_server(CONFIG, wake=wake, status=lambda _: True)
+        self.server = w.make_server(CONFIG, 0, wake=wake, status=lambda _: True)
         self.server.RequestHandlerClass.log_message = lambda *_: None
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)
@@ -96,6 +96,13 @@ class ServerTest(unittest.TestCase):
     def test_status(self):
         code, body = self.ask("GET", "/status")
         self.assertEqual((code, json.loads(body)), (200, {"on": True}))
+
+    def test_health_needs_no_token_and_says_nothing_about_the_pc(self):
+        code, body = self.ask("GET", "/health", None)
+        health = json.loads(body)
+        self.assertEqual((code, health["service"], health["status"]), (200, "pc-wake", "ok"))
+        self.assertIsInstance(health["timestamp"], str)
+        self.assertNotIn(CONFIG.ip, body.decode())
 
     def test_other_paths_do_nothing(self):
         for method, path in (("GET", "/wake"), ("POST", "/status"), ("GET", "/"), ("POST", "/wake/x")):

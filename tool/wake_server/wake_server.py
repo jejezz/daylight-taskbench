@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """집 밖의 Taskbench 대신 WOL 신호를 보내는 작은 서버.
 
-HTTPS 는 앞의 nginx 가 맡고, 이 프로그램은 서버 안에서만 받는다. 설정 파일에 적은 PC 한 대만 깨운다.
+HTTPS 는 앞의 nginx 가 맡고, 이 프로그램은 서버 안(127.0.0.1)에서만 받는다. 설정 파일에 적은 PC 한 대만 깨운다.
 설치 방법은 같은 폴더의 README.md.
 """
 
@@ -15,16 +15,16 @@ import re
 import socket
 import sys
 import time
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import NamedTuple
 
 STREAM_PORT = 47989  # Vibepollo 가 켜져 있으면 답하는 포트
 WAKE_PORT = 9
+NAME = "pc-wake"  # nginx-conf 의 [service] name, pm2-conf 의 [app] name 과 같아야 한다
 
 
 class Config(NamedTuple):
-    listen: str
-    port: int
     token: str
     mac: bytes
     ip: str
@@ -46,8 +46,6 @@ def load_config(path):
     ip = str(ipaddress.IPv4Address(pc.get("ip", "").strip()))
     broadcast = pc.get("broadcast", "").strip() or ip.rsplit(".", 1)[0] + ".255"
     return Config(
-        listen=server.get("listen", "127.0.0.1").strip(),
-        port=server.getint("port", 8790),
         token=token,
         mac=bytes.fromhex(mac),
         ip=ip,
@@ -80,8 +78,9 @@ def is_on(config, port=STREAM_PORT):
             return False
 
 
-def make_server(config, wake=send_wake, status=is_on):
+def make_server(config, port, wake=send_wake, status=is_on):
     expected = b"Bearer " + config.token.encode()
+    started = time.monotonic()
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "wake-server"
@@ -89,7 +88,16 @@ def make_server(config, wake=send_wake, status=is_on):
         timeout = 10
 
         def do_GET(self):
-            if self._allowed():
+            # 관리 화면이 토큰 없이 자주 부른다. PC 에 관한 것은 담지 않는다.
+            if self.path == "/health":
+                self._reply(200, {
+                    "service": NAME,
+                    "status": "ok",
+                    "uptimeSec": int(time.monotonic() - started),
+                    "pid": os.getpid(),
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                })
+            elif self._allowed():
                 if self.path == "/status":
                     self._reply(200, {"on": status(config)})
                 else:
@@ -119,6 +127,10 @@ def make_server(config, wake=send_wake, status=is_on):
             self._reply(401)
             return False
 
+        def log_request(self, code="-", size="-"):
+            if self.path != "/health":
+                super().log_request(code, size)
+
         def _reply(self, code, body=None):
             data = b"" if body is None else json.dumps(body).encode()
             self.send_response(code)
@@ -129,21 +141,21 @@ def make_server(config, wake=send_wake, status=is_on):
             self.end_headers()
             self.wfile.write(data)
 
-    return ThreadingHTTPServer((config.listen, config.port), Handler)
+    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
 
 
 def main():
-    # systemd 의 LoadCredential 로 넘긴 설정은 이 폴더에 있다.
-    default = os.path.join(os.environ.get("CREDENTIALS_DIRECTORY", "/etc/wake-server"), "wake.conf")
+    default = os.path.join(os.path.dirname(os.path.abspath(__file__)), "secrets", "wake.conf")
     args = argparse.ArgumentParser(description="WOL wake server")
     args.add_argument("--config", default=default)
-    path = args.parse_args().config
+    args.add_argument("--port", type=int, default=int(os.environ.get("PORT", 28091)))
+    args = args.parse_args()
     try:
-        config = load_config(path)
+        config = load_config(args.config)
     except (OSError, KeyError, ValueError, configparser.Error) as e:
-        sys.exit(f"{path}: {e}")
-    server = make_server(config)
-    print(f"listening on {config.listen}:{config.port}", flush=True)
+        sys.exit(f"{args.config}: {e}")
+    server = make_server(config, args.port)
+    print(f"listening on 127.0.0.1:{args.port}", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
