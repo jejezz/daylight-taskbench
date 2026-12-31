@@ -27,12 +27,9 @@
 - `showEnvironmentSheet` — `EnvironmentCard`는 시작 화면이 쓰므로 남겼다
 - `PullRequest.canMerge`, `TerminalSession.typePaths`, `TerminalSessionsController.closeCurrent`
 - `core/vscode.dart`의 Linux 갈래 — 앱은 macOS·Windows만 지원한다
+- `EnvironmentStatus.probe` — 도구 경로 시트만 쓰던 것 (2027-01-01 결정)
 
 지운 뒤 Windows에서 전체 1,155건 통과, 59건 건너뜀, 실패 0.
-
-### 지울 후보 (사용자 결정 전)
-
-- `EnvironmentStatus.probe`(`docks/branch/repo/environment.dart`)와 `branch/repo_controller_test.dart`의 세 줄: 도구 경로 시트만 쓰던 것이라 이제 앱에서 부르지 않는다.
 
 ### 남긴다
 

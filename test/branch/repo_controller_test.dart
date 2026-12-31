@@ -300,7 +300,7 @@ void main() {
     repo.dispose();
   });
 
-  test('tool paths: custom git is used and its folder leads PATH; probe checks the tool', () async {
+  test('tool paths: custom git is used and its folder leads PATH', () async {
     final git = findExecutable('git', runner.path);
     expect(git, isNotNull);
     expect(runner.executableFor('git'), 'git');
@@ -309,10 +309,6 @@ void main() {
     expect(runner.executableFor('gh'), 'gh');
     expect(runner.effectivePath.startsWith(File(git!).parent.path), isTrue);
     expect((await runner.run(GitCommands.version, workingDirectory: tmp.path)).ok, isTrue);
-
-    expect(await EnvironmentStatus.probe(runner, 'git', git, tmp.path), isNotNull);
-    expect(await EnvironmentStatus.probe(runner, 'gh', git, tmp.path), isNull, reason: 'git is not gh');
-    expect(await EnvironmentStatus.probe(runner, 'git', '${tmp.path}/nope', tmp.path), isNull);
 
     final env = await EnvironmentStatus.check(runner, tmp.path);
     expect((env.gitPath, env.gitCustom), (git, true));
