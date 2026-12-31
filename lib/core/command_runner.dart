@@ -161,6 +161,17 @@ class CommandRunner {
     return name;
   }
 
+  /// 프로세스를 띄울 때 넘길 실행 파일. macOS·Linux 에서는 이름을 [effectivePath]에서 찾아 전체 경로로 바꾼다.
+  /// `Process.start`는 `environment`로 넘긴 PATH 가 아니라 이 앱이 물려받은 PATH 에서 이름을 찾을 수 있다 —
+  /// Finder 에서 띄운 앱은 그 PATH 가 짧아, 설정 창은 flutter 를 찾았는데 실행은 "없음"(127)이 된다.
+  /// 못 찾으면 [ProcessException]을 던진다 ([run]은 127) — 이름 그대로 실행하면 물려받은 PATH 의 다른 파일이 돌 수 있다. Windows 는 `cmd`가 넘긴 PATH 에서 찾으므로 그대로 둔다.
+  String spawnTarget(String name) {
+    final executable = executableFor(name);
+    if (Platform.isWindows || executable.contains('/')) return executable;
+    return findExecutable(executable, effectivePath) ??
+        (throw ProcessException(name, const [], 'No such file or directory', 2));
+  }
+
   /// [name]을 실제로 실행하게 될 파일의 전체 경로. 찾지 못하면 null.
   String? locate(String name) {
     final custom = _custom(name);
@@ -228,13 +239,14 @@ class CommandRunner {
 
   /// 오래 도는 프로세스를 그대로 띄운다 (언어 서버처럼 표준 입출력으로 계속 주고받는 것). 기록에 남기지 않고,
   /// PATH·지정한 실행 파일은 [run]과 같게 쓴다. 끝내는 것은 부른 쪽의 일이다.
-  Future<Process> startRaw(List<String> args, {String? workingDirectory}) {
+  Future<Process> startRaw(List<String> args, {String? workingDirectory}) async {
+    final executable = spawnTarget(args.first);
     return Process.start(
-      executableFor(args.first),
+      executable,
       args.sublist(1),
       workingDirectory: workingDirectory ?? Directory.systemTemp.path,
       environment: _env(args.first),
-      runInShell: needsShell(executableFor(args.first)),
+      runInShell: needsShell(executable),
     );
   }
 
@@ -268,7 +280,7 @@ class CommandRunner {
     }
 
     try {
-      var executable = executableFor(args.first);
+      var executable = spawnTarget(args.first);
       var arguments = args.sublist(1);
       var viaShell = needsShell(executable);
       final bash = args.first == 'flutter' ? gitBashPath() : null;
