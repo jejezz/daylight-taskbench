@@ -94,8 +94,6 @@ class TerminalSessionsController extends ChangeNotifier {
     Future<void>.microtask(removed.dispose);
   }
 
-  void closeCurrent() => closeAt(_selected);
-
   @override
   void dispose() {
     for (final s in sessions) {

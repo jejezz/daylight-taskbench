@@ -3819,41 +3819,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bdEnvSearchPath => '앱이 쓰는 PATH';
 
   @override
-  String bdToolPathTitle(String tool) {
-    return '$tool 경로';
-  }
-
-  @override
-  String bdToolPathWhy(String tool) {
-    return 'PATH에서 찾은 $tool 대신 쓸 실행 파일을 고릅니다. 비워 두면 PATH에서 찾습니다.';
-  }
-
-  @override
-  String get bdToolPathLabel => '실행 파일';
-
-  @override
-  String get bdToolPathBrowse => '파일 고르기';
-
-  @override
-  String get bdToolPathVerify => '확인';
-
-  @override
-  String get bdToolPathUsePath => 'PATH에서 찾기';
-
-  @override
-  String bdToolPathOk(String tool, String version) {
-    return '$tool $version 확인됨';
-  }
-
-  @override
-  String bdToolPathBad(String tool) {
-    return '실행할 수 없거나 $tool이(가) 아닙니다';
-  }
-
-  @override
-  String get bdToolPathNeedsCheck => '저장하기 전에 확인을 누르세요';
-
-  @override
   String bdDoneToolPath(String tool) {
     return '$tool 경로를 저장했습니다';
   }

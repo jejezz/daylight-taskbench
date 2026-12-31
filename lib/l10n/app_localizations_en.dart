@@ -4062,41 +4062,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bdEnvSearchPath => 'PATH used by the app';
 
   @override
-  String bdToolPathTitle(String tool) {
-    return '$tool path';
-  }
-
-  @override
-  String bdToolPathWhy(String tool) {
-    return 'Choose an executable to use instead of the $tool found on PATH. Leave it empty to search PATH.';
-  }
-
-  @override
-  String get bdToolPathLabel => 'Executable';
-
-  @override
-  String get bdToolPathBrowse => 'Choose file';
-
-  @override
-  String get bdToolPathVerify => 'Check';
-
-  @override
-  String get bdToolPathUsePath => 'Search PATH';
-
-  @override
-  String bdToolPathOk(String tool, String version) {
-    return '$tool $version found';
-  }
-
-  @override
-  String bdToolPathBad(String tool) {
-    return 'Can\'t run it, or it isn\'t $tool';
-  }
-
-  @override
-  String get bdToolPathNeedsCheck => 'Press Check before saving';
-
-  @override
   String bdDoneToolPath(String tool) {
     return 'Saved the $tool path';
   }

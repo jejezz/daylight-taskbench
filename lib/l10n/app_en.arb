@@ -2862,46 +2862,6 @@
   "bdEnvCopyDiagnostics": "Copy diagnostics",
   "bdEnvDiagnosticsCopied": "Diagnostics copied. Paste them into your report.",
   "bdEnvSearchPath": "PATH used by the app",
-  "bdToolPathTitle": "{tool} path",
-  "@bdToolPathTitle": {
-    "placeholders": {
-      "tool": {
-        "type": "String"
-      }
-    }
-  },
-  "bdToolPathWhy": "Choose an executable to use instead of the {tool} found on PATH. Leave it empty to search PATH.",
-  "@bdToolPathWhy": {
-    "placeholders": {
-      "tool": {
-        "type": "String"
-      }
-    }
-  },
-  "bdToolPathLabel": "Executable",
-  "bdToolPathBrowse": "Choose file",
-  "bdToolPathVerify": "Check",
-  "bdToolPathUsePath": "Search PATH",
-  "bdToolPathOk": "{tool} {version} found",
-  "@bdToolPathOk": {
-    "placeholders": {
-      "tool": {
-        "type": "String"
-      },
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "bdToolPathBad": "Can't run it, or it isn't {tool}",
-  "@bdToolPathBad": {
-    "placeholders": {
-      "tool": {
-        "type": "String"
-      }
-    }
-  },
-  "bdToolPathNeedsCheck": "Press Check before saving",
   "bdDoneToolPath": "Saved the {tool} path",
   "@bdDoneToolPath": {
     "placeholders": {

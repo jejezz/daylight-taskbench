@@ -6479,60 +6479,6 @@ abstract class AppLocalizations {
   /// **'앱이 쓰는 PATH'**
   String get bdEnvSearchPath;
 
-  /// No description provided for @bdToolPathTitle.
-  ///
-  /// In ko, this message translates to:
-  /// **'{tool} 경로'**
-  String bdToolPathTitle(String tool);
-
-  /// No description provided for @bdToolPathWhy.
-  ///
-  /// In ko, this message translates to:
-  /// **'PATH에서 찾은 {tool} 대신 쓸 실행 파일을 고릅니다. 비워 두면 PATH에서 찾습니다.'**
-  String bdToolPathWhy(String tool);
-
-  /// No description provided for @bdToolPathLabel.
-  ///
-  /// In ko, this message translates to:
-  /// **'실행 파일'**
-  String get bdToolPathLabel;
-
-  /// No description provided for @bdToolPathBrowse.
-  ///
-  /// In ko, this message translates to:
-  /// **'파일 고르기'**
-  String get bdToolPathBrowse;
-
-  /// No description provided for @bdToolPathVerify.
-  ///
-  /// In ko, this message translates to:
-  /// **'확인'**
-  String get bdToolPathVerify;
-
-  /// No description provided for @bdToolPathUsePath.
-  ///
-  /// In ko, this message translates to:
-  /// **'PATH에서 찾기'**
-  String get bdToolPathUsePath;
-
-  /// No description provided for @bdToolPathOk.
-  ///
-  /// In ko, this message translates to:
-  /// **'{tool} {version} 확인됨'**
-  String bdToolPathOk(String tool, String version);
-
-  /// No description provided for @bdToolPathBad.
-  ///
-  /// In ko, this message translates to:
-  /// **'실행할 수 없거나 {tool}이(가) 아닙니다'**
-  String bdToolPathBad(String tool);
-
-  /// No description provided for @bdToolPathNeedsCheck.
-  ///
-  /// In ko, this message translates to:
-  /// **'저장하기 전에 확인을 누르세요'**
-  String get bdToolPathNeedsCheck;
-
   /// No description provided for @bdDoneToolPath.
   ///
   /// In ko, this message translates to:

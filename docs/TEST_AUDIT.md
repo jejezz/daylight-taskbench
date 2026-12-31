@@ -19,16 +19,20 @@
 
 방법: `lib/main.dart`에서 import로 닿지 않는 파일과, `lib/`에서는 선언만 되고 테스트만 부르는 이름을 찾았다. 이름으로 찾은 것이라 모든 테스트의 내용을 하나씩 읽은 것은 아니다.
 
+### 지웠다 (2026-12-31 사용자 결정)
+
+앱에서 부르지 않고 테스트만 부르던 코드와 그 테스트:
+
+- 도구 경로 시트(`tool_path_sheet.dart`)와 그 번역 문구 `bdToolPath*` — 도구 경로는 설정 창에서 정한다
+- `showEnvironmentSheet` — `EnvironmentCard`는 시작 화면이 쓰므로 남겼다
+- `PullRequest.canMerge`, `TerminalSession.typePaths`, `TerminalSessionsController.closeCurrent`
+- `core/vscode.dart`의 Linux 갈래 — 앱은 macOS·Windows만 지원한다
+
+지운 뒤 Windows에서 전체 1,155건 통과, 59건 건너뜀, 실패 0.
+
 ### 지울 후보 (사용자 결정 전)
 
-| 앱 코드 | 테스트 | 까닭 |
-|---|---|---|
-| `docks/branch/ui/tool_path_sheet.dart` 전체 | `branch/screens_test.dart` "tool paths and diagnostics"의 뒤쪽 절반 | 앱 어디서도 열지 않는다. 도구 경로는 설정 창에서 정한다 |
-| `environment_sheet.dart`의 `showEnvironmentSheet` | `branch/screens_test.dart` "sheets and concept cards render"의 `env` | 앱에서 부르지 않는다. `EnvironmentCard`는 시작 화면이 쓰므로 남긴다 |
-| `PullRequest.canMerge` | `branch/release_logic_test.dart`의 한 줄 | 앱에서 쓰지 않는다 |
-| `TerminalSession.typePaths` | `terminal/local_shell_session_test.dart`의 1건 | 앱에서 부르지 않는다 |
-| `TerminalSessionsController.closeCurrent` | `terminal/terminal_sessions_controller_test.dart`의 한 줄 (`closeAt`으로 바꾼다) | 앱은 `closeAt`만 쓴다 |
-| `core/vscode.dart`의 Linux 갈래 | `vscode_test.dart`의 Linux 묶음 | 앱은 macOS·Windows만 지원한다 |
+- `EnvironmentStatus.probe`(`docks/branch/repo/environment.dart`)와 `branch/repo_controller_test.dart`의 세 줄: 도구 경로 시트만 쓰던 것이라 이제 앱에서 부르지 않는다.
 
 ### 남긴다
 

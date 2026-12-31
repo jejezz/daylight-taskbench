@@ -207,43 +207,6 @@ class EnvironmentCard extends StatelessWidget {
   }
 }
 
-/// 앱 바 메뉴의 "환경 점검".
-Future<void> showEnvironmentSheet(
-  BuildContext context,
-  EnvironmentStatus env,
-  VoidCallback onRecheck, {
-  VoidCallback? onLogin,
-  ValueChanged<String>? onSetPath,
-}) {
-  return showActionSheet<void>(
-    context,
-    (context) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
-        child: EnvironmentCard(
-          environment: env,
-          onRecheck: () {
-            Navigator.pop(context);
-            onRecheck();
-          },
-          onLogin: onLogin == null
-              ? null
-              : () {
-                  Navigator.pop(context);
-                  onLogin();
-                },
-          onSetPath: onSetPath == null
-              ? null
-              : (tool) {
-                  Navigator.pop(context);
-                  onSetPath(tool);
-                },
-        ),
-      ),
-    ),
-  );
-}
-
 /// 파일을 열 편집기 명령 (PLAN.md 3.2). 비우면 OS 기본 앱.
 Future<String?> showEditorCommandSheet(BuildContext context, String current) {
   final controller = TextEditingController(text: current);
