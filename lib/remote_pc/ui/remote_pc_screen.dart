@@ -123,6 +123,7 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
     PcNotice.paired => l10n.pcPaired,
     PcNotice.pairFailed => l10n.pcPairFailed,
     PcNotice.moonlightOpen => l10n.pcMoonlightOpen,
+    PcNotice.moonlightSettings => l10n.pcMoonlightSettingsOpen,
     PcNotice.alreadyOpen => l10n.pcAlreadyOpen,
     PcNotice.saveFailed => l10n.pcSaveFailed(_pc.noticeDetail),
   };
@@ -526,6 +527,15 @@ class _Controls extends StatelessWidget {
             icon: const Icon(Icons.desktop_windows_outlined, size: 18),
             label: Text(l10n.pcConnectWith(s.app.label)),
           ),
+          if (s.app == RemoteApp.moonlight)
+            Tooltip(
+              message: l10n.pcMoonlightSettingsHelp,
+              child: OutlinedButton.icon(
+                onPressed: pc.openMoonlightSettings,
+                icon: const Icon(Icons.display_settings_rounded, size: 18),
+                label: Text(l10n.pcMoonlightSettings),
+              ),
+            ),
           TextButton(onPressed: () => pc.connect(other), child: Text(other.label)),
           FilterChip(
             selected: s.connectWhenOn,

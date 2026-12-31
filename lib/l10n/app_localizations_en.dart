@@ -7548,6 +7548,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t read the MAC address (enter it yourself)';
 
   @override
+  String get pcMoonlightSettings => 'Moonlight settings';
+
+  @override
+  String get pcMoonlightSettingsHelp =>
+      'Opens Moonlight without connecting, so you can change the resolution, frame rate, bitrate and more.';
+
+  @override
+  String get pcMoonlightSettingsOpen =>
+      'Moonlight is open. Change the resolution and other settings from the gear at the top right, then select your PC and Desktop in that window to connect with them.';
+
+  @override
   String get pcTitle => 'Remote connection';
 
   @override

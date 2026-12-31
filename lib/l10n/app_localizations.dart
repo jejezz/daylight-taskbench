@@ -12185,6 +12185,24 @@ abstract class AppLocalizations {
   /// **'MAC을 읽지 못함 (직접 적으세요)'**
   String get pcFindNoMac;
 
+  /// No description provided for @pcMoonlightSettings.
+  ///
+  /// In ko, this message translates to:
+  /// **'Moonlight 설정'**
+  String get pcMoonlightSettings;
+
+  /// No description provided for @pcMoonlightSettingsHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'접속하지 않고 Moonlight만 엽니다. 해상도, 프레임, 비트레이트 등을 바꿀 때 쓰세요.'**
+  String get pcMoonlightSettingsHelp;
+
+  /// No description provided for @pcMoonlightSettingsOpen.
+  ///
+  /// In ko, this message translates to:
+  /// **'Moonlight를 열었습니다. 오른쪽 위 톱니바퀴에서 해상도 등을 바꾼 뒤, 그 창에서 PC와 Desktop을 차례로 누르면 바꾼 설정으로 접속합니다.'**
+  String get pcMoonlightSettingsOpen;
+
   /// No description provided for @pcTitle.
   ///
   /// In ko, this message translates to:

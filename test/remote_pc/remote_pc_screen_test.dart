@@ -278,6 +278,15 @@ void main() {
     expect(_shown(tester).toString(), 'https://192.168.0.10:47990/webrtc');
   });
 
+  testWidgets('Moonlight 설정 단추는 Moonlight 를 쓸 때만 보인다', (tester) async {
+    await _pump(tester, _full);
+    expect(find.text('Moonlight 설정'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await _pump(tester, const RemotePcSettings(host: '192.168.0.10', mac: 'AA:BB:CC:DD:EE:FF', app: RemoteApp.parsec));
+    expect(find.text('Parsec 접속'), findsOneWidget);
+    expect(find.text('Moonlight 설정'), findsNothing);
+  });
+
   testWidgets('앱이 없으면 설치를 확인하라고 알린다', (tester) async {
     await _pump(tester, _full);
     await tester.tap(find.text('Moonlight 접속'));

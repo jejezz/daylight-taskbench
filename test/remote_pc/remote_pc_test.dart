@@ -268,6 +268,18 @@ void main() {
       expect(c.notice, isNull);
     });
 
+    test('Moonlight 설정은 접속하지 않고 앱만 열고, 접속하면 안내가 사라진다', () async {
+      final c = await make(paired: false);
+      await c.openMoonlightSettings();
+      expect(log, ['open moonlight ']);
+      expect(c.notice, PcNotice.moonlightSettings);
+      await c.connect(RemoteApp.parsec);
+      expect(c.notice, isNull);
+      final missing = await make(installed: false);
+      await missing.openMoonlightSettings();
+      expect((missing.notice, missing.noticeDetail), (PcNotice.appMissing, 'Moonlight'));
+    });
+
     test('빠르게 두 번 눌러도 하나만 띄운다', () async {
       final c = await make();
       await Future.wait([c.connect(RemoteApp.moonlight), c.connect(RemoteApp.moonlight)]);

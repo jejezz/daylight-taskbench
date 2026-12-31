@@ -20,7 +20,7 @@ import 'wake_on_lan.dart';
 enum PcStatus { unknown, checking, on, noAnswer, waking }
 
 /// 화면에 한 줄로 알릴 결과.
-enum PcNotice { wakeSent, wakeFailed, wakeTimeout, appMissing, notPaired, paired, pairFailed, moonlightOpen, alreadyOpen, saveFailed }
+enum PcNotice { wakeSent, wakeFailed, wakeTimeout, appMissing, notPaired, paired, pairFailed, moonlightOpen, moonlightSettings, alreadyOpen, saveFailed }
 
 class RemotePcController extends ChangeNotifier {
   RemotePcController(
@@ -312,9 +312,18 @@ class RemotePcController extends ChangeNotifier {
       _notice = PcNotice.appMissing;
     } else if (open) {
       _notice = PcNotice.alreadyOpen;
-    } else if (const {PcNotice.appMissing, PcNotice.notPaired, PcNotice.paired, PcNotice.alreadyOpen}.contains(_notice)) {
+    } else if (const {PcNotice.appMissing, PcNotice.notPaired, PcNotice.paired, PcNotice.moonlightSettings, PcNotice.alreadyOpen}.contains(_notice)) {
       _notice = null;
     }
+    notifyListeners();
+  }
+
+  /// 접속하기 전에 해상도 등을 바꾸도록 Moonlight 만 연다. 설정 화면으로 바로 가는 명령은 없어 자리를 알린다.
+  Future<void> openMoonlightSettings() async {
+    final opened = await _launch(RemoteApp.moonlight, '');
+    if (_disposed) return;
+    if (!opened) noticeDetail = RemoteApp.moonlight.label;
+    _notice = opened ? PcNotice.moonlightSettings : PcNotice.appMissing;
     notifyListeners();
   }
 

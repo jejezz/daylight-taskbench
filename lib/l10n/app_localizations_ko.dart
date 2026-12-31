@@ -7209,6 +7209,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pcFindNoMac => 'MAC을 읽지 못함 (직접 적으세요)';
 
   @override
+  String get pcMoonlightSettings => 'Moonlight 설정';
+
+  @override
+  String get pcMoonlightSettingsHelp =>
+      '접속하지 않고 Moonlight만 엽니다. 해상도, 프레임, 비트레이트 등을 바꿀 때 쓰세요.';
+
+  @override
+  String get pcMoonlightSettingsOpen =>
+      'Moonlight를 열었습니다. 오른쪽 위 톱니바퀴에서 해상도 등을 바꾼 뒤, 그 창에서 PC와 Desktop을 차례로 누르면 바꾼 설정으로 접속합니다.';
+
+  @override
   String get pcTitle => '원격 연결';
 
   @override
