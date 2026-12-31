@@ -5,9 +5,12 @@ library;
 
 import 'dart:io';
 
-/// macOS(POSIX)의 동작을 확인하는 테스트 — 경로 `/usr`, 종료 코드 127, Xcode 등.
-final String? macOnly = Platform.isWindows ? 'macOS 전용' : null;
-final bool macOnlyWidget = Platform.isWindows;
+/// macOS의 동작을 확인하는 테스트 — 경로 `/usr`, 종료 코드 127, Xcode 등.
+final String? macOnly = Platform.isMacOS ? null : 'macOS 전용';
+final bool macOnlyWidget = !Platform.isMacOS;
+
+/// Windows의 동작을 확인하는 테스트.
+final String? windowsOnly = Platform.isWindows ? null : 'Windows 전용';
 
 /// 임시 폴더 지우기. Windows는 git이나 파일 감시가 잠시 잡고 있으면 지우지 못하므로 몇 번 다시 하고,
 /// 그래도 안 되면 남겨 둔다 (OS 임시 폴더).

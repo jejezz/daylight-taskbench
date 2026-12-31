@@ -12,6 +12,7 @@ import 'package:daylight_taskbench/lsp/lsp_types.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:re_editor/re_editor.dart';
 
+import '../os_screen.dart';
 import '../path_support.dart';
 import 'fake_server.dart';
 
@@ -313,7 +314,7 @@ void main() {
       expect(l.initializationOptions, isNull);
     });
 
-    test('전역 7 → tsc --lsp, 전역 5 → typescript-language-server 에 tsserver 경로, 아무것도 없으면 null', () {
+    test('macOS 전역(링크): 7 → tsc --lsp, 5 → typescript-language-server 에 tsserver 경로, 아무것도 없으면 null', () {
       final global = pkg('$root/lib/node_modules/typescript', '7.0.0');
       final real = exe('$global/bin/tsc');
       Directory('$root/bin').createSync();
@@ -329,6 +330,22 @@ void main() {
       expect(slashed(tsserver['path'] as String), slashed('$global/lib/tsserver.js'));
       expect(resolveTypescriptServer('$root/app', (_) => null), isNull);
       expect(typescriptLanguageServer.launchFor('$root/app', (_) => null), isNull);
-    });
+    }, skip: macOnly);
+
+    test('Windows 전역(npm 폴더의 tsc.cmd): 7 → tsc --lsp, 5 → typescript-language-server 에 tsserver 경로, 아무것도 없으면 null', () {
+      final global = pkg('$root/npm/node_modules/typescript', '7.0.0');
+      final tsc = exe('$root/npm/tsc.cmd');
+      final tls = exe('$root/npm/typescript-language-server.cmd');
+      String? locate(String n) => {'tsc': tsc, 'typescript-language-server': tls}[n];
+      expect(resolveTypescriptServer('$root/app', locate)!.command, [tsc, '--lsp', '--stdio']);
+      pkg(global, '5.9.3');
+      exe('$global/lib/tsserver.js');
+      final l = resolveTypescriptServer('$root/app', locate)!;
+      expect(l.command, [tls, '--stdio']);
+      final tsserver = (l.initializationOptions as Map)['tsserver'] as Map;
+      expect(slashed(tsserver['path'] as String), slashed('$global/lib/tsserver.js'));
+      expect(resolveTypescriptServer('$root/app', (_) => null), isNull);
+      expect(typescriptLanguageServer.launchFor('$root/app', (_) => null), isNull);
+    }, skip: windowsOnly);
   });
 }
