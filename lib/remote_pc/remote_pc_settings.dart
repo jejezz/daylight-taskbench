@@ -17,6 +17,7 @@ enum RemoteApp {
 class RemotePcSettings {
   const RemotePcSettings({
     this.host = '',
+    this.wanHost = '',
     this.mac = '',
     this.routerLan = '',
     this.routerWan = '',
@@ -26,6 +27,9 @@ class RemotePcSettings {
 
   /// PC 의 IP 또는 이름. 상태 확인과 접속에 쓴다.
   final String host;
+
+  /// 집 밖에서 접속할 주소 (공유기의 외부 IP 나 DDNS). 공유기가 Moonlight 포트를 PC 로 넘겨야 한다.
+  final String wanHost;
 
   /// WOL 에 쓰는 MAC 주소 (`AA:BB:CC:DD:EE:FF`).
   final String mac;
@@ -39,10 +43,11 @@ class RemotePcSettings {
   /// 켜기를 누른 뒤 PC 가 켜지면 [app]으로 바로 접속한다.
   final bool connectWhenOn;
 
-  bool get isEmpty => host.isEmpty && mac.isEmpty && routerLan.isEmpty && routerWan.isEmpty;
+  bool get isEmpty => host.isEmpty && wanHost.isEmpty && mac.isEmpty && routerLan.isEmpty && routerWan.isEmpty;
 
   RemotePcSettings copyWith({bool? connectWhenOn}) => RemotePcSettings(
     host: host,
+    wanHost: wanHost,
     mac: mac,
     routerLan: routerLan,
     routerWan: routerWan,
@@ -52,6 +57,7 @@ class RemotePcSettings {
 
   Map<String, Object> toJson() => {
     'host': host,
+    'wanHost': wanHost,
     'mac': mac,
     'routerLan': routerLan,
     'routerWan': routerWan,
@@ -63,6 +69,7 @@ class RemotePcSettings {
     String text(String key) => switch (json[key]) { final String s => s, _ => '' };
     return RemotePcSettings(
       host: text('host'),
+      wanHost: text('wanHost'),
       mac: text('mac'),
       routerLan: text('routerLan'),
       routerWan: text('routerWan'),

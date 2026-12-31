@@ -13,6 +13,7 @@ enum PcCheckId {
   answering,
   streamHost,
   parsecHost,
+  outside,
   wake,
   // 이 컴퓨터
   moonlight,
@@ -37,6 +38,7 @@ class PcCheck {
 class PcFacts {
   const PcFacts({
     required this.answering,
+    this.away = false,
     required this.streamPortOpen,
     required this.routerAnswers,
     required this.sameNetwork,
@@ -46,6 +48,9 @@ class PcFacts {
   });
 
   final bool answering;
+
+  /// 외부 주소로 닿았는가.
+  final bool away;
   final bool streamPortOpen;
   final bool routerAnswers;
   final bool? sameNetwork;
@@ -66,7 +71,7 @@ List<PcCheck> evaluatePc(RemotePcSettings s, PcFacts f, {required bool isMac}) {
       ? CheckStatus.fail
       : CheckStatus.info;
   return [
-    PcCheck(PcCheckId.host, s.host.isEmpty ? CheckStatus.fail : CheckStatus.ok),
+    PcCheck(PcCheckId.host, s.host.isEmpty && s.wanHost.isEmpty ? CheckStatus.fail : CheckStatus.ok),
     PcCheck(PcCheckId.mac, s.mac.isEmpty ? CheckStatus.fail : CheckStatus.ok),
     PcCheck(PcCheckId.answering, f.answering ? CheckStatus.ok : CheckStatus.info),
     PcCheck(
@@ -79,6 +84,8 @@ List<PcCheck> evaluatePc(RemotePcSettings s, PcFacts f, {required bool isMac}) {
           : CheckStatus.info,
     ),
     if (!moonlight) const PcCheck(PcCheckId.parsecHost, CheckStatus.info),
+    // 집 안에서는 밖에서 들어오는 길을 시험할 수 없다.
+    if (moonlight) PcCheck(PcCheckId.outside, f.away ? CheckStatus.ok : CheckStatus.info),
     const PcCheck(PcCheckId.wake, CheckStatus.info),
     PcCheck(PcCheckId.moonlight, app(RemoteApp.moonlight)),
     if (moonlight)

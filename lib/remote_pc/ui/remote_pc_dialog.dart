@@ -29,6 +29,7 @@ class _RemotePcDialog extends StatefulWidget {
 class _RemotePcDialogState extends State<_RemotePcDialog> {
   final _form = GlobalKey<FormState>();
   late final _host = TextEditingController(text: widget.current.host);
+  late final _wanHost = TextEditingController(text: widget.current.wanHost);
   late final _mac = TextEditingController(text: widget.current.mac);
   late final _lan = TextEditingController(text: widget.current.routerLan);
   late final _wan = TextEditingController(text: widget.current.routerWan);
@@ -103,7 +104,7 @@ class _RemotePcDialogState extends State<_RemotePcDialog> {
 
   @override
   void dispose() {
-    for (final c in [_host, _mac, _lan, _wan]) {
+    for (final c in [_host, _wanHost, _mac, _lan, _wan]) {
       c.dispose();
     }
     super.dispose();
@@ -115,6 +116,7 @@ class _RemotePcDialogState extends State<_RemotePcDialog> {
       context,
       RemotePcSettings(
         host: _host.text.trim(),
+        wanHost: _wanHost.text.trim(),
         mac: normalizeMac(_mac.text) ?? '',
         routerLan: parseWebAddress(_lan.text)?.toString() ?? '',
         routerWan: parseWebAddress(_wan.text)?.toString() ?? '',
@@ -157,6 +159,7 @@ class _RemotePcDialogState extends State<_RemotePcDialog> {
                 const SizedBox(height: AppSpacing.md),
                 if (widget.findPcs != null) _finder(l10n),
                 field(_host, l10n.pcHost, '192.168.0.10', isValidHost, l10n.pcHostInvalid),
+                field(_wanHost, l10n.pcWanHost, 'myhome.iptime.org', isValidHost, l10n.pcWanHostInvalid),
                 field(_mac, l10n.pcMac, 'AA:BB:CC:DD:EE:FF', (v) => normalizeMac(v) != null, l10n.pcMacInvalid),
                 field(_lan, l10n.pcRouterLan, 'http://192.168.0.1', (v) => parseWebAddress(v) != null, l10n.pcAddressInvalid),
                 field(_wan, l10n.pcRouterWan, 'http://203.0.113.5:8080', (v) => parseWebAddress(v) != null, l10n.pcAddressInvalid),

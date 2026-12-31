@@ -7431,6 +7431,35 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open the PIN page, sign in, then enter this number and a name for this computer and send. Keep Moonlight open.';
 
   @override
+  String get pcWanHost => 'Address for use away from home (optional)';
+
+  @override
+  String get pcWanHostInvalid =>
+      'Enter only an IP address or name, without a port (e.g. myhome.iptime.org)';
+
+  @override
+  String get pcOnAway => 'On (external address)';
+
+  @override
+  String pcCkOutOk(String address) {
+    return 'Away from home: reachable at $address';
+  }
+
+  @override
+  String get pcCkOutNone =>
+      'Away from home (optional): no external address registered';
+
+  @override
+  String pcCkOutInfo(String address) {
+    return 'Away from home: $address. Check it from another network, such as a phone hotspot';
+  }
+
+  @override
+  String pcCkOutSteps(String host) {
+    return '1. On the router, register a DDNS name and reserve this PC\'s IP ($host).\n2. Forward these ports to $host, with the same external and internal numbers.\n   TCP 47984, 47989, 48010\n   UDP 47998-48000, 48002, 48010\n3. Enter the DDNS name under \'Address for use away from home\' in the remote PC settings.\n\nDon\'t open 47990: it is the Vibepollo admin page. That means pairing has to be done at home first.';
+  }
+
+  @override
   String get pcTitle => 'Remote PC';
 
   @override

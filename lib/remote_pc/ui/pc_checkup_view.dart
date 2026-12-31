@@ -122,7 +122,7 @@ class _CheckTile extends StatelessWidget {
       steps: l10n.pcCkAppSteps,
     );
     return switch (check.id) {
-      PcCheckId.host => (title: ok ? l10n.pcCkHostOk(s.host) : l10n.pcCkHostFail, steps: l10n.pcCkHostSteps),
+      PcCheckId.host => (title: ok ? l10n.pcCkHostOk(s.host.isEmpty ? s.wanHost : s.host) : l10n.pcCkHostFail, steps: l10n.pcCkHostSteps),
       PcCheckId.mac => (title: ok ? l10n.pcCkMacOk(s.mac) : l10n.pcCkMacFail, steps: l10n.pcCkMacSteps),
       PcCheckId.answering => (title: ok ? l10n.pcCkOnOk : l10n.pcCkOnInfo, steps: l10n.pcCkOnSteps),
       PcCheckId.streamHost => (
@@ -136,6 +136,14 @@ class _CheckTile extends StatelessWidget {
         steps: l10n.pcCkStreamSteps,
       ),
       PcCheckId.parsecHost => (title: l10n.pcCkParsecHost, steps: l10n.pcCkParsecHostSteps),
+      PcCheckId.outside => (
+        title: ok
+            ? l10n.pcCkOutOk(s.wanHost)
+            : s.wanHost.isEmpty
+            ? l10n.pcCkOutNone
+            : l10n.pcCkOutInfo(s.wanHost),
+        steps: l10n.pcCkOutSteps(s.host.isEmpty ? '192.168.0.10' : s.host),
+      ),
       PcCheckId.wake => (title: l10n.pcCkWake, steps: l10n.pcCkWakeSteps),
       PcCheckId.moonlight => app(RemoteApp.moonlight),
       PcCheckId.pairing => (
@@ -194,7 +202,7 @@ class _CheckTile extends StatelessWidget {
     Widget changeApp() => TextButton(onPressed: onEdit, child: Text(l10n.pcCkOpenApp));
     final (String? command, List<Widget> actions) = switch (check.id) {
       PcCheckId.host => (null, [FilledButton(onPressed: onEdit, child: Text(l10n.pcSetUp)), const _CopyScript()]),
-      PcCheckId.mac => (null, [edit]),
+      PcCheckId.mac || PcCheckId.outside => (null, [edit]),
       PcCheckId.answering || PcCheckId.network => (null, const <Widget>[]),
       PcCheckId.permission => (
         null,
@@ -208,7 +216,7 @@ class _CheckTile extends StatelessWidget {
         null,
         [
           FilledButton(
-            onPressed: pc.status == PcStatus.on ? onPair : null,
+            onPressed: pc.status == PcStatus.on && !pc.away ? onPair : null,
             child: Text(l10n.pcCkPairStartButton),
           ),
         ],

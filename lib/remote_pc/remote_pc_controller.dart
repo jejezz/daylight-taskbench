@@ -85,14 +85,32 @@ class RemotePcController extends ChangeNotifier {
   int _job = 0;
   bool _disposed = false;
 
+  /// 외부 주소로 닿았는가. PC 의 관리 화면은 밖에 열지 않으므로 페어링과 PC 화면은 쓸 수 없다.
+  bool _away = false;
+  bool get away => _away;
+
+  /// 지금 접속할 주소.
+  String get address => _away ? _settings.wanHost : _settings.host;
+
+  /// PC 가 답하면 그 주소가 외부 주소인지, 답이 없으면 null.
+  Future<bool?> _reach(RemotePcSettings s) async {
+    final home = s.host.isNotEmpty && await _answering(s.host);
+    if (s.wanHost.isEmpty) return home ? false : null;
+    // 밖의 네트워크에 같은 주소의 다른 기기가 있을 수 있어, Vibepollo 까지 답해야 집 안의 PC 로 본다.
+    if (home && await _probe(s.host, streamHostPort) == true) return false;
+    if (await _probe(s.wanHost, streamHostPort) == true) return true;
+    return home ? false : null;
+  }
+
   bool get canWake => _settings.mac.isNotEmpty && _status != PcStatus.waking;
 
   Future<void> save(RemotePcSettings value) async {
-    final hostChanged = value.host != _settings.host;
+    final hostChanged = value.host != _settings.host || value.wanHost != _settings.wanHost;
     _settings = value;
     if (hostChanged) {
       _job++;
       _status = PcStatus.unknown;
+      _away = false;
     }
     notifyListeners();
     await store.save(value);
@@ -101,12 +119,14 @@ class RemotePcController extends ChangeNotifier {
 
   /// 지금 답하는지 한 번 본다. 켜지기를 기다리는 중이면 그쪽이 계속 본다.
   Future<void> check() async {
-    if (_settings.host.isEmpty || _status == PcStatus.waking) return checkup();
+    final s = _settings;
+    if (s.host.isEmpty && s.wanHost.isEmpty || _status == PcStatus.waking) return checkup();
     final job = ++_job;
     _set(PcStatus.checking);
-    final on = await _answering(_settings.host);
+    final reached = await _reach(s);
     if (_stale(job)) return;
-    _set(on ? PcStatus.on : PcStatus.noAnswer);
+    _away = reached == true;
+    _set(reached != null ? PcStatus.on : PcStatus.noAnswer);
     await checkup();
   }
 
@@ -118,7 +138,7 @@ class RemotePcController extends ChangeNotifier {
     _checkingUp = true;
     notifyListeners();
     final (streamOpen, router, addresses, installed, paired) = await (
-      on ? _probe(s.host, streamHostPort) : Future<bool?>.value(),
+      on ? _probe(address, streamHostPort) : Future<bool?>.value(),
       routerIsLocal(),
       _addresses(),
       Future.wait([for (final a in RemoteApp.values) _installed(a)]),
@@ -130,6 +150,7 @@ class RemotePcController extends ChangeNotifier {
       s,
       PcFacts(
         answering: on,
+        away: _away,
         streamPortOpen: streamOpen == true,
         routerAnswers: router,
         sameNetwork: looksSameNetwork(s.host, addresses),
@@ -160,14 +181,16 @@ class RemotePcController extends ChangeNotifier {
     }
     if (_stale(job)) return;
     _notice = PcNotice.wakeSent;
-    if (s.host.isEmpty) {
+    if (s.host.isEmpty && s.wanHost.isEmpty) {
       _set(PcStatus.unknown);
       return;
     }
     notifyListeners();
     final waited = Stopwatch()..start();
-    final on = await _until(job, waited, () => _answering(s.host));
+    bool? reached;
+    final on = await _until(job, waited, () async => (reached = await _reach(s)) != null);
     if (_stale(job)) return;
+    _away = reached == true;
     if (!on) {
       _notice = PcNotice.wakeTimeout;
       _set(PcStatus.noAnswer);
@@ -177,7 +200,7 @@ class RemotePcController extends ChangeNotifier {
     if (_settings.connectWhenOn) {
       // Windows 가 답하기 시작해도 스트리밍 서버는 조금 뒤에 뜬다.
       if (s.app == RemoteApp.moonlight) {
-        await _until(job, waited, () async => await _probe(s.host, streamHostPort) == true);
+        await _until(job, waited, () async => await _probe(address, streamHostPort) == true);
         if (_stale(job)) return;
       }
       _notice = null;
@@ -222,7 +245,7 @@ class RemotePcController extends ChangeNotifier {
     // Moonlight 가 둘이면 같은 PC 에 두 번 붙어 화면이 엉킨다. 떠 있으면 그 창을 쓴다.
     final open = app == RemoteApp.moonlight && await _moonlightRunning();
     if (_disposed) return;
-    final opened = await _launch(app, open ? '' : _settings.host);
+    final opened = await _launch(app, open ? '' : address);
     if (_disposed) return;
     if (!opened) {
       noticeDetail = app.label;
@@ -245,7 +268,7 @@ class RemotePcController extends ChangeNotifier {
   /// 같은 PIN 을 Moonlight 에 넘기고, 사용자가 Vibepollo 에서 보내 페어링이 끝날 때까지 지켜본다.
   Future<void> startPairing() async {
     final host = _settings.host;
-    if (_pairingPin != null || host.isEmpty) return;
+    if (_pairingPin != null || host.isEmpty || _away) return;
     final pin = _pairingPin = newPin();
     _notice = null;
     notifyListeners();
