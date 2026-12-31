@@ -11602,6 +11602,762 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'release 서명 설정이 없어 debug 키로 서명됩니다. 테스터 폰에 설치는 되지만, 나중에 정식 서명판으로 바꿀 때는 지우고 다시 설치해야 합니다.'**
   String get fdBetaApkDebugSigned;
+
+  /// No description provided for @pcPageCheckup.
+  ///
+  /// In ko, this message translates to:
+  /// **'준비 점검'**
+  String get pcPageCheckup;
+
+  /// No description provided for @pcPageCheckupMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'준비 점검 · 할 일 {count}'**
+  String pcPageCheckupMissing(int count);
+
+  /// No description provided for @pcCheckupRun.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 검사'**
+  String get pcCheckupRun;
+
+  /// No description provided for @pcCheckupMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'꼭 해야 할 일이 {count}개 있습니다'**
+  String pcCheckupMissing(int count);
+
+  /// No description provided for @pcCheckupReady.
+  ///
+  /// In ko, this message translates to:
+  /// **'여기서 볼 수 있는 필수 조건은 모두 갖췄습니다. ⓘ 항목은 직접 확인하세요.'**
+  String get pcCheckupReady;
+
+  /// No description provided for @pcNeedsRemote.
+  ///
+  /// In ko, this message translates to:
+  /// **'원격 PC (Windows)'**
+  String get pcNeedsRemote;
+
+  /// No description provided for @pcNeedsRemoteHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'필요한 것: 64비트 Windows 10·11, 하드웨어 인코더가 있는 그래픽 카드, 유선 LAN, 원격 화면을 보내는 프로그램'**
+  String get pcNeedsRemoteHelp;
+
+  /// No description provided for @pcNeedsLocal.
+  ///
+  /// In ko, this message translates to:
+  /// **'접속하는 컴퓨터 (지금 이 컴퓨터)'**
+  String get pcNeedsLocal;
+
+  /// No description provided for @pcNeedsLocalHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'필요한 것: 원격 화면을 보는 앱, PC에 닿는 네트워크'**
+  String get pcNeedsLocalHelp;
+
+  /// No description provided for @pcCkHostOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC 주소: {host}'**
+  String pcCkHostOk(String host);
+
+  /// No description provided for @pcCkHostFail.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC 주소를 등록하지 않았습니다'**
+  String get pcCkHostFail;
+
+  /// No description provided for @pcCkHostSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC가 켜져 있으면 PC 등록 → 집 네트워크에서 찾기로 IP와 MAC을 채울 수 있습니다. 공유기에 WOL로 등록했어도 여기에 한 번 더 등록해야 합니다. 주소가 바뀌지 않게 공유기에서 이 PC의 IP를 고정해 두세요.'**
+  String get pcCkHostSteps;
+
+  /// No description provided for @pcCkMacOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜기용 MAC 주소: {mac}'**
+  String pcCkMacOk(String mac);
+
+  /// No description provided for @pcCkMacFail.
+  ///
+  /// In ko, this message translates to:
+  /// **'MAC 주소가 없어 켜기를 쓸 수 없습니다'**
+  String get pcCkMacFail;
+
+  /// No description provided for @pcCkMacSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'설정에 PC의 유선 LAN MAC 주소를 적으세요. 무선 LAN의 MAC으로는 켜지지 않는 PC가 많습니다.'**
+  String get pcCkMacSteps;
+
+  /// No description provided for @pcCkOnOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC가 켜져 있고 이 컴퓨터에서 닿습니다'**
+  String get pcCkOnOk;
+
+  /// No description provided for @pcCkOnInfo.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC가 응답하지 않아 PC 쪽을 다 검사하지 못했습니다'**
+  String get pcCkOnInfo;
+
+  /// No description provided for @pcCkOnSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC를 켠 뒤 다시 검사하세요. 켜져 있는데도 응답이 없으면 Windows의 네트워크 유형을 개인 네트워크로 바꾸세요.'**
+  String get pcCkOnSteps;
+
+  /// No description provided for @pcCkStreamOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'Vibepollo가 실행 중입니다'**
+  String get pcCkStreamOk;
+
+  /// No description provided for @pcCkStreamFail.
+  ///
+  /// In ko, this message translates to:
+  /// **'Vibepollo가 없거나 실행되고 있지 않습니다'**
+  String get pcCkStreamFail;
+
+  /// No description provided for @pcCkStreamOptional.
+  ///
+  /// In ko, this message translates to:
+  /// **'Vibepollo (선택): \'PC 화면\' 탭을 쓸 때만 필요합니다'**
+  String get pcCkStreamOptional;
+
+  /// No description provided for @pcCkStreamUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'Vibepollo: PC가 켜져 있을 때 검사할 수 있습니다'**
+  String get pcCkStreamUnknown;
+
+  /// No description provided for @pcCkStreamSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'1. PC에서 다운로드 페이지를 열고 VibepolloSetup-….exe를 받아 설치합니다.\n2. PC의 브라우저로 https://localhost:47990 을 열어 관리자 이름과 비밀번호를 만듭니다. 인증서 경고는 PC가 스스로 만든 인증서라서 나옵니다.\n\n공유기에서 47990 포트를 외부로 열지 마세요.'**
+  String get pcCkStreamSteps;
+
+  /// No description provided for @pcCkParsecHost.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC의 Parsec: 여기서는 볼 수 없으니 직접 확인하세요'**
+  String get pcCkParsecHost;
+
+  /// No description provided for @pcCkParsecHostSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'1. PC에 Parsec을 설치하고 이 컴퓨터와 같은 계정으로 로그인합니다.\n2. Parsec 설정에서 호스팅(Hosting)이 켜져 있는지 봅니다.\n3. 모니터는 그래픽 카드에 직접 연결돼 있어야 합니다. 모니터가 꺼진 뒤에도 접속되는지 한 번 시험해 보세요.'**
+  String get pcCkParsecHostSteps;
+
+  /// No description provided for @pcCkWake.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜기(WOL) 설정: PC에서 직접 확인하세요'**
+  String get pcCkWake;
+
+  /// No description provided for @pcCkWakeSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC의 PowerShell에 검사 명령을 붙여 넣으면 결과가 나옵니다. 설정을 읽기만 하고 바꾸지 않습니다. [ !! ]로 나온 것을 고치세요.\n\n• BIOS/UEFI: Wake on LAN을 켭니다. 이것은 명령으로 검사할 수 없습니다.\n• Wake on Magic Packet: 장치 관리자 → 네트워크 어댑터 → 속성 → 고급에서 켭니다.\n• Allow this device to wake the computer: 같은 창의 전원 관리에서 \'이 장치를 사용하여 컴퓨터의 대기 모드를 종료할 수 있음\'을 켭니다.\n• Fast Startup: 완전히 끈 PC가 켜지지 않으면 제어판 → 전원 옵션 → 전원 단추 작동 설정에서 \'빠른 시작 켜기\'를 끕니다.'**
+  String get pcCkWakeSteps;
+
+  /// No description provided for @pcCkCopyScript.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC 검사 명령 복사'**
+  String get pcCkCopyScript;
+
+  /// No description provided for @pcCkCopied.
+  ///
+  /// In ko, this message translates to:
+  /// **'복사했습니다. PC의 PowerShell에 붙여 넣으세요.'**
+  String get pcCkCopied;
+
+  /// No description provided for @pcCkAppOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'{app} 설치됨'**
+  String pcCkAppOk(String app);
+
+  /// No description provided for @pcCkAppFail.
+  ///
+  /// In ko, this message translates to:
+  /// **'{app}: 설치가 필요합니다'**
+  String pcCkAppFail(String app);
+
+  /// No description provided for @pcCkAppOptional.
+  ///
+  /// In ko, this message translates to:
+  /// **'{app} (선택): 지금은 접속할 앱으로 고르지 않았습니다'**
+  String pcCkAppOptional(String app);
+
+  /// No description provided for @pcCkAppSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'아래 명령을 터미널에서 실행하거나, 다운로드 페이지에서 받아 설치한 뒤 다시 검사하세요.'**
+  String get pcCkAppSteps;
+
+  /// No description provided for @pcCkDownload.
+  ///
+  /// In ko, this message translates to:
+  /// **'다운로드 페이지'**
+  String get pcCkDownload;
+
+  /// No description provided for @pcCkOpenApp.
+  ///
+  /// In ko, this message translates to:
+  /// **'접속할 앱 바꾸기'**
+  String get pcCkOpenApp;
+
+  /// No description provided for @pcCkNetOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC와 같은 네트워크이거나 PC에 닿습니다'**
+  String get pcCkNetOk;
+
+  /// No description provided for @pcCkNetWarn.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC와 다른 네트워크에 있습니다'**
+  String get pcCkNetWarn;
+
+  /// No description provided for @pcCkNetInfo.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC와 같은 네트워크인지 알 수 없습니다'**
+  String get pcCkNetInfo;
+
+  /// No description provided for @pcCkNetSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'집 밖이라면 VPN을 켜야 Moonlight와 \'PC 화면\'으로 접속할 수 있습니다. 설정 방법은 위의 \'집 밖에서 접속\'에 있습니다.\n이 화면의 켜기 신호는 VPN을 켜도 PC에 닿지 않습니다. 공유기(외부) 화면에서 켜세요.\nParsec은 VPN 없이도 집 밖에서 접속할 수 있습니다.'**
+  String get pcCkNetSteps;
+
+  /// No description provided for @pcCkPermOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'로컬 네트워크 접근이 허용돼 있습니다'**
+  String get pcCkPermOk;
+
+  /// No description provided for @pcCkPermFail.
+  ///
+  /// In ko, this message translates to:
+  /// **'로컬 네트워크 접근이 막힌 것 같습니다 (공유기도 응답하지 않음)'**
+  String get pcCkPermFail;
+
+  /// No description provided for @pcCkOpenPermission.
+  ///
+  /// In ko, this message translates to:
+  /// **'로컬 네트워크 설정 열기'**
+  String get pcCkOpenPermission;
+
+  /// No description provided for @pcCkPermInfo.
+  ///
+  /// In ko, this message translates to:
+  /// **'로컬 네트워크 권한: 아직 확인되지 않았습니다'**
+  String get pcCkPermInfo;
+
+  /// No description provided for @pcCkPermSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 권한이 없으면 PC가 켜져 있어도 \'응답 없음\'으로 보이고 켜기도 되지 않습니다. 시스템 설정 → 개인정보 보호 및 보안 → 로컬 네트워크에서 Daylight Taskbench를 켠 뒤 다시 검사하세요. 이미 켜져 있으면 껐다 켜고 앱을 다시 여세요.'**
+  String get pcCkPermSteps;
+
+  /// No description provided for @pcRegisterNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유기에 WOL로 등록한 것과는 별개입니다. 공유기의 목록은 이 앱이 읽을 수 없어서, 켜기와 상태 확인에 쓸 주소를 여기에도 저장합니다.'**
+  String get pcRegisterNote;
+
+  /// No description provided for @pcFind.
+  ///
+  /// In ko, this message translates to:
+  /// **'집 네트워크에서 찾기'**
+  String get pcFind;
+
+  /// No description provided for @pcFinding.
+  ///
+  /// In ko, this message translates to:
+  /// **'찾는 중'**
+  String get pcFinding;
+
+  /// No description provided for @pcFindPick.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 PC를 고르면 IP와 MAC이 채워집니다.'**
+  String get pcFindPick;
+
+  /// No description provided for @pcFindNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'찾지 못했습니다. PC를 켜고 이 컴퓨터를 같은 공유기에 연결한 뒤 다시 찾으세요. 그래도 없으면 시스템 설정의 로컬 네트워크 권한을 확인하거나, 공유기의 WOL 목록에 있는 MAC 주소를 직접 적으세요.'**
+  String get pcFindNone;
+
+  /// No description provided for @pcNotPaired.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 PC와 페어링되지 않았습니다. 준비 점검에서 페어링 시작을 누르세요.'**
+  String get pcNotPaired;
+
+  /// No description provided for @pcCkPairOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'Moonlight와 PC가 페어링돼 있습니다'**
+  String get pcCkPairOk;
+
+  /// No description provided for @pcCkPairFail.
+  ///
+  /// In ko, this message translates to:
+  /// **'Moonlight와 PC가 페어링되지 않았습니다'**
+  String get pcCkPairFail;
+
+  /// No description provided for @pcCkPairInfo.
+  ///
+  /// In ko, this message translates to:
+  /// **'Moonlight 페어링: 여기서는 알 수 없으니 직접 확인하세요'**
+  String get pcCkPairInfo;
+
+  /// No description provided for @pcCkPairSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'Moonlight가 보여 주는 번호(PIN)를 Vibepollo에 똑같이 적으면, PC가 이 컴퓨터의 접속을 허락합니다. 한 번만 하면 됩니다.\n\n1. Moonlight 열기: PC를 누르면 PIN 네 자리가 나옵니다. 창을 닫지 마세요.\n2. PIN 입력 화면 열기: 로그인한 뒤 \'새 기기 연결\' 칸에 그 PIN을, \'기기 이름\' 칸에 알아볼 이름을 적고 보냅니다.\n3. Moonlight에서 PIN 창이 사라지면 끝입니다. 다시 검사를 누르세요.\n\n입력 칸이 안 보이면 Devices → Pair a device를 누르세요.'**
+  String get pcCkPairSteps;
+
+  /// No description provided for @pcCkPairOpenApp.
+  ///
+  /// In ko, this message translates to:
+  /// **'Moonlight 열기'**
+  String get pcCkPairOpenApp;
+
+  /// No description provided for @pcCkPairOpenPin.
+  ///
+  /// In ko, this message translates to:
+  /// **'PIN 입력 화면 열기'**
+  String get pcCkPairOpenPin;
+
+  /// No description provided for @pcCkPairStart.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC가 이 컴퓨터의 접속을 허락하도록 양쪽에 같은 번호(PIN)를 넣는 일입니다. 한 번만 하면 됩니다.\n\n페어링 시작을 누르면 번호를 Moonlight에 넘기고 Vibepollo 화면에도 채웁니다. 직접 할 일은 로그인하고 보내기를 누르는 것뿐입니다. PC가 켜져 있고 Vibepollo가 실행 중이어야 합니다.'**
+  String get pcCkPairStart;
+
+  /// No description provided for @pcCkPairStartButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'페어링 시작'**
+  String get pcCkPairStartButton;
+
+  /// No description provided for @pcPagePairing.
+  ///
+  /// In ko, this message translates to:
+  /// **'페어링'**
+  String get pcPagePairing;
+
+  /// No description provided for @pcPairingNow.
+  ///
+  /// In ko, this message translates to:
+  /// **'아래에서 Vibepollo에 로그인하면 이 번호가 채워집니다. 확인하고 보내기를 누르세요. 채워지지 않으면 직접 적으세요. Moonlight 창은 닫지 마세요.'**
+  String get pcPairingNow;
+
+  /// No description provided for @pcPaired.
+  ///
+  /// In ko, this message translates to:
+  /// **'페어링됐습니다. Moonlight의 완료 창을 닫고 Moonlight 접속을 누르면 바로 연결됩니다.'**
+  String get pcPaired;
+
+  /// No description provided for @pcPairFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'페어링하지 못했습니다. Moonlight가 닫혔거나 번호를 보내지 않았습니다. 페어링 시작을 다시 누르세요.'**
+  String get pcPairFailed;
+
+  /// No description provided for @pcMoonlightOpen.
+  ///
+  /// In ko, this message translates to:
+  /// **'Moonlight가 열려 있습니다. 완전히 종료한 뒤 페어링 시작을 다시 누르세요.'**
+  String get pcMoonlightOpen;
+
+  /// No description provided for @pcSaveFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'설정을 저장하지 못했습니다. 앱을 닫으면 바꾼 내용이 사라집니다: {reason}'**
+  String pcSaveFailed(String reason);
+
+  /// No description provided for @pcAlreadyOpen.
+  ///
+  /// In ko, this message translates to:
+  /// **'Moonlight가 이미 열려 있어 새로 띄우지 않았습니다. 열려 있는 창에서 Desktop을 여세요. 바로 접속하려면 Moonlight를 종료하고 다시 누르세요.'**
+  String get pcAlreadyOpen;
+
+  /// No description provided for @pcCkPairStartManual.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC가 이 컴퓨터의 접속을 허락하도록 양쪽에 같은 번호(PIN)를 넣는 일입니다. 한 번만 하면 됩니다.\n\n페어링 시작을 누르면 번호를 만들어 Moonlight에 넘기고 여기에도 보여 줍니다. 브라우저에서 Vibepollo에 로그인해 그 번호를 적고 보내면 끝입니다. PC가 켜져 있고 Vibepollo가 실행 중이어야 합니다.'**
+  String get pcCkPairStartManual;
+
+  /// No description provided for @pcPairingManual.
+  ///
+  /// In ko, this message translates to:
+  /// **'PIN 입력 화면을 열어 로그인하고, 이 번호와 알아볼 기기 이름을 적어 보내세요. Moonlight 창은 닫지 마세요.'**
+  String get pcPairingManual;
+
+  /// No description provided for @pcCkOutOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'집 밖에서 접속: 다른 네트워크에서 PC에 닿습니다'**
+  String get pcCkOutOk;
+
+  /// No description provided for @pcCkOutInfo.
+  ///
+  /// In ko, this message translates to:
+  /// **'집 밖에서 접속 (선택): VPN을 켜고 휴대폰 핫스팟 같은 다른 네트워크에서 확인하세요'**
+  String get pcCkOutInfo;
+
+  /// No description provided for @pcCkOutSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'집 공유기의 VPN(WireGuard)으로 접속합니다. 포트 포워딩은 필요 없고, PC 주소는 집 안과 똑같이 씁니다.\n\n1. 공유기에서 DDNS를 등록하고, PC의 IP({host})를 고정합니다.\n2. 공유기의 WireGuard 서버를 켜고 이 컴퓨터를 피어로 추가해 설정 파일을 받습니다. ipTIME은 VPN 설정 → WireGuard 서버 설정에 있고, \'VPN 내부 통신\'을 NAT 켜짐으로 둡니다.\n3. 이 컴퓨터에 WireGuard를 설치해 그 파일을 불러오고 이렇게 고칩니다.\n   AllowedIPs = {host}/32, 공유기의 VPN 주소/32\n   Endpoint = DDNS 주소:포트 (포트는 그대로)\n   DNS 줄은 지웁니다.\n4. VPN을 켜고 다른 네트워크에서 접속해 봅니다.\n\n설정 파일에는 집 네트워크에 들어오는 열쇠가 있으니 다른 사람에게 보내지 마세요. PC를 켜는 신호는 VPN으로 넘어가지 않으므로, 집 밖에서는 공유기 화면에서 켭니다. 원격 PC 설정의 \'공유기 주소 (외부)\'에 http://공유기의 VPN 주소를 적어 열리는지 확인하세요.'**
+  String pcCkOutSteps(String host);
+
+  /// No description provided for @pcRegisterThis.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터를 등록 ({ip})'**
+  String pcRegisterThis(String ip);
+
+  /// No description provided for @pcIsThisPc.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터가 원격 PC라서 접속하는 컴퓨터 쪽은 검사하지 않습니다. 접속할 컴퓨터에서 Taskbench를 열어 검사하세요.'**
+  String get pcIsThisPc;
+
+  /// No description provided for @pcCkWakeOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜기(WOL): Windows 설정은 모두 켜져 있습니다. BIOS의 Wake on LAN만 직접 확인하세요'**
+  String get pcCkWakeOk;
+
+  /// No description provided for @pcCkWakeProblems.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜기(WOL): 고칠 설정이 있습니다 ({items})'**
+  String pcCkWakeProblems(String items);
+
+  /// No description provided for @pcCkWakeDevice.
+  ///
+  /// In ko, this message translates to:
+  /// **'컴퓨터 깨우기 허용 꺼짐'**
+  String get pcCkWakeDevice;
+
+  /// No description provided for @pcCkWakeWireless.
+  ///
+  /// In ko, this message translates to:
+  /// **'무선 LAN으로 연결됨'**
+  String get pcCkWakeWireless;
+
+  /// No description provided for @pcCkWakeFast.
+  ///
+  /// In ko, this message translates to:
+  /// **'빠른 시작 켜짐'**
+  String get pcCkWakeFast;
+
+  /// No description provided for @pcCkWakeSelfSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'위에 나온 것만 고친 뒤 다시 검사하세요.\n\n• Wake on Magic Packet: 장치 관리자 → 네트워크 어댑터 → 속성 → 고급에서 켭니다.\n• 컴퓨터 깨우기 허용: 같은 창의 전원 관리에서 \'이 장치를 사용하여 컴퓨터의 대기 모드를 종료할 수 있음\'을 켭니다.\n• 무선 LAN: 유선 LAN으로 연결합니다. 무선으로는 켜지지 않는 PC가 많습니다.\n• 빠른 시작: 완전히 끈 PC가 켜지지 않을 수 있습니다. 제어판 → 전원 옵션 → 전원 단추 작동 설정에서 끕니다.\n\nBIOS/UEFI의 Wake on LAN은 여기서 볼 수 없으니 직접 확인하세요.'**
+  String get pcCkWakeSelfSteps;
+
+  /// No description provided for @pcTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'원격 PC'**
+  String get pcTitle;
+
+  /// No description provided for @pcSettingsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'원격 PC 설정'**
+  String get pcSettingsTitle;
+
+  /// No description provided for @pcEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'Windows PC를 등록하세요'**
+  String get pcEmpty;
+
+  /// No description provided for @pcEmptyHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'여기서 PC를 켜고 원격 화면으로 접속할 수 있습니다.'**
+  String get pcEmptyHelp;
+
+  /// No description provided for @pcSetUp.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC 등록'**
+  String get pcSetUp;
+
+  /// No description provided for @pcHost.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC의 IP 또는 이름'**
+  String get pcHost;
+
+  /// No description provided for @pcHostInvalid.
+  ///
+  /// In ko, this message translates to:
+  /// **'IP나 이름만 적으세요 (예: 192.168.0.10)'**
+  String get pcHostInvalid;
+
+  /// No description provided for @pcMac.
+  ///
+  /// In ko, this message translates to:
+  /// **'MAC 주소 (켜기에 필요)'**
+  String get pcMac;
+
+  /// No description provided for @pcMacInvalid.
+  ///
+  /// In ko, this message translates to:
+  /// **'MAC 주소는 16진수 12자리입니다'**
+  String get pcMacInvalid;
+
+  /// No description provided for @pcRouterLan.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유기 주소 (집 안)'**
+  String get pcRouterLan;
+
+  /// No description provided for @pcRouterWan.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유기 주소 (외부)'**
+  String get pcRouterWan;
+
+  /// No description provided for @pcAddressInvalid.
+  ///
+  /// In ko, this message translates to:
+  /// **'웹 주소가 아닙니다'**
+  String get pcAddressInvalid;
+
+  /// No description provided for @pcApp.
+  ///
+  /// In ko, this message translates to:
+  /// **'접속할 앱'**
+  String get pcApp;
+
+  /// No description provided for @pcPasswordNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'비밀번호는 저장하지 않습니다. 공유기 화면에서 직접 로그인하세요.'**
+  String get pcPasswordNote;
+
+  /// No description provided for @pcOn.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜짐'**
+  String get pcOn;
+
+  /// No description provided for @pcWaking.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜지는 중'**
+  String get pcWaking;
+
+  /// No description provided for @pcChecking.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인 중'**
+  String get pcChecking;
+
+  /// No description provided for @pcNoAnswer.
+  ///
+  /// In ko, this message translates to:
+  /// **'응답 없음'**
+  String get pcNoAnswer;
+
+  /// No description provided for @pcNoAnswerHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'꺼져 있거나, 이 네트워크에서 닿지 않거나, 방화벽이 막고 있습니다.'**
+  String get pcNoAnswerHelp;
+
+  /// No description provided for @pcUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'상태 모름'**
+  String get pcUnknown;
+
+  /// No description provided for @pcCheck.
+  ///
+  /// In ko, this message translates to:
+  /// **'상태 다시 확인'**
+  String get pcCheck;
+
+  /// No description provided for @pcWake.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜기'**
+  String get pcWake;
+
+  /// No description provided for @pcWakeHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'WOL 신호를 보냅니다. PC와 같은 네트워크에 있어야 합니다.'**
+  String get pcWakeHelp;
+
+  /// No description provided for @pcWakeNeedsMac.
+  ///
+  /// In ko, this message translates to:
+  /// **'설정에 MAC 주소를 먼저 적으세요'**
+  String get pcWakeNeedsMac;
+
+  /// No description provided for @pcStopWaiting.
+  ///
+  /// In ko, this message translates to:
+  /// **'그만 기다리기'**
+  String get pcStopWaiting;
+
+  /// No description provided for @pcConnectWith.
+  ///
+  /// In ko, this message translates to:
+  /// **'{app} 접속'**
+  String pcConnectWith(String app);
+
+  /// No description provided for @pcConnectWhenOn.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜지면 바로 접속'**
+  String get pcConnectWhenOn;
+
+  /// No description provided for @pcWakeSent.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜기 신호를 보냈습니다.'**
+  String get pcWakeSent;
+
+  /// No description provided for @pcWakeFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜기 신호를 보내지 못했습니다: {reason}. macOS 설정의 로컬 네트워크 권한도 확인하세요.'**
+  String pcWakeFailed(String reason);
+
+  /// No description provided for @pcWakeTimeout.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 응답이 없습니다. 집 밖이라면 아래 공유기 화면에서 켜세요.'**
+  String get pcWakeTimeout;
+
+  /// No description provided for @pcAppMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'{app}을(를) 열 수 없습니다. 준비 점검에서 설치 방법을 확인하세요.'**
+  String pcAppMissing(String app);
+
+  /// No description provided for @pcPageRouterLan.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유기 (집 안)'**
+  String get pcPageRouterLan;
+
+  /// No description provided for @pcPageRouterWan.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유기 (외부)'**
+  String get pcPageRouterWan;
+
+  /// No description provided for @pcPageScreen.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC 화면 (Vibepollo)'**
+  String get pcPageScreen;
+
+  /// No description provided for @pcPlainHttp.
+  ///
+  /// In ko, this message translates to:
+  /// **'암호화 안 됨'**
+  String get pcPlainHttp;
+
+  /// No description provided for @pcPlainHttpWarning.
+  ///
+  /// In ko, this message translates to:
+  /// **'암호화되지 않은 외부 주소입니다. 입력한 비밀번호가 중간에서 노출될 수 있으니 VPN이나 https를 권합니다.'**
+  String get pcPlainHttpWarning;
+
+  /// No description provided for @pcOpenInBrowser.
+  ///
+  /// In ko, this message translates to:
+  /// **'브라우저로 열기'**
+  String get pcOpenInBrowser;
+
+  /// No description provided for @pcBrowserOnly.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 OS에서는 브라우저로 여세요'**
+  String get pcBrowserOnly;
+
+  /// No description provided for @pcPageFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'화면을 열지 못했습니다'**
+  String get pcPageFailed;
+
+  /// No description provided for @pcBack.
+  ///
+  /// In ko, this message translates to:
+  /// **'뒤로'**
+  String get pcBack;
+
+  /// No description provided for @pcReload.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 읽기'**
+  String get pcReload;
+
+  /// No description provided for @pcConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인'**
+  String get pcConfirm;
+
+  /// No description provided for @pcLoginTo.
+  ///
+  /// In ko, this message translates to:
+  /// **'{host} 로그인'**
+  String pcLoginTo(String host);
+
+  /// No description provided for @pcUser.
+  ///
+  /// In ko, this message translates to:
+  /// **'사용자 이름'**
+  String get pcUser;
+
+  /// No description provided for @pcPassword.
+  ///
+  /// In ko, this message translates to:
+  /// **'비밀번호'**
+  String get pcPassword;
+
+  /// No description provided for @pcCertificateNew.
+  ///
+  /// In ko, this message translates to:
+  /// **'{address}의 인증서를 확인할 수 없습니다. 공유기나 Vibepollo는 보통 스스로 서명한 인증서를 씁니다. 내 장치가 맞으면 이 인증서를 기억합니다.'**
+  String pcCertificateNew(String address);
+
+  /// No description provided for @pcCertificateChanged.
+  ///
+  /// In ko, this message translates to:
+  /// **'{address}의 인증서가 전에 믿은 것과 다릅니다. 장치를 초기화했거나 다시 설치한 적이 없다면 다른 장치일 수 있으니 취소하세요.'**
+  String pcCertificateChanged(String address);
+
+  /// No description provided for @pcCertificateTrust.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 장치입니다'**
+  String get pcCertificateTrust;
 }
 
 class _AppLocalizationsDelegate

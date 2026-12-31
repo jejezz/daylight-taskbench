@@ -6865,4 +6865,441 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get fdBetaApkDebugSigned =>
       'release 서명 설정이 없어 debug 키로 서명됩니다. 테스터 폰에 설치는 되지만, 나중에 정식 서명판으로 바꿀 때는 지우고 다시 설치해야 합니다.';
+
+  @override
+  String get pcPageCheckup => '준비 점검';
+
+  @override
+  String pcPageCheckupMissing(int count) {
+    return '준비 점검 · 할 일 $count';
+  }
+
+  @override
+  String get pcCheckupRun => '다시 검사';
+
+  @override
+  String pcCheckupMissing(int count) {
+    return '꼭 해야 할 일이 $count개 있습니다';
+  }
+
+  @override
+  String get pcCheckupReady => '여기서 볼 수 있는 필수 조건은 모두 갖췄습니다. ⓘ 항목은 직접 확인하세요.';
+
+  @override
+  String get pcNeedsRemote => '원격 PC (Windows)';
+
+  @override
+  String get pcNeedsRemoteHelp =>
+      '필요한 것: 64비트 Windows 10·11, 하드웨어 인코더가 있는 그래픽 카드, 유선 LAN, 원격 화면을 보내는 프로그램';
+
+  @override
+  String get pcNeedsLocal => '접속하는 컴퓨터 (지금 이 컴퓨터)';
+
+  @override
+  String get pcNeedsLocalHelp => '필요한 것: 원격 화면을 보는 앱, PC에 닿는 네트워크';
+
+  @override
+  String pcCkHostOk(String host) {
+    return 'PC 주소: $host';
+  }
+
+  @override
+  String get pcCkHostFail => 'PC 주소를 등록하지 않았습니다';
+
+  @override
+  String get pcCkHostSteps =>
+      'PC가 켜져 있으면 PC 등록 → 집 네트워크에서 찾기로 IP와 MAC을 채울 수 있습니다. 공유기에 WOL로 등록했어도 여기에 한 번 더 등록해야 합니다. 주소가 바뀌지 않게 공유기에서 이 PC의 IP를 고정해 두세요.';
+
+  @override
+  String pcCkMacOk(String mac) {
+    return '켜기용 MAC 주소: $mac';
+  }
+
+  @override
+  String get pcCkMacFail => 'MAC 주소가 없어 켜기를 쓸 수 없습니다';
+
+  @override
+  String get pcCkMacSteps =>
+      '설정에 PC의 유선 LAN MAC 주소를 적으세요. 무선 LAN의 MAC으로는 켜지지 않는 PC가 많습니다.';
+
+  @override
+  String get pcCkOnOk => 'PC가 켜져 있고 이 컴퓨터에서 닿습니다';
+
+  @override
+  String get pcCkOnInfo => 'PC가 응답하지 않아 PC 쪽을 다 검사하지 못했습니다';
+
+  @override
+  String get pcCkOnSteps =>
+      'PC를 켠 뒤 다시 검사하세요. 켜져 있는데도 응답이 없으면 Windows의 네트워크 유형을 개인 네트워크로 바꾸세요.';
+
+  @override
+  String get pcCkStreamOk => 'Vibepollo가 실행 중입니다';
+
+  @override
+  String get pcCkStreamFail => 'Vibepollo가 없거나 실행되고 있지 않습니다';
+
+  @override
+  String get pcCkStreamOptional => 'Vibepollo (선택): \'PC 화면\' 탭을 쓸 때만 필요합니다';
+
+  @override
+  String get pcCkStreamUnknown => 'Vibepollo: PC가 켜져 있을 때 검사할 수 있습니다';
+
+  @override
+  String get pcCkStreamSteps =>
+      '1. PC에서 다운로드 페이지를 열고 VibepolloSetup-….exe를 받아 설치합니다.\n2. PC의 브라우저로 https://localhost:47990 을 열어 관리자 이름과 비밀번호를 만듭니다. 인증서 경고는 PC가 스스로 만든 인증서라서 나옵니다.\n\n공유기에서 47990 포트를 외부로 열지 마세요.';
+
+  @override
+  String get pcCkParsecHost => 'PC의 Parsec: 여기서는 볼 수 없으니 직접 확인하세요';
+
+  @override
+  String get pcCkParsecHostSteps =>
+      '1. PC에 Parsec을 설치하고 이 컴퓨터와 같은 계정으로 로그인합니다.\n2. Parsec 설정에서 호스팅(Hosting)이 켜져 있는지 봅니다.\n3. 모니터는 그래픽 카드에 직접 연결돼 있어야 합니다. 모니터가 꺼진 뒤에도 접속되는지 한 번 시험해 보세요.';
+
+  @override
+  String get pcCkWake => '켜기(WOL) 설정: PC에서 직접 확인하세요';
+
+  @override
+  String get pcCkWakeSteps =>
+      'PC의 PowerShell에 검사 명령을 붙여 넣으면 결과가 나옵니다. 설정을 읽기만 하고 바꾸지 않습니다. [ !! ]로 나온 것을 고치세요.\n\n• BIOS/UEFI: Wake on LAN을 켭니다. 이것은 명령으로 검사할 수 없습니다.\n• Wake on Magic Packet: 장치 관리자 → 네트워크 어댑터 → 속성 → 고급에서 켭니다.\n• Allow this device to wake the computer: 같은 창의 전원 관리에서 \'이 장치를 사용하여 컴퓨터의 대기 모드를 종료할 수 있음\'을 켭니다.\n• Fast Startup: 완전히 끈 PC가 켜지지 않으면 제어판 → 전원 옵션 → 전원 단추 작동 설정에서 \'빠른 시작 켜기\'를 끕니다.';
+
+  @override
+  String get pcCkCopyScript => 'PC 검사 명령 복사';
+
+  @override
+  String get pcCkCopied => '복사했습니다. PC의 PowerShell에 붙여 넣으세요.';
+
+  @override
+  String pcCkAppOk(String app) {
+    return '$app 설치됨';
+  }
+
+  @override
+  String pcCkAppFail(String app) {
+    return '$app: 설치가 필요합니다';
+  }
+
+  @override
+  String pcCkAppOptional(String app) {
+    return '$app (선택): 지금은 접속할 앱으로 고르지 않았습니다';
+  }
+
+  @override
+  String get pcCkAppSteps =>
+      '아래 명령을 터미널에서 실행하거나, 다운로드 페이지에서 받아 설치한 뒤 다시 검사하세요.';
+
+  @override
+  String get pcCkDownload => '다운로드 페이지';
+
+  @override
+  String get pcCkOpenApp => '접속할 앱 바꾸기';
+
+  @override
+  String get pcCkNetOk => 'PC와 같은 네트워크이거나 PC에 닿습니다';
+
+  @override
+  String get pcCkNetWarn => 'PC와 다른 네트워크에 있습니다';
+
+  @override
+  String get pcCkNetInfo => 'PC와 같은 네트워크인지 알 수 없습니다';
+
+  @override
+  String get pcCkNetSteps =>
+      '집 밖이라면 VPN을 켜야 Moonlight와 \'PC 화면\'으로 접속할 수 있습니다. 설정 방법은 위의 \'집 밖에서 접속\'에 있습니다.\n이 화면의 켜기 신호는 VPN을 켜도 PC에 닿지 않습니다. 공유기(외부) 화면에서 켜세요.\nParsec은 VPN 없이도 집 밖에서 접속할 수 있습니다.';
+
+  @override
+  String get pcCkPermOk => '로컬 네트워크 접근이 허용돼 있습니다';
+
+  @override
+  String get pcCkPermFail => '로컬 네트워크 접근이 막힌 것 같습니다 (공유기도 응답하지 않음)';
+
+  @override
+  String get pcCkOpenPermission => '로컬 네트워크 설정 열기';
+
+  @override
+  String get pcCkPermInfo => '로컬 네트워크 권한: 아직 확인되지 않았습니다';
+
+  @override
+  String get pcCkPermSteps =>
+      '이 권한이 없으면 PC가 켜져 있어도 \'응답 없음\'으로 보이고 켜기도 되지 않습니다. 시스템 설정 → 개인정보 보호 및 보안 → 로컬 네트워크에서 Daylight Taskbench를 켠 뒤 다시 검사하세요. 이미 켜져 있으면 껐다 켜고 앱을 다시 여세요.';
+
+  @override
+  String get pcRegisterNote =>
+      '공유기에 WOL로 등록한 것과는 별개입니다. 공유기의 목록은 이 앱이 읽을 수 없어서, 켜기와 상태 확인에 쓸 주소를 여기에도 저장합니다.';
+
+  @override
+  String get pcFind => '집 네트워크에서 찾기';
+
+  @override
+  String get pcFinding => '찾는 중';
+
+  @override
+  String get pcFindPick => '내 PC를 고르면 IP와 MAC이 채워집니다.';
+
+  @override
+  String get pcFindNone =>
+      '찾지 못했습니다. PC를 켜고 이 컴퓨터를 같은 공유기에 연결한 뒤 다시 찾으세요. 그래도 없으면 시스템 설정의 로컬 네트워크 권한을 확인하거나, 공유기의 WOL 목록에 있는 MAC 주소를 직접 적으세요.';
+
+  @override
+  String get pcNotPaired => '아직 PC와 페어링되지 않았습니다. 준비 점검에서 페어링 시작을 누르세요.';
+
+  @override
+  String get pcCkPairOk => 'Moonlight와 PC가 페어링돼 있습니다';
+
+  @override
+  String get pcCkPairFail => 'Moonlight와 PC가 페어링되지 않았습니다';
+
+  @override
+  String get pcCkPairInfo => 'Moonlight 페어링: 여기서는 알 수 없으니 직접 확인하세요';
+
+  @override
+  String get pcCkPairSteps =>
+      'Moonlight가 보여 주는 번호(PIN)를 Vibepollo에 똑같이 적으면, PC가 이 컴퓨터의 접속을 허락합니다. 한 번만 하면 됩니다.\n\n1. Moonlight 열기: PC를 누르면 PIN 네 자리가 나옵니다. 창을 닫지 마세요.\n2. PIN 입력 화면 열기: 로그인한 뒤 \'새 기기 연결\' 칸에 그 PIN을, \'기기 이름\' 칸에 알아볼 이름을 적고 보냅니다.\n3. Moonlight에서 PIN 창이 사라지면 끝입니다. 다시 검사를 누르세요.\n\n입력 칸이 안 보이면 Devices → Pair a device를 누르세요.';
+
+  @override
+  String get pcCkPairOpenApp => 'Moonlight 열기';
+
+  @override
+  String get pcCkPairOpenPin => 'PIN 입력 화면 열기';
+
+  @override
+  String get pcCkPairStart =>
+      'PC가 이 컴퓨터의 접속을 허락하도록 양쪽에 같은 번호(PIN)를 넣는 일입니다. 한 번만 하면 됩니다.\n\n페어링 시작을 누르면 번호를 Moonlight에 넘기고 Vibepollo 화면에도 채웁니다. 직접 할 일은 로그인하고 보내기를 누르는 것뿐입니다. PC가 켜져 있고 Vibepollo가 실행 중이어야 합니다.';
+
+  @override
+  String get pcCkPairStartButton => '페어링 시작';
+
+  @override
+  String get pcPagePairing => '페어링';
+
+  @override
+  String get pcPairingNow =>
+      '아래에서 Vibepollo에 로그인하면 이 번호가 채워집니다. 확인하고 보내기를 누르세요. 채워지지 않으면 직접 적으세요. Moonlight 창은 닫지 마세요.';
+
+  @override
+  String get pcPaired =>
+      '페어링됐습니다. Moonlight의 완료 창을 닫고 Moonlight 접속을 누르면 바로 연결됩니다.';
+
+  @override
+  String get pcPairFailed =>
+      '페어링하지 못했습니다. Moonlight가 닫혔거나 번호를 보내지 않았습니다. 페어링 시작을 다시 누르세요.';
+
+  @override
+  String get pcMoonlightOpen =>
+      'Moonlight가 열려 있습니다. 완전히 종료한 뒤 페어링 시작을 다시 누르세요.';
+
+  @override
+  String pcSaveFailed(String reason) {
+    return '설정을 저장하지 못했습니다. 앱을 닫으면 바꾼 내용이 사라집니다: $reason';
+  }
+
+  @override
+  String get pcAlreadyOpen =>
+      'Moonlight가 이미 열려 있어 새로 띄우지 않았습니다. 열려 있는 창에서 Desktop을 여세요. 바로 접속하려면 Moonlight를 종료하고 다시 누르세요.';
+
+  @override
+  String get pcCkPairStartManual =>
+      'PC가 이 컴퓨터의 접속을 허락하도록 양쪽에 같은 번호(PIN)를 넣는 일입니다. 한 번만 하면 됩니다.\n\n페어링 시작을 누르면 번호를 만들어 Moonlight에 넘기고 여기에도 보여 줍니다. 브라우저에서 Vibepollo에 로그인해 그 번호를 적고 보내면 끝입니다. PC가 켜져 있고 Vibepollo가 실행 중이어야 합니다.';
+
+  @override
+  String get pcPairingManual =>
+      'PIN 입력 화면을 열어 로그인하고, 이 번호와 알아볼 기기 이름을 적어 보내세요. Moonlight 창은 닫지 마세요.';
+
+  @override
+  String get pcCkOutOk => '집 밖에서 접속: 다른 네트워크에서 PC에 닿습니다';
+
+  @override
+  String get pcCkOutInfo => '집 밖에서 접속 (선택): VPN을 켜고 휴대폰 핫스팟 같은 다른 네트워크에서 확인하세요';
+
+  @override
+  String pcCkOutSteps(String host) {
+    return '집 공유기의 VPN(WireGuard)으로 접속합니다. 포트 포워딩은 필요 없고, PC 주소는 집 안과 똑같이 씁니다.\n\n1. 공유기에서 DDNS를 등록하고, PC의 IP($host)를 고정합니다.\n2. 공유기의 WireGuard 서버를 켜고 이 컴퓨터를 피어로 추가해 설정 파일을 받습니다. ipTIME은 VPN 설정 → WireGuard 서버 설정에 있고, \'VPN 내부 통신\'을 NAT 켜짐으로 둡니다.\n3. 이 컴퓨터에 WireGuard를 설치해 그 파일을 불러오고 이렇게 고칩니다.\n   AllowedIPs = $host/32, 공유기의 VPN 주소/32\n   Endpoint = DDNS 주소:포트 (포트는 그대로)\n   DNS 줄은 지웁니다.\n4. VPN을 켜고 다른 네트워크에서 접속해 봅니다.\n\n설정 파일에는 집 네트워크에 들어오는 열쇠가 있으니 다른 사람에게 보내지 마세요. PC를 켜는 신호는 VPN으로 넘어가지 않으므로, 집 밖에서는 공유기 화면에서 켭니다. 원격 PC 설정의 \'공유기 주소 (외부)\'에 http://공유기의 VPN 주소를 적어 열리는지 확인하세요.';
+  }
+
+  @override
+  String pcRegisterThis(String ip) {
+    return '이 컴퓨터를 등록 ($ip)';
+  }
+
+  @override
+  String get pcIsThisPc =>
+      '이 컴퓨터가 원격 PC라서 접속하는 컴퓨터 쪽은 검사하지 않습니다. 접속할 컴퓨터에서 Taskbench를 열어 검사하세요.';
+
+  @override
+  String get pcCkWakeOk =>
+      '켜기(WOL): Windows 설정은 모두 켜져 있습니다. BIOS의 Wake on LAN만 직접 확인하세요';
+
+  @override
+  String pcCkWakeProblems(String items) {
+    return '켜기(WOL): 고칠 설정이 있습니다 ($items)';
+  }
+
+  @override
+  String get pcCkWakeDevice => '컴퓨터 깨우기 허용 꺼짐';
+
+  @override
+  String get pcCkWakeWireless => '무선 LAN으로 연결됨';
+
+  @override
+  String get pcCkWakeFast => '빠른 시작 켜짐';
+
+  @override
+  String get pcCkWakeSelfSteps =>
+      '위에 나온 것만 고친 뒤 다시 검사하세요.\n\n• Wake on Magic Packet: 장치 관리자 → 네트워크 어댑터 → 속성 → 고급에서 켭니다.\n• 컴퓨터 깨우기 허용: 같은 창의 전원 관리에서 \'이 장치를 사용하여 컴퓨터의 대기 모드를 종료할 수 있음\'을 켭니다.\n• 무선 LAN: 유선 LAN으로 연결합니다. 무선으로는 켜지지 않는 PC가 많습니다.\n• 빠른 시작: 완전히 끈 PC가 켜지지 않을 수 있습니다. 제어판 → 전원 옵션 → 전원 단추 작동 설정에서 끕니다.\n\nBIOS/UEFI의 Wake on LAN은 여기서 볼 수 없으니 직접 확인하세요.';
+
+  @override
+  String get pcTitle => '원격 PC';
+
+  @override
+  String get pcSettingsTitle => '원격 PC 설정';
+
+  @override
+  String get pcEmpty => 'Windows PC를 등록하세요';
+
+  @override
+  String get pcEmptyHelp => '여기서 PC를 켜고 원격 화면으로 접속할 수 있습니다.';
+
+  @override
+  String get pcSetUp => 'PC 등록';
+
+  @override
+  String get pcHost => 'PC의 IP 또는 이름';
+
+  @override
+  String get pcHostInvalid => 'IP나 이름만 적으세요 (예: 192.168.0.10)';
+
+  @override
+  String get pcMac => 'MAC 주소 (켜기에 필요)';
+
+  @override
+  String get pcMacInvalid => 'MAC 주소는 16진수 12자리입니다';
+
+  @override
+  String get pcRouterLan => '공유기 주소 (집 안)';
+
+  @override
+  String get pcRouterWan => '공유기 주소 (외부)';
+
+  @override
+  String get pcAddressInvalid => '웹 주소가 아닙니다';
+
+  @override
+  String get pcApp => '접속할 앱';
+
+  @override
+  String get pcPasswordNote => '비밀번호는 저장하지 않습니다. 공유기 화면에서 직접 로그인하세요.';
+
+  @override
+  String get pcOn => '켜짐';
+
+  @override
+  String get pcWaking => '켜지는 중';
+
+  @override
+  String get pcChecking => '확인 중';
+
+  @override
+  String get pcNoAnswer => '응답 없음';
+
+  @override
+  String get pcNoAnswerHelp => '꺼져 있거나, 이 네트워크에서 닿지 않거나, 방화벽이 막고 있습니다.';
+
+  @override
+  String get pcUnknown => '상태 모름';
+
+  @override
+  String get pcCheck => '상태 다시 확인';
+
+  @override
+  String get pcWake => '켜기';
+
+  @override
+  String get pcWakeHelp => 'WOL 신호를 보냅니다. PC와 같은 네트워크에 있어야 합니다.';
+
+  @override
+  String get pcWakeNeedsMac => '설정에 MAC 주소를 먼저 적으세요';
+
+  @override
+  String get pcStopWaiting => '그만 기다리기';
+
+  @override
+  String pcConnectWith(String app) {
+    return '$app 접속';
+  }
+
+  @override
+  String get pcConnectWhenOn => '켜지면 바로 접속';
+
+  @override
+  String get pcWakeSent => '켜기 신호를 보냈습니다.';
+
+  @override
+  String pcWakeFailed(String reason) {
+    return '켜기 신호를 보내지 못했습니다: $reason. macOS 설정의 로컬 네트워크 권한도 확인하세요.';
+  }
+
+  @override
+  String get pcWakeTimeout => '아직 응답이 없습니다. 집 밖이라면 아래 공유기 화면에서 켜세요.';
+
+  @override
+  String pcAppMissing(String app) {
+    return '$app을(를) 열 수 없습니다. 준비 점검에서 설치 방법을 확인하세요.';
+  }
+
+  @override
+  String get pcPageRouterLan => '공유기 (집 안)';
+
+  @override
+  String get pcPageRouterWan => '공유기 (외부)';
+
+  @override
+  String get pcPageScreen => 'PC 화면 (Vibepollo)';
+
+  @override
+  String get pcPlainHttp => '암호화 안 됨';
+
+  @override
+  String get pcPlainHttpWarning =>
+      '암호화되지 않은 외부 주소입니다. 입력한 비밀번호가 중간에서 노출될 수 있으니 VPN이나 https를 권합니다.';
+
+  @override
+  String get pcOpenInBrowser => '브라우저로 열기';
+
+  @override
+  String get pcBrowserOnly => '이 OS에서는 브라우저로 여세요';
+
+  @override
+  String get pcPageFailed => '화면을 열지 못했습니다';
+
+  @override
+  String get pcBack => '뒤로';
+
+  @override
+  String get pcReload => '다시 읽기';
+
+  @override
+  String get pcConfirm => '확인';
+
+  @override
+  String pcLoginTo(String host) {
+    return '$host 로그인';
+  }
+
+  @override
+  String get pcUser => '사용자 이름';
+
+  @override
+  String get pcPassword => '비밀번호';
+
+  @override
+  String pcCertificateNew(String address) {
+    return '$address의 인증서를 확인할 수 없습니다. 공유기나 Vibepollo는 보통 스스로 서명한 인증서를 씁니다. 내 장치가 맞으면 이 인증서를 기억합니다.';
+  }
+
+  @override
+  String pcCertificateChanged(String address) {
+    return '$address의 인증서가 전에 믿은 것과 다릅니다. 장치를 초기화했거나 다시 설치한 적이 없다면 다른 장치일 수 있으니 취소하세요.';
+  }
+
+  @override
+  String get pcCertificateTrust => '내 장치입니다';
 }

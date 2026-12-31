@@ -608,7 +608,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String grHintMissingCommand(String name) {
-    return 'Couldn\'t find “$name”. Check that it\'s installed.';
+    return 'Couldn\'t find “$name”. See Checkup for how to install it.';
   }
 
   @override
@@ -7180,4 +7180,464 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get fdBetaApkDebugSigned =>
       'No release signing is set up, so it\'s signed with the debug key. Testers can install it, but switching to a properly signed build later needs an uninstall first.';
+
+  @override
+  String get pcPageCheckup => 'Checkup';
+
+  @override
+  String pcPageCheckupMissing(int count) {
+    return 'Checkup · $count to do';
+  }
+
+  @override
+  String get pcCheckupRun => 'Check again';
+
+  @override
+  String pcCheckupMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count required steps left',
+      one: '1 required step left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pcCheckupReady =>
+      'Everything that can be checked from here is ready. Check the ⓘ items yourself.';
+
+  @override
+  String get pcNeedsRemote => 'Remote PC (Windows)';
+
+  @override
+  String get pcNeedsRemoteHelp =>
+      'Needs: 64-bit Windows 10 or 11, a graphics card with a hardware encoder, wired LAN, and a program that sends the screen';
+
+  @override
+  String get pcNeedsLocal => 'Connecting computer (this one)';
+
+  @override
+  String get pcNeedsLocalHelp =>
+      'Needs: an app that shows the remote screen, and a network that reaches the PC';
+
+  @override
+  String pcCkHostOk(String host) {
+    return 'PC address: $host';
+  }
+
+  @override
+  String get pcCkHostFail => 'No PC address yet';
+
+  @override
+  String get pcCkHostSteps =>
+      'While the PC is on, use Find on home network in Set up to fill in its IP and MAC address. Do this once here even if the PC is already in your router\'s Wake-on-LAN list. Reserve the PC\'s IP in your router so it doesn\'t change.';
+
+  @override
+  String pcCkMacOk(String mac) {
+    return 'MAC address for waking: $mac';
+  }
+
+  @override
+  String get pcCkMacFail =>
+      'Without a MAC address, the PC can\'t be turned on from here';
+
+  @override
+  String get pcCkMacSteps =>
+      'Enter the MAC address of the PC\'s wired LAN in the settings. Many PCs don\'t wake over Wi-Fi.';
+
+  @override
+  String get pcCkOnOk => 'The PC is on and reachable from this computer';
+
+  @override
+  String get pcCkOnInfo =>
+      'The PC isn\'t answering, so its side couldn\'t be fully checked';
+
+  @override
+  String get pcCkOnSteps =>
+      'Turn on the PC and check again. If it\'s on but still doesn\'t answer, set the Windows network type to Private.';
+
+  @override
+  String get pcCkStreamOk => 'Vibepollo is running';
+
+  @override
+  String get pcCkStreamFail => 'Vibepollo isn\'t installed or isn\'t running';
+
+  @override
+  String get pcCkStreamOptional =>
+      'Vibepollo (optional): only needed for the PC screen tab';
+
+  @override
+  String get pcCkStreamUnknown =>
+      'Vibepollo: can be checked while the PC is on';
+
+  @override
+  String get pcCkStreamSteps =>
+      '1. On the PC, open the download page, then get and run VibepolloSetup-….exe.\n2. In the PC\'s browser, open https://localhost:47990 and create an admin name and password. The certificate warning appears because the PC made its own certificate.\n\nDon\'t open port 47990 to the internet in your router.';
+
+  @override
+  String get pcCkParsecHost =>
+      'Parsec on the PC: can\'t be seen from here, so check it yourself';
+
+  @override
+  String get pcCkParsecHostSteps =>
+      '1. Install Parsec on the PC and sign in with the same account as on this computer.\n2. Make sure Hosting is on in Parsec\'s settings.\n3. The monitor must be connected directly to the graphics card. Try once whether connecting still works after the monitor turns itself off.';
+
+  @override
+  String get pcCkWake => 'Wake-on-LAN settings: check them on the PC';
+
+  @override
+  String get pcCkWakeSteps =>
+      'Paste the check command into PowerShell on the PC. It only reads settings and changes nothing. Fix the lines marked [ !! ].\n\n• BIOS/UEFI: turn on Wake on LAN. The command can\'t check this one.\n• Wake on Magic Packet: Device Manager → Network adapters → Properties → Advanced.\n• Allow this device to wake the computer: the Power Management tab of the same window.\n• Fast Startup: if the PC doesn\'t wake after a full shutdown, turn off fast startup in Control Panel → Power Options → Choose what the power buttons do.';
+
+  @override
+  String get pcCkCopyScript => 'Copy PC check command';
+
+  @override
+  String get pcCkCopied => 'Copied. Paste it into PowerShell on the PC.';
+
+  @override
+  String pcCkAppOk(String app) {
+    return '$app is installed';
+  }
+
+  @override
+  String pcCkAppFail(String app) {
+    return '$app isn\'t installed';
+  }
+
+  @override
+  String pcCkAppOptional(String app) {
+    return '$app (optional): not the app you chose to connect with';
+  }
+
+  @override
+  String get pcCkAppSteps =>
+      'Run the command below in a terminal, or install it from the download page, then check again.';
+
+  @override
+  String get pcCkDownload => 'Download page';
+
+  @override
+  String get pcCkOpenApp => 'Change the app';
+
+  @override
+  String get pcCkNetOk => 'On the PC\'s network, or able to reach the PC';
+
+  @override
+  String get pcCkNetWarn => 'On a different network from the PC';
+
+  @override
+  String get pcCkNetInfo => 'Can\'t tell whether this is the PC\'s network';
+
+  @override
+  String get pcCkNetSteps =>
+      'Away from home, turn on the VPN to use Moonlight and the PC screen tab. Setup steps are under \'Away from home\' above.\nEven with the VPN on, the wake signal from here doesn\'t reach the PC. Turn it on from the Router (away) page.\nParsec connects from outside without a VPN.';
+
+  @override
+  String get pcCkPermOk => 'Local network access is allowed';
+
+  @override
+  String get pcCkPermFail =>
+      'Local network access looks blocked (the router doesn\'t answer either)';
+
+  @override
+  String get pcCkOpenPermission => 'Open Local Network settings';
+
+  @override
+  String get pcCkPermInfo => 'Local network permission: not confirmed yet';
+
+  @override
+  String get pcCkPermSteps =>
+      'Without it, the PC shows as not answering even when it\'s on, and waking doesn\'t work. Turn on Daylight Taskbench in System Settings → Privacy & Security → Local Network, then check again. If it\'s already on, turn it off and on and reopen the app.';
+
+  @override
+  String get pcRegisterNote =>
+      'This is separate from the Wake-on-LAN list in your router. This app can\'t read that list, so it keeps its own copy of the addresses it needs to wake and check the PC.';
+
+  @override
+  String get pcFind => 'Find on home network';
+
+  @override
+  String get pcFinding => 'Searching';
+
+  @override
+  String get pcFindPick => 'Pick your PC to fill in its IP and MAC address.';
+
+  @override
+  String get pcFindNone =>
+      'No PC found. Turn on the PC, connect this computer to the same router, and search again. If it still isn\'t found, check the Local Network permission in System Settings, or copy the MAC address from your router\'s Wake-on-LAN list.';
+
+  @override
+  String get pcNotPaired =>
+      'Not paired with the PC yet. Select Start pairing in Checkup.';
+
+  @override
+  String get pcCkPairOk => 'Moonlight is paired with the PC';
+
+  @override
+  String get pcCkPairFail => 'Moonlight isn\'t paired with the PC';
+
+  @override
+  String get pcCkPairInfo =>
+      'Moonlight pairing: can\'t be seen from here, so check it yourself';
+
+  @override
+  String get pcCkPairSteps =>
+      'Moonlight shows a number (PIN). Enter the same number in Vibepollo, and the PC lets this computer connect. You only do this once.\n\n1. Open Moonlight: select the PC to show a 4-digit PIN. Keep that window open.\n2. Open PIN page: sign in, enter that PIN and a name for this computer, then send.\n3. When the PIN window in Moonlight closes, you\'re done. Select Check again.\n\nIf you don\'t see the PIN field, go to Devices → Pair a device.';
+
+  @override
+  String get pcCkPairOpenApp => 'Open Moonlight';
+
+  @override
+  String get pcCkPairOpenPin => 'Open PIN page';
+
+  @override
+  String get pcCkPairStart =>
+      'Pairing puts the same number (PIN) on both sides so the PC lets this computer connect. You only do this once.\n\nStart pairing passes the number to Moonlight and fills it in on the Vibepollo page. All you do is sign in and send it. The PC must be on with Vibepollo running.';
+
+  @override
+  String get pcCkPairStartButton => 'Start pairing';
+
+  @override
+  String get pcPagePairing => 'Pairing';
+
+  @override
+  String get pcPairingNow =>
+      'Sign in to Vibepollo below and this number is filled in. Check it, then send. If it isn\'t filled in, type it yourself. Keep Moonlight open.';
+
+  @override
+  String get pcPaired =>
+      'Paired. Close the finished window in Moonlight, then connect.';
+
+  @override
+  String get pcPairFailed =>
+      'Pairing didn\'t finish. Moonlight was closed or the number wasn\'t sent. Select Start pairing again.';
+
+  @override
+  String get pcMoonlightOpen =>
+      'Moonlight is open. Quit it completely, then select Start pairing again.';
+
+  @override
+  String pcSaveFailed(String reason) {
+    return 'Couldn\'t save the settings. Your changes will be lost when you close the app: $reason';
+  }
+
+  @override
+  String get pcAlreadyOpen =>
+      'Moonlight is already open, so a second one wasn\'t started. Open Desktop in that window, or quit Moonlight and try again to connect directly.';
+
+  @override
+  String get pcCkPairStartManual =>
+      'Pairing puts the same number (PIN) on both sides so the PC lets this computer connect. You only do this once.\n\nStart pairing creates a number, passes it to Moonlight, and shows it here. Sign in to Vibepollo in your browser, enter that number, and send it. The PC must be on with Vibepollo running.';
+
+  @override
+  String get pcPairingManual =>
+      'Open the PIN page, sign in, then enter this number and a name for this computer and send. Keep Moonlight open.';
+
+  @override
+  String get pcCkOutOk =>
+      'Away from home: the PC is reachable from another network';
+
+  @override
+  String get pcCkOutInfo =>
+      'Away from home (optional): turn on the VPN and check from another network, such as a phone hotspot';
+
+  @override
+  String pcCkOutSteps(String host) {
+    return 'Connect through a VPN (WireGuard) on your home router. No port forwarding is needed, and the PC address stays the same as at home.\n\n1. On the router, register a DDNS name and reserve the PC\'s IP ($host).\n2. Turn on the router\'s WireGuard server, add this computer as a peer, and download its configuration file. On ipTIME it is under the VPN menu; set the internal VPN traffic option to NAT on.\n3. Install WireGuard on this computer, import the file, and edit it:\n   AllowedIPs = $host/32, router\'s VPN address/32\n   Endpoint = DDNS name:port (keep the port)\n   Remove the DNS line.\n4. Turn on the VPN and connect from another network.\n\nThe file holds a key to your home network, so don\'t send it to anyone. The wake signal doesn\'t travel over the VPN, so away from home, turn the PC on from the router page. Enter http://router\'s VPN address under \'Router address (away)\' in the remote PC settings and check that it opens.';
+  }
+
+  @override
+  String pcRegisterThis(String ip) {
+    return 'Register this computer ($ip)';
+  }
+
+  @override
+  String get pcIsThisPc =>
+      'This computer is the remote PC, so the connecting side isn\'t checked. Open Taskbench on the computer you connect from.';
+
+  @override
+  String get pcCkWakeOk =>
+      'Wake (WOL): all Windows settings are on. Check Wake on LAN in the BIOS yourself';
+
+  @override
+  String pcCkWakeProblems(String items) {
+    return 'Wake (WOL): some settings need fixing ($items)';
+  }
+
+  @override
+  String get pcCkWakeDevice => 'device not allowed to wake the computer';
+
+  @override
+  String get pcCkWakeWireless => 'connected by Wi-Fi';
+
+  @override
+  String get pcCkWakeFast => 'Fast Startup is on';
+
+  @override
+  String get pcCkWakeSelfSteps =>
+      'Fix only what is listed above, then check again.\n\n• Wake on Magic Packet: turn it on in Device Manager → Network adapters → Properties → Advanced.\n• Waking the computer: in the same window under Power Management, turn on \'Allow this device to wake the computer\'.\n• Wi-Fi: connect by wired LAN. Many PCs can\'t be woken over Wi-Fi.\n• Fast Startup: a PC that was shut down may not wake. Turn it off in Control Panel → Power Options → Choose what the power buttons do.\n\nWake on LAN in the BIOS/UEFI can\'t be read here, so check it yourself.';
+
+  @override
+  String get pcTitle => 'Remote PC';
+
+  @override
+  String get pcSettingsTitle => 'Remote PC settings';
+
+  @override
+  String get pcEmpty => 'Add your Windows PC';
+
+  @override
+  String get pcEmptyHelp => 'Turn it on and connect to its screen from here.';
+
+  @override
+  String get pcSetUp => 'Add PC';
+
+  @override
+  String get pcHost => 'PC address or name';
+
+  @override
+  String get pcHostInvalid =>
+      'Enter only an IP address or name (e.g. 192.168.0.10)';
+
+  @override
+  String get pcMac => 'MAC address (needed to turn it on)';
+
+  @override
+  String get pcMacInvalid => 'A MAC address has 12 hex digits';
+
+  @override
+  String get pcRouterLan => 'Router address (at home)';
+
+  @override
+  String get pcRouterWan => 'Router address (away)';
+
+  @override
+  String get pcAddressInvalid => 'Not a web address';
+
+  @override
+  String get pcApp => 'Connect with';
+
+  @override
+  String get pcPasswordNote =>
+      'Passwords aren\'t stored. Sign in on the router page itself.';
+
+  @override
+  String get pcOn => 'On';
+
+  @override
+  String get pcWaking => 'Turning on';
+
+  @override
+  String get pcChecking => 'Checking';
+
+  @override
+  String get pcNoAnswer => 'No answer';
+
+  @override
+  String get pcNoAnswerHelp =>
+      'It\'s off, not reachable from this network, or blocked by a firewall.';
+
+  @override
+  String get pcUnknown => 'Unknown';
+
+  @override
+  String get pcCheck => 'Check again';
+
+  @override
+  String get pcWake => 'Turn on';
+
+  @override
+  String get pcWakeHelp =>
+      'Sends a Wake-on-LAN signal. You must be on the same network as the PC.';
+
+  @override
+  String get pcWakeNeedsMac => 'Enter the MAC address in settings first';
+
+  @override
+  String get pcStopWaiting => 'Stop waiting';
+
+  @override
+  String pcConnectWith(String app) {
+    return 'Connect with $app';
+  }
+
+  @override
+  String get pcConnectWhenOn => 'Connect once it\'s on';
+
+  @override
+  String get pcWakeSent => 'Sent the wake signal.';
+
+  @override
+  String pcWakeFailed(String reason) {
+    return 'Couldn\'t send the wake signal: $reason. Also check the Local Network permission in system settings.';
+  }
+
+  @override
+  String get pcWakeTimeout =>
+      'Still no answer. If you\'re away from home, turn it on from the router page below.';
+
+  @override
+  String pcAppMissing(String app) {
+    return 'Couldn\'t open $app. See Checkup for how to install it.';
+  }
+
+  @override
+  String get pcPageRouterLan => 'Router (home)';
+
+  @override
+  String get pcPageRouterWan => 'Router (away)';
+
+  @override
+  String get pcPageScreen => 'PC screen (Vibepollo)';
+
+  @override
+  String get pcPlainHttp => 'Not encrypted';
+
+  @override
+  String get pcPlainHttpWarning =>
+      'This outside address isn\'t encrypted, so your password could be exposed on the way. Use a VPN or https if you can.';
+
+  @override
+  String get pcOpenInBrowser => 'Open in browser';
+
+  @override
+  String get pcBrowserOnly => 'Open it in your browser on this system';
+
+  @override
+  String get pcPageFailed => 'Couldn\'t open the page';
+
+  @override
+  String get pcBack => 'Back';
+
+  @override
+  String get pcReload => 'Reload';
+
+  @override
+  String get pcConfirm => 'OK';
+
+  @override
+  String pcLoginTo(String host) {
+    return 'Sign in to $host';
+  }
+
+  @override
+  String get pcUser => 'User name';
+
+  @override
+  String get pcPassword => 'Password';
+
+  @override
+  String pcCertificateNew(String address) {
+    return 'The certificate of $address can\'t be verified. Routers and Vibepollo usually sign their own. If this is your device, the certificate will be remembered.';
+  }
+
+  @override
+  String pcCertificateChanged(String address) {
+    return 'The certificate of $address differs from the one you trusted. Unless you reset or reinstalled the device, cancel: this may be a different device.';
+  }
+
+  @override
+  String get pcCertificateTrust => 'It\'s my device';
 }

@@ -4,3 +4,5 @@
 macos/Flutter/GeneratedPluginRegistrant.swift text eol=lf
 windows/flutter/generated_plugin_registrant.* text eol=lf
 windows/flutter/generated_plugins.cmake text eol=lf
+# Linux 서버로 옮겨 쓰는 파일.
+tool/wake_server/** text eol=lf
