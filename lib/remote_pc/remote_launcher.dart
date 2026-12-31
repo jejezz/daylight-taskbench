@@ -2,6 +2,7 @@
 
 import 'dart:io';
 
+import 'pin_pairing.dart';
 import 'remote_pc_settings.dart';
 
 /// Sunshine 계열이 기본으로 만들어 두는, 바탕 화면 전체를 보내는 항목.
@@ -9,7 +10,7 @@ const _desktopEntry = 'Desktop';
 
 /// macOS 의 `open` 인자. Moonlight 는 주소를 알면 바로 바탕 화면으로 붙는다.
 List<String> macOpenArguments(RemoteApp app, String host) => switch (app) {
-  // 이미 떠 있는 Moonlight 에는 인자가 전달되지 않으므로 새로 띄운다(-n).
+  // 인자가 확실히 전달되게 새로 띄운다(-n). 떠 있는 것이 없을 때만 부른다 — 둘이 되면 화면이 엉킨다.
   RemoteApp.moonlight when host.isNotEmpty => ['-n', '-a', 'Moonlight', '--args', 'stream', host, _desktopEntry],
   _ => ['-a', app.label],
 };
@@ -48,6 +49,8 @@ Future<bool> launchRemoteApp(RemoteApp app, String host) async {
     if (Platform.isWindows) {
       final exe = _windowsExe(app);
       if (!File(exe).existsSync()) return false;
+      // 인자 없이 여는 것은 앞으로 가져오는 뜻인데, Windows 에서는 하나 더 뜬다.
+      if (app == RemoteApp.moonlight && host.isEmpty && await isMoonlightRunning()) return true;
       final stream = app == RemoteApp.moonlight && host.isNotEmpty;
       await Process.start(exe, stream ? ['stream', host, _desktopEntry] : const [], mode: ProcessStartMode.detached);
       return true;

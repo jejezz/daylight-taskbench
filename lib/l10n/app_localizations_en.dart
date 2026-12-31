@@ -7419,6 +7419,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Moonlight is open. Quit it completely, then select Start pairing again.';
 
   @override
+  String get pcAlreadyOpen =>
+      'Moonlight is already open, so a second one wasn\'t started. Open Desktop in that window, or quit Moonlight and try again to connect directly.';
+
+  @override
   String get pcTitle => 'Remote PC';
 
   @override

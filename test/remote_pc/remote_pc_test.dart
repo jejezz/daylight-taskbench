@@ -238,6 +238,22 @@ void main() {
       }
     });
 
+    test('Moonlight 가 떠 있으면 하나 더 띄우지 않고 그 창을 연다', () async {
+      final c = await make(running: [true, false]);
+      await c.connect(RemoteApp.moonlight);
+      expect(log, ['open moonlight ']);
+      expect(c.notice, PcNotice.alreadyOpen);
+      await c.connect(RemoteApp.moonlight);
+      expect(log.last, 'open moonlight 192.168.0.10');
+      expect(c.notice, isNull);
+    });
+
+    test('빠르게 두 번 눌러도 하나만 띄운다', () async {
+      final c = await make();
+      await Future.wait([c.connect(RemoteApp.moonlight), c.connect(RemoteApp.moonlight)]);
+      expect(log, ['open moonlight 192.168.0.10']);
+    });
+
     test('접속 앱이 없으면 알린다', () async {
       final c = await make(installed: false);
       await c.connect(RemoteApp.parsec);

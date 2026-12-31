@@ -4378,6 +4378,7 @@
   "pcPaired": "Paired. Close the finished window in Moonlight, then connect.",
   "pcPairFailed": "Pairing didn't finish. Moonlight was closed or the number wasn't sent. Select Start pairing again.",
   "pcMoonlightOpen": "Moonlight is open. Quit it completely, then select Start pairing again.",
+  "pcAlreadyOpen": "Moonlight is already open, so a second one wasn't started. Open Desktop in that window, or quit Moonlight and try again to connect directly.",
   "pcTitle": "Remote PC",
   "pcSettingsTitle": "Remote PC settings",
   "pcEmpty": "Add your Windows PC",

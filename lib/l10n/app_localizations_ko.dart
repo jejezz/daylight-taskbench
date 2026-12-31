@@ -7088,6 +7088,10 @@ class AppLocalizationsKo extends AppLocalizations {
       'Moonlight가 열려 있습니다. 완전히 종료한 뒤 페어링 시작을 다시 누르세요.';
 
   @override
+  String get pcAlreadyOpen =>
+      'Moonlight가 이미 열려 있어 새로 띄우지 않았습니다. 열려 있는 창에서 Desktop을 여세요. 바로 접속하려면 Moonlight를 종료하고 다시 누르세요.';
+
+  @override
   String get pcTitle => '원격 PC';
 
   @override

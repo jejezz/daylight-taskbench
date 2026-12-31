@@ -4456,6 +4456,7 @@
   "pcPaired": "페어링됐습니다. Moonlight의 완료 창을 닫고 Moonlight 접속을 누르면 바로 연결됩니다.",
   "pcPairFailed": "페어링하지 못했습니다. Moonlight가 닫혔거나 번호를 보내지 않았습니다. 페어링 시작을 다시 누르세요.",
   "pcMoonlightOpen": "Moonlight가 열려 있습니다. 완전히 종료한 뒤 페어링 시작을 다시 누르세요.",
+  "pcAlreadyOpen": "Moonlight가 이미 열려 있어 새로 띄우지 않았습니다. 열려 있는 창에서 Desktop을 여세요. 바로 접속하려면 Moonlight를 종료하고 다시 누르세요.",
   "pcTitle": "원격 PC",
   "pcSettingsTitle": "원격 PC 설정",
   "pcEmpty": "Windows PC를 등록하세요",

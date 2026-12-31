@@ -22,6 +22,10 @@ Future<bool> launchPairing(String host, String pin) async {
 
 Future<bool> isMoonlightRunning() async {
   try {
+    if (Platform.isWindows) {
+      final list = await Process.run('tasklist', ['/NH', '/FI', 'IMAGENAME eq Moonlight.exe']);
+      return '${list.stdout}'.contains('Moonlight.exe');
+    }
     return (await Process.run('/usr/bin/pgrep', ['-x', 'Moonlight'])).exitCode == 0;
   } on ProcessException {
     return false;

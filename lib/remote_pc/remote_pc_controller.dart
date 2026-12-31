@@ -18,7 +18,7 @@ import 'wake_on_lan.dart';
 enum PcStatus { unknown, checking, on, noAnswer, waking }
 
 /// 화면에 한 줄로 알릴 결과.
-enum PcNotice { wakeSent, wakeFailed, wakeTimeout, appMissing, notPaired, paired, pairFailed, moonlightOpen }
+enum PcNotice { wakeSent, wakeFailed, wakeTimeout, appMissing, notPaired, paired, pairFailed, moonlightOpen, alreadyOpen }
 
 class RemotePcController extends ChangeNotifier {
   RemotePcController(
@@ -198,7 +198,20 @@ class RemotePcController extends ChangeNotifier {
     _set(PcStatus.unknown);
   }
 
+  bool _connecting = false;
+
   Future<void> connect(RemoteApp app) async {
+    // 빠르게 두 번 누르면 둘 다 "떠 있지 않다"고 보고 하나씩 띄운다.
+    if (_connecting) return;
+    _connecting = true;
+    try {
+      await _connect(app);
+    } finally {
+      _connecting = false;
+    }
+  }
+
+  Future<void> _connect(RemoteApp app) async {
     // 페어링 전에는 붙을 수 없다. Moonlight 가 떠 있으면 페어링을 시작하지 못하므로 열지도 않는다.
     if (app == RemoteApp.moonlight && await _paired(_settings.host) == false) {
       if (_disposed) return;
@@ -206,12 +219,17 @@ class RemotePcController extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    final opened = await _launch(app, _settings.host);
+    // Moonlight 가 둘이면 같은 PC 에 두 번 붙어 화면이 엉킨다. 떠 있으면 그 창을 쓴다.
+    final open = app == RemoteApp.moonlight && await _moonlightRunning();
+    if (_disposed) return;
+    final opened = await _launch(app, open ? '' : _settings.host);
     if (_disposed) return;
     if (!opened) {
       noticeDetail = app.label;
       _notice = PcNotice.appMissing;
-    } else if (_notice == PcNotice.appMissing || _notice == PcNotice.notPaired) {
+    } else if (open) {
+      _notice = PcNotice.alreadyOpen;
+    } else if (const {PcNotice.appMissing, PcNotice.notPaired, PcNotice.paired, PcNotice.alreadyOpen}.contains(_notice)) {
       _notice = null;
     }
     notifyListeners();
