@@ -887,6 +887,7 @@ Flutter Runner 칸의 실행 탭, 빌드 구역 아래에 "베타 설치 파일"
 - **접속**: Moonlight(`stream <주소> Desktop`) 또는 Parsec을 연다. "켜지면 바로 접속"을 고를 수 있다.
 - **WebView**: 공유기(집 안·외부)와 Vibepollo 브라우저 화면(`https://<PC>:47990/webrtc`). macOS만 앱 안에서 보이고 Windows는 브라우저로 연다. 스스로 서명한 인증서는 처음에 묻고 기억하며, 달라지면 다시 묻는다. 비밀번호는 저장하지 않는다.
 - **준비 점검** (사용자 요청: 필수 조건 → 검사 → 설치 안내, `pc_checkup.dart`): 원격 PC와 접속하는 컴퓨터를 나눠 검사하고, 빠진 것은 설치 명령·다운로드 페이지·순서를 펼쳐 보인다. 화면을 열면 점검부터 하고, 빠진 것이 없을 때만 공유기 화면으로 넘어간다. 밖에서 볼 수 없는 것(WOL 설정, PC의 Parsec)은 통과로 치지 않고 "직접 확인"으로 두며, PC의 PowerShell에 붙여 넣는 읽기 전용 검사 명령을 복사해 준다. 같은 네트워크의 공유기까지 답이 없으면 macOS 로컬 네트워크 권한이 막힌 것으로 본다. **PowerShell 명령은 아직 Windows에서 돌려 보지 않았다.**
+- **집 네트워크에서 찾기** (사용자 요청, `lan_scan.dart`, macOS만): 등록 창에서 같은 /24의 445·135 포트에 붙어 보고 ARP 표에서 MAC, `smbutil`로 컴퓨터 이름을 읽어 목록을 보인다. 고르면 IP·MAC이 채워지고, 비어 있으면 공유기 주소(기본 게이트웨이)도 채운다. 공유기의 WOL 목록은 읽지 못하므로 등록이 별개라는 것을 창에 적었다.
 - macOS `Info.plist`: 웹 콘텐츠의 http 허용(`NSAllowsArbitraryLoadsInWebContent`), 로컬 네트워크 사용 설명.
 - **확인한 것**: 가짜 공유기·가짜 Vibepollo로 화면 표시, JS 확인 창, 인증서 확인을 macOS 디버그 앱에서 봤다. **못 한 것**: 실제 WOL·공유기·Vibepollo 영상, Moonlight·Parsec 실행, Windows 빌드.
 - **2차(아직 안 함)**: SSH로 빌드·설치·실행, 절전.

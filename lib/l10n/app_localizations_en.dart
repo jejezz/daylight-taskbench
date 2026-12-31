@@ -7231,7 +7231,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcCkHostSteps =>
-      'Run the check command below on the PC to see its IP and MAC address. Reserve the PC\'s IP in your router so it doesn\'t change.';
+      'While the PC is on, use Find on home network in Set up to fill in its IP and MAC address. Do this once here even if the PC is already in your router\'s Wake-on-LAN list. Reserve the PC\'s IP in your router so it doesn\'t change.';
 
   @override
   String pcCkMacOk(String mac) {
@@ -7350,6 +7350,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pcCkPermSteps =>
       'Without it, the PC shows as not answering even when it\'s on, and waking doesn\'t work. Turn on Daylight Taskbench in System Settings → Privacy & Security → Local Network, then check again. If it\'s already on, turn it off and on and reopen the app.';
+
+  @override
+  String get pcRegisterNote =>
+      'This is separate from the Wake-on-LAN list in your router. This app can\'t read that list, so it keeps its own copy of the addresses it needs to wake and check the PC.';
+
+  @override
+  String get pcFind => 'Find on home network';
+
+  @override
+  String get pcFinding => 'Searching';
+
+  @override
+  String get pcFindPick => 'Pick your PC to fill in its IP and MAC address.';
+
+  @override
+  String get pcFindNone =>
+      'No PC found. Turn on the PC, connect this computer to the same router, and search again. If it still isn\'t found, check the Local Network permission in System Settings, or copy the MAC address from your router\'s Wake-on-LAN list.';
 
   @override
   String get pcTitle => 'Remote PC';

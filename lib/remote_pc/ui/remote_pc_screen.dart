@@ -74,7 +74,7 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
   };
 
   Future<void> _edit() async {
-    final next = await showRemotePcDialog(context, _pc.settings);
+    final next = await showRemotePcDialog(context, _pc.settings, findPcs: _pc.findPcs);
     if (next == null) return;
     // 고친 결과는 준비 점검에서 바로 보인다. 웹 화면을 보던 중이고 주소가 남아 있으면 그대로 둔다.
     await _pc.save(next);

@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import '../core/check_status.dart';
+import 'lan_scan.dart';
 import 'pc_checkup.dart';
 import 'pc_probe.dart';
 import 'remote_launcher.dart';
@@ -26,9 +27,11 @@ class RemotePcController extends ChangeNotifier {
     this._launch = launchRemoteApp,
     this._installed = isRemoteAppInstalled,
     this._addresses = localIPv4,
+    Future<LanScan> Function()? findPcs,
     this.pollEvery = const Duration(seconds: 3),
     this.wakeLimit = const Duration(minutes: 3),
-  }) : _settings = store.load();
+  }) : _settings = store.load(),
+       findPcs = findPcs ?? (Platform.isMacOS ? scanHomeNetwork : null);
 
   static Future<void> _sendWake(String mac, String host) => sendWakeOnLan(mac, host: host);
 
@@ -39,6 +42,9 @@ class RemotePcController extends ChangeNotifier {
   final Future<bool> Function(RemoteApp app, String host) _launch;
   final Future<bool> Function(RemoteApp app) _installed;
   final Future<List<String>> Function() _addresses;
+
+  /// 집 네트워크에서 PC 를 찾는다. 이 OS 에서 못 하면 null.
+  final Future<LanScan> Function()? findPcs;
   final Duration pollEvery;
   final Duration wakeLimit;
 

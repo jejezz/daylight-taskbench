@@ -6908,7 +6908,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pcCkHostSteps =>
-      'PC에서 아래 검사 명령을 실행하면 IP와 MAC 주소가 나옵니다. 주소가 바뀌지 않게 공유기에서 이 PC의 IP를 고정해 두세요.';
+      'PC가 켜져 있으면 PC 등록 → 집 네트워크에서 찾기로 IP와 MAC을 채울 수 있습니다. 공유기에 WOL로 등록했어도 여기에 한 번 더 등록해야 합니다. 주소가 바뀌지 않게 공유기에서 이 PC의 IP를 고정해 두세요.';
 
   @override
   String pcCkMacOk(String mac) {
@@ -7021,6 +7021,23 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get pcCkPermSteps =>
       '이 권한이 없으면 PC가 켜져 있어도 \'응답 없음\'으로 보이고 켜기도 되지 않습니다. 시스템 설정 → 개인정보 보호 및 보안 → 로컬 네트워크에서 Daylight Taskbench를 켠 뒤 다시 검사하세요. 이미 켜져 있으면 껐다 켜고 앱을 다시 여세요.';
+
+  @override
+  String get pcRegisterNote =>
+      '공유기에 WOL로 등록한 것과는 별개입니다. 공유기의 목록은 이 앱이 읽을 수 없어서, 켜기와 상태 확인에 쓸 주소를 여기에도 저장합니다.';
+
+  @override
+  String get pcFind => '집 네트워크에서 찾기';
+
+  @override
+  String get pcFinding => '찾는 중';
+
+  @override
+  String get pcFindPick => '내 PC를 고르면 IP와 MAC이 채워집니다.';
+
+  @override
+  String get pcFindNone =>
+      '찾지 못했습니다. PC를 켜고 이 컴퓨터를 같은 공유기에 연결한 뒤 다시 찾으세요. 그래도 없으면 시스템 설정의 로컬 네트워크 권한을 확인하거나, 공유기의 WOL 목록에 있는 MAC 주소를 직접 적으세요.';
 
   @override
   String get pcTitle => '원격 PC';

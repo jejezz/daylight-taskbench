@@ -1,4 +1,5 @@
 import 'package:daylight_taskbench/l10n/app_localizations.dart';
+import 'package:daylight_taskbench/remote_pc/lan_scan.dart';
 import 'package:daylight_taskbench/remote_pc/pc_probe.dart';
 import 'package:daylight_taskbench/remote_pc/remote_pc_controller.dart';
 import 'package:daylight_taskbench/remote_pc/remote_pc_settings.dart';
@@ -26,6 +27,7 @@ Future<RemotePcController> _pump(
   bool atHome = true,
   Set<RemoteApp> installed = const {RemoteApp.moonlight, RemoteApp.parsec},
   bool streamHost = true,
+  LanScan scan = const LanScan(),
 }) async {
   SharedPreferences.setMockInitialValues({});
   final store = RemotePcStore(await SharedPreferences.getInstance());
@@ -38,6 +40,7 @@ Future<RemotePcController> _pump(
     launch: (_, _) async => false,
     installed: (a) async => installed.contains(a),
     addresses: () async => ['192.168.0.20'],
+    findPcs: () async => scan,
   );
   addTearDown(controller.dispose);
   tester.view.physicalSize = size;
@@ -71,6 +74,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(c.settings.mac, 'AA:BB:CC:DD:EE:FF');
     expect(find.text('켜짐'), findsOneWidget);
+  });
+
+  testWidgets('집 네트워크에서 찾은 PC 를 고르면 IP·MAC·공유기 주소가 채워진다', (tester) async {
+    final c = await _pump(
+      tester,
+      const RemotePcSettings(),
+      scan: const LanScan(router: '192.168.0.1', pcs: [
+        LanDevice(ip: '192.168.0.30', mac: '11:22:33:44:55:66', name: 'MY-PC'),
+        LanDevice(ip: '192.168.0.91', mac: '11:22:33:44:55:77'),
+      ]),
+    );
+    await tester.tap(find.text('PC 등록'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('집 네트워크에서 찾기'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('MY-PC'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    expect(c.settings.host, '192.168.0.30');
+    expect(c.settings.mac, '11:22:33:44:55:66');
+    expect(c.settings.routerLan, 'http://192.168.0.1');
+  });
+
+  testWidgets('찾지 못하면 할 일을 알리고, 적어 둔 값은 그대로 둔다', (tester) async {
+    final c = await _pump(tester, _full);
+    await tester.tap(find.byIcon(Icons.tune_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('집 네트워크에서 찾기'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('찾지 못했습니다'), findsOneWidget);
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    expect(c.settings.toJson(), _full.toJson());
   });
 
   testWidgets('공유기가 집 안 주소로 답하면 그쪽을, 아니면 외부 주소를 연다', (tester) async {
