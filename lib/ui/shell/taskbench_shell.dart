@@ -44,7 +44,7 @@ import '../../terminal/system_terminal.dart';
 import '../../terminal/terminal_sessions_controller.dart';
 import '../../terminal/terminal_settings.dart';
 import '../../remote_pc/remote_pc_controller.dart';
-import '../../remote_pc/remote_pc_settings.dart';
+import '../../remote_pc/remote_pc_store.dart';
 import '../../remote_pc/ui/remote_pc_screen.dart';
 import '../../settings/app_settings.dart';
 import '../../settings/settings_dialog.dart';
@@ -642,7 +642,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   }
 
   Future<void> _openRemotePc() {
-    final pc = _remotePc ??= RemotePcController(RemotePcStore(ws.prefs));
+    final pc = _remotePc ??= RemotePcController(RemotePcStore(remotePcFile(), legacy: ws.prefs));
     return _openCover((_) => RemotePcScreen(controller: pc));
   }
 

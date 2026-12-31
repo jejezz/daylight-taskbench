@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:daylight_taskbench/l10n/app_localizations.dart';
 import 'package:daylight_taskbench/remote_pc/lan_scan.dart';
 import 'package:daylight_taskbench/remote_pc/pc_probe.dart';
 import 'package:daylight_taskbench/remote_pc/remote_pc_controller.dart';
 import 'package:daylight_taskbench/remote_pc/remote_pc_settings.dart';
+import 'package:daylight_taskbench/remote_pc/remote_pc_store.dart';
 import 'package:daylight_taskbench/remote_pc/this_pc.dart';
 import 'package:daylight_taskbench/remote_pc/ui/remote_pc_screen.dart';
 import 'package:daylight_taskbench/remote_pc/ui/web_pane.dart';
@@ -10,7 +13,6 @@ import 'package:daylight_taskbench/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 const _full = RemotePcSettings(
   host: '192.168.0.10',
@@ -33,9 +35,9 @@ Future<RemotePcController> _pump(
   bool Function() moonlightRunning = _never,
   ThisPc? thisPc,
 }) async {
-  SharedPreferences.setMockInitialValues({});
-  final store = RemotePcStore(await SharedPreferences.getInstance());
-  await store.save(settings);
+  final dir = Directory.systemTemp.createTempSync('remote_pc_screen');
+  addTearDown(() => dir.deleteSync(recursive: true));
+  final store = RemotePcStore(File('${dir.path}/remote_pc.json'))..save(settings);
   final controller = RemotePcController(
     store,
     wake: (_, _) async {},
@@ -95,7 +97,7 @@ void main() {
     for (final before in const [RemotePcSettings(), RemotePcSettings(host: '192.168.0.10')]) {
       final c = await _pump(tester, before, thisPc: me);
       expect((c.settings.host, c.settings.mac), (me.ip, me.mac));
-      expect((c.store.load().host, c.store.load().mac), (me.ip, me.mac));
+      expect((c.store.load()!.host, c.store.load()!.mac), (me.ip, me.mac));
       expect((c.checkingUp, c.missing), (false, 0));
       expect(find.text('PC 주소: 192.168.0.10'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());

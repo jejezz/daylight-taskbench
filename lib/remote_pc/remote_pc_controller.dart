@@ -13,13 +13,14 @@ import 'pc_probe.dart';
 import 'pin_pairing.dart';
 import 'remote_launcher.dart';
 import 'remote_pc_settings.dart';
+import 'remote_pc_store.dart';
 import 'this_pc.dart';
 import 'wake_on_lan.dart';
 
 enum PcStatus { unknown, checking, on, noAnswer, waking }
 
 /// 화면에 한 줄로 알릴 결과.
-enum PcNotice { wakeSent, wakeFailed, wakeTimeout, appMissing, notPaired, paired, pairFailed, moonlightOpen, alreadyOpen }
+enum PcNotice { wakeSent, wakeFailed, wakeTimeout, appMissing, notPaired, paired, pairFailed, moonlightOpen, alreadyOpen, saveFailed }
 
 class RemotePcController extends ChangeNotifier {
   RemotePcController(
@@ -38,7 +39,7 @@ class RemotePcController extends ChangeNotifier {
     this.pollEvery = const Duration(seconds: 3),
     this.wakeLimit = const Duration(minutes: 3),
     this.pairLimit = const Duration(minutes: 5),
-  }) : _settings = store.load(),
+  }) : _settings = store.load() ?? const RemotePcSettings(),
        findPcs = findPcs ?? (Platform.isMacOS || Platform.isWindows ? scanHomeNetwork : null);
 
   static Future<void> _sendWake(String mac, String host) => sendWakeOnLan(mac, host: host);
@@ -133,7 +134,17 @@ class RemotePcController extends ChangeNotifier {
 
   bool get canWake => _settings.mac.isNotEmpty && _status != PcStatus.waking;
 
+  /// 마지막으로 파일과 맞춘 값. 저장에 실패하면 [_settings]만 앞서간다.
+  late RemotePcSettings _synced = _settings;
+
   Future<void> save(RemotePcSettings value) async {
+    try {
+      value = _synced = store.save(value, was: _synced);
+      if (_notice == PcNotice.saveFailed) _notice = null;
+    } on FileSystemException catch (e) {
+      noticeDetail = e.osError?.message ?? e.message;
+      _notice = PcNotice.saveFailed;
+    }
     final hostChanged = value.host != _settings.host || value.wanHost != _settings.wanHost;
     _settings = value;
     if (hostChanged) {
@@ -142,12 +153,13 @@ class RemotePcController extends ChangeNotifier {
       _away = false;
     }
     notifyListeners();
-    await store.save(value);
     await (hostChanged ? check() : checkup());
   }
 
   /// 지금 답하는지 한 번 본다. 켜지기를 기다리는 중이면 그쪽이 계속 본다.
   Future<void> check() async {
+    // 다른 창에서 바꾼 값을 가져온다.
+    if (identical(_settings, _synced) && _status != PcStatus.waking) _settings = _synced = store.load() ?? _settings;
     final s = _settings;
     if (s.host.isEmpty && s.wanHost.isEmpty || _status == PcStatus.waking) return checkup();
     final job = ++_job;

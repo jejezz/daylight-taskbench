@@ -103,6 +103,7 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
     PcNotice.pairFailed => l10n.pcPairFailed,
     PcNotice.moonlightOpen => l10n.pcMoonlightOpen,
     PcNotice.alreadyOpen => l10n.pcAlreadyOpen,
+    PcNotice.saveFailed => l10n.pcSaveFailed(_pc.noticeDetail),
   };
 
   @override

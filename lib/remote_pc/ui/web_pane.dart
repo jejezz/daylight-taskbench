@@ -13,7 +13,7 @@ import '../../docks/branch/ui/widgets.dart' show EmptyState;
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../ui/style/status_pill.dart';
-import '../remote_pc_settings.dart';
+import '../remote_pc_store.dart';
 
 class WebPane extends StatefulWidget {
   const WebPane({super.key, required this.uri, required this.store, required this.embed, this.exposed = false, this.script});
@@ -159,7 +159,7 @@ class _WebPaneState extends State<WebPane> {
       unawaited(_asking.remove(key));
       return error.cancel();
     }
-    if (certificate != null) await widget.store.trustCertificate(address, certificate);
+    if (certificate != null) widget.store.trustCertificate(address, certificate);
     return error.proceed();
   }
 

@@ -7419,6 +7419,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Moonlight is open. Quit it completely, then select Start pairing again.';
 
   @override
+  String pcSaveFailed(String reason) {
+    return 'Couldn\'t save the settings. Your changes will be lost when you close the app: $reason';
+  }
+
+  @override
   String get pcAlreadyOpen =>
       'Moonlight is already open, so a second one wasn\'t started. Open Desktop in that window, or quit Moonlight and try again to connect directly.';
 

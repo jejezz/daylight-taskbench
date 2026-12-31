@@ -11981,6 +11981,12 @@ abstract class AppLocalizations {
   /// **'Moonlight가 열려 있습니다. 완전히 종료한 뒤 페어링 시작을 다시 누르세요.'**
   String get pcMoonlightOpen;
 
+  /// No description provided for @pcSaveFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'설정을 저장하지 못했습니다. 앱을 닫으면 바꾼 내용이 사라집니다: {reason}'**
+  String pcSaveFailed(String reason);
+
   /// No description provided for @pcAlreadyOpen.
   ///
   /// In ko, this message translates to:

@@ -5,17 +5,16 @@ import 'package:daylight_taskbench/remote_pc/pin_pairing.dart';
 import 'package:daylight_taskbench/remote_pc/remote_launcher.dart';
 import 'package:daylight_taskbench/remote_pc/remote_pc_controller.dart';
 import 'package:daylight_taskbench/remote_pc/remote_pc_settings.dart';
+import 'package:daylight_taskbench/remote_pc/remote_pc_store.dart';
 import 'package:daylight_taskbench/remote_pc/wake_on_lan.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 const _pc = RemotePcSettings(host: '192.168.0.10', mac: 'AA:BB:CC:DD:EE:FF');
 
 Future<RemotePcStore> _store([RemotePcSettings settings = _pc]) async {
-  SharedPreferences.setMockInitialValues({});
-  final store = RemotePcStore(await SharedPreferences.getInstance());
-  await store.save(settings);
-  return store;
+  final dir = Directory.systemTemp.createTempSync('remote_pc');
+  addTearDown(() => dir.deleteSync(recursive: true));
+  return RemotePcStore(File('${dir.path}/remote_pc.json'))..save(settings);
 }
 
 void main() {
@@ -69,19 +68,6 @@ void main() {
     final port = server.port;
     await server.close();
     expect(await probePort('127.0.0.1', port), isFalse);
-  });
-
-  test('설정과 믿은 인증서는 저장되고, 깨진 값은 기본값이 된다', () async {
-    final store = await _store();
-    await store.trustCertificate('a:1', 'AAA');
-    await store.trustCertificate('b:2', 'BBB');
-    expect(store.certificateOf('a:1'), 'AAA');
-    expect(store.certificateOf('c:3'), isNull);
-    expect(store.load().mac, _pc.mac);
-    SharedPreferences.setMockInitialValues({RemotePcStore.settingsKey: '{oops', RemotePcStore.certificatesKey: '[]'});
-    final broken = RemotePcStore(await SharedPreferences.getInstance());
-    expect(broken.load().isEmpty, isTrue);
-    expect(broken.certificateOf('a:1'), isNull);
   });
 
   test('Moonlight 는 주소를 알면 바로 바탕 화면으로 붙는다', () {

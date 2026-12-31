@@ -1,9 +1,5 @@
 // "원격 PC" 한 대의 주소와 접속 방법. 비밀번호는 저장하지 않는다 — 공유기·PC 로그인은 웹 화면에서 직접 한다.
 
-import 'dart:convert';
-
-import 'package:shared_preferences/shared_preferences.dart';
-
 /// 원격 화면을 보는 앱.
 enum RemoteApp {
   moonlight('Moonlight'),
@@ -76,34 +72,6 @@ class RemotePcSettings {
       app: RemoteApp.values.asNameMap()[json['app']] ?? RemoteApp.moonlight,
       connectWhenOn: json['connectWhenOn'] != false,
     );
-  }
-}
-
-/// 설정과, 사용자가 믿기로 한 자체 서명 인증서를 저장한다.
-class RemotePcStore {
-  RemotePcStore(this._prefs);
-
-  static const settingsKey = 'remote_pc';
-  static const certificatesKey = 'remote_pc_certificates';
-
-  final SharedPreferences _prefs;
-
-  RemotePcSettings load() => RemotePcSettings.fromJson(_read(settingsKey));
-
-  Future<void> save(RemotePcSettings value) => _prefs.setString(settingsKey, jsonEncode(value.toJson()));
-
-  /// [address](`host:port`)에서 믿기로 한 인증서(base64 DER). 없으면 null.
-  String? certificateOf(String address) => switch (_read(certificatesKey)[address]) { final String s => s, _ => null };
-
-  Future<void> trustCertificate(String address, String certificate) =>
-      _prefs.setString(certificatesKey, jsonEncode({..._read(certificatesKey), address: certificate}));
-
-  Map<String, Object?> _read(String key) {
-    try {
-      return switch (jsonDecode(_prefs.getString(key) ?? '{}')) { final Map<String, Object?> m => m, _ => {} };
-    } on FormatException {
-      return {};
-    }
   }
 }
 
