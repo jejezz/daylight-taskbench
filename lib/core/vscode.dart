@@ -9,13 +9,8 @@ final vscodeDownloadUrl = Uri.parse('https://code.visualstudio.com/');
 /// - macOS: `open -b com.microsoft.VSCode <dir>` — `code` 명령을 PATH에
 ///   설치하지 않아도 열린다. 앱이 흔한 위치에 없으면 Spotlight(`mdfind`)로 찾는다.
 /// - Windows: 설치 폴더의 `bin\code.cmd` (사용자·시스템 설치), 그다음 PATH.
-/// - Linux: PATH의 `code`, snap·deb 위치, 그다음 flatpak.
 Future<List<String>?> vscodeOpenCommand(String dir, {required String path}) async {
-  final os = Platform.isMacOS
-      ? 'macos'
-      : Platform.isWindows
-          ? 'windows'
-          : 'linux';
+  final os = Platform.isMacOS ? 'macos' : 'windows';
   final found = vscodeCommandFor(
     os: os,
     dir: dir,
@@ -35,12 +30,11 @@ Future<List<String>?> vscodeOpenCommand(String dir, {required String path}) asyn
 }
 
 const _macBundleId = 'com.microsoft.VSCode';
-const _flatpakId = 'com.visualstudio.code';
 
 List<String> _macOpen(String dir) => ['open', '-b', _macBundleId, dir];
 
 /// [vscodeOpenCommand]에서 파일 확인만으로 끝나는 부분. [os]는 `macos`,
-/// `windows`, `linux` 중 하나. 테스트에서 설치 상태를 흉내 낼 수 있게 나눴다.
+/// `windows` 중 하나. 테스트에서 설치 상태를 흉내 낼 수 있게 나눴다.
 List<String>? vscodeCommandFor({
   required String os,
   required String dir,
@@ -71,14 +65,6 @@ List<String>? vscodeCommandFor({
       final code = _onPath('code.cmd', path, ';', '\\', exists);
       return code == null ? null : [code, dir];
     default:
-      final code = _onPath('code', path, ':', '/', exists) ??
-          ['/snap/bin/code', '/usr/share/code/bin/code', '/usr/bin/code'].where(exists).firstOrNull;
-      if (code != null) return [code, dir];
-      final flatpaks = [
-        '/var/lib/flatpak/app/$_flatpakId',
-        if (home != null) '$home/.local/share/flatpak/app/$_flatpakId',
-      ];
-      if (flatpaks.any(exists)) return ['flatpak', 'run', _flatpakId, dir];
       return null;
   }
 }

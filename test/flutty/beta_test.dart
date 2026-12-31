@@ -13,6 +13,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../os_screen.dart';
+
 const _mac = FlutterProject(
   path: '/p/app',
   name: 'app',
@@ -446,7 +448,7 @@ void main() {
       expect(c.output, '${dir.path}/build/beta/App-0.2.0-beta+abc1234-macos.dmg');
       expect(Link('${dir.path}/build/beta/dmg/Applications').targetSync(), '/Applications');
       expect(runner.ran.where((a) => a.first == 'hdiutil'), hasLength(1));
-    });
+    }, skip: macOnly);
 
     test('a failed notarization is told apart, and other work blocks the start', () async {
       final dir = await Directory.systemTemp.createTemp('beta_test');

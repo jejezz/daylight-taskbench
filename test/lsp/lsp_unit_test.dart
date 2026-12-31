@@ -12,6 +12,8 @@ import 'package:daylight_taskbench/lsp/lsp_types.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:re_editor/re_editor.dart';
 
+import '../os_screen.dart';
+import '../path_support.dart';
 import 'fake_server.dart';
 
 const _spec = LanguageServerSpec(id: 'x', label: 'X', languageIdByExtension: {'.x': 'xlang'}, command: ['x-ls']);
@@ -68,7 +70,7 @@ void main() {
           {'kind': 'create', 'uri': 'file:///a/new.dart'},
         ],
       });
-      expect(e.changes.keys, ['/a/x.dart', '/a/y.dart']);
+      expect(e.changes.keys.map(slashed), ['/a/x.dart', '/a/y.dart']);
       expect(e.editCount, 2);
     });
 
@@ -81,7 +83,7 @@ void main() {
           'targetSelectionRange': {'start': {'line': 2, 'character': 6}, 'end': {'line': 2, 'character': 10}},
         },
       ]);
-      expect((l.single.path, l.single.range.start), ('/a/b.dart', const LspPosition(2, 6)));
+      expect((slashed(l.single.path), l.single.range.start), ('/a/b.dart', const LspPosition(2, 6)));
     });
 
     test('호버 글: MarkupContent·문자열·목록, Markdown 정리', () {
@@ -172,7 +174,7 @@ void main() {
         specsOf: () => [_spec],
         rootOf: () => '/r',
         connect: (s, r) async => (fakes..add(FakeLspServer())).last.transport(),
-        onDiagnostics: (s, p, d) => diags[p] = d.length,
+        onDiagnostics: (s, p, d) => diags[slashed(p)] = d.length,
       );
       m.opened('/r/a.x', 'one');
       await pumpEventQueue();
@@ -264,7 +266,7 @@ void main() {
         specsOf: () => [_spec],
         rootOf: () => '/r',
         connect: (s, r) async => fake.transport(),
-        onDiagnostics: (s, p, d) => diags[p] = d.length,
+        onDiagnostics: (s, p, d) => diags[slashed(p)] = d.length,
       );
       m.opened('/r/a.x', 'one');
       await Future<void>.delayed(LspServer.pullDelay + const Duration(milliseconds: 100));
@@ -302,17 +304,17 @@ void main() {
 
     test('프로젝트 7 → 그 tsc --lsp, 프로젝트 5 → typescript-language-server', () {
       pkg('$root/app/node_modules/typescript', '7.1.0');
-      final bin = exe('$root/app/node_modules/.bin/tsc');
+      final bin = exe('$root/app/node_modules/.bin/tsc${Platform.isWindows ? '.cmd' : ''}');
       final tls = exe('$root/g/typescript-language-server');
       String? locate(String n) => n == 'typescript-language-server' ? tls : null;
-      expect(resolveTypescriptServer('$root/app', locate)!.command, [bin, '--lsp', '--stdio']);
+      expect(resolveTypescriptServer('$root/app', locate)!.command.map(slashed), [slashed(bin), '--lsp', '--stdio']);
       pkg('$root/app/node_modules/typescript', '5.6.2');
       final l = resolveTypescriptServer('$root/app', locate)!;
       expect(l.command, [tls, '--stdio']);
       expect(l.initializationOptions, isNull);
     });
 
-    test('전역 7 → tsc --lsp, 전역 5 → typescript-language-server 에 tsserver 경로, 아무것도 없으면 null', () {
+    test('macOS 전역(링크): 7 → tsc --lsp, 5 → typescript-language-server 에 tsserver 경로, 아무것도 없으면 null', () {
       final global = pkg('$root/lib/node_modules/typescript', '7.0.0');
       final real = exe('$global/bin/tsc');
       Directory('$root/bin').createSync();
@@ -324,9 +326,26 @@ void main() {
       exe('$global/lib/tsserver.js');
       final l = resolveTypescriptServer('$root/app', locate)!;
       expect(l.command, [tls, '--stdio']);
-      expect(l.initializationOptions, {'tsserver': {'path': '$global/lib/tsserver.js'}});
+      final tsserver = (l.initializationOptions as Map)['tsserver'] as Map;
+      expect(slashed(tsserver['path'] as String), slashed('$global/lib/tsserver.js'));
       expect(resolveTypescriptServer('$root/app', (_) => null), isNull);
       expect(typescriptLanguageServer.launchFor('$root/app', (_) => null), isNull);
-    });
+    }, skip: macOnly);
+
+    test('Windows 전역(npm 폴더의 tsc.cmd): 7 → tsc --lsp, 5 → typescript-language-server 에 tsserver 경로, 아무것도 없으면 null', () {
+      final global = pkg('$root/npm/node_modules/typescript', '7.0.0');
+      final tsc = exe('$root/npm/tsc.cmd');
+      final tls = exe('$root/npm/typescript-language-server.cmd');
+      String? locate(String n) => {'tsc': tsc, 'typescript-language-server': tls}[n];
+      expect(resolveTypescriptServer('$root/app', locate)!.command, [tsc, '--lsp', '--stdio']);
+      pkg(global, '5.9.3');
+      exe('$global/lib/tsserver.js');
+      final l = resolveTypescriptServer('$root/app', locate)!;
+      expect(l.command, [tls, '--stdio']);
+      final tsserver = (l.initializationOptions as Map)['tsserver'] as Map;
+      expect(slashed(tsserver['path'] as String), slashed('$global/lib/tsserver.js'));
+      expect(resolveTypescriptServer('$root/app', (_) => null), isNull);
+      expect(typescriptLanguageServer.launchFor('$root/app', (_) => null), isNull);
+    }, skip: windowsOnly);
   });
 }

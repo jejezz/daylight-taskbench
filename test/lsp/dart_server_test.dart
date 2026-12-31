@@ -42,7 +42,17 @@ void main() {
   });
   tearDown(() async {
     await lsp.reset();
-    dir.deleteSync(recursive: true);
+    // Windows 는 서버 프로세스가 완전히 끝나야 그 작업 폴더를 지울 수 있다.
+    final end = DateTime.now().add(const Duration(seconds: 15));
+    while (true) {
+      try {
+        dir.deleteSync(recursive: true);
+        break;
+      } on FileSystemException {
+        if (DateTime.now().isAfter(end)) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    }
   });
 
   Future<void> until(bool Function() ok, {Duration timeout = const Duration(seconds: 60)}) async {

@@ -136,9 +136,11 @@ SearchResult searchFiles(SearchRequest request, List<String> files) {
   }
   final out = <FileMatches>[];
   var total = 0;
+  // 탭의 경로는 구분자가 다를 수 있다 (빌드 출력의 `C:/…`를 눌러 연 파일).
+  final overrides = {for (final e in request.overrides.entries) _pathKey(e.key): e.value};
   for (final relative in files) {
     final path = _join(request.root, relative);
-    final text = request.overrides[path] ?? _readText(path);
+    final text = overrides[_pathKey(path)] ?? _readText(path);
     if (text == null) continue;
     final matches = <SearchMatch>[];
     final lines = text.split('\n');
@@ -218,6 +220,12 @@ String _expand(String template, Match m) =>
 
 String _stripCr(String line) =>
     line.endsWith('\r') ? line.substring(0, line.length - 1) : line;
+
+/// 경로 비교용 키: 구분자를 `/`로 통일하고 Windows 에서는 대소문자를 무시한다.
+String _pathKey(String path) {
+  final p = path.replaceAll('\\', '/');
+  return Platform.isWindows ? p.toLowerCase() : p;
+}
 
 String _join(String root, String relative) {
   final sep = Platform.pathSeparator;

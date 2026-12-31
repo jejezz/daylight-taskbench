@@ -428,10 +428,14 @@ void main() {
     await tester.pump();
     await tester.runAsync(() async {
       await tester.tap(find.text("Undefined name 'x'."));
-      await Future<void>.delayed(const Duration(milliseconds: 100));
     });
-    for (var i = 0; i < 5; i++) {
+    // 파일을 읽는 시간은 컴퓨터마다 다르다 — 표시가 나올 때까지 기다린다 (최대 10초).
+    for (var i = 0; i < 100 && find.byType(ProblemMarks).evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pump(const Duration(milliseconds: 50));
+    }
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 50)); // 커서 깜빡임 타이머까지 지나가게
     }
     final marks = tester.widget<ProblemMarks>(find.byType(ProblemMarks));
     expect(marks.diagnostics.single.line, 2);

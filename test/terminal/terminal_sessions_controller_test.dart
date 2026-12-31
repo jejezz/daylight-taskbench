@@ -59,7 +59,7 @@ void main() {
     final c = make();
     c.add('/work', _bash);
     final b = c.add('/work', _zsh)!;
-    c.closeCurrent(); // b가 선택된 상태에서 닫는다
+    c.closeAt(c.selected); // b가 선택된 상태에서 닫는다
     expect(c.sessions, isNot(contains(b)));
     expect(c.selected, 0);
     c.dispose();

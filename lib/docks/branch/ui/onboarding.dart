@@ -85,7 +85,7 @@ class _LoginSheetState extends State<_LoginSheet> {
       _code = null;
       _loginOutput = '';
     });
-    final p = await Process.start(command.first, command.sublist(1), environment: _env, runInShell: Platform.isWindows);
+    final p = await Process.start(widget.runner.spawnTarget(command.first), command.sublist(1), environment: _env, runInShell: Platform.isWindows);
     _login = p;
     await p.stdin.close();
     void onData(String chunk) {
@@ -104,7 +104,7 @@ class _LoginSheetState extends State<_LoginSheet> {
     if (!mounted) return;
     if (code == 0 && !_ssh) {
       // HTTPS: git push도 gh 인증을 쓰게 한다.
-      await Process.run(GhCommands.authSetupGit.first, GhCommands.authSetupGit.sublist(1), environment: _env);
+      await Process.run(widget.runner.spawnTarget(GhCommands.authSetupGit.first), GhCommands.authSetupGit.sublist(1), environment: _env);
     }
     setState(() => _loggedIn = code == 0 || _loggedIn);
     widget.onChanged();
@@ -115,7 +115,7 @@ class _LoginSheetState extends State<_LoginSheet> {
     if (key == null) return;
     final host = Platform.localHostname;
     final command = GhCommands.sshKeyAdd(key, 'Branch Dock ($host)');
-    final r = await Process.run(command.first, command.sublist(1), environment: _env);
+    final r = await Process.run(widget.runner.spawnTarget(command.first), command.sublist(1), environment: _env);
     if (!mounted) return;
     final out = '${r.stdout}${r.stderr}';
     setState(() => _keyUpload = r.exitCode == 0 || out.contains('already') ? 'ok' : out.trim());
@@ -123,7 +123,7 @@ class _LoginSheetState extends State<_LoginSheet> {
 
   Future<void> _checkSsh() async {
     setState(() => _checkingSsh = true);
-    final r = await Process.run(sshTestCommand.first, sshTestCommand.sublist(1), environment: _env);
+    final r = await Process.run(widget.runner.spawnTarget(sshTestCommand.first), sshTestCommand.sublist(1), environment: _env);
     if (!mounted) return;
     setState(() {
       _checkingSsh = false;
@@ -300,7 +300,7 @@ class _LoginSheetState extends State<_LoginSheet> {
               child: OutlinedButton(
                 onPressed: () async {
                   final c = GhCommands.setGitProtocolSsh;
-                  await Process.run(c.first, c.sublist(1), environment: _env);
+                  await Process.run(widget.runner.spawnTarget(c.first), c.sublist(1), environment: _env);
                   if (context.mounted) showDone(context, l10n.bdDoneProtocolSsh);
                 },
                 child: Text(l10n.bdLoginUseSshProtocol),

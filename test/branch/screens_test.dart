@@ -41,7 +41,6 @@ import 'package:daylight_taskbench/docks/branch/ui/tabs/pr_tab.dart';
 import 'package:daylight_taskbench/docks/branch/ui/tabs/release_tab.dart';
 import 'package:daylight_taskbench/docks/branch/ui/tabs/tags_tab.dart';
 import 'package:daylight_taskbench/docks/branch/ui/worktree_actions.dart';
-import 'package:daylight_taskbench/docks/branch/ui/tool_path_sheet.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -198,7 +197,6 @@ void main() {
         TextButton(onPressed: () => showRemoteSheet(context, repo), child: const Text('remote')),
         TextButton(onPressed: () => showPublishToGitHubSheet(context, repo), child: const Text('publish')),
         TextButton(onPressed: () => showPullModeSheet(context, repo), child: const Text('pull')),
-        TextButton(onPressed: () => showEnvironmentSheet(context, env, () {}), child: const Text('env')),
         for (final c in Concept.values)
           TextButton(onPressed: () => showConceptSheet(context, c), child: Text(c.name)),
       ]);
@@ -213,7 +211,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    for (final label in ['branch', 'remote', 'publish', 'pull', 'env', for (final c in Concept.values) c.name]) {
+    for (final label in ['branch', 'remote', 'publish', 'pull', for (final c in Concept.values) c.name]) {
       await openAndClose(label);
     }
   });
@@ -637,7 +635,7 @@ void main() {
     }
   });
 
-  testWidgets('tool paths and diagnostics: environment card, path sheet checks the file', (tester) async {
+  testWidgets('tool paths and diagnostics: environment card', (tester) async {
     const old = EnvironmentStatus(
       gitVersion: '2.25.1',
       ghVersion: '2.45.0',
@@ -658,30 +656,6 @@ void main() {
     expect(find.text('진단 정보 복사'), findsOneWidget);
     await tester.tap(find.text('경로 지정').last);
     expect(asked, 'gh');
-
-    final git = findExecutable('git', services.runner.path)!;
-    await pump(tester, Builder(builder: (context) {
-      return TextButton(
-        onPressed: () => showToolPathSheet(context, tool: 'git', runner: services.runner),
-        child: const Text('path'),
-      );
-    }));
-    await tester.tap(find.text('path'));
-    await tester.pumpAndSettle();
-    expect(find.text('git 경로'), findsOneWidget);
-    // 비어 있으면 PATH에서 찾기로 저장할 수 있다.
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '저장')).onPressed, isNotNull);
-    await tester.enterText(find.byType(TextField), git);
-    await tester.pump();
-    expect(find.text('저장하기 전에 확인을 누르세요'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '저장')).onPressed, isNull);
-    await tester.runAsync(() async {
-      await tester.tap(find.text('확인'));
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-    });
-    await tester.pumpAndSettle();
-    expect(find.textContaining('확인됨'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '저장')).onPressed, isNotNull);
   });
 
   testWidgets('v0.5 screens: login guide, start screen init, fork card, version file, rollback, direct wizard', (tester) async {

@@ -51,6 +51,26 @@ void main() {
       expect(r.locate('definitely-not-a-real-tool-xyz'), isNull);
     });
 
+    test('이 앱의 PATH 에 없고 넘긴 PATH 에만 있는 도구도 이름으로 실행된다 (Finder 에서 띄운 macOS 앱)', () async {
+      final dir = await Directory.systemTemp.createTemp('tb_spawn');
+      addTearDown(() => dir.delete(recursive: true));
+      final exe = File('${dir.path}/tb-only-here')..writeAsStringSync('#!/bin/sh\necho "hi \$1"\n');
+      await Process.run('chmod', ['+x', exe.path]);
+      final r = _runner(path: '/usr/bin:/bin:${dir.path}');
+      expect(r.spawnTarget('tb-only-here'), exe.path);
+      // 넘긴 PATH 에 없으면 물려받은 PATH 에 있어도 "없음"이다.
+      final missing = _runner(path: dir.path);
+      expect(() => missing.spawnTarget('ls'), throwsA(isA<ProcessException>()));
+      expect((await missing.run(['ls'], quiet: true)).exitCode, 127);
+      await expectLater(missing.startRaw(['ls']), throwsA(isA<ProcessException>()));
+      final result = await r.run(['tb-only-here', 'there'], quiet: true);
+      expect(result.exitCode, 0);
+      expect(result.stdout.trim(), 'hi there');
+      final raw = await r.startRaw(['tb-only-here', 'raw']);
+      expect((await raw.stdout.transform(utf8.decoder).join()).trim(), 'hi raw');
+      expect(await raw.exitCode, 0);
+    }, skip: Platform.isWindows ? 'sh 스크립트' : null);
+
     test('findExecutable 은 PATH 형식 목록에서 파일을 찾는다', () async {
       final dir = await Directory.systemTemp.createTemp('tb_find');
       addTearDown(() => dir.delete(recursive: true));

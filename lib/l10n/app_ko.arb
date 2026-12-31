@@ -15,6 +15,7 @@
   "aboutOpenSourceLicenses": "오픈소스 라이선스",
   "aboutRepository": "GitHub",
   "commonClose": "닫기",
+  "coverBack": "작업 화면으로 돌아가기 (Esc)",
   "aboutMenuItem": "{appName} 정보",
   "@aboutMenuItem": {
     "placeholders": {
@@ -2878,46 +2879,6 @@
   "bdEnvCopyDiagnostics": "진단 정보 복사",
   "bdEnvDiagnosticsCopied": "진단 정보를 복사했습니다. 문제를 알릴 때 붙여 넣으세요.",
   "bdEnvSearchPath": "앱이 쓰는 PATH",
-  "bdToolPathTitle": "{tool} 경로",
-  "@bdToolPathTitle": {
-    "placeholders": {
-      "tool": {
-        "type": "String"
-      }
-    }
-  },
-  "bdToolPathWhy": "PATH에서 찾은 {tool} 대신 쓸 실행 파일을 고릅니다. 비워 두면 PATH에서 찾습니다.",
-  "@bdToolPathWhy": {
-    "placeholders": {
-      "tool": {
-        "type": "String"
-      }
-    }
-  },
-  "bdToolPathLabel": "실행 파일",
-  "bdToolPathBrowse": "파일 고르기",
-  "bdToolPathVerify": "확인",
-  "bdToolPathUsePath": "PATH에서 찾기",
-  "bdToolPathOk": "{tool} {version} 확인됨",
-  "@bdToolPathOk": {
-    "placeholders": {
-      "tool": {
-        "type": "String"
-      },
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "bdToolPathBad": "실행할 수 없거나 {tool}이(가) 아닙니다",
-  "@bdToolPathBad": {
-    "placeholders": {
-      "tool": {
-        "type": "String"
-      }
-    }
-  },
-  "bdToolPathNeedsCheck": "저장하기 전에 확인을 누르세요",
   "bdDoneToolPath": "{tool} 경로를 저장했습니다",
   "@bdDoneToolPath": {
     "placeholders": {

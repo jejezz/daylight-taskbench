@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/ui/cover_back_button.dart';
 import '../../docks/branch/repo/environment.dart';
 import '../../docks/branch/ui/widgets.dart' show EmptyState;
 import '../../l10n/app_localizations.dart';
@@ -96,6 +97,8 @@ class _GithubAdminScreenState extends State<GithubAdminScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                       child: Row(
                         children: [
+                          const CoverBackButton(),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(child: Text(l10n.ghAdminTitle, style: theme.textTheme.titleMedium, overflow: TextOverflow.ellipsis)),
                           if (store.updatedAt case final t?)
                             Text(l10n.ghAdminUpdatedAt(TimeOfDay.fromDateTime(t).format(context)), style: theme.textTheme.bodySmall),
@@ -112,11 +115,6 @@ class _GithubAdminScreenState extends State<GithubAdminScreen> {
                               icon: const Icon(Icons.refresh_rounded),
                               onPressed: env.ghReady ? store.refresh : null,
                             ),
-                          IconButton(
-                            tooltip: l10n.commonClose,
-                            icon: const Icon(Icons.close_rounded),
-                            onPressed: () => Navigator.pop(context),
-                          ),
                         ],
                       ),
                     ),

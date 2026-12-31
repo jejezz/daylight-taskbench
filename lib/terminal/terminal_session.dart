@@ -55,14 +55,6 @@ abstract class TerminalSession extends ChangeNotifier {
   @protected
   void handleOutput(Uint8List chunk) => _terminalSink.add(chunk);
 
-  /// 탐색기 등에서 끌어온 경로를 인용해 프롬프트에 입력한다 (Enter는 누르지 않는다).
-  void typePaths(List<String> paths) {
-    if (!connected || paths.isEmpty) return;
-    terminal.paste('${paths.map(_quote).join(' ')} ');
-  }
-
-  String _quote(String path) => path.contains(' ') || path.contains("'") ? '"${path.replaceAll('"', '\\"')}"' : path;
-
   void clearTerminal() => terminal.clear();
 
   @override

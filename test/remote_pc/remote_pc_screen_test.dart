@@ -110,6 +110,19 @@ void main() {
     expect(c.settings.toJson(), _full.toJson());
   });
 
+  testWidgets('제목 앞의 ← 를 누르면 들어오기 전 화면으로 돌아간다', (tester) async {
+    final controller = await _pump(tester, _full);
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    navigator.push(MaterialPageRoute<void>(builder: (_) => RemotePcScreen(controller: controller, embedWeb: false)));
+    await tester.pumpAndSettle();
+    expect(navigator.canPop(), isTrue);
+    final back = find.byTooltip('작업 화면으로 돌아가기 (Esc)');
+    expect(tester.getCenter(back).dx, lessThan(tester.getTopLeft(find.text('원격 PC')).dx));
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(navigator.canPop(), isFalse);
+  });
+
   testWidgets('등록 전에는 안내만 보이고, 등록하면 저장된다', (tester) async {
     final c = await _pump(tester, const RemotePcSettings());
     await tester.tap(find.text('PC 등록'));

@@ -113,10 +113,6 @@ class PullRequest {
   bool get conflicting => mergeable == 'CONFLICTING' || mergeStateStatus == 'DIRTY';
   bool get reviewRequired => reviewDecision == 'REVIEW_REQUIRED' || reviewDecision == 'CHANGES_REQUESTED';
 
-  /// 병합 버튼을 켤 수 있는가. BLOCKED(보호 규칙)여도 관리자는 병합할 수 있지만
-  /// 그 판단은 gh에 맡기고, 알려진 막힘만 미리 보여 준다.
-  bool get canMerge => open && !draft && !conflicting && checks.failed == 0 && checks.pending == 0;
-
   static PullRequest? parse(String json) {
     final m = _obj(json);
     return m == null ? null : fromJson(m);

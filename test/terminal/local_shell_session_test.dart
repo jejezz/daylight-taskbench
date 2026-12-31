@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:daylight_taskbench/terminal/local_shell.dart';
@@ -114,14 +113,6 @@ void main() {
     await pump();
     s.terminal.textInput('ignored');
     expect(ptys.made, hasLength(1));
-    s.dispose();
-  });
-
-  test('typePaths quotes and pastes the paths without pressing Enter', () {
-    final s = make();
-    s.start();
-    s.typePaths(['/a b/x', "/it's"]);
-    expect(utf8.decode(ptys.last.written, allowMalformed: true), contains('/a b/x'));
     s.dispose();
   });
 

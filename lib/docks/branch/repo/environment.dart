@@ -107,14 +107,6 @@ class EnvironmentStatus {
     );
   }
 
-  /// 실행 파일 하나가 정말 [tool](`git`/`gh`)인지 확인하고 버전을 읽는다 —
-  /// 경로를 지정하기 전에. 실행할 수 없거나 다른 프로그램이면 null.
-  static Future<String?> probe(CommandRunner runner, String tool, String executable, String cwd) async {
-    final r = await runner.run([executable, '--version'], workingDirectory: cwd, quiet: true);
-    if (!r.ok || !r.stdout.trimLeft().startsWith('$tool version')) return null;
-    return parseVersion(r.stdout);
-  }
-
   /// `git version 2.50.1 (Apple Git-155)` / `gh version 2.101.0 (2026-09-15)` → `2.50.1`.
   static String? parseVersion(String output) =>
       RegExp(r'version (\d+(?:\.\d+)+)').firstMatch(output)?.group(1);

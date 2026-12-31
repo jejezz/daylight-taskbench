@@ -6,6 +6,7 @@ import 'package:daylight_taskbench/docks/dock_module.dart';
 import 'package:daylight_taskbench/docks/flutty/flutty_dock.dart';
 import 'package:daylight_taskbench/l10n/app_localizations.dart';
 import 'package:daylight_taskbench/settings/app_settings.dart';
+import 'package:daylight_taskbench/settings/system_fonts.dart';
 import 'package:daylight_taskbench/theme/app_theme.dart';
 import 'package:daylight_taskbench/ui/shell/panels/panel_layout.dart';
 import 'package:daylight_taskbench/ui/shell/shared_bar.dart';
@@ -245,6 +246,7 @@ void main() {
   });
 
   testWidgets('머리줄의 설정 단추로 연 창에도 언어 서버 칸이 있다 (터미널 설치 단추가 여기에 기댄다)', (tester) async {
+    SystemFonts.instance.debugSet(['Segoe UI', 'Consolas']); // 실제 글꼴 조회(프로세스·타이머)를 막는다
     await _pump(tester, size: const Size(900, 700));
     await tester.tap(find.byTooltip('설정').first);
     await tester.pumpAndSettle();
@@ -317,7 +319,7 @@ void githubAdminShellTests() {
     await tester.tap(find.text('GitHub 관리'));
     await tester.pumpAndSettle();
     expect(find.text('저장 공간'), findsOneWidget);
-    await tester.tap(find.byTooltip('닫기'));
+    await tester.tap(find.byTooltip('작업 화면으로 돌아가기 (Esc)'));
     await tester.pumpAndSettle();
     expect(find.text('저장소를 열어 시작하세요'), findsOneWidget);
     expect(tester.takeException(), isNull);

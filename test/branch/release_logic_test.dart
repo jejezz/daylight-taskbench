@@ -128,7 +128,6 @@ void main() {
         '"headRefName":"release/v0.2.0","baseRefName":"main","mergeCommit":null}')!;
     expect((pr.checks.passed, pr.checks.failed, pr.checks.pending), (1, 1, 1));
     expect(pr.checks.failedNames, ['lint']);
-    expect(pr.canMerge, isFalse);
     expect(PullRequest.parse('{"number":4,"state":"MERGED","mergeCommit":{"oid":"abc"}}')!.merged, isTrue);
 
     final run = WorkflowRun.parse('{"databaseId":1,"workflowName":"Release","status":"completed","conclusion":"failure",'

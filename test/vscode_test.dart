@@ -46,19 +46,4 @@ void main() {
 
     test('없으면 null', () => expect(find('windows', {}, path: r'C:\Windows', env: env), isNull));
   });
-
-  group('Linux', () {
-    test('PATH의 code', () {
-      expect(find('linux', {'/usr/local/bin/code'}, path: '/usr/local/bin'), ['/usr/local/bin/code', '/repo']);
-    });
-
-    test('snap', () => expect(find('linux', {'/snap/bin/code'}), ['/snap/bin/code', '/repo']));
-
-    test('flatpak', () {
-      expect(find('linux', {'/home/me/.local/share/flatpak/app/com.visualstudio.code'}, env: {'HOME': '/home/me'}),
-          ['flatpak', 'run', 'com.visualstudio.code', '/repo']);
-    });
-
-    test('없으면 null', () => expect(find('linux', {}, path: '/usr/bin'), isNull));
-  });
 }

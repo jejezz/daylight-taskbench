@@ -7,9 +7,11 @@ import 'package:daylight_taskbench/core/command_runner.dart';
 import 'package:daylight_taskbench/problems/problems_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../path_support.dart';
+
 /// 있는 파일: 이 집합에 든 경로만.
 ProblemsController _make(CommandLog log, Set<String> files, {List<String> bases = const ['/repo']}) {
-  final c = ProblemsController(log: log, basesOf: () => bases, exists: files.contains);
+  final c = ProblemsController(log: log, basesOf: () => bases, exists: (p) => files.contains(slashed(p)));
   addTearDown(c.dispose);
   return c;
 }
@@ -27,7 +29,7 @@ void main() {
     final log = CommandLog();
     final c = _make(log, {'/repo/app/lib/main.dart', '/repo/README.md'});
     _finish(log, ['flutter', 'build', 'apk'], "lib/main.dart:2:9: Error: Undefined name 'x'.\nREADME.md:1:1: warning: odd\nlib/gone.dart:1:1: Error: nope\n", cwd: '/repo/app');
-    expect(c.all.map((d) => (d.path, d.severity)), [
+    expect(c.all.map((d) => (slashed(d.path), d.severity)), [
       ('/repo/app/lib/main.dart', Severity.error),
       ('/repo/README.md', Severity.warning),
     ]);
