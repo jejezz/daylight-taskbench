@@ -6867,6 +6867,162 @@ class AppLocalizationsKo extends AppLocalizations {
       'release 서명 설정이 없어 debug 키로 서명됩니다. 테스터 폰에 설치는 되지만, 나중에 정식 서명판으로 바꿀 때는 지우고 다시 설치해야 합니다.';
 
   @override
+  String get pcPageCheckup => '준비 점검';
+
+  @override
+  String pcPageCheckupMissing(int count) {
+    return '준비 점검 · 할 일 $count';
+  }
+
+  @override
+  String get pcCheckupRun => '다시 검사';
+
+  @override
+  String pcCheckupMissing(int count) {
+    return '꼭 해야 할 일이 $count개 있습니다';
+  }
+
+  @override
+  String get pcCheckupReady => '여기서 볼 수 있는 필수 조건은 모두 갖췄습니다. ⓘ 항목은 직접 확인하세요.';
+
+  @override
+  String get pcNeedsRemote => '원격 PC (Windows)';
+
+  @override
+  String get pcNeedsRemoteHelp =>
+      '필요한 것: 64비트 Windows 10·11, 하드웨어 인코더가 있는 그래픽 카드, 유선 LAN, 원격 화면을 보내는 프로그램';
+
+  @override
+  String get pcNeedsLocal => '접속하는 컴퓨터 (지금 이 컴퓨터)';
+
+  @override
+  String get pcNeedsLocalHelp => '필요한 것: 원격 화면을 보는 앱, PC에 닿는 네트워크';
+
+  @override
+  String pcCkHostOk(String host) {
+    return 'PC 주소: $host';
+  }
+
+  @override
+  String get pcCkHostFail => 'PC 주소를 등록하지 않았습니다';
+
+  @override
+  String get pcCkHostSteps =>
+      'PC에서 아래 검사 명령을 실행하면 IP와 MAC 주소가 나옵니다. 주소가 바뀌지 않게 공유기에서 이 PC의 IP를 고정해 두세요.';
+
+  @override
+  String pcCkMacOk(String mac) {
+    return '켜기용 MAC 주소: $mac';
+  }
+
+  @override
+  String get pcCkMacFail => 'MAC 주소가 없어 켜기를 쓸 수 없습니다';
+
+  @override
+  String get pcCkMacSteps =>
+      '설정에 PC의 유선 LAN MAC 주소를 적으세요. 무선 LAN의 MAC으로는 켜지지 않는 PC가 많습니다.';
+
+  @override
+  String get pcCkOnOk => 'PC가 켜져 있고 이 컴퓨터에서 닿습니다';
+
+  @override
+  String get pcCkOnInfo => 'PC가 응답하지 않아 PC 쪽을 다 검사하지 못했습니다';
+
+  @override
+  String get pcCkOnSteps =>
+      'PC를 켠 뒤 다시 검사하세요. 켜져 있는데도 응답이 없으면 Windows의 네트워크 유형을 개인 네트워크로 바꾸세요.';
+
+  @override
+  String get pcCkStreamOk => 'Vibepollo가 실행 중입니다';
+
+  @override
+  String get pcCkStreamFail => 'Vibepollo가 없거나 실행되고 있지 않습니다';
+
+  @override
+  String get pcCkStreamOptional => 'Vibepollo (선택): \'PC 화면\' 탭을 쓸 때만 필요합니다';
+
+  @override
+  String get pcCkStreamUnknown => 'Vibepollo: PC가 켜져 있을 때 검사할 수 있습니다';
+
+  @override
+  String get pcCkStreamSteps =>
+      '1. PC에서 다운로드 페이지를 열고 VibepolloSetup-….exe를 받아 설치합니다.\n2. PC의 브라우저로 https://localhost:47990 을 열어 관리자 이름과 비밀번호를 만듭니다. 인증서 경고는 PC가 스스로 만든 인증서라서 나옵니다.\n3. 이 컴퓨터의 Moonlight에서 PC를 고르면 PIN이 나옵니다. Vibepollo 화면의 PIN 칸에 적으면 연결됩니다. 한 번만 하면 됩니다.\n\n공유기에서 47990 포트를 외부로 열지 마세요.';
+
+  @override
+  String get pcCkParsecHost => 'PC의 Parsec: 여기서는 볼 수 없으니 직접 확인하세요';
+
+  @override
+  String get pcCkParsecHostSteps =>
+      '1. PC에 Parsec을 설치하고 이 컴퓨터와 같은 계정으로 로그인합니다.\n2. Parsec 설정에서 호스팅(Hosting)이 켜져 있는지 봅니다.\n3. 모니터는 그래픽 카드에 직접 연결돼 있어야 합니다. 모니터가 꺼진 뒤에도 접속되는지 한 번 시험해 보세요.';
+
+  @override
+  String get pcCkWake => '켜기(WOL) 설정: PC에서 직접 확인하세요';
+
+  @override
+  String get pcCkWakeSteps =>
+      'PC의 PowerShell에 검사 명령을 붙여 넣으면 결과가 나옵니다. 설정을 읽기만 하고 바꾸지 않습니다. [ !! ]로 나온 것을 고치세요.\n\n• BIOS/UEFI: Wake on LAN을 켭니다. 이것은 명령으로 검사할 수 없습니다.\n• Wake on Magic Packet: 장치 관리자 → 네트워크 어댑터 → 속성 → 고급에서 켭니다.\n• Allow this device to wake the computer: 같은 창의 전원 관리에서 \'이 장치를 사용하여 컴퓨터의 대기 모드를 종료할 수 있음\'을 켭니다.\n• Fast Startup: 완전히 끈 PC가 켜지지 않으면 제어판 → 전원 옵션 → 전원 단추 작동 설정에서 \'빠른 시작 켜기\'를 끕니다.';
+
+  @override
+  String get pcCkCopyScript => 'PC 검사 명령 복사';
+
+  @override
+  String get pcCkCopied => '복사했습니다. PC의 PowerShell에 붙여 넣으세요.';
+
+  @override
+  String pcCkAppOk(String app) {
+    return '$app 설치됨';
+  }
+
+  @override
+  String pcCkAppFail(String app) {
+    return '$app: 설치가 필요합니다';
+  }
+
+  @override
+  String pcCkAppOptional(String app) {
+    return '$app (선택): 지금은 접속할 앱으로 고르지 않았습니다';
+  }
+
+  @override
+  String get pcCkAppSteps =>
+      '아래 명령을 터미널에서 실행하거나, 다운로드 페이지에서 받아 설치한 뒤 다시 검사하세요.';
+
+  @override
+  String get pcCkDownload => '다운로드 페이지';
+
+  @override
+  String get pcCkOpenApp => '접속할 앱 바꾸기';
+
+  @override
+  String get pcCkNetOk => 'PC와 같은 네트워크이거나 PC에 닿습니다';
+
+  @override
+  String get pcCkNetWarn => 'PC와 다른 네트워크에 있습니다';
+
+  @override
+  String get pcCkNetInfo => 'PC와 같은 네트워크인지 알 수 없습니다';
+
+  @override
+  String get pcCkNetSteps =>
+      '집 밖이라면 이 화면의 켜기 신호는 PC에 닿지 않습니다. 공유기(외부) 화면에서 켜세요.\nParsec은 집 밖에서도 접속할 수 있습니다. Moonlight와 \'PC 화면\'은 집 네트워크에 VPN으로 먼저 연결하는 것이 안전합니다.';
+
+  @override
+  String get pcCkPermOk => '로컬 네트워크 접근이 허용돼 있습니다';
+
+  @override
+  String get pcCkPermFail => '로컬 네트워크 접근이 막힌 것 같습니다 (공유기도 응답하지 않음)';
+
+  @override
+  String get pcCkOpenPermission => '로컬 네트워크 설정 열기';
+
+  @override
+  String get pcCkPermInfo => '로컬 네트워크 권한: 아직 확인되지 않았습니다';
+
+  @override
+  String get pcCkPermSteps =>
+      '이 권한이 없으면 PC가 켜져 있어도 \'응답 없음\'으로 보이고 켜기도 되지 않습니다. 시스템 설정 → 개인정보 보호 및 보안 → 로컬 네트워크에서 Daylight Taskbench를 켠 뒤 다시 검사하세요. 이미 켜져 있으면 껐다 켜고 앱을 다시 여세요.';
+
+  @override
   String get pcTitle => '원격 PC';
 
   @override
@@ -6962,7 +7118,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String pcAppMissing(String app) {
-    return '$app을(를) 열 수 없습니다. 설치돼 있는지 확인하세요.';
+    return '$app을(를) 열 수 없습니다. 준비 점검에서 설치 방법을 확인하세요.';
   }
 
   @override
@@ -6973,9 +7129,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pcPageScreen => 'PC 화면 (Vibepollo)';
-
-  @override
-  String get pcNoPage => '표시할 화면을 고르세요';
 
   @override
   String get pcPlainHttp => '암호화 안 됨';

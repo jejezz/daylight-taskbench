@@ -14,6 +14,31 @@ List<String> macOpenArguments(RemoteApp app, String host) => switch (app) {
   _ => ['-a', app.label],
 };
 
+String _windowsExe(RemoteApp app) {
+  final programs = Platform.environment['ProgramFiles'] ?? r'C:\Program Files';
+  return switch (app) {
+    RemoteApp.moonlight => '$programs\\Moonlight Game Streaming\\Moonlight.exe',
+    RemoteApp.parsec => '$programs\\Parsec\\parsecd.exe',
+  };
+}
+
+/// 이 컴퓨터에 설치돼 있는가. macOS 는 응용 프로그램 폴더를 보고, 없으면 Spotlight 로 찾는다.
+Future<bool> isRemoteAppInstalled(RemoteApp app) async {
+  if (Platform.isWindows) return File(_windowsExe(app)).exists();
+  if (!Platform.isMacOS) return false;
+  final name = '${app.label}.app';
+  for (final dir in ['/Applications', '${Platform.environment['HOME']}/Applications']) {
+    if (await Directory('$dir/$name').exists()) return true;
+  }
+  try {
+    final found = await Process.run('/usr/bin/mdfind', ['kMDItemFSName == "$name"']);
+    // 연결된 설치 이미지(/Volumes) 안의 것은 설치된 것이 아니다.
+    return '${found.stdout}'.split('\n').any((p) => p.isNotEmpty && !p.startsWith('/Volumes/'));
+  } on ProcessException {
+    return false;
+  }
+}
+
 /// 앱을 띄웠으면 true, 설치돼 있지 않으면 false.
 Future<bool> launchRemoteApp(RemoteApp app, String host) async {
   try {
@@ -21,11 +46,7 @@ Future<bool> launchRemoteApp(RemoteApp app, String host) async {
       return (await Process.run('/usr/bin/open', macOpenArguments(app, host))).exitCode == 0;
     }
     if (Platform.isWindows) {
-      final programs = Platform.environment['ProgramFiles'] ?? r'C:\Program Files';
-      final exe = switch (app) {
-        RemoteApp.moonlight => '$programs\\Moonlight Game Streaming\\Moonlight.exe',
-        RemoteApp.parsec => '$programs\\Parsec\\parsecd.exe',
-      };
+      final exe = _windowsExe(app);
       if (!File(exe).existsSync()) return false;
       final stream = app == RemoteApp.moonlight && host.isNotEmpty;
       await Process.start(exe, stream ? ['stream', host, _desktopEntry] : const [], mode: ProcessStartMode.detached);

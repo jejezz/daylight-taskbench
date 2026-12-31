@@ -7,17 +7,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/ui/notice_banner.dart';
-import '../../docks/branch/ui/widgets.dart' show EmptyState;
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../ui/style/status_pill.dart';
 import '../remote_pc_controller.dart';
 import '../remote_pc_settings.dart';
+import 'pc_checkup_view.dart';
 import 'remote_pc_dialog.dart';
 import 'web_pane.dart';
 
-/// 아래쪽에 보이는 웹 화면.
-enum _Page { routerLan, routerWan, screen }
+/// 아래쪽에 보이는 화면: 준비 점검과 웹 화면.
+enum _Page { checkup, routerLan, routerWan, screen }
 
 class RemotePcScreen extends StatefulWidget {
   const RemotePcScreen({super.key, required this.controller, this.embedWeb});
@@ -32,7 +32,7 @@ class RemotePcScreen extends StatefulWidget {
 }
 
 class _RemotePcScreenState extends State<RemotePcScreen> {
-  _Page? _page;
+  _Page _page = _Page.checkup;
 
   /// 사용자가 직접 골랐으면 자동으로 바꾸지 않는다.
   bool _picked = false;
@@ -43,9 +43,14 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _pc.check();
-      _pickRouter();
+      _start();
     });
+  }
+
+  /// 점검부터 하고, 빠진 것이 없으면 공유기 화면으로 넘어간다.
+  Future<void> _start() async {
+    await _pc.check();
+    if (mounted && !_picked && _pc.missing == 0) await _pickRouter();
   }
 
   /// 집 안 주소의 공유기가 답하면 그쪽, 아니면 밖에서 쓰는 주소로 연다.
@@ -56,12 +61,13 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
       (true, true) => await _pc.routerIsLocal() ? _Page.routerLan : _Page.routerWan,
       (true, false) => _Page.routerLan,
       (false, true) => _Page.routerWan,
-      _ => null,
+      _ => _Page.checkup,
     };
     if (mounted && !_picked) setState(() => _page = page);
   }
 
   Uri? _uriOf(_Page page) => switch (page) {
+    _Page.checkup => null,
     _Page.routerLan => parseWebAddress(_pc.settings.routerLan),
     _Page.routerWan => parseWebAddress(_pc.settings.routerWan),
     _Page.screen => _pc.settings.host.isEmpty ? null : browserStreamUri(_pc.settings.host),
@@ -70,13 +76,9 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
   Future<void> _edit() async {
     final next = await showRemotePcDialog(context, _pc.settings);
     if (next == null) return;
+    // 고친 결과는 준비 점검에서 바로 보인다. 웹 화면을 보던 중이고 주소가 남아 있으면 그대로 둔다.
     await _pc.save(next);
-    if (!mounted) return;
-    setState(() {
-      _picked = false;
-      _page = null;
-    });
-    await _pickRouter();
+    if (mounted && _page != _Page.checkup && _uriOf(_page) == null) setState(() => _page = _Page.checkup);
   }
 
   String _noticeText(AppLocalizations l10n, PcNotice notice) => switch (notice) {
@@ -118,22 +120,13 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
                     ),
                   ),
                   const Divider(height: 1),
-                  if (_pc.settings.isEmpty)
-                    Expanded(
-                      child: EmptyState(
-                        icon: Icons.desktop_windows_outlined,
-                        title: l10n.pcEmpty,
-                        message: l10n.pcEmptyHelp,
-                        action: FilledButton(onPressed: _edit, child: Text(l10n.pcSetUp)),
-                      ),
-                    )
-                  else ...[
+                  if (!_pc.settings.isEmpty) ...[
                     if (_pc.notice case final n?) NoticeBanner(text: _noticeText(l10n, n), onClose: _pc.clearNotice),
                     _Controls(pc: _pc),
                     const Divider(height: 1),
                     _pages(l10n),
-                    Expanded(child: _web(l10n)),
                   ],
+                  Expanded(child: _body()),
                 ],
               ),
             ),
@@ -144,7 +137,9 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
   }
 
   Widget _pages(AppLocalizations l10n) {
+    final missing = _pc.missing;
     final labels = {
+      _Page.checkup: missing > 0 ? l10n.pcPageCheckupMissing(missing) : l10n.pcPageCheckup,
       _Page.routerLan: l10n.pcPageRouterLan,
       _Page.routerWan: l10n.pcPageRouterWan,
       _Page.screen: l10n.pcPageScreen,
@@ -156,7 +151,7 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
         runSpacing: AppSpacing.xs,
         children: [
           for (final page in _Page.values)
-            if (_uriOf(page) != null)
+            if (page == _Page.checkup || _uriOf(page) != null)
               ChoiceChip(
                 selected: page == _page,
                 showCheckmark: false,
@@ -171,16 +166,15 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
     );
   }
 
-  Widget _web(AppLocalizations l10n) {
-    final page = _page;
-    final uri = page == null ? null : _uriOf(page);
-    if (uri == null) return EmptyState(icon: Icons.web_rounded, title: l10n.pcNoPage);
+  Widget _body() {
+    final uri = _uriOf(_page);
+    if (uri == null) return PcCheckupView(pc: _pc, onEdit: _edit, isMac: Platform.isMacOS);
     return WebPane(
       key: ValueKey(uri),
       uri: uri,
       store: _pc.store,
       embed: widget.embedWeb ?? Platform.isMacOS,
-      exposed: page == _Page.routerWan && uri.isScheme('http'),
+      exposed: _page == _Page.routerWan && uri.isScheme('http'),
     );
   }
 }

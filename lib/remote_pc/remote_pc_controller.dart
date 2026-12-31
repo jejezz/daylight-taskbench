@@ -5,6 +5,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/check_status.dart';
+import 'pc_checkup.dart';
 import 'pc_probe.dart';
 import 'remote_launcher.dart';
 import 'remote_pc_settings.dart';
@@ -22,6 +24,8 @@ class RemotePcController extends ChangeNotifier {
     this._answering = isPcAnswering,
     this._probe = probePort,
     this._launch = launchRemoteApp,
+    this._installed = isRemoteAppInstalled,
+    this._addresses = localIPv4,
     this.pollEvery = const Duration(seconds: 3),
     this.wakeLimit = const Duration(minutes: 3),
   }) : _settings = store.load();
@@ -33,6 +37,8 @@ class RemotePcController extends ChangeNotifier {
   final Future<bool> Function(String host) _answering;
   final Future<bool?> Function(String host, int port) _probe;
   final Future<bool> Function(RemoteApp app, String host) _launch;
+  final Future<bool> Function(RemoteApp app) _installed;
+  final Future<List<String>> Function() _addresses;
   final Duration pollEvery;
   final Duration wakeLimit;
 
@@ -47,6 +53,17 @@ class RemotePcController extends ChangeNotifier {
 
   /// [PcNotice.appMissing]일 때 그 앱, [PcNotice.wakeFailed]일 때 이유.
   String noticeDetail = '';
+
+  /// 마지막 준비 점검. 아직 안 했으면 비어 있다.
+  List<PcCheck> _checks = const [];
+  List<PcCheck> get checks => _checks;
+
+  /// 꼭 해야 하는데 빠진 것의 수.
+  int get missing => _checks.where((c) => c.status == CheckStatus.fail).length;
+
+  int _checkup = 0;
+  bool _checkingUp = false;
+  bool get checkingUp => _checkingUp;
 
   /// 새 일이 시작되면 하나 늘어, 앞서 기다리던 일이 스스로 멈춘다.
   int _job = 0;
@@ -63,17 +80,48 @@ class RemotePcController extends ChangeNotifier {
     }
     notifyListeners();
     await store.save(value);
-    if (hostChanged) await check();
+    await (hostChanged ? check() : checkup());
   }
 
   /// 지금 답하는지 한 번 본다. 켜지기를 기다리는 중이면 그쪽이 계속 본다.
   Future<void> check() async {
-    if (_settings.host.isEmpty || _status == PcStatus.waking) return;
+    if (_settings.host.isEmpty || _status == PcStatus.waking) return checkup();
     final job = ++_job;
     _set(PcStatus.checking);
     final on = await _answering(_settings.host);
     if (_stale(job)) return;
     _set(on ? PcStatus.on : PcStatus.noAnswer);
+    await checkup();
+  }
+
+  /// 양쪽 컴퓨터에 필요한 것이 갖춰졌는지 본다. PC 가 켜졌는지는 [status]를 쓴다.
+  Future<void> checkup() async {
+    final run = ++_checkup;
+    final s = _settings;
+    final on = _status == PcStatus.on;
+    _checkingUp = true;
+    notifyListeners();
+    final (streamOpen, router, addresses, installed) = await (
+      on ? _probe(s.host, streamHostPort) : Future<bool?>.value(),
+      routerIsLocal(),
+      _addresses(),
+      Future.wait([for (final a in RemoteApp.values) _installed(a)]),
+    ).wait;
+    if (_disposed || run != _checkup) return;
+    _checkingUp = false;
+    _checks = evaluatePc(
+      s,
+      PcFacts(
+        answering: on,
+        streamPortOpen: streamOpen == true,
+        routerAnswers: router,
+        sameNetwork: looksSameNetwork(s.host, addresses),
+        routerNearby: looksSameNetwork(parseWebAddress(s.routerLan)?.host ?? '', addresses) == true,
+        installed: {for (final (i, a) in RemoteApp.values.indexed) if (installed[i]) a},
+      ),
+      isMac: Platform.isMacOS,
+    );
+    notifyListeners();
   }
 
   /// 매직 패킷을 보내고, PC 주소를 알면 답할 때까지 기다린다. [RemotePcSettings.connectWhenOn]이면 이어서 접속한다.
@@ -117,10 +165,12 @@ class RemotePcController extends ChangeNotifier {
       _notice = null;
       _set(PcStatus.on);
       if (_settings.connectWhenOn) await connect(s.app);
+      if (!_disposed) await checkup();
       return;
     }
     _notice = null;
     _set(PcStatus.on);
+    await checkup();
   }
 
   void stopWaiting() {

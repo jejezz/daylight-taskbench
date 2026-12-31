@@ -117,6 +117,8 @@ void main() {
           log.add('open ${app.name} $host');
           return installed;
         },
+        installed: (_) async => installed,
+        addresses: () async => const ['192.168.0.20'],
         pollEvery: const Duration(milliseconds: 1),
         wakeLimit: limit,
       );
@@ -129,14 +131,18 @@ void main() {
       await c.wake();
       expect(c.status, PcStatus.on);
       expect(c.notice, isNull);
-      expect(log, ['wake ${_pc.mac}', 'probe $streamHostPort', 'probe $streamHostPort', 'open moonlight 192.168.0.10']);
+      expect(log, ['wake ${_pc.mac}', 'probe $streamHostPort', 'probe $streamHostPort', 'open moonlight 192.168.0.10',
+        // 켜졌으니 못 했던 PC 쪽 점검을 이어서 한다.
+        'probe $streamHostPort',
+      ]);
+      expect(c.checks, isNotEmpty);
     });
 
     test('바로 접속을 껐으면 켜기만 한다', () async {
       final c = await make(settings: _pc.copyWith(connectWhenOn: false));
       await c.wake();
       expect(c.status, PcStatus.on);
-      expect(log, ['wake ${_pc.mac}']);
+      expect(log.where((l) => l.startsWith('open')), isEmpty);
     });
 
     test('답이 없으면 시간이 지나 멈추고 알린다', () async {
