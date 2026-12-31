@@ -43,6 +43,9 @@ import '../../l10n/app_localizations.dart';
 import '../../terminal/system_terminal.dart';
 import '../../terminal/terminal_sessions_controller.dart';
 import '../../terminal/terminal_settings.dart';
+import '../../remote_pc/remote_pc_controller.dart';
+import '../../remote_pc/remote_pc_settings.dart';
+import '../../remote_pc/ui/remote_pc_screen.dart';
 import '../../settings/app_settings.dart';
 import '../../settings/settings_dialog.dart';
 import '../../theme/taskbench_style.dart';
@@ -311,11 +314,14 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   StreamSubscription<HeadChange>? _heads;
   String? _expandedId;
   bool _dragging = false;
-  bool _adminOpen = false;
+  bool _coverOpen = false;
 
   /// GitHub 관리의 조회 결과 — 화면을 닫았다 열어도 남는다 (앱을 끄면 버린다).
   UsageStore? _usage;
   UsageStore get _usageStore => _usage ??= UsageStore(UsageApi(ws.runner), prefs: ws.prefs);
+
+  /// 원격 PC — 화면을 닫아도 켜지기를 계속 기다린다.
+  RemotePcController? _remotePc;
 
   /// 도크 열은 도킹↔확장 전환에서 같은 State 를 유지한다 (펼친 칸·스크롤·실행 중 빌드가 그대로).
   final _topKey = GlobalKey(debugLabel: 'top');
@@ -444,6 +450,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     _ownTerminals?.dispose();
     _ownTerminalSettings?.dispose();
     _usage?.dispose();
+    _remotePc?.dispose();
     super.dispose();
   }
 
@@ -620,29 +627,35 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     );
   }
 
-  // ── GitHub 관리 ─────────────────────────────────────────────────────────
+  // ── 덮는 화면: GitHub 관리 · 원격 PC ─────────────────────────────────────────────────────────
+
+  Future<void> _openGithubAdmin([String? focusRepo]) {
+    final store = _usageStore;
+    return _openCover(
+      (_) => GithubAdminScreen(
+        store: store,
+        focusRepo: focusRepo,
+        environment: () => ws.environment,
+        onLogin: (context) => showLoginSheet(context, ws.environment, runner: ws.runner, onChanged: ws.checkEnvironment),
+      ),
+    );
+  }
+
+  Future<void> _openRemotePc() {
+    final pc = _remotePc ??= RemotePcController(RemotePcStore(ws.prefs));
+    return _openCover((_) => RemotePcScreen(controller: pc));
+  }
 
   /// 창 전체를 덮는 화면으로 연다. 여는 동안 창은 확장 크기, 닫으면 패널에서 파생한 크기로 돌아간다.
-  Future<void> _openGithubAdmin([String? focusRepo]) async {
-    if (_adminOpen) return;
-    setState(() => _adminOpen = true);
+  Future<void> _openCover(WidgetBuilder builder) async {
+    if (_coverOpen) return;
+    setState(() => _coverOpen = true);
     widget.windowMode?.switchTo(WindowMode.expanded);
-    final store = _usageStore;
     try {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          fullscreenDialog: true,
-          builder: (_) => GithubAdminScreen(
-            store: store,
-            focusRepo: focusRepo,
-            environment: () => ws.environment,
-            onLogin: (context) => showLoginSheet(context, ws.environment, runner: ws.runner, onChanged: ws.checkEnvironment),
-          ),
-        ),
-      );
+      await Navigator.of(context).push<void>(MaterialPageRoute(fullscreenDialog: true, builder: builder));
     } finally {
       if (mounted) {
-        setState(() => _adminOpen = false);
+        setState(() => _coverOpen = false);
         widget.windowMode?.switchTo(widget.panels.windowMode);
       }
     }
@@ -775,6 +788,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     workspace: ws,
     onSettings: _openSettings,
     onAbout: widget.onAbout,
+    onRemotePc: _openRemotePc,
     panels: widget.panels,
   );
 
@@ -911,7 +925,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
         autofocus: true,
         child: DropTarget(
           // 덮은 화면이 있는 동안에는 폴더 끌어놓기를 받지 않는다.
-          enable: !_adminOpen,
+          enable: !_coverOpen,
           // 탐색기 위에 놓는 것은 탐색기가 받는다(복사·이동) — 여기서는 "폴더 열기"로 받지 않는다.
           onDragEntered: (d) => setState(
             () => _dragging = !ExplorerDrag.active && !ExplorerDropZone.contains(d.globalPosition),

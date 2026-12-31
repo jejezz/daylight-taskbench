@@ -11602,6 +11602,300 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'release 서명 설정이 없어 debug 키로 서명됩니다. 테스터 폰에 설치는 되지만, 나중에 정식 서명판으로 바꿀 때는 지우고 다시 설치해야 합니다.'**
   String get fdBetaApkDebugSigned;
+
+  /// No description provided for @pcTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'원격 PC'**
+  String get pcTitle;
+
+  /// No description provided for @pcSettingsTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'원격 PC 설정'**
+  String get pcSettingsTitle;
+
+  /// No description provided for @pcEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'Windows PC를 등록하세요'**
+  String get pcEmpty;
+
+  /// No description provided for @pcEmptyHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'여기서 PC를 켜고 원격 화면으로 접속할 수 있습니다.'**
+  String get pcEmptyHelp;
+
+  /// No description provided for @pcSetUp.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC 등록'**
+  String get pcSetUp;
+
+  /// No description provided for @pcHost.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC의 IP 또는 이름'**
+  String get pcHost;
+
+  /// No description provided for @pcHostInvalid.
+  ///
+  /// In ko, this message translates to:
+  /// **'IP나 이름만 적으세요 (예: 192.168.0.10)'**
+  String get pcHostInvalid;
+
+  /// No description provided for @pcMac.
+  ///
+  /// In ko, this message translates to:
+  /// **'MAC 주소 (켜기에 필요)'**
+  String get pcMac;
+
+  /// No description provided for @pcMacInvalid.
+  ///
+  /// In ko, this message translates to:
+  /// **'MAC 주소는 16진수 12자리입니다'**
+  String get pcMacInvalid;
+
+  /// No description provided for @pcRouterLan.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유기 주소 (집 안)'**
+  String get pcRouterLan;
+
+  /// No description provided for @pcRouterWan.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유기 주소 (외부)'**
+  String get pcRouterWan;
+
+  /// No description provided for @pcAddressInvalid.
+  ///
+  /// In ko, this message translates to:
+  /// **'웹 주소가 아닙니다'**
+  String get pcAddressInvalid;
+
+  /// No description provided for @pcApp.
+  ///
+  /// In ko, this message translates to:
+  /// **'접속할 앱'**
+  String get pcApp;
+
+  /// No description provided for @pcPasswordNote.
+  ///
+  /// In ko, this message translates to:
+  /// **'비밀번호는 저장하지 않습니다. 공유기 화면에서 직접 로그인하세요.'**
+  String get pcPasswordNote;
+
+  /// No description provided for @pcOn.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜짐'**
+  String get pcOn;
+
+  /// No description provided for @pcWaking.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜지는 중'**
+  String get pcWaking;
+
+  /// No description provided for @pcChecking.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인 중'**
+  String get pcChecking;
+
+  /// No description provided for @pcNoAnswer.
+  ///
+  /// In ko, this message translates to:
+  /// **'응답 없음'**
+  String get pcNoAnswer;
+
+  /// No description provided for @pcNoAnswerHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'꺼져 있거나, 이 네트워크에서 닿지 않거나, 방화벽이 막고 있습니다.'**
+  String get pcNoAnswerHelp;
+
+  /// No description provided for @pcUnknown.
+  ///
+  /// In ko, this message translates to:
+  /// **'상태 모름'**
+  String get pcUnknown;
+
+  /// No description provided for @pcCheck.
+  ///
+  /// In ko, this message translates to:
+  /// **'상태 다시 확인'**
+  String get pcCheck;
+
+  /// No description provided for @pcWake.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜기'**
+  String get pcWake;
+
+  /// No description provided for @pcWakeHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'WOL 신호를 보냅니다. PC와 같은 네트워크에 있어야 합니다.'**
+  String get pcWakeHelp;
+
+  /// No description provided for @pcWakeNeedsMac.
+  ///
+  /// In ko, this message translates to:
+  /// **'설정에 MAC 주소를 먼저 적으세요'**
+  String get pcWakeNeedsMac;
+
+  /// No description provided for @pcStopWaiting.
+  ///
+  /// In ko, this message translates to:
+  /// **'그만 기다리기'**
+  String get pcStopWaiting;
+
+  /// No description provided for @pcConnectWith.
+  ///
+  /// In ko, this message translates to:
+  /// **'{app} 접속'**
+  String pcConnectWith(String app);
+
+  /// No description provided for @pcConnectWhenOn.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜지면 바로 접속'**
+  String get pcConnectWhenOn;
+
+  /// No description provided for @pcWakeSent.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜기 신호를 보냈습니다.'**
+  String get pcWakeSent;
+
+  /// No description provided for @pcWakeFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜기 신호를 보내지 못했습니다: {reason}. macOS 설정의 로컬 네트워크 권한도 확인하세요.'**
+  String pcWakeFailed(String reason);
+
+  /// No description provided for @pcWakeTimeout.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 응답이 없습니다. 집 밖이라면 아래 공유기 화면에서 켜세요.'**
+  String get pcWakeTimeout;
+
+  /// No description provided for @pcAppMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'{app}을(를) 열 수 없습니다. 설치돼 있는지 확인하세요.'**
+  String pcAppMissing(String app);
+
+  /// No description provided for @pcPageRouterLan.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유기 (집 안)'**
+  String get pcPageRouterLan;
+
+  /// No description provided for @pcPageRouterWan.
+  ///
+  /// In ko, this message translates to:
+  /// **'공유기 (외부)'**
+  String get pcPageRouterWan;
+
+  /// No description provided for @pcPageScreen.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC 화면 (Vibepollo)'**
+  String get pcPageScreen;
+
+  /// No description provided for @pcNoPage.
+  ///
+  /// In ko, this message translates to:
+  /// **'표시할 화면을 고르세요'**
+  String get pcNoPage;
+
+  /// No description provided for @pcPlainHttp.
+  ///
+  /// In ko, this message translates to:
+  /// **'암호화 안 됨'**
+  String get pcPlainHttp;
+
+  /// No description provided for @pcPlainHttpWarning.
+  ///
+  /// In ko, this message translates to:
+  /// **'암호화되지 않은 외부 주소입니다. 입력한 비밀번호가 중간에서 노출될 수 있으니 VPN이나 https를 권합니다.'**
+  String get pcPlainHttpWarning;
+
+  /// No description provided for @pcOpenInBrowser.
+  ///
+  /// In ko, this message translates to:
+  /// **'브라우저로 열기'**
+  String get pcOpenInBrowser;
+
+  /// No description provided for @pcBrowserOnly.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 OS에서는 브라우저로 여세요'**
+  String get pcBrowserOnly;
+
+  /// No description provided for @pcPageFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'화면을 열지 못했습니다'**
+  String get pcPageFailed;
+
+  /// No description provided for @pcBack.
+  ///
+  /// In ko, this message translates to:
+  /// **'뒤로'**
+  String get pcBack;
+
+  /// No description provided for @pcReload.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 읽기'**
+  String get pcReload;
+
+  /// No description provided for @pcConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인'**
+  String get pcConfirm;
+
+  /// No description provided for @pcLoginTo.
+  ///
+  /// In ko, this message translates to:
+  /// **'{host} 로그인'**
+  String pcLoginTo(String host);
+
+  /// No description provided for @pcUser.
+  ///
+  /// In ko, this message translates to:
+  /// **'사용자 이름'**
+  String get pcUser;
+
+  /// No description provided for @pcPassword.
+  ///
+  /// In ko, this message translates to:
+  /// **'비밀번호'**
+  String get pcPassword;
+
+  /// No description provided for @pcCertificateNew.
+  ///
+  /// In ko, this message translates to:
+  /// **'{address}의 인증서를 확인할 수 없습니다. 공유기나 Vibepollo는 보통 스스로 서명한 인증서를 씁니다. 내 장치가 맞으면 이 인증서를 기억합니다.'**
+  String pcCertificateNew(String address);
+
+  /// No description provided for @pcCertificateChanged.
+  ///
+  /// In ko, this message translates to:
+  /// **'{address}의 인증서가 전에 믿은 것과 다릅니다. 장치를 초기화했거나 다시 설치한 적이 없다면 다른 장치일 수 있으니 취소하세요.'**
+  String pcCertificateChanged(String address);
+
+  /// No description provided for @pcCertificateTrust.
+  ///
+  /// In ko, this message translates to:
+  /// **'내 장치입니다'**
+  String get pcCertificateTrust;
 }
 
 class _AppLocalizationsDelegate

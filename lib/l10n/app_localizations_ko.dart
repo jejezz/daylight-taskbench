@@ -6865,4 +6865,164 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get fdBetaApkDebugSigned =>
       'release 서명 설정이 없어 debug 키로 서명됩니다. 테스터 폰에 설치는 되지만, 나중에 정식 서명판으로 바꿀 때는 지우고 다시 설치해야 합니다.';
+
+  @override
+  String get pcTitle => '원격 PC';
+
+  @override
+  String get pcSettingsTitle => '원격 PC 설정';
+
+  @override
+  String get pcEmpty => 'Windows PC를 등록하세요';
+
+  @override
+  String get pcEmptyHelp => '여기서 PC를 켜고 원격 화면으로 접속할 수 있습니다.';
+
+  @override
+  String get pcSetUp => 'PC 등록';
+
+  @override
+  String get pcHost => 'PC의 IP 또는 이름';
+
+  @override
+  String get pcHostInvalid => 'IP나 이름만 적으세요 (예: 192.168.0.10)';
+
+  @override
+  String get pcMac => 'MAC 주소 (켜기에 필요)';
+
+  @override
+  String get pcMacInvalid => 'MAC 주소는 16진수 12자리입니다';
+
+  @override
+  String get pcRouterLan => '공유기 주소 (집 안)';
+
+  @override
+  String get pcRouterWan => '공유기 주소 (외부)';
+
+  @override
+  String get pcAddressInvalid => '웹 주소가 아닙니다';
+
+  @override
+  String get pcApp => '접속할 앱';
+
+  @override
+  String get pcPasswordNote => '비밀번호는 저장하지 않습니다. 공유기 화면에서 직접 로그인하세요.';
+
+  @override
+  String get pcOn => '켜짐';
+
+  @override
+  String get pcWaking => '켜지는 중';
+
+  @override
+  String get pcChecking => '확인 중';
+
+  @override
+  String get pcNoAnswer => '응답 없음';
+
+  @override
+  String get pcNoAnswerHelp => '꺼져 있거나, 이 네트워크에서 닿지 않거나, 방화벽이 막고 있습니다.';
+
+  @override
+  String get pcUnknown => '상태 모름';
+
+  @override
+  String get pcCheck => '상태 다시 확인';
+
+  @override
+  String get pcWake => '켜기';
+
+  @override
+  String get pcWakeHelp => 'WOL 신호를 보냅니다. PC와 같은 네트워크에 있어야 합니다.';
+
+  @override
+  String get pcWakeNeedsMac => '설정에 MAC 주소를 먼저 적으세요';
+
+  @override
+  String get pcStopWaiting => '그만 기다리기';
+
+  @override
+  String pcConnectWith(String app) {
+    return '$app 접속';
+  }
+
+  @override
+  String get pcConnectWhenOn => '켜지면 바로 접속';
+
+  @override
+  String get pcWakeSent => '켜기 신호를 보냈습니다.';
+
+  @override
+  String pcWakeFailed(String reason) {
+    return '켜기 신호를 보내지 못했습니다: $reason. macOS 설정의 로컬 네트워크 권한도 확인하세요.';
+  }
+
+  @override
+  String get pcWakeTimeout => '아직 응답이 없습니다. 집 밖이라면 아래 공유기 화면에서 켜세요.';
+
+  @override
+  String pcAppMissing(String app) {
+    return '$app을(를) 열 수 없습니다. 설치돼 있는지 확인하세요.';
+  }
+
+  @override
+  String get pcPageRouterLan => '공유기 (집 안)';
+
+  @override
+  String get pcPageRouterWan => '공유기 (외부)';
+
+  @override
+  String get pcPageScreen => 'PC 화면 (Vibepollo)';
+
+  @override
+  String get pcNoPage => '표시할 화면을 고르세요';
+
+  @override
+  String get pcPlainHttp => '암호화 안 됨';
+
+  @override
+  String get pcPlainHttpWarning =>
+      '암호화되지 않은 외부 주소입니다. 입력한 비밀번호가 중간에서 노출될 수 있으니 VPN이나 https를 권합니다.';
+
+  @override
+  String get pcOpenInBrowser => '브라우저로 열기';
+
+  @override
+  String get pcBrowserOnly => '이 OS에서는 브라우저로 여세요';
+
+  @override
+  String get pcPageFailed => '화면을 열지 못했습니다';
+
+  @override
+  String get pcBack => '뒤로';
+
+  @override
+  String get pcReload => '다시 읽기';
+
+  @override
+  String get pcConfirm => '확인';
+
+  @override
+  String pcLoginTo(String host) {
+    return '$host 로그인';
+  }
+
+  @override
+  String get pcUser => '사용자 이름';
+
+  @override
+  String get pcPassword => '비밀번호';
+
+  @override
+  String pcCertificateNew(String address) {
+    return '$address의 인증서를 확인할 수 없습니다. 공유기나 Vibepollo는 보통 스스로 서명한 인증서를 씁니다. 내 장치가 맞으면 이 인증서를 기억합니다.';
+  }
+
+  @override
+  String pcCertificateChanged(String address) {
+    return '$address의 인증서가 전에 믿은 것과 다릅니다. 장치를 초기화했거나 다시 설치한 적이 없다면 다른 장치일 수 있으니 취소하세요.';
+  }
+
+  @override
+  String get pcCertificateTrust => '내 장치입니다';
 }

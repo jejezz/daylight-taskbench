@@ -1,0 +1,184 @@
+import 'dart:io';
+
+import 'package:daylight_taskbench/remote_pc/pc_probe.dart';
+import 'package:daylight_taskbench/remote_pc/remote_launcher.dart';
+import 'package:daylight_taskbench/remote_pc/remote_pc_controller.dart';
+import 'package:daylight_taskbench/remote_pc/remote_pc_settings.dart';
+import 'package:daylight_taskbench/remote_pc/wake_on_lan.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const _pc = RemotePcSettings(host: '192.168.0.10', mac: 'AA:BB:CC:DD:EE:FF');
+
+Future<RemotePcStore> _store([RemotePcSettings settings = _pc]) async {
+  SharedPreferences.setMockInitialValues({});
+  final store = RemotePcStore(await SharedPreferences.getInstance());
+  await store.save(settings);
+  return store;
+}
+
+void main() {
+  group('입력값', () {
+    test('MAC 은 여러 표기를 받아 한 가지로 맞춘다', () {
+      for (final s in ['aa:bb:cc:dd:ee:ff', 'AA-BB-CC-DD-EE-FF', 'aabb.ccdd.eeff', ' aabbccddeeff ']) {
+        expect(normalizeMac(s), 'AA:BB:CC:DD:EE:FF', reason: s);
+      }
+      for (final s in ['', 'aa:bb:cc:dd:ee', 'gg:bb:cc:dd:ee:ff', 'aa:bb:cc:dd:ee:ff:00']) {
+        expect(normalizeMac(s), isNull, reason: s);
+      }
+    });
+
+    test('공유기 주소는 http(s)만 받고, 앞이 없으면 http 로 본다', () {
+      expect(parseWebAddress('192.168.0.1').toString(), 'http://192.168.0.1');
+      expect(parseWebAddress('203.0.113.5:8080')?.port, 8080);
+      expect(parseWebAddress('https://router.example')?.port, 443);
+      for (final s in ['', 'a b', 'file:///etc/passwd', 'javascript://x']) {
+        expect(parseWebAddress(s), isNull, reason: s);
+      }
+    });
+
+    test('PC 주소에는 IP·이름만 된다', () {
+      expect(isValidHost('192.168.0.10'), isTrue);
+      expect(isValidHost('my-pc.local'), isTrue);
+      for (final s in ['http://x', '-n', 'a b', 'x/y', '1.2.3.4:22']) {
+        expect(isValidHost(s), isFalse, reason: s);
+      }
+    });
+  });
+
+  group('WOL', () {
+    test('매직 패킷은 FF 여섯 번 + MAC 열여섯 번이다', () {
+      final p = magicPacket('01-02-03-04-05-06');
+      expect(p, hasLength(102));
+      expect(p.sublist(0, 6), everyElement(0xFF));
+      expect(p.sublist(6, 12), [1, 2, 3, 4, 5, 6]);
+      expect(p.sublist(96), [1, 2, 3, 4, 5, 6]);
+      expect(() => magicPacket('x'), throwsFormatException);
+    });
+
+    test('방송 주소', () {
+      expect(subnetBroadcast('192.168.0.10'), '192.168.0.255');
+      expect(subnetBroadcast('my-pc'), isNull);
+    });
+  });
+
+  test('포트 확인: 열림은 true, 거절은 false', () async {
+    final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+    expect(await probePort('127.0.0.1', server.port), isTrue);
+    final port = server.port;
+    await server.close();
+    expect(await probePort('127.0.0.1', port), isFalse);
+  });
+
+  test('설정과 믿은 인증서는 저장되고, 깨진 값은 기본값이 된다', () async {
+    final store = await _store();
+    await store.trustCertificate('a:1', 'AAA');
+    await store.trustCertificate('b:2', 'BBB');
+    expect(store.certificateOf('a:1'), 'AAA');
+    expect(store.certificateOf('c:3'), isNull);
+    expect(store.load().mac, _pc.mac);
+    SharedPreferences.setMockInitialValues({RemotePcStore.settingsKey: '{oops', RemotePcStore.certificatesKey: '[]'});
+    final broken = RemotePcStore(await SharedPreferences.getInstance());
+    expect(broken.load().isEmpty, isTrue);
+    expect(broken.certificateOf('a:1'), isNull);
+  });
+
+  test('Moonlight 는 주소를 알면 바로 바탕 화면으로 붙는다', () {
+    expect(macOpenArguments(RemoteApp.moonlight, '10.0.0.2'), ['-n', '-a', 'Moonlight', '--args', 'stream', '10.0.0.2', 'Desktop']);
+    expect(macOpenArguments(RemoteApp.moonlight, ''), ['-a', 'Moonlight']);
+    expect(macOpenArguments(RemoteApp.parsec, '10.0.0.2'), ['-a', 'Parsec']);
+  });
+
+  group('켜기', () {
+    late List<String> log;
+    setUp(() => log = []);
+
+    Future<RemotePcController> make({
+      RemotePcSettings settings = _pc,
+      List<bool> answers = const [false, false, true],
+      List<bool?> stream = const [null, true],
+      Object? wakeError,
+      bool installed = true,
+      Duration limit = const Duration(seconds: 5),
+    }) async {
+      var a = 0, s = 0;
+      final c = RemotePcController(
+        await _store(settings),
+        wake: (mac, host) async {
+          log.add('wake $mac');
+          if (wakeError != null) throw wakeError;
+        },
+        answering: (_) async => answers[a < answers.length ? a++ : answers.length - 1],
+        probe: (_, port) async {
+          log.add('probe $port');
+          return stream[s < stream.length ? s++ : stream.length - 1];
+        },
+        launch: (app, host) async {
+          log.add('open ${app.name} $host');
+          return installed;
+        },
+        pollEvery: const Duration(milliseconds: 1),
+        wakeLimit: limit,
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    test('켜질 때까지 기다리고, 스트리밍 서버가 뜨면 접속한다', () async {
+      final c = await make();
+      await c.wake();
+      expect(c.status, PcStatus.on);
+      expect(c.notice, isNull);
+      expect(log, ['wake ${_pc.mac}', 'probe $streamHostPort', 'probe $streamHostPort', 'open moonlight 192.168.0.10']);
+    });
+
+    test('바로 접속을 껐으면 켜기만 한다', () async {
+      final c = await make(settings: _pc.copyWith(connectWhenOn: false));
+      await c.wake();
+      expect(c.status, PcStatus.on);
+      expect(log, ['wake ${_pc.mac}']);
+    });
+
+    test('답이 없으면 시간이 지나 멈추고 알린다', () async {
+      final c = await make(answers: [false], limit: const Duration(milliseconds: 20));
+      await c.wake();
+      expect(c.status, PcStatus.noAnswer);
+      expect(c.notice, PcNotice.wakeTimeout);
+      expect(log.where((l) => l.startsWith('open')), isEmpty);
+    });
+
+    test('기다리기를 그만두면 나중에 켜져도 접속하지 않는다', () async {
+      final c = await make(answers: [false]);
+      final waking = c.wake();
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(c.status, PcStatus.waking);
+      c.stopWaiting();
+      await waking;
+      expect(c.status, PcStatus.unknown);
+      expect(log, ['wake ${_pc.mac}']);
+    });
+
+    test('신호를 보내지 못하면 이유를 알린다', () async {
+      final c = await make(wakeError: const SocketException('No route to host'));
+      await c.wake();
+      expect(c.notice, PcNotice.wakeFailed);
+      expect(c.noticeDetail, 'No route to host');
+    });
+
+    test('MAC 이 없으면 켤 수 없고, PC 주소가 없으면 신호만 보낸다', () async {
+      final noMac = await make(settings: const RemotePcSettings(host: 'pc'));
+      expect(noMac.canWake, isFalse);
+      final noHost = await make(settings: const RemotePcSettings(mac: 'AA:BB:CC:DD:EE:FF'));
+      await noHost.wake();
+      expect(noHost.notice, PcNotice.wakeSent);
+      expect(noHost.status, PcStatus.unknown);
+    });
+
+    test('접속 앱이 없으면 알린다', () async {
+      final c = await make(installed: false);
+      await c.connect(RemoteApp.parsec);
+      expect(c.notice, PcNotice.appMissing);
+      expect(c.noticeDetail, 'Parsec');
+    });
+  });
+}

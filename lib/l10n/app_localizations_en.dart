@@ -7180,4 +7180,169 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get fdBetaApkDebugSigned =>
       'No release signing is set up, so it\'s signed with the debug key. Testers can install it, but switching to a properly signed build later needs an uninstall first.';
+
+  @override
+  String get pcTitle => 'Remote PC';
+
+  @override
+  String get pcSettingsTitle => 'Remote PC settings';
+
+  @override
+  String get pcEmpty => 'Add your Windows PC';
+
+  @override
+  String get pcEmptyHelp => 'Turn it on and connect to its screen from here.';
+
+  @override
+  String get pcSetUp => 'Add PC';
+
+  @override
+  String get pcHost => 'PC address or name';
+
+  @override
+  String get pcHostInvalid =>
+      'Enter only an IP address or name (e.g. 192.168.0.10)';
+
+  @override
+  String get pcMac => 'MAC address (needed to turn it on)';
+
+  @override
+  String get pcMacInvalid => 'A MAC address has 12 hex digits';
+
+  @override
+  String get pcRouterLan => 'Router address (at home)';
+
+  @override
+  String get pcRouterWan => 'Router address (away)';
+
+  @override
+  String get pcAddressInvalid => 'Not a web address';
+
+  @override
+  String get pcApp => 'Connect with';
+
+  @override
+  String get pcPasswordNote =>
+      'Passwords aren\'t stored. Sign in on the router page itself.';
+
+  @override
+  String get pcOn => 'On';
+
+  @override
+  String get pcWaking => 'Turning on';
+
+  @override
+  String get pcChecking => 'Checking';
+
+  @override
+  String get pcNoAnswer => 'No answer';
+
+  @override
+  String get pcNoAnswerHelp =>
+      'It\'s off, not reachable from this network, or blocked by a firewall.';
+
+  @override
+  String get pcUnknown => 'Unknown';
+
+  @override
+  String get pcCheck => 'Check again';
+
+  @override
+  String get pcWake => 'Turn on';
+
+  @override
+  String get pcWakeHelp =>
+      'Sends a Wake-on-LAN signal. You must be on the same network as the PC.';
+
+  @override
+  String get pcWakeNeedsMac => 'Enter the MAC address in settings first';
+
+  @override
+  String get pcStopWaiting => 'Stop waiting';
+
+  @override
+  String pcConnectWith(String app) {
+    return 'Connect with $app';
+  }
+
+  @override
+  String get pcConnectWhenOn => 'Connect once it\'s on';
+
+  @override
+  String get pcWakeSent => 'Sent the wake signal.';
+
+  @override
+  String pcWakeFailed(String reason) {
+    return 'Couldn\'t send the wake signal: $reason. Also check the Local Network permission in system settings.';
+  }
+
+  @override
+  String get pcWakeTimeout =>
+      'Still no answer. If you\'re away from home, turn it on from the router page below.';
+
+  @override
+  String pcAppMissing(String app) {
+    return 'Couldn\'t open $app. Check that it\'s installed.';
+  }
+
+  @override
+  String get pcPageRouterLan => 'Router (home)';
+
+  @override
+  String get pcPageRouterWan => 'Router (away)';
+
+  @override
+  String get pcPageScreen => 'PC screen (Vibepollo)';
+
+  @override
+  String get pcNoPage => 'Choose a page to show';
+
+  @override
+  String get pcPlainHttp => 'Not encrypted';
+
+  @override
+  String get pcPlainHttpWarning =>
+      'This outside address isn\'t encrypted, so your password could be exposed on the way. Use a VPN or https if you can.';
+
+  @override
+  String get pcOpenInBrowser => 'Open in browser';
+
+  @override
+  String get pcBrowserOnly => 'Open it in your browser on this system';
+
+  @override
+  String get pcPageFailed => 'Couldn\'t open the page';
+
+  @override
+  String get pcBack => 'Back';
+
+  @override
+  String get pcReload => 'Reload';
+
+  @override
+  String get pcConfirm => 'OK';
+
+  @override
+  String pcLoginTo(String host) {
+    return 'Sign in to $host';
+  }
+
+  @override
+  String get pcUser => 'User name';
+
+  @override
+  String get pcPassword => 'Password';
+
+  @override
+  String pcCertificateNew(String address) {
+    return 'The certificate of $address can\'t be verified. Routers and Vibepollo usually sign their own. If this is your device, the certificate will be remembered.';
+  }
+
+  @override
+  String pcCertificateChanged(String address) {
+    return 'The certificate of $address differs from the one you trusted. Unless you reset or reinstalled the device, cancel: this may be a different device.';
+  }
+
+  @override
+  String get pcCertificateTrust => 'It\'s my device';
 }

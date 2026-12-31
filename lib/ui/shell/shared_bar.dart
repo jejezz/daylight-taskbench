@@ -51,8 +51,12 @@ class WorkspaceBar extends StatelessWidget {
     required this.workspace,
     required this.onSettings,
     required this.onAbout,
+    this.onRemotePc,
     this.panels,
   });
+
+  /// 원격 PC 화면을 연다. null이면 단추를 보이지 않는다.
+  final VoidCallback? onRemotePc;
 
   /// 확장 패널 상태. null이면 패널 단추를 보이지 않는다.
   final PanelLayout? panels;
@@ -108,6 +112,15 @@ class WorkspaceBar extends StatelessWidget {
             ListenableBuilder(
               listenable: panels!,
               builder: (_, _) => ExpandButton(panels: panels!, compact: narrow),
+            ),
+          if (onRemotePc != null)
+            IconButton(
+              padding: narrow ? EdgeInsets.zero : null,
+              style: narrow ? IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
+              constraints: narrow ? const BoxConstraints.tightFor(width: _narrowIconWidth, height: sharedBarHeight) : null,
+              tooltip: l10n.pcTitle,
+              icon: const Icon(Icons.desktop_windows_outlined),
+              onPressed: onRemotePc,
             ),
           IconButton(
             padding: narrow ? EdgeInsets.zero : null,
