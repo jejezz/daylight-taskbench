@@ -97,6 +97,15 @@ class RemotePcController extends ChangeNotifier {
     await save(_settings.copyWith(host: _settings.host.isEmpty ? me.ip : null, mac: me.mac));
   }
 
+  /// [me]가 원격 화면을 보내고 있으면 이 컴퓨터가 원격 PC 이므로, 묻지 않고 비어 있는 칸을 채워도 된다.
+  /// 외부 주소만 적었거나 다른 PC 를 등록했으면 접속하는 컴퓨터일 수 있어 그대로 둔다.
+  Future<bool> _isUnregisteredHost(ThisPc me, RemotePcSettings s) async {
+    if (me.ip.isEmpty || _status == PcStatus.waking) return false;
+    final blank = s.host.isEmpty && s.mac.isEmpty && s.wanHost.isEmpty;
+    final partial = me.isRegisteredAs(s) && (s.host.isEmpty || s.mac.isEmpty);
+    return (blank || partial) && await _probe(me.ip, streamHostPort) == true;
+  }
+
   int _checkup = 0;
   bool _checkingUp = false;
   bool get checkingUp => _checkingUp;
@@ -166,8 +175,14 @@ class RemotePcController extends ChangeNotifier {
       _readThisPc(s),
     ).wait;
     if (_disposed || run != _checkup) return;
-    _checkingUp = false;
     _thisPc = thisPc;
+    if (thisPc != null && await _isUnregisteredHost(thisPc, s)) {
+      if (_disposed || run != _checkup) return;
+      // 저장하면 채운 주소로 다시 점검한다.
+      if (identical(s, _settings)) return registerThisPc();
+    }
+    if (_disposed || run != _checkup) return;
+    _checkingUp = false;
     _checks = evaluatePc(
       s,
       PcFacts(

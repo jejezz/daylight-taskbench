@@ -80,13 +80,35 @@ void main() {
       deviceWake: true,
       fastStartup: false,
     );
-    final c = await _pump(tester, const RemotePcSettings(), thisPc: me, installed: const {});
+    final c = await _pump(tester, const RemotePcSettings(), thisPc: me, installed: const {}, streamHost: false);
     await tester.tap(find.text('이 컴퓨터를 등록 (192.168.0.10)').first);
     await tester.pumpAndSettle();
     expect((c.settings.host, c.settings.mac), (me.ip, me.mac));
     expect(find.text('켜기(WOL): 고칠 설정이 있습니다 (Wake on Magic Packet)'), findsOneWidget);
     expect(find.text('접속하는 컴퓨터 (지금 이 컴퓨터)'), findsNothing);
-    expect(c.missing, 1);
+    // 켜기 설정과 Vibepollo.
+    expect(c.missing, 2);
+  });
+
+  testWidgets('원격 화면을 보내는 PC 에서 열면 묻지 않고 IP·MAC 을 채운다', (tester) async {
+    const me = ThisPc(name: 'MY-PC', ip: '192.168.0.10', mac: 'AA:BB:CC:DD:EE:FF', wired: true, magicPacket: true, deviceWake: true);
+    for (final before in const [RemotePcSettings(), RemotePcSettings(host: '192.168.0.10')]) {
+      final c = await _pump(tester, before, thisPc: me);
+      expect((c.settings.host, c.settings.mac), (me.ip, me.mac));
+      expect((c.store.load().host, c.store.load().mac), (me.ip, me.mac));
+      expect((c.checkingUp, c.missing), (false, 0));
+      expect(find.text('PC 주소: 192.168.0.10'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('다른 PC 나 외부 주소를 등록했으면 이 컴퓨터로 바꾸지 않는다', (tester) async {
+    const me = ThisPc(name: 'LAPTOP', ip: '192.168.0.20', mac: '11:22:33:44:55:66', wired: true);
+    for (final before in const [_full, RemotePcSettings(wanHost: 'home.example')]) {
+      final c = await _pump(tester, before, thisPc: me);
+      expect(c.settings.toJson(), before.toJson());
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('등록 전에는 안내만 보이고, 등록하면 저장된다', (tester) async {
