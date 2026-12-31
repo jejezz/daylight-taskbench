@@ -1,20 +1,28 @@
 // 집 네트워크에서 Windows PC 를 찾아 IP·MAC·이름을 알아낸다 (macOS·Windows).
-// 같은 /24 의 주소마다 Windows 파일 공유 포트에 붙어 보고, 그때 채워진 ARP 표에서 MAC 을 읽는다.
+// 같은 /24 와 VPN 으로 이어진 주소마다 원격 화면·Windows 포트에 붙어 보고, ARP 표나 NetBIOS 로 MAC 을 읽는다.
+// VPN(WireGuard)을 켜 두면 PC 로 가는 길이 터널이라 집 안에서도 ARP 표에 나오지 않는다.
 
+import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'pc_checkup.dart' show localIPv4;
 import 'pc_probe.dart';
 import 'remote_pc_settings.dart';
 
 class LanDevice {
-  const LanDevice({required this.ip, required this.mac, this.name = ''});
+  const LanDevice({required this.ip, required this.mac, this.name = '', this.streams = false});
 
   final String ip;
+
+  /// 알아내지 못했으면 비어 있다.
   final String mac;
 
   /// Windows 가 알려 주는 컴퓨터 이름. 모르면 비어 있다.
   final String name;
+
+  /// 원격 화면을 보내는 프로그램(Vibepollo 등)이 답하는가. 파일 공유만 켠 리눅스·NAS 와 구분된다.
+  final bool streams;
 }
 
 class LanScan {
@@ -60,6 +68,63 @@ String? parseGateway(String output) => RegExp(r'gateway: (\d+\.\d+\.\d+\.\d+)').
 String parseComputerName(String output) =>
     RegExp(r'^Server: *(.+?) *$', multiLine: true).firstMatch(output)?.group(1) ?? '';
 
+/// macOS `netstat -rn -f inet` 출력에서 VPN 터널로 가는 주소 하나짜리 경로 (WireGuard 의 `AllowedIPs = …/32`).
+List<String> parseVpnHosts(String output) => [
+  for (final m in RegExp(r'^(\d+\.\d+\.\d+\.\d+)/32\s.*\sutun\d+\s*$', multiLine: true).allMatches(output)) m.group(1)!,
+];
+
+/// NetBIOS 이름 목록 요청 (`nbtstat -A`와 같다).
+final _nodeStatusRequest = Uint8List.fromList([
+  0x54, 0x42, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, // 이름 하나를 묻는다
+  0x20, 0x43, 0x4B, ...List.filled(30, 0x41), 0, // "*"
+  0, 0x21, 0, 1, // NBSTAT, IN
+]);
+
+/// 답의 이름 목록 바로 뒤에 있는 MAC. 없거나 0 이면(리눅스 Samba) 빈 글.
+String parseNodeStatusMac(Uint8List data) {
+  const names = 56;
+  if (data.length <= names) return '';
+  final at = names + 1 + 18 * data[names];
+  if (data.length < at + 6) return '';
+  final mac = data.sublist(at, at + 6);
+  if (mac.every((b) => b == 0)) return '';
+  return mac.map((b) => b.toRadixString(16).padLeft(2, '0')).join(':').toUpperCase();
+}
+
+/// PC 에 직접 물어 MAC 을 읽는다. VPN 을 거쳐도 답한다.
+Future<String> _netbiosMac(String ip) async {
+  final RawDatagramSocket socket;
+  try {
+    socket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
+  } on SocketException {
+    return '';
+  }
+  final answer = Completer<String>();
+  void finish(String mac) {
+    if (!answer.isCompleted) answer.complete(mac);
+  }
+
+  final events = socket.listen((event) {
+    if (event != RawSocketEvent.read) return;
+    final reply = socket.receive();
+    if (reply != null && reply.address.address == ip) finish(parseNodeStatusMac(reply.data));
+  }, onError: (Object _) => finish(''));
+  try {
+    // UDP 는 잃어버릴 수 있어 두 번까지 묻는다.
+    for (var i = 0; i < 2 && !answer.isCompleted; i++) {
+      socket.send(_nodeStatusRequest, InternetAddress(ip), 137);
+      await Future.any([answer.future, Future<void>.delayed(const Duration(seconds: 1))]);
+    }
+  } on SocketException {
+    // 닿지 않으면 모르는 것으로 둔다.
+  } finally {
+    await events.cancel();
+    socket.close();
+  }
+  finish('');
+  return answer.future;
+}
+
 /// 게이트웨이가 있는 /24 에서 자신과 게이트웨이를 뺀 주소.
 List<String> scanTargets(String gateway, Iterable<String> own) {
   final prefix = gateway.substring(0, gateway.lastIndexOf('.') + 1);
@@ -69,25 +134,38 @@ List<String> scanTargets(String gateway, Iterable<String> own) {
   ];
 }
 
-/// 한 번에 붙어 보는 주소 수 (파일 핸들 한도에 여유를 둔다).
-const _batch = 64;
+/// 원격 화면을 보내는 PC 를 먼저, 그다음은 주소 순서.
+int compareDevices(LanDevice a, LanDevice b) {
+  if (a.streams != b.streams) return a.streams ? -1 : 1;
+  int last(LanDevice d) => int.parse(d.ip.split('.').last);
+  return last(a) - last(b);
+}
 
-/// Windows 가 기본으로 여는 포트: 파일 공유, RPC.
-const _windowsPorts = [445, 135];
+/// 한 번에 붙어 보는 주소 수 (파일 핸들 한도에 여유를 둔다).
+const _batch = 40;
+
+/// 원격 화면(맨 앞)과, Windows 가 기본으로 여는 파일 공유·RPC.
+const _scanPorts = [streamHostPort, 445, 135];
 
 Future<LanScan> scanHomeNetwork() async {
   final windows = Platform.isWindows;
   final gateway = windows
       ? parseWindowsGateway(await _run('route', ['print', '-4', '0.0.0.0']))
       : parseGateway(await _run('/sbin/route', ['-n', 'get', 'default']));
-  if (gateway == null) return const LanScan();
-  final targets = scanTargets(gateway, await localIPv4());
-  final found = <String>[];
+  final own = await localIPv4();
+  // 다른 네트워크에 있어도 VPN 으로 이어진 PC 는 찾는다.
+  final vpn = windows ? const <String>[] : parseVpnHosts(await _run('/usr/sbin/netstat', ['-rn', '-f', 'inet']));
+  final targets = {
+    for (final ip in vpn)
+      if (!own.contains(ip)) ip,
+    if (gateway != null) ...scanTargets(gateway, own),
+  };
+  final found = <String, bool>{};
   for (var i = 0; i < targets.length; i += _batch) {
     await Future.wait([
       for (final ip in targets.skip(i).take(_batch))
-        Future.wait([for (final p in _windowsPorts) probePort(ip, p, timeout: const Duration(seconds: 1))]).then((open) {
-          if (open.contains(true)) found.add(ip);
+        Future.wait([for (final p in _scanPorts) probePort(ip, p, timeout: const Duration(seconds: 1))]).then((open) {
+          if (open.contains(true)) found[ip] = open.first == true;
         }),
     ]);
   }
@@ -96,12 +174,13 @@ Future<LanScan> scanHomeNetwork() async {
       ? parseNetbiosName(await _run('nbtstat', ['-A', ip]))
       : parseComputerName(await _run('/usr/bin/smbutil', ['status', ip]));
   final pcs = await Future.wait([
-    for (final ip in found)
-      if (macs[ip] case final mac?)
-        nameOf(ip).then((name) => LanDevice(ip: ip, mac: mac, name: name)),
+    for (final MapEntry(key: ip, value: streams) in found.entries)
+      () async {
+        final (name, mac) = await (nameOf(ip), macs[ip] == null ? _netbiosMac(ip) : Future.value(macs[ip]!)).wait;
+        return LanDevice(ip: ip, mac: mac, name: name, streams: streams);
+      }(),
   ]);
-  int last(LanDevice d) => int.parse(d.ip.split('.').last);
-  return LanScan(router: gateway, pcs: pcs..sort((a, b) => last(a) - last(b)));
+  return LanScan(router: gateway ?? '', pcs: pcs..sort(compareDevices));
 }
 
 /// 답이 늦으면 멈추고 빈 글을 돌려준다.

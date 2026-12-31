@@ -11558,13 +11558,13 @@ abstract class AppLocalizations {
   /// No description provided for @pcPageCheckup.
   ///
   /// In ko, this message translates to:
-  /// **'준비 점검'**
+  /// **'1 점검'**
   String get pcPageCheckup;
 
   /// No description provided for @pcPageCheckupMissing.
   ///
   /// In ko, this message translates to:
-  /// **'준비 점검 · 할 일 {count}'**
+  /// **'1 점검 · 할 일 {count}'**
   String pcPageCheckupMissing(int count);
 
   /// No description provided for @pcCheckupRun.
@@ -11585,23 +11585,11 @@ abstract class AppLocalizations {
   /// **'여기서 볼 수 있는 필수 조건은 모두 갖췄습니다. ⓘ 항목은 직접 확인하세요.'**
   String get pcCheckupReady;
 
-  /// No description provided for @pcNeedsRemote.
-  ///
-  /// In ko, this message translates to:
-  /// **'원격 PC (Windows)'**
-  String get pcNeedsRemote;
-
   /// No description provided for @pcNeedsRemoteHelp.
   ///
   /// In ko, this message translates to:
   /// **'필요한 것: 64비트 Windows 10·11, 하드웨어 인코더가 있는 그래픽 카드, 유선 LAN, 원격 화면을 보내는 프로그램'**
   String get pcNeedsRemoteHelp;
-
-  /// No description provided for @pcNeedsLocal.
-  ///
-  /// In ko, this message translates to:
-  /// **'접속하는 컴퓨터 (지금 이 컴퓨터)'**
-  String get pcNeedsLocal;
 
   /// No description provided for @pcNeedsLocalHelp.
   ///
@@ -11702,7 +11690,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcCkParsecHostSteps.
   ///
   /// In ko, this message translates to:
-  /// **'1. PC에 Parsec을 설치하고 이 컴퓨터와 같은 계정으로 로그인합니다.\n2. Parsec 설정에서 호스팅(Hosting)이 켜져 있는지 봅니다.\n3. 모니터는 그래픽 카드에 직접 연결돼 있어야 합니다. 모니터가 꺼진 뒤에도 접속되는지 한 번 시험해 보세요.'**
+  /// **'1. PC에 Parsec을 설치하고 접속하는 컴퓨터와 같은 계정으로 로그인합니다.\n2. Parsec 설정에서 호스팅(Hosting)이 켜져 있는지 봅니다.\n3. 모니터는 그래픽 카드에 직접 연결돼 있어야 합니다. 모니터가 꺼진 뒤에도 접속되는지 한 번 시험해 보세요.'**
   String get pcCkParsecHostSteps;
 
   /// No description provided for @pcCkWake.
@@ -11786,7 +11774,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcCkNetSteps.
   ///
   /// In ko, this message translates to:
-  /// **'집 밖이라면 VPN을 켜야 Moonlight와 \'PC 화면\'으로 접속할 수 있습니다. 설정 방법은 위의 \'집 밖에서 접속\'에 있습니다.\n이 화면의 켜기 신호는 VPN을 켜도 PC에 닿지 않습니다. 공유기(외부) 화면에서 켜세요.\nParsec은 VPN 없이도 집 밖에서 접속할 수 있습니다.'**
+  /// **'집 밖이라면 VPN을 켜야 Moonlight와 \'PC 화면\'으로 접속할 수 있습니다. 설정 방법은 위의 VPN 항목에 있습니다.\n이 화면의 켜기 신호는 VPN을 켜도 PC에 닿지 않습니다. 공유기(외부) 화면에서 켜세요.\nParsec은 VPN 없이도 집 밖에서 접속할 수 있습니다.'**
   String get pcCkNetSteps;
 
   /// No description provided for @pcCkPermOk.
@@ -11840,7 +11828,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcFindPick.
   ///
   /// In ko, this message translates to:
-  /// **'내 PC를 고르면 IP와 MAC이 채워집니다.'**
+  /// **'내 PC를 고르면 IP와 MAC이 채워집니다. 파일 공유를 켠 다른 기기도 나올 수 있으니 이름을 확인하세요.'**
   String get pcFindPick;
 
   /// No description provided for @pcFindNone.
@@ -11852,7 +11840,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcNotPaired.
   ///
   /// In ko, this message translates to:
-  /// **'아직 PC와 페어링되지 않았습니다. 준비 점검에서 페어링 시작을 누르세요.'**
+  /// **'아직 PC와 페어링되지 않았습니다. 점검 단계에서 페어링 시작을 누르세요.'**
   String get pcNotPaired;
 
   /// No description provided for @pcCkPairOk.
@@ -11903,12 +11891,6 @@ abstract class AppLocalizations {
   /// **'페어링 시작'**
   String get pcCkPairStartButton;
 
-  /// No description provided for @pcPagePairing.
-  ///
-  /// In ko, this message translates to:
-  /// **'페어링'**
-  String get pcPagePairing;
-
   /// No description provided for @pcPairingNow.
   ///
   /// In ko, this message translates to:
@@ -11918,7 +11900,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcPaired.
   ///
   /// In ko, this message translates to:
-  /// **'페어링됐습니다. Moonlight의 완료 창을 닫고 Moonlight 접속을 누르면 바로 연결됩니다.'**
+  /// **'페어링됐습니다. Moonlight의 완료 창을 닫고 연결 단계에서 Moonlight 접속을 누르면 바로 연결됩니다.'**
   String get pcPaired;
 
   /// No description provided for @pcPairFailed.
@@ -11966,7 +11948,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcCkOutInfo.
   ///
   /// In ko, this message translates to:
-  /// **'집 밖에서 접속 (선택): VPN을 켜고 휴대폰 핫스팟 같은 다른 네트워크에서 확인하세요'**
+  /// **'집 밖에서 접속: VPN을 켜고 휴대폰 핫스팟 같은 다른 네트워크에서 확인하세요'**
   String get pcCkOutInfo;
 
   /// No description provided for @pcCkOutSteps.
@@ -11974,18 +11956,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'집 공유기의 VPN(WireGuard)으로 접속합니다. 포트 포워딩은 필요 없고, PC 주소는 집 안과 똑같이 씁니다.\n\n1. 공유기에서 DDNS를 등록하고, PC의 IP({host})를 고정합니다.\n2. 공유기의 WireGuard 서버를 켜고 이 컴퓨터를 피어로 추가해 설정 파일을 받습니다. ipTIME은 VPN 설정 → WireGuard 서버 설정에 있고, \'VPN 내부 통신\'을 NAT 켜짐으로 둡니다.\n3. 이 컴퓨터에 WireGuard를 설치해 그 파일을 불러오고 이렇게 고칩니다.\n   AllowedIPs = {host}/32, 공유기의 VPN 주소/32\n   Endpoint = DDNS 주소:포트 (포트는 그대로)\n   DNS 줄은 지웁니다.\n4. VPN을 켜고 다른 네트워크에서 접속해 봅니다.\n\n설정 파일에는 집 네트워크에 들어오는 열쇠가 있으니 다른 사람에게 보내지 마세요. PC를 켜는 신호는 VPN으로 넘어가지 않으므로, 집 밖에서는 공유기 화면에서 켭니다. 원격 PC 설정의 \'공유기 주소 (외부)\'에 http://공유기의 VPN 주소를 적어 열리는지 확인하세요.'**
   String pcCkOutSteps(String host);
-
-  /// No description provided for @pcRegisterThis.
-  ///
-  /// In ko, this message translates to:
-  /// **'이 컴퓨터를 등록 ({ip})'**
-  String pcRegisterThis(String ip);
-
-  /// No description provided for @pcIsThisPc.
-  ///
-  /// In ko, this message translates to:
-  /// **'이 컴퓨터가 원격 PC라서 접속하는 컴퓨터 쪽은 검사하지 않습니다. 접속할 컴퓨터에서 Taskbench를 열어 검사하세요.'**
-  String get pcIsThisPc;
 
   /// No description provided for @pcCkWakeOk.
   ///
@@ -12023,10 +11993,202 @@ abstract class AppLocalizations {
   /// **'위에 나온 것만 고친 뒤 다시 검사하세요.\n\n• Wake on Magic Packet: 장치 관리자 → 네트워크 어댑터 → 속성 → 고급에서 켭니다.\n• 컴퓨터 깨우기 허용: 같은 창의 전원 관리에서 \'이 장치를 사용하여 컴퓨터의 대기 모드를 종료할 수 있음\'을 켭니다.\n• 무선 LAN: 유선 LAN으로 연결합니다. 무선으로는 켜지지 않는 PC가 많습니다.\n• 빠른 시작: 완전히 끈 PC가 켜지지 않을 수 있습니다. 제어판 → 전원 옵션 → 전원 단추 작동 설정에서 끕니다.\n\nBIOS/UEFI의 Wake on LAN은 여기서 볼 수 없으니 직접 확인하세요.'**
   String get pcCkWakeSelfSteps;
 
-  /// No description provided for @pcTitle.
+  /// No description provided for @pcStepConnect.
+  ///
+  /// In ko, this message translates to:
+  /// **'2 연결'**
+  String get pcStepConnect;
+
+  /// No description provided for @pcToConnect.
+  ///
+  /// In ko, this message translates to:
+  /// **'연결로 계속'**
+  String get pcToConnect;
+
+  /// No description provided for @pcRolePick.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터의 역할을 고르세요'**
+  String get pcRolePick;
+
+  /// No description provided for @pcRoleHost.
   ///
   /// In ko, this message translates to:
   /// **'원격 PC'**
+  String get pcRoleHost;
+
+  /// No description provided for @pcRoleHostHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'접속을 받는 Windows PC입니다. 원격 화면을 보낼 준비를 점검하고, 접속할 때 필요한 주소를 보여 줍니다.'**
+  String get pcRoleHostHelp;
+
+  /// No description provided for @pcRoleClient.
+  ///
+  /// In ko, this message translates to:
+  /// **'접속하는 PC'**
+  String get pcRoleClient;
+
+  /// No description provided for @pcRoleClientHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'원격 PC를 켜고 그 화면에 접속합니다. 접속에 필요한 앱과 네트워크를 점검합니다.'**
+  String get pcRoleClientHelp;
+
+  /// No description provided for @pcRoleChange.
+  ///
+  /// In ko, this message translates to:
+  /// **'역할 바꾸기'**
+  String get pcRoleChange;
+
+  /// No description provided for @pcHostNotHere.
+  ///
+  /// In ko, this message translates to:
+  /// **'원격 PC로는 Windows PC만 쓸 수 있습니다. 이 컴퓨터의 설정을 읽을 수 없어, 등록한 PC를 네트워크로 검사합니다. 그 PC에서 Taskbench를 열면 더 자세히 검사합니다.'**
+  String get pcHostNotHere;
+
+  /// No description provided for @pcCkHostSelf.
+  ///
+  /// In ko, this message translates to:
+  /// **'등록한 PC가 이 컴퓨터입니다'**
+  String get pcCkHostSelf;
+
+  /// No description provided for @pcCkHostSelfSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'접속할 다른 PC를 등록하세요. 이 컴퓨터가 접속을 받는 쪽이면 역할 바꾸기에서 \'원격 PC\'를 고르세요.'**
+  String get pcCkHostSelfSteps;
+
+  /// No description provided for @pcCkHostNoIp.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 PC의 IP를 읽지 못했습니다'**
+  String get pcCkHostNoIp;
+
+  /// No description provided for @pcCkHostNoIpSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'LAN이 연결돼 있는지 확인한 뒤 다시 검사하세요.'**
+  String get pcCkHostNoIpSteps;
+
+  /// No description provided for @pcCkOnClient.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC가 응답하지 않습니다. 꺼져 있으면 연결 단계에서 켜세요'**
+  String get pcCkOnClient;
+
+  /// No description provided for @pcCkReachOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC의 Vibepollo에 닿습니다'**
+  String get pcCkReachOk;
+
+  /// No description provided for @pcCkReachFail.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC의 Vibepollo가 응답하지 않습니다'**
+  String get pcCkReachFail;
+
+  /// No description provided for @pcCkReachSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC에 Vibepollo가 설치돼 실행 중이어야 합니다. PC에서 Taskbench의 원격 연결을 열고 \'원격 PC\' 역할로 점검하면 설치 방법이 나옵니다.'**
+  String get pcCkReachSteps;
+
+  /// No description provided for @pcHostWait.
+  ///
+  /// In ko, this message translates to:
+  /// **'접속을 기다리는 데 필요한 것'**
+  String get pcHostWait;
+
+  /// No description provided for @pcHostAddress.
+  ///
+  /// In ko, this message translates to:
+  /// **'1. 접속하는 컴퓨터에서 Taskbench의 원격 연결을 열고 \'접속하는 PC\'를 고른 뒤, 이 주소를 등록하세요.'**
+  String get pcHostAddress;
+
+  /// No description provided for @pcHostPin.
+  ///
+  /// In ko, this message translates to:
+  /// **'2. 접속하는 컴퓨터에서 페어링 시작을 누르면 PIN 네 자리가 나옵니다. PIN 입력 화면에 로그인해 그 번호를 보내세요. 접속하는 컴퓨터에서 이미 보냈으면 건너뛰세요. 한 번만 하면 됩니다.'**
+  String get pcHostPin;
+
+  /// No description provided for @pcHostParsec.
+  ///
+  /// In ko, this message translates to:
+  /// **'2. 원격 PC와 접속하는 컴퓨터의 Parsec에 같은 계정으로 로그인하세요.'**
+  String get pcHostParsec;
+
+  /// No description provided for @pcHostReady.
+  ///
+  /// In ko, this message translates to:
+  /// **'3. 접속하는 컴퓨터의 연결 단계에서 접속하세요. 원격 PC가 꺼져 있으면 거기서 켤 수 있습니다.'**
+  String get pcHostReady;
+
+  /// No description provided for @pcConnectHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC가 꺼져 있으면 켜기를, 켜져 있으면 접속을 누르세요.\n집 밖에서는 VPN을 켜고 접속하며, 켜기는 공유기 화면에서 합니다. 원격 PC 설정에 공유기 주소를 적으면 그 화면을 여기서 열 수 있습니다.'**
+  String get pcConnectHelp;
+
+  /// No description provided for @pcCkChange.
+  ///
+  /// In ko, this message translates to:
+  /// **'바꾸기'**
+  String get pcCkChange;
+
+  /// No description provided for @pcCkHostOther.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC 주소: {host} (Moonlight에 연결된 PC와 다릅니다)'**
+  String pcCkHostOther(String host);
+
+  /// No description provided for @pcCkHostOtherSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'주소를 잘못 등록했을 수 있습니다. Moonlight로 접속하던 PC라면 아래에서 고르세요. 새 PC라면 그대로 두고 페어링하세요.'**
+  String get pcCkHostOtherSteps;
+
+  /// No description provided for @pcCkUseKnown.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 PC로 등록: {pc}'**
+  String pcCkUseKnown(String pc);
+
+  /// No description provided for @pcFindStreams.
+  ///
+  /// In ko, this message translates to:
+  /// **'원격 화면 프로그램 실행 중'**
+  String get pcFindStreams;
+
+  /// No description provided for @pcCkVpnOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'VPN으로 PC에 닿습니다 (집 안팎에서 같은 주소)'**
+  String get pcCkVpnOk;
+
+  /// No description provided for @pcCkVpnNoAnswer.
+  ///
+  /// In ko, this message translates to:
+  /// **'VPN: 켜져 있지만 PC의 원격 화면까지는 닿지 않습니다'**
+  String get pcCkVpnNoAnswer;
+
+  /// No description provided for @pcCkVpnOff.
+  ///
+  /// In ko, this message translates to:
+  /// **'VPN: PC로 가는 길이 VPN을 거치지 않습니다. 켜 두면 집 밖에서도 같은 주소로 접속합니다'**
+  String get pcCkVpnOff;
+
+  /// No description provided for @pcFindNoMac.
+  ///
+  /// In ko, this message translates to:
+  /// **'MAC을 읽지 못함 (직접 적으세요)'**
+  String get pcFindNoMac;
+
+  /// No description provided for @pcTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'원격 연결'**
   String get pcTitle;
 
   /// No description provided for @pcSettingsTitle.
@@ -12206,7 +12368,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcAppMissing.
   ///
   /// In ko, this message translates to:
-  /// **'{app}을(를) 열 수 없습니다. 준비 점검에서 설치 방법을 확인하세요.'**
+  /// **'{app}을(를) 열 수 없습니다. 점검 단계에서 설치 방법을 확인하세요.'**
   String pcAppMissing(String app);
 
   /// No description provided for @pcPageRouterLan.

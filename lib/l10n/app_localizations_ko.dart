@@ -6835,11 +6835,11 @@ class AppLocalizationsKo extends AppLocalizations {
       'release 서명 설정이 없어 debug 키로 서명됩니다. 테스터 폰에 설치는 되지만, 나중에 정식 서명판으로 바꿀 때는 지우고 다시 설치해야 합니다.';
 
   @override
-  String get pcPageCheckup => '준비 점검';
+  String get pcPageCheckup => '1 점검';
 
   @override
   String pcPageCheckupMissing(int count) {
-    return '준비 점검 · 할 일 $count';
+    return '1 점검 · 할 일 $count';
   }
 
   @override
@@ -6854,14 +6854,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pcCheckupReady => '여기서 볼 수 있는 필수 조건은 모두 갖췄습니다. ⓘ 항목은 직접 확인하세요.';
 
   @override
-  String get pcNeedsRemote => '원격 PC (Windows)';
-
-  @override
   String get pcNeedsRemoteHelp =>
       '필요한 것: 64비트 Windows 10·11, 하드웨어 인코더가 있는 그래픽 카드, 유선 LAN, 원격 화면을 보내는 프로그램';
-
-  @override
-  String get pcNeedsLocal => '접속하는 컴퓨터 (지금 이 컴퓨터)';
 
   @override
   String get pcNeedsLocalHelp => '필요한 것: 원격 화면을 보는 앱, PC에 닿는 네트워크';
@@ -6921,7 +6915,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pcCkParsecHostSteps =>
-      '1. PC에 Parsec을 설치하고 이 컴퓨터와 같은 계정으로 로그인합니다.\n2. Parsec 설정에서 호스팅(Hosting)이 켜져 있는지 봅니다.\n3. 모니터는 그래픽 카드에 직접 연결돼 있어야 합니다. 모니터가 꺼진 뒤에도 접속되는지 한 번 시험해 보세요.';
+      '1. PC에 Parsec을 설치하고 접속하는 컴퓨터와 같은 계정으로 로그인합니다.\n2. Parsec 설정에서 호스팅(Hosting)이 켜져 있는지 봅니다.\n3. 모니터는 그래픽 카드에 직접 연결돼 있어야 합니다. 모니터가 꺼진 뒤에도 접속되는지 한 번 시험해 보세요.';
 
   @override
   String get pcCkWake => '켜기(WOL) 설정: PC에서 직접 확인하세요';
@@ -6972,7 +6966,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pcCkNetSteps =>
-      '집 밖이라면 VPN을 켜야 Moonlight와 \'PC 화면\'으로 접속할 수 있습니다. 설정 방법은 위의 \'집 밖에서 접속\'에 있습니다.\n이 화면의 켜기 신호는 VPN을 켜도 PC에 닿지 않습니다. 공유기(외부) 화면에서 켜세요.\nParsec은 VPN 없이도 집 밖에서 접속할 수 있습니다.';
+      '집 밖이라면 VPN을 켜야 Moonlight와 \'PC 화면\'으로 접속할 수 있습니다. 설정 방법은 위의 VPN 항목에 있습니다.\n이 화면의 켜기 신호는 VPN을 켜도 PC에 닿지 않습니다. 공유기(외부) 화면에서 켜세요.\nParsec은 VPN 없이도 집 밖에서 접속할 수 있습니다.';
 
   @override
   String get pcCkPermOk => '로컬 네트워크 접근이 허용돼 있습니다';
@@ -7001,14 +6995,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pcFinding => '찾는 중';
 
   @override
-  String get pcFindPick => '내 PC를 고르면 IP와 MAC이 채워집니다.';
+  String get pcFindPick =>
+      '내 PC를 고르면 IP와 MAC이 채워집니다. 파일 공유를 켠 다른 기기도 나올 수 있으니 이름을 확인하세요.';
 
   @override
   String get pcFindNone =>
       '찾지 못했습니다. PC를 켜고 이 컴퓨터를 같은 공유기에 연결한 뒤 다시 찾으세요. 그래도 없으면 시스템 설정의 로컬 네트워크 권한을 확인하거나, 공유기의 WOL 목록에 있는 MAC 주소를 직접 적으세요.';
 
   @override
-  String get pcNotPaired => '아직 PC와 페어링되지 않았습니다. 준비 점검에서 페어링 시작을 누르세요.';
+  String get pcNotPaired => '아직 PC와 페어링되지 않았습니다. 점검 단계에서 페어링 시작을 누르세요.';
 
   @override
   String get pcCkPairOk => 'Moonlight와 PC가 페어링돼 있습니다';
@@ -7037,15 +7032,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pcCkPairStartButton => '페어링 시작';
 
   @override
-  String get pcPagePairing => '페어링';
-
-  @override
   String get pcPairingNow =>
       '아래에서 Vibepollo에 로그인하면 이 번호가 채워집니다. 확인하고 보내기를 누르세요. 채워지지 않으면 직접 적으세요. Moonlight 창은 닫지 마세요.';
 
   @override
   String get pcPaired =>
-      '페어링됐습니다. Moonlight의 완료 창을 닫고 Moonlight 접속을 누르면 바로 연결됩니다.';
+      '페어링됐습니다. Moonlight의 완료 창을 닫고 연결 단계에서 Moonlight 접속을 누르면 바로 연결됩니다.';
 
   @override
   String get pcPairFailed =>
@@ -7076,21 +7068,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pcCkOutOk => '집 밖에서 접속: 다른 네트워크에서 PC에 닿습니다';
 
   @override
-  String get pcCkOutInfo => '집 밖에서 접속 (선택): VPN을 켜고 휴대폰 핫스팟 같은 다른 네트워크에서 확인하세요';
+  String get pcCkOutInfo => '집 밖에서 접속: VPN을 켜고 휴대폰 핫스팟 같은 다른 네트워크에서 확인하세요';
 
   @override
   String pcCkOutSteps(String host) {
     return '집 공유기의 VPN(WireGuard)으로 접속합니다. 포트 포워딩은 필요 없고, PC 주소는 집 안과 똑같이 씁니다.\n\n1. 공유기에서 DDNS를 등록하고, PC의 IP($host)를 고정합니다.\n2. 공유기의 WireGuard 서버를 켜고 이 컴퓨터를 피어로 추가해 설정 파일을 받습니다. ipTIME은 VPN 설정 → WireGuard 서버 설정에 있고, \'VPN 내부 통신\'을 NAT 켜짐으로 둡니다.\n3. 이 컴퓨터에 WireGuard를 설치해 그 파일을 불러오고 이렇게 고칩니다.\n   AllowedIPs = $host/32, 공유기의 VPN 주소/32\n   Endpoint = DDNS 주소:포트 (포트는 그대로)\n   DNS 줄은 지웁니다.\n4. VPN을 켜고 다른 네트워크에서 접속해 봅니다.\n\n설정 파일에는 집 네트워크에 들어오는 열쇠가 있으니 다른 사람에게 보내지 마세요. PC를 켜는 신호는 VPN으로 넘어가지 않으므로, 집 밖에서는 공유기 화면에서 켭니다. 원격 PC 설정의 \'공유기 주소 (외부)\'에 http://공유기의 VPN 주소를 적어 열리는지 확인하세요.';
   }
-
-  @override
-  String pcRegisterThis(String ip) {
-    return '이 컴퓨터를 등록 ($ip)';
-  }
-
-  @override
-  String get pcIsThisPc =>
-      '이 컴퓨터가 원격 PC라서 접속하는 컴퓨터 쪽은 검사하지 않습니다. 접속할 컴퓨터에서 Taskbench를 열어 검사하세요.';
 
   @override
   String get pcCkWakeOk =>
@@ -7115,7 +7098,118 @@ class AppLocalizationsKo extends AppLocalizations {
       '위에 나온 것만 고친 뒤 다시 검사하세요.\n\n• Wake on Magic Packet: 장치 관리자 → 네트워크 어댑터 → 속성 → 고급에서 켭니다.\n• 컴퓨터 깨우기 허용: 같은 창의 전원 관리에서 \'이 장치를 사용하여 컴퓨터의 대기 모드를 종료할 수 있음\'을 켭니다.\n• 무선 LAN: 유선 LAN으로 연결합니다. 무선으로는 켜지지 않는 PC가 많습니다.\n• 빠른 시작: 완전히 끈 PC가 켜지지 않을 수 있습니다. 제어판 → 전원 옵션 → 전원 단추 작동 설정에서 끕니다.\n\nBIOS/UEFI의 Wake on LAN은 여기서 볼 수 없으니 직접 확인하세요.';
 
   @override
-  String get pcTitle => '원격 PC';
+  String get pcStepConnect => '2 연결';
+
+  @override
+  String get pcToConnect => '연결로 계속';
+
+  @override
+  String get pcRolePick => '이 컴퓨터의 역할을 고르세요';
+
+  @override
+  String get pcRoleHost => '원격 PC';
+
+  @override
+  String get pcRoleHostHelp =>
+      '접속을 받는 Windows PC입니다. 원격 화면을 보낼 준비를 점검하고, 접속할 때 필요한 주소를 보여 줍니다.';
+
+  @override
+  String get pcRoleClient => '접속하는 PC';
+
+  @override
+  String get pcRoleClientHelp =>
+      '원격 PC를 켜고 그 화면에 접속합니다. 접속에 필요한 앱과 네트워크를 점검합니다.';
+
+  @override
+  String get pcRoleChange => '역할 바꾸기';
+
+  @override
+  String get pcHostNotHere =>
+      '원격 PC로는 Windows PC만 쓸 수 있습니다. 이 컴퓨터의 설정을 읽을 수 없어, 등록한 PC를 네트워크로 검사합니다. 그 PC에서 Taskbench를 열면 더 자세히 검사합니다.';
+
+  @override
+  String get pcCkHostSelf => '등록한 PC가 이 컴퓨터입니다';
+
+  @override
+  String get pcCkHostSelfSteps =>
+      '접속할 다른 PC를 등록하세요. 이 컴퓨터가 접속을 받는 쪽이면 역할 바꾸기에서 \'원격 PC\'를 고르세요.';
+
+  @override
+  String get pcCkHostNoIp => '이 PC의 IP를 읽지 못했습니다';
+
+  @override
+  String get pcCkHostNoIpSteps => 'LAN이 연결돼 있는지 확인한 뒤 다시 검사하세요.';
+
+  @override
+  String get pcCkOnClient => 'PC가 응답하지 않습니다. 꺼져 있으면 연결 단계에서 켜세요';
+
+  @override
+  String get pcCkReachOk => 'PC의 Vibepollo에 닿습니다';
+
+  @override
+  String get pcCkReachFail => 'PC의 Vibepollo가 응답하지 않습니다';
+
+  @override
+  String get pcCkReachSteps =>
+      'PC에 Vibepollo가 설치돼 실행 중이어야 합니다. PC에서 Taskbench의 원격 연결을 열고 \'원격 PC\' 역할로 점검하면 설치 방법이 나옵니다.';
+
+  @override
+  String get pcHostWait => '접속을 기다리는 데 필요한 것';
+
+  @override
+  String get pcHostAddress =>
+      '1. 접속하는 컴퓨터에서 Taskbench의 원격 연결을 열고 \'접속하는 PC\'를 고른 뒤, 이 주소를 등록하세요.';
+
+  @override
+  String get pcHostPin =>
+      '2. 접속하는 컴퓨터에서 페어링 시작을 누르면 PIN 네 자리가 나옵니다. PIN 입력 화면에 로그인해 그 번호를 보내세요. 접속하는 컴퓨터에서 이미 보냈으면 건너뛰세요. 한 번만 하면 됩니다.';
+
+  @override
+  String get pcHostParsec => '2. 원격 PC와 접속하는 컴퓨터의 Parsec에 같은 계정으로 로그인하세요.';
+
+  @override
+  String get pcHostReady =>
+      '3. 접속하는 컴퓨터의 연결 단계에서 접속하세요. 원격 PC가 꺼져 있으면 거기서 켤 수 있습니다.';
+
+  @override
+  String get pcConnectHelp =>
+      'PC가 꺼져 있으면 켜기를, 켜져 있으면 접속을 누르세요.\n집 밖에서는 VPN을 켜고 접속하며, 켜기는 공유기 화면에서 합니다. 원격 PC 설정에 공유기 주소를 적으면 그 화면을 여기서 열 수 있습니다.';
+
+  @override
+  String get pcCkChange => '바꾸기';
+
+  @override
+  String pcCkHostOther(String host) {
+    return 'PC 주소: $host (Moonlight에 연결된 PC와 다릅니다)';
+  }
+
+  @override
+  String get pcCkHostOtherSteps =>
+      '주소를 잘못 등록했을 수 있습니다. Moonlight로 접속하던 PC라면 아래에서 고르세요. 새 PC라면 그대로 두고 페어링하세요.';
+
+  @override
+  String pcCkUseKnown(String pc) {
+    return '이 PC로 등록: $pc';
+  }
+
+  @override
+  String get pcFindStreams => '원격 화면 프로그램 실행 중';
+
+  @override
+  String get pcCkVpnOk => 'VPN으로 PC에 닿습니다 (집 안팎에서 같은 주소)';
+
+  @override
+  String get pcCkVpnNoAnswer => 'VPN: 켜져 있지만 PC의 원격 화면까지는 닿지 않습니다';
+
+  @override
+  String get pcCkVpnOff =>
+      'VPN: PC로 가는 길이 VPN을 거치지 않습니다. 켜 두면 집 밖에서도 같은 주소로 접속합니다';
+
+  @override
+  String get pcFindNoMac => 'MAC을 읽지 못함 (직접 적으세요)';
+
+  @override
+  String get pcTitle => '원격 연결';
 
   @override
   String get pcSettingsTitle => '원격 PC 설정';
@@ -7210,7 +7304,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String pcAppMissing(String app) {
-    return '$app을(를) 열 수 없습니다. 준비 점검에서 설치 방법을 확인하세요.';
+    return '$app을(를) 열 수 없습니다. 점검 단계에서 설치 방법을 확인하세요.';
   }
 
   @override

@@ -1,4 +1,4 @@
-// 준비 점검: 원격 PC 와 이 컴퓨터에 필요한 것 → 검사 결과 → 설치·설정 방법.
+// 점검 단계: 고른 역할에 필요한 것 → 검사 결과 → 설치·설정 방법.
 
 import 'dart:async';
 
@@ -19,45 +19,32 @@ import '../remote_pc_settings.dart';
 import '../this_pc.dart';
 
 class PcCheckupView extends StatelessWidget {
-  const PcCheckupView({super.key, required this.pc, required this.onEdit, required this.onPair, required this.isMac});
+  const PcCheckupView({
+    super.key,
+    required this.pc,
+    required this.onEdit,
+    required this.onPair,
+    required this.onConnect,
+    required this.isMac,
+  });
 
   final RemotePcController pc;
   final VoidCallback onEdit;
   final VoidCallback onPair;
+
+  /// 연결 단계로. 점검으로 알 수 없는 것이 있어, 할 일이 남아 있어도 넘어갈 수 있다.
+  final VoidCallback onConnect;
   final bool isMac;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final host = pc.role == PcRole.host;
     final checks = pc.checks;
     final missing = pc.missing;
     final busy = pc.checkingUp || pc.status == PcStatus.checking;
-
-    Widget group(String title, String help, bool remote) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: AppSpacing.lg),
-        Text(title, style: theme.textTheme.titleSmall),
-        const SizedBox(height: AppSpacing.xs),
-        Text(help, style: theme.textTheme.bodySmall),
-        const SizedBox(height: AppSpacing.sm),
-        Card(
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-            child: Column(
-              children: [
-                for (final c in checks)
-                  if (c.id.onRemote == remote)
-                    // 결과가 바뀌면 펼침 상태도 새로 정한다.
-                    _CheckTile(c, pc: pc, onEdit: onEdit, onPair: onPair, isMac: isMac, key: ValueKey((c.id, c.status))),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
+    final waiting = busy || checks.isEmpty;
 
     return Align(
       alignment: Alignment.topLeft,
@@ -66,39 +53,52 @@ class PcCheckupView extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            if (pc.settings.isEmpty) ...[
+            if (!host && pc.settings.isEmpty) ...[
               Text(l10n.pcEmpty, style: theme.textTheme.titleMedium),
               const SizedBox(height: AppSpacing.xs),
               Text(l10n.pcEmptyHelp, style: theme.textTheme.bodySmall),
               const SizedBox(height: AppSpacing.md),
             ],
-            Row(
+            Text(
+              waiting
+                  ? l10n.pcChecking
+                  : missing > 0
+                  ? l10n.pcCheckupMissing(missing)
+                  : l10n.pcCheckupReady,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: waiting ? null : toneColor(context, missing > 0 ? Tone.danger : Tone.success),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
               children: [
-                Expanded(
-                  child: Text(
-                    busy || checks.isEmpty
-                        ? l10n.pcChecking
-                        : missing > 0
-                        ? l10n.pcCheckupMissing(missing)
-                        : l10n.pcCheckupReady,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: busy || checks.isEmpty ? null : toneColor(context, missing > 0 ? Tone.danger : Tone.success),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
+                FilledButton(onPressed: onConnect, child: Text(l10n.pcToConnect)),
                 FilledButton.tonal(onPressed: busy ? null : pc.check, child: Text(l10n.pcCheckupRun)),
               ],
             ),
             if (checks.isNotEmpty) ...[
-              group(l10n.pcNeedsRemote, l10n.pcNeedsRemoteHelp, true),
-              if (checks.any((c) => !c.id.onRemote))
-                group(l10n.pcNeedsLocal, l10n.pcNeedsLocalHelp, false)
-              else
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.lg),
-                  child: Text(l10n.pcIsThisPc, style: theme.textTheme.bodySmall),
+              const SizedBox(height: AppSpacing.lg),
+              if (host && pc.thisPc == null) ...[
+                Text(l10n.pcHostNotHere, style: theme.textTheme.bodySmall),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              Text(host ? l10n.pcNeedsRemoteHelp : l10n.pcNeedsLocalHelp, style: theme.textTheme.bodySmall),
+              const SizedBox(height: AppSpacing.sm),
+              Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+                  child: Column(
+                    children: [
+                      for (final c in checks)
+                        // 결과가 바뀌면 펼침 상태도 새로 정한다.
+                        _CheckTile(c, pc: pc, onEdit: onEdit, onPair: onPair, isMac: isMac, key: ValueKey((c.id, c.status))),
+                    ],
+                  ),
                 ),
+              ),
             ],
           ],
         ),
@@ -120,6 +120,7 @@ class _CheckTile extends StatelessWidget {
     final status = check.status;
     final ok = status == CheckStatus.ok;
     final s = pc.settings;
+    final host = pc.role == PcRole.host;
     ({String title, String steps}) app(RemoteApp a) => (
       title: ok
           ? l10n.pcCkAppOk(a.label)
@@ -129,9 +130,12 @@ class _CheckTile extends StatelessWidget {
       steps: l10n.pcCkAppSteps,
     );
     return switch (check.id) {
-      PcCheckId.host => (title: ok ? l10n.pcCkHostOk(s.host) : l10n.pcCkHostFail, steps: l10n.pcCkHostSteps),
-      PcCheckId.mac => (title: ok ? l10n.pcCkMacOk(s.mac) : l10n.pcCkMacFail, steps: l10n.pcCkMacSteps),
-      PcCheckId.answering => (title: ok ? l10n.pcCkOnOk : l10n.pcCkOnInfo, steps: l10n.pcCkOnSteps),
+      PcCheckId.host when !ok && host && pc.thisPc != null => (title: l10n.pcCkHostNoIp, steps: l10n.pcCkHostNoIpSteps),
+      PcCheckId.host when status == CheckStatus.warn => (title: l10n.pcCkHostOther(s.host), steps: l10n.pcCkHostOtherSteps),
+      PcCheckId.host when !ok && s.host.isNotEmpty => (title: l10n.pcCkHostSelf, steps: l10n.pcCkHostSelfSteps),
+      PcCheckId.host => (title: ok ? l10n.pcCkHostOk(pc.hostIp) : l10n.pcCkHostFail, steps: l10n.pcCkHostSteps),
+      PcCheckId.mac => (title: ok ? l10n.pcCkMacOk(pc.hostMac) : l10n.pcCkMacFail, steps: l10n.pcCkMacSteps),
+      PcCheckId.answering => (title: ok ? l10n.pcCkOnOk : host ? l10n.pcCkOnInfo : l10n.pcCkOnClient, steps: l10n.pcCkOnSteps),
       PcCheckId.streamHost => (
         title: ok
             ? l10n.pcCkStreamOk
@@ -142,9 +146,16 @@ class _CheckTile extends StatelessWidget {
             : l10n.pcCkStreamOptional,
         steps: l10n.pcCkStreamSteps,
       ),
+      PcCheckId.streamReach => (title: ok ? l10n.pcCkReachOk : l10n.pcCkReachFail, steps: l10n.pcCkReachSteps),
       PcCheckId.parsecHost => (title: l10n.pcCkParsecHost, steps: l10n.pcCkParsecHostSteps),
       PcCheckId.outside => (
-        title: ok ? l10n.pcCkOutOk : l10n.pcCkOutInfo,
+        title: switch ((ok, pc.viaVpn)) {
+          (true, true) => l10n.pcCkVpnOk,
+          (true, _) => l10n.pcCkOutOk,
+          (false, true) => l10n.pcCkVpnNoAnswer,
+          (false, false) => l10n.pcCkVpnOff,
+          (false, null) => l10n.pcCkOutInfo,
+        },
         steps: l10n.pcCkOutSteps(isPrivateIPv4(s.host) ? s.host : '192.168.0.10'),
       ),
       PcCheckId.wake => (
@@ -211,31 +222,44 @@ class _CheckTile extends StatelessWidget {
         Expanded(child: Text(text.title, style: theme.textTheme.bodyMedium)),
       ],
     );
-    if (check.status == CheckStatus.ok) return Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: row);
+    if (check.status == CheckStatus.ok) {
+      // 잘못 등록했을 수 있으므로 통과한 뒤에도 바꿀 수 있어야 한다. 원격 PC 자신의 주소는 읽은 값이라 바꾸지 않는다.
+      final editable =
+          (check.id == PcCheckId.host || check.id == PcCheckId.mac) && !(pc.role == PcRole.host && pc.thisPc != null);
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: editable ? 0 : 6),
+        child: editable
+            ? Row(children: [Expanded(child: row), TextButton(onPressed: onEdit, child: Text(l10n.pcCkChange))])
+            : row,
+      );
+    }
 
     Widget link(Uri uri) => OutlinedButton.icon(
       onPressed: () => launchUrl(uri),
       icon: const Icon(Icons.open_in_new_rounded, size: 16),
       label: Text(l10n.pcCkDownload),
     );
-    final me = pc.canRegisterThisPc ? pc.thisPc : null;
-    final registerThis = [
-      if (me != null) FilledButton(onPressed: pc.registerThisPc, child: Text(l10n.pcRegisterThis(me.ip))),
-    ];
     final edit = OutlinedButton(onPressed: onEdit, child: Text(l10n.pcSettingsTitle));
     Widget changeApp() => TextButton(onPressed: onEdit, child: Text(l10n.pcCkOpenApp));
     final (String? command, List<Widget> actions) = switch (check.id) {
+      // 원격 PC 자신의 주소는 등록하는 것이 아니라 읽는 것이다.
+      PcCheckId.host || PcCheckId.mac when pc.role == PcRole.host && pc.thisPc != null => (null, const <Widget>[]),
       PcCheckId.host => (
         null,
         [
-          ...registerThis,
-          if (me == null) FilledButton(onPressed: onEdit, child: Text(l10n.pcSetUp)) else edit,
-          const _CopyScript(),
+          if (pc.role == PcRole.client)
+            for (final known in pc.suggested)
+              FilledButton(
+                onPressed: () => pc.usePc(known),
+                child: Text(l10n.pcCkUseKnown(known.name.isEmpty ? known.address : '${known.name} · ${known.address}')),
+              ),
+          OutlinedButton(onPressed: onEdit, child: Text(pc.settings.host.isEmpty ? l10n.pcSetUp : l10n.pcCkChange)),
+          if (pc.role == PcRole.host) const _CopyScript(),
         ],
       ),
-      PcCheckId.mac => (null, [...registerThis, edit]),
+      PcCheckId.mac => (null, [edit]),
       PcCheckId.outside => (null, [link(wireGuardDownload), edit]),
-      PcCheckId.answering || PcCheckId.network => (null, const <Widget>[]),
+      PcCheckId.answering || PcCheckId.streamReach || PcCheckId.network => (null, const <Widget>[]),
       PcCheckId.permission => (
         null,
         [OutlinedButton(onPressed: () => launchUrl(localNetworkSettings), child: Text(l10n.pcCkOpenPermission))],
@@ -277,7 +301,7 @@ class _CheckTile extends StatelessWidget {
       data: theme.copyWith(dividerColor: theme.dividerColor.withValues(alpha: 0)),
       child: ExpansionTile(
         // 꼭 해야 하는 것은 방법까지 바로 보인다.
-        initiallyExpanded: check.status == CheckStatus.fail,
+        initiallyExpanded: check.status == CheckStatus.fail || check.id == PcCheckId.host,
         tilePadding: EdgeInsets.zero,
         childrenPadding: const EdgeInsets.only(left: 24, bottom: AppSpacing.sm),
         expandedAlignment: Alignment.centerLeft,

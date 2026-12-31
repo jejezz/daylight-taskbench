@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:daylight_taskbench/remote_pc/lan_scan.dart';
+import 'package:daylight_taskbench/remote_pc/pc_probe.dart';
 import 'package:daylight_taskbench/remote_pc/remote_pc_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -44,5 +47,31 @@ void main() {
     expect(parseWindowsGateway(''), isNull);
     expect(parseNetbiosName('    WORKGROUP      <00>  그룹        등록됨\r\n    MY-PC          <20>  고유        등록됨\r\n'), 'MY-PC');
     expect(parseNetbiosName('호스트를 찾을 수 없습니다.'), '');
+  });
+
+  test('원격 화면을 보내는 PC 가 먼저 나온다', () {
+    const nas = LanDevice(ip: '192.168.0.5', mac: 'a'), pc = LanDevice(ip: '192.168.0.30', mac: 'b', streams: true);
+    expect([nas, pc]..sort(compareDevices), [pc, nas]);
+  });
+
+  test('VPN 으로 이어진 주소와, PC 로 가는 길이 VPN 인지 알아본다', () {
+    const routes =
+        'default            192.168.0.1        UGScg                 en0       \n'
+        '10.40.0.1/32       link#24            UCS                 utun7       \n'
+        '192.168.0.30/32    link#24            UCS                 utun7       \n'
+        '192.168.0.30       link#24            UHWIi               utun7       \n'
+        '192.168.0.70/32    link#11            UCS                   en0      !\n';
+    expect(parseVpnHosts(routes), ['10.40.0.1', '192.168.0.30']);
+    expect(parseThroughVpn('   route to: 192.168.0.30\n  interface: utun7\n'), isTrue);
+    expect(parseThroughVpn('  interface: en0\n'), isFalse);
+    expect(parseThroughVpn(''), isNull);
+  });
+
+  test('NetBIOS 답에서 MAC 을 읽고, 0 이거나 짧으면 비운다', () {
+    Uint8List reply(List<int> mac) => Uint8List.fromList([...List.filled(56, 0), 2, ...List.filled(36, 0x20), ...mac]);
+    expect(parseNodeStatusMac(reply([0x11, 0x22, 0x33, 0x44, 0x55, 0x06])), '11:22:33:44:55:06');
+    expect(parseNodeStatusMac(reply(List.filled(6, 0))), '');
+    expect(parseNodeStatusMac(reply([0x11])), '');
+    expect(parseNodeStatusMac(Uint8List(0)), '');
   });
 }

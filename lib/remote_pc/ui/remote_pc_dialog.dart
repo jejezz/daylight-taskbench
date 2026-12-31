@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../lan_scan.dart';
+import '../pc_checkup.dart' show looksSameNetwork;
 import '../remote_pc_settings.dart';
 
 /// 저장하면 새 설정, 취소하면 null.
@@ -56,10 +57,11 @@ class _RemotePcDialogState extends State<_RemotePcDialog> {
   }
 
   void _use(LanDevice pc, String router) => setState(() {
+    // MAC 을 알아내지 못했으면, 같은 PC 일 때만 적어 둔 값을 남긴다.
+    if (pc.mac.isNotEmpty || _host.text.trim() != pc.ip) _mac.text = pc.mac;
     _host.text = pc.ip;
-    _mac.text = pc.mac;
-    // 직접 적어 둔 공유기 주소는 바꾸지 않는다.
-    if (_lan.text.trim().isEmpty && router.isNotEmpty) _lan.text = 'http://$router';
+    // 직접 적어 둔 공유기 주소는 바꾸지 않는다. VPN 으로 찾은 PC 면 지금 네트워크의 공유기는 집의 것이 아니다.
+    if (_lan.text.trim().isEmpty && router.isNotEmpty && looksSameNetwork(pc.ip, [router]) == true) _lan.text = 'http://$router';
   });
 
   /// 찾기 단추와 찾은 PC. 고르면 아래 칸이 채워진다.
@@ -84,15 +86,15 @@ class _RemotePcDialogState extends State<_RemotePcDialog> {
               ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                selected: normalizeMac(_mac.text) == pc.mac && _host.text.trim() == pc.ip,
+                selected: _host.text.trim() == pc.ip,
                 leading: Icon(
-                  normalizeMac(_mac.text) == pc.mac && _host.text.trim() == pc.ip
+                  _host.text.trim() == pc.ip
                       ? Icons.check_circle_rounded
                       : Icons.desktop_windows_outlined,
                   size: 20,
                 ),
                 title: Text(pc.name.isEmpty ? pc.ip : pc.name),
-                subtitle: Text('${pc.ip} · ${pc.mac}'),
+                subtitle: Text('${pc.ip} · ${pc.mac.isEmpty ? l10n.pcFindNoMac : pc.mac}${pc.streams ? '\n${l10n.pcFindStreams}' : ''}'),
                 onTap: () => _use(pc, found.router),
               ),
           ],
@@ -120,6 +122,7 @@ class _RemotePcDialogState extends State<_RemotePcDialog> {
         routerWan: parseWebAddress(_wan.text)?.toString() ?? '',
         app: _app,
         connectWhenOn: widget.current.connectWhenOn,
+        role: widget.current.role,
       ),
     );
   }

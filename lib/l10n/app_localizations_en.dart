@@ -7150,11 +7150,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'No release signing is set up, so it\'s signed with the debug key. Testers can install it, but switching to a properly signed build later needs an uninstall first.';
 
   @override
-  String get pcPageCheckup => 'Checkup';
+  String get pcPageCheckup => '1 Check';
 
   @override
   String pcPageCheckupMissing(int count) {
-    return 'Checkup · $count to do';
+    return '1 Check · $count to do';
   }
 
   @override
@@ -7176,14 +7176,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Everything that can be checked from here is ready. Check the ⓘ items yourself.';
 
   @override
-  String get pcNeedsRemote => 'Remote PC (Windows)';
-
-  @override
   String get pcNeedsRemoteHelp =>
       'Needs: 64-bit Windows 10 or 11, a graphics card with a hardware encoder, wired LAN, and a program that sends the screen';
-
-  @override
-  String get pcNeedsLocal => 'Connecting computer (this one)';
 
   @override
   String get pcNeedsLocalHelp =>
@@ -7300,7 +7294,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcCkNetSteps =>
-      'Away from home, turn on the VPN to use Moonlight and the PC screen tab. Setup steps are under \'Away from home\' above.\nEven with the VPN on, the wake signal from here doesn\'t reach the PC. Turn it on from the Router (away) page.\nParsec connects from outside without a VPN.';
+      'Away from home, turn on the VPN to use Moonlight and the PC screen tab. See the VPN item above for setup steps.\nEven with the VPN on, the wake signal from here doesn\'t reach the PC. Turn it on from the Router (away) page.\nParsec connects from outside without a VPN.';
 
   @override
   String get pcCkPermOk => 'Local network access is allowed';
@@ -7330,7 +7324,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcFinding => 'Searching';
 
   @override
-  String get pcFindPick => 'Pick your PC to fill in its IP and MAC address.';
+  String get pcFindPick =>
+      'Choose your PC to fill in its IP and MAC address. Other devices with file sharing can also appear, so check the name.';
 
   @override
   String get pcFindNone =>
@@ -7338,7 +7333,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcNotPaired =>
-      'Not paired with the PC yet. Select Start pairing in Checkup.';
+      'Not paired with the PC yet. Select Start pairing in the Check step.';
 
   @override
   String get pcCkPairOk => 'Moonlight is paired with the PC';
@@ -7368,15 +7363,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcCkPairStartButton => 'Start pairing';
 
   @override
-  String get pcPagePairing => 'Pairing';
-
-  @override
   String get pcPairingNow =>
       'Sign in to Vibepollo below and this number is filled in. Check it, then send. If it isn\'t filled in, type it yourself. Keep Moonlight open.';
 
   @override
   String get pcPaired =>
-      'Paired. Close the finished window in Moonlight, then connect.';
+      'Paired. Close the finished window in Moonlight, then connect from the Connect step.';
 
   @override
   String get pcPairFailed =>
@@ -7417,15 +7409,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String pcRegisterThis(String ip) {
-    return 'Register this computer ($ip)';
-  }
-
-  @override
-  String get pcIsThisPc =>
-      'This computer is the remote PC, so the connecting side isn\'t checked. Open Taskbench on the computer you connect from.';
-
-  @override
   String get pcCkWakeOk =>
       'Wake (WOL): all Windows settings are on. Check Wake on LAN in the BIOS yourself';
 
@@ -7448,7 +7431,124 @@ class AppLocalizationsEn extends AppLocalizations {
       'Fix only what is listed above, then check again.\n\n• Wake on Magic Packet: turn it on in Device Manager → Network adapters → Properties → Advanced.\n• Waking the computer: in the same window under Power Management, turn on \'Allow this device to wake the computer\'.\n• Wi-Fi: connect by wired LAN. Many PCs can\'t be woken over Wi-Fi.\n• Fast Startup: a PC that was shut down may not wake. Turn it off in Control Panel → Power Options → Choose what the power buttons do.\n\nWake on LAN in the BIOS/UEFI can\'t be read here, so check it yourself.';
 
   @override
-  String get pcTitle => 'Remote PC';
+  String get pcStepConnect => '2 Connect';
+
+  @override
+  String get pcToConnect => 'Continue to Connect';
+
+  @override
+  String get pcRolePick => 'Choose this computer\'s role';
+
+  @override
+  String get pcRoleHost => 'Remote PC';
+
+  @override
+  String get pcRoleHostHelp =>
+      'The Windows PC you connect to. Checks that it can send its screen, then shows the address you need to connect.';
+
+  @override
+  String get pcRoleClient => 'Connecting PC';
+
+  @override
+  String get pcRoleClientHelp =>
+      'Turns on the remote PC and connects to its screen. Checks the app and network you need.';
+
+  @override
+  String get pcRoleChange => 'Change role';
+
+  @override
+  String get pcHostNotHere =>
+      'Only a Windows PC can be the remote PC. This computer\'s settings can\'t be read, so the PC you added is checked over the network. Open Taskbench on that PC for a fuller check.';
+
+  @override
+  String get pcCkHostSelf => 'The PC you added is this computer';
+
+  @override
+  String get pcCkHostSelfSteps =>
+      'Add the other PC you want to connect to. If this computer is the one you connect to, select Change role and choose Remote PC.';
+
+  @override
+  String get pcCkHostNoIp => 'Couldn\'t read this PC\'s IP address';
+
+  @override
+  String get pcCkHostNoIpSteps =>
+      'Make sure the LAN is connected, then check again.';
+
+  @override
+  String get pcCkOnClient =>
+      'The PC isn\'t answering. If it\'s off, turn it on in the Connect step';
+
+  @override
+  String get pcCkReachOk => 'Vibepollo on the PC answers';
+
+  @override
+  String get pcCkReachFail => 'Vibepollo on the PC isn\'t answering';
+
+  @override
+  String get pcCkReachSteps =>
+      'Vibepollo must be installed and running on the PC. Open Remote connection in Taskbench on that PC and choose the Remote PC role to see how to install it.';
+
+  @override
+  String get pcHostWait => 'What you need to accept a connection';
+
+  @override
+  String get pcHostAddress =>
+      '1. On the connecting computer, open Remote connection in Taskbench, choose Connecting PC, and add this address.';
+
+  @override
+  String get pcHostPin =>
+      '2. Select Start pairing on the connecting computer to get a four-digit PIN. Sign in to the PIN page and send that number. Skip this if you already sent it from the connecting computer. You only do this once.';
+
+  @override
+  String get pcHostParsec =>
+      '2. Sign in to Parsec with the same account on the remote PC and the connecting computer.';
+
+  @override
+  String get pcHostReady =>
+      '3. Connect from the Connect step on the connecting computer. If the remote PC is off, you can turn it on there.';
+
+  @override
+  String get pcConnectHelp =>
+      'If the PC is off, turn it on. If it\'s on, connect.\nAway from home, turn on the VPN to connect, and turn on the PC from the router page. Add the router address in Remote PC settings to open that page here.';
+
+  @override
+  String get pcCkChange => 'Change';
+
+  @override
+  String pcCkHostOther(String host) {
+    return 'PC address: $host (not the PC paired in Moonlight)';
+  }
+
+  @override
+  String get pcCkHostOtherSteps =>
+      'The address may be wrong. If you already connect to your PC with Moonlight, choose it below. If this is a new PC, keep the address and pair with it.';
+
+  @override
+  String pcCkUseKnown(String pc) {
+    return 'Use this PC: $pc';
+  }
+
+  @override
+  String get pcFindStreams => 'Remote screen program is running';
+
+  @override
+  String get pcCkVpnOk =>
+      'The PC answers through the VPN (same address at home and away)';
+
+  @override
+  String get pcCkVpnNoAnswer =>
+      'VPN: it\'s on, but the PC\'s remote screen doesn\'t answer through it';
+
+  @override
+  String get pcCkVpnOff =>
+      'VPN: the PC isn\'t reached through a VPN. Keep it on to use the same address away from home';
+
+  @override
+  String get pcFindNoMac =>
+      'Couldn\'t read the MAC address (enter it yourself)';
+
+  @override
+  String get pcTitle => 'Remote connection';
 
   @override
   String get pcSettingsTitle => 'Remote PC settings';
@@ -7548,7 +7648,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String pcAppMissing(String app) {
-    return 'Couldn\'t open $app. See Checkup for how to install it.';
+    return 'Couldn\'t open $app. See the Check step for how to install it.';
   }
 
   @override

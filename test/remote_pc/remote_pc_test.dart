@@ -147,6 +147,8 @@ void main() {
           return installed;
         },
         addresses: () async => const ['192.168.0.20'],
+        moonlightPcs: () async => const [],
+        throughVpn: (_) async => null,
         pollEvery: const Duration(milliseconds: 1),
         wakeLimit: limit,
       );

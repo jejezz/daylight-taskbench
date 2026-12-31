@@ -35,6 +35,8 @@ class RemotePcController extends ChangeNotifier {
     this._startPair = launchPairing,
     this._moonlightRunning = isMoonlightRunning,
     this._readThisPc = readThisPc,
+    this._moonlightPcs = readMoonlightPcs,
+    this._throughVpn = isRoutedThroughVpn,
     Future<LanScan> Function()? findPcs,
     this.pollEvery = const Duration(seconds: 3),
     this.wakeLimit = const Duration(minutes: 3),
@@ -55,6 +57,9 @@ class RemotePcController extends ChangeNotifier {
   final Future<bool> Function(String host, String pin) _startPair;
   final Future<bool> Function() _moonlightRunning;
   final Future<ThisPc?> Function(RemotePcSettings settings) _readThisPc;
+
+  final Future<List<MoonlightPc>> Function() _moonlightPcs;
+  final Future<bool?> Function(String host) _throughVpn;
 
   /// 집 네트워크에서 PC 를 찾는다. 이 OS 에서 못 하면 null.
   final Future<LanScan> Function()? findPcs;
@@ -78,6 +83,17 @@ class RemotePcController extends ChangeNotifier {
   List<PcCheck> _checks = const [];
   List<PcCheck> get checks => _checks;
 
+  /// PC 로 가는 길이 VPN 인가. 알 수 없으면 null.
+  bool? _viaVpn;
+  bool? get viaVpn => _viaVpn;
+
+  /// 등록한 주소와 페어링되지 않았을 때, Moonlight 에 이미 페어링된 PC.
+  List<MoonlightPc> _suggested = const [];
+  List<MoonlightPc> get suggested => _suggested;
+
+  /// 등록한 주소를 [pc]로 바꾼다. MAC 을 모르면 비운다 — 앞 PC 의 MAC 이 남으면 엉뚱한 PC 를 켠다.
+  Future<void> usePc(MoonlightPc pc) => save(_settings.copyWith(host: pc.address, mac: pc.mac));
+
   /// 꼭 해야 하는데 빠진 것의 수.
   int get missing => _checks.where((c) => c.status == CheckStatus.fail).length;
 
@@ -85,27 +101,31 @@ class RemotePcController extends ChangeNotifier {
   ThisPc? _thisPc;
   ThisPc? get thisPc => _thisPc;
 
-  /// 등록한 PC 가 이 컴퓨터인가.
-  bool get isThisPc => _thisPc?.isRegisteredAs(_settings) ?? false;
+  /// 이 창에서 고른 역할. 다른 창에서 바꿔도 보던 화면은 그대로 둔다.
+  late PcRole? _role = _settings.role;
+  PcRole? get role => _role;
 
-  /// 이 컴퓨터를 원격 PC 로 등록할 수 있는가 (비어 있는 칸이 있을 때).
-  bool get canRegisterThisPc =>
-      _thisPc != null && (_settings.host.isEmpty && _settings.mac.isEmpty || isThisPc && (_settings.host.isEmpty || _settings.mac.isEmpty));
-
-  Future<void> registerThisPc() async {
-    final me = _thisPc;
-    if (me == null || !canRegisterThisPc) return;
-    await save(_settings.copyWith(host: _settings.host.isEmpty ? me.ip : null, mac: me.mac));
+  /// 역할을 고르고 그 역할의 점검을 한다. 앞 역할에서 하던 일은 멈춘다.
+  Future<void> chooseRole(PcRole value) async {
+    if (value != _role) {
+      cancelPairing();
+      stopWaiting();
+      _notice = null;
+      _role = value;
+      _checks = const [];
+      // 앞 역할의 점검이 늦게 끝나도 결과를 쓰지 않는다.
+      _checkup++;
+      _checkingUp = false;
+      _persist(_settings.copyWith(role: value));
+      notifyListeners();
+    }
+    await check();
   }
 
-  /// [me]가 원격 화면을 보내고 있으면 이 컴퓨터가 원격 PC 이므로, 묻지 않고 비어 있는 칸을 채워도 된다.
-  /// 다른 PC 를 등록했으면 접속하는 컴퓨터일 수 있어 그대로 둔다.
-  Future<bool> _isUnregisteredHost(ThisPc me, RemotePcSettings s) async {
-    if (me.ip.isEmpty || _status == PcStatus.waking) return false;
-    final blank = s.host.isEmpty && s.mac.isEmpty;
-    final partial = me.isRegisteredAs(s) && (s.host.isEmpty || s.mac.isEmpty);
-    return (blank || partial) && await _probe(me.ip, streamHostPort) == true;
-  }
+  /// 원격 PC 의 주소: 이 컴퓨터가 원격 PC 면 직접 읽은 값, 아니면 등록한 값.
+  String get hostIp => _hostSelf?.ip ?? _settings.host;
+  String get hostMac => _hostSelf?.mac ?? _settings.mac;
+  ThisPc? get _hostSelf => _role == PcRole.host ? _thisPc : null;
 
   int _checkup = 0;
   bool _checkingUp = false;
@@ -121,6 +141,18 @@ class RemotePcController extends ChangeNotifier {
   late RemotePcSettings _synced = _settings;
 
   Future<void> save(RemotePcSettings value) async {
+    final before = _settings.host;
+    _persist(value);
+    final hostChanged = _settings.host != before;
+    if (hostChanged) {
+      _job++;
+      _status = PcStatus.unknown;
+    }
+    notifyListeners();
+    await (hostChanged ? check() : checkup());
+  }
+
+  void _persist(RemotePcSettings value) {
     try {
       value = _synced = store.save(value, was: _synced);
       if (_notice == PcNotice.saveFailed) _notice = null;
@@ -128,14 +160,7 @@ class RemotePcController extends ChangeNotifier {
       noticeDetail = e.osError?.message ?? e.message;
       _notice = PcNotice.saveFailed;
     }
-    final hostChanged = value.host != _settings.host;
     _settings = value;
-    if (hostChanged) {
-      _job++;
-      _status = PcStatus.unknown;
-    }
-    notifyListeners();
-    await (hostChanged ? check() : checkup());
   }
 
   /// 지금 답하는지 한 번 본다. 켜지기를 기다리는 중이면 그쪽이 계속 본다.
@@ -152,30 +177,34 @@ class RemotePcController extends ChangeNotifier {
     await checkup();
   }
 
-  /// 양쪽 컴퓨터에 필요한 것이 갖춰졌는지 본다. PC 가 켜졌는지는 [status]를 쓴다.
+  /// 고른 역할에 필요한 것이 갖춰졌는지 본다. PC 가 켜졌는지는 [status]를 쓴다.
   Future<void> checkup() async {
     final run = ++_checkup;
     final s = _settings;
+    final role = _role ?? PcRole.client;
     final on = _status == PcStatus.on;
     _checkingUp = true;
     notifyListeners();
-    final (streamOpen, router, addresses, installed, paired, thisPc) = await (
+    var (streamOpen, router, addresses, installed, paired, thisPc, known, vpn) = await (
       on ? _probe(s.host, streamHostPort) : Future<bool?>.value(),
       routerIsLocal(),
       _addresses(),
       Future.wait([for (final a in RemoteApp.values) _installed(a)]),
       _paired(s.host),
       _readThisPc(s),
+      _moonlightPcs(),
+      _throughVpn(s.host),
     ).wait;
     if (_disposed || run != _checkup) return;
     _thisPc = thisPc;
-    if (thisPc != null && await _isUnregisteredHost(thisPc, s)) {
+    // 이 컴퓨터가 원격 PC 면 등록한 주소가 아니라 자기 자신을 본다.
+    if (role == PcRole.host && thisPc != null) {
+      streamOpen = thisPc.ip.isEmpty ? null : await _probe(thisPc.ip, streamHostPort);
       if (_disposed || run != _checkup) return;
-      // 저장하면 채운 주소로 다시 점검한다.
-      if (identical(s, _settings)) return registerThisPc();
     }
-    if (_disposed || run != _checkup) return;
     _checkingUp = false;
+    _viaVpn = vpn;
+    _suggested = paired == true || s.app != RemoteApp.moonlight ? const [] : known;
     _checks = evaluatePc(
       s,
       PcFacts(
@@ -186,8 +215,11 @@ class RemotePcController extends ChangeNotifier {
         routerNearby: looksSameNetwork(parseWebAddress(s.routerLan)?.host ?? '', addresses) == true,
         installed: {for (final (i, a) in RemoteApp.values.indexed) if (installed[i]) a},
         paired: paired,
-        self: thisPc != null && thisPc.isRegisteredAs(s) ? thisPc : null,
+        pairedElsewhere: _suggested.isNotEmpty,
+        viaVpn: vpn,
+        self: thisPc,
       ),
+      role: role,
       isMac: Platform.isMacOS,
     );
     notifyListeners();
