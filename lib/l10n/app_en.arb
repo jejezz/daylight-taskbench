@@ -5,6 +5,7 @@
   "aboutOpenSourceLicenses": "Open Source Licenses",
   "aboutRepository": "GitHub",
   "commonClose": "Close",
+  "coverBack": "Back to workbench (Esc)",
   "aboutMenuItem": "About {appName}",
   "themeMenuTooltip": "Theme",
   "themeSystem": "Follow System",

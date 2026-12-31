@@ -27,6 +27,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonClose => 'Close';
 
   @override
+  String get coverBack => 'Back to workbench (Esc)';
+
+  @override
   String aboutMenuItem(String appName) {
     return 'About $appName';
   }

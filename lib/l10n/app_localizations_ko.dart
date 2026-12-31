@@ -27,6 +27,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get commonClose => '닫기';
 
   @override
+  String get coverBack => '작업 화면으로 돌아가기 (Esc)';
+
+  @override
   String aboutMenuItem(String appName) {
     return '$appName 정보';
   }

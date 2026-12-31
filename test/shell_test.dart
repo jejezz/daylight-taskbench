@@ -317,7 +317,7 @@ void githubAdminShellTests() {
     await tester.tap(find.text('GitHub 관리'));
     await tester.pumpAndSettle();
     expect(find.text('저장 공간'), findsOneWidget);
-    await tester.tap(find.byTooltip('닫기'));
+    await tester.tap(find.byTooltip('작업 화면으로 돌아가기 (Esc)'));
     await tester.pumpAndSettle();
     expect(find.text('저장소를 열어 시작하세요'), findsOneWidget);
     expect(tester.takeException(), isNull);

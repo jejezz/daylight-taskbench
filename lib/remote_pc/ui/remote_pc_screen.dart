@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/ui/cover_back_button.dart';
 import '../../core/ui/notice_banner.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
@@ -127,13 +128,10 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                     child: Row(
                       children: [
+                        const CoverBackButton(),
+                        const SizedBox(width: AppSpacing.sm),
                         Expanded(child: Text(l10n.pcTitle, style: theme.textTheme.titleMedium, overflow: TextOverflow.ellipsis)),
                         IconButton(tooltip: l10n.pcSettingsTitle, icon: const Icon(Icons.tune_rounded), onPressed: _edit),
-                        IconButton(
-                          tooltip: l10n.commonClose,
-                          icon: const Icon(Icons.close_rounded),
-                          onPressed: () => Navigator.pop(context),
-                        ),
                       ],
                     ),
                   ),

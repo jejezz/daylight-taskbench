@@ -125,6 +125,12 @@ abstract class AppLocalizations {
   /// **'닫기'**
   String get commonClose;
 
+  /// No description provided for @coverBack.
+  ///
+  /// In ko, this message translates to:
+  /// **'작업 화면으로 돌아가기 (Esc)'**
+  String get coverBack;
+
   /// No description provided for @aboutMenuItem.
   ///
   /// In ko, this message translates to:
