@@ -144,7 +144,11 @@ class _CheckTile extends StatelessWidget {
             : status == CheckStatus.fail
             ? l10n.pcCkPairFail
             : l10n.pcCkPairInfo,
-        steps: status == CheckStatus.fail ? l10n.pcCkPairStart : l10n.pcCkPairSteps,
+        steps: status != CheckStatus.fail
+            ? l10n.pcCkPairSteps
+            : isMac
+            ? l10n.pcCkPairStart
+            : l10n.pcCkPairStartManual,
       ),
       PcCheckId.parsec => app(RemoteApp.parsec),
       PcCheckId.network => (

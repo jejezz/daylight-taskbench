@@ -37,7 +37,7 @@ class RemotePcController extends ChangeNotifier {
     this.wakeLimit = const Duration(minutes: 3),
     this.pairLimit = const Duration(minutes: 5),
   }) : _settings = store.load(),
-       findPcs = findPcs ?? (Platform.isMacOS ? scanHomeNetwork : null);
+       findPcs = findPcs ?? (Platform.isMacOS || Platform.isWindows ? scanHomeNetwork : null);
 
   static Future<void> _sendWake(String mac, String host) => sendWakeOnLan(mac, host: host);
 

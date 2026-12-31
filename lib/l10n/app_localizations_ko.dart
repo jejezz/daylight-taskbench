@@ -7092,6 +7092,14 @@ class AppLocalizationsKo extends AppLocalizations {
       'Moonlight가 이미 열려 있어 새로 띄우지 않았습니다. 열려 있는 창에서 Desktop을 여세요. 바로 접속하려면 Moonlight를 종료하고 다시 누르세요.';
 
   @override
+  String get pcCkPairStartManual =>
+      'PC가 이 컴퓨터의 접속을 허락하도록 양쪽에 같은 번호(PIN)를 넣는 일입니다. 한 번만 하면 됩니다.\n\n페어링 시작을 누르면 번호를 만들어 Moonlight에 넘기고 여기에도 보여 줍니다. 브라우저에서 Vibepollo에 로그인해 그 번호를 적고 보내면 끝입니다. PC가 켜져 있고 Vibepollo가 실행 중이어야 합니다.';
+
+  @override
+  String get pcPairingManual =>
+      'PIN 입력 화면을 열어 로그인하고, 이 번호와 알아볼 기기 이름을 적어 보내세요. Moonlight 창은 닫지 마세요.';
+
+  @override
   String get pcTitle => '원격 PC';
 
   @override

@@ -90,6 +90,23 @@ void main() {
     expect(macOpenArguments(RemoteApp.parsec, '10.0.0.2'), ['-a', 'Parsec']);
   });
 
+  test('Windows 설치 위치: Parsec 은 사용자 폴더도 본다', () {
+    const env = {'ProgramFiles': r'D:\Apps', 'APPDATA': r'C:\Users\me\AppData\Roaming'};
+    expect(windowsExeCandidates(RemoteApp.moonlight, env), [r'D:\Apps\Moonlight Game Streaming\Moonlight.exe']);
+    expect(windowsExeCandidates(RemoteApp.parsec, env), [
+      r'D:\Apps\Parsec\parsecd.exe',
+      r'C:\Users\me\AppData\Roaming\Parsec\parsecd.exe',
+    ]);
+  });
+
+  test('연결 거절은 OS 마다 번호가 다르다', () {
+    for (final code in [61, 111, 10061, 1225]) {
+      expect(isRefused(code), isTrue);
+    }
+    expect(isRefused(10060), isFalse);
+    expect(isRefused(null), isFalse);
+  });
+
   group('켜기', () {
     late List<String> log;
     setUp(() => log = []);
@@ -232,7 +249,7 @@ void main() {
     });
 
     test('페어링 인자와 PIN', () {
-      expect(pairArguments('10.0.0.2', '0042'), ['-n', '-a', 'Moonlight', '--args', 'pair', '10.0.0.2', '--pin', '0042']);
+      expect(pairArguments('10.0.0.2', '0042'), ['pair', '10.0.0.2', '--pin', '0042']);
       for (var i = 0; i < 50; i++) {
         expect(newPin(), matches(r'^\d{4}$'));
       }

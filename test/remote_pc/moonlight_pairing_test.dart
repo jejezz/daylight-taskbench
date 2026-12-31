@@ -25,4 +25,19 @@ void main() {
   test('Moonlight 를 연 적이 없으면 페어링되지 않은 것이다', () async {
     expect(await check({}, '192.168.0.30'), isFalse);
   });
+
+  test('Windows: 레지스트리에서 그 PC 의 인증서를 찾는다', () {
+    const root = r'HKEY_CURRENT_USER\Software\Moonlight Game Streaming Project\Moonlight\hosts';
+    const output =
+        '\r\n$root\r\n    size    REG_DWORD    0x2\r\n\r\n'
+        '$root\\1\r\n    hostname    REG_SZ    OLD-PC\r\n    localaddress    REG_SZ    192.168.0.99\r\n    srvcert    REG_SZ    @ByteArray()\r\n\r\n'
+        '$root\\1\\apps\\1\r\n    hostname    REG_SZ    192.168.0.77\r\n\r\n'
+        '$root\\2\r\n    hostname    REG_SZ    MY-PC\r\n    localaddress    REG_SZ    192.168.0.30\r\n    manualaddress    REG_SZ    \r\n'
+        '    srvcert    REG_SZ    @ByteArray(-----BEGIN CERTIFICATE-----\nMIIC\n-----END CERTIFICATE-----\n)\r\n';
+    expect(pairedInRegistry(output, '192.168.0.30'), isTrue);
+    expect(pairedInRegistry(output, 'my-pc'), isTrue);
+    expect(pairedInRegistry(output, '192.168.0.99'), isFalse);
+    expect(pairedInRegistry(output, '192.168.0.77'), isFalse);
+    expect(pairedInRegistry('', '192.168.0.30'), isFalse);
+  });
 }

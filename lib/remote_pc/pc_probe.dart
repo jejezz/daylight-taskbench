@@ -9,16 +9,21 @@ const int streamHostPort = 47989;
 /// SSH, RPC, 파일 공유, 원격 데스크톱, Sunshine 계열.
 const List<int> pcPorts = [22, 135, 445, 3389, streamHostPort];
 
-/// 연결 거절 (macOS 61, Linux 111, Windows 10061).
-const _refused = {61, 111, 10061};
+/// 연결 거절 (macOS 61, Linux 111, Windows 10061 — Dart 는 Windows 에서 1225 로 준다).
+const _refused = {61, 111, 10061, 1225};
+
+bool isRefused(int? errorCode) => _refused.contains(errorCode);
+
+/// Windows 는 거절당해도 몇 번 더 붙어 보느라 2초쯤 지나서야 알린다. 더 짧게 끊으면 거절이 "답 없음"이 된다.
+final _patience = Duration(seconds: Platform.isWindows ? 4 : 2);
 
 /// [host]의 [port]가 열려 있으면 true, 거절하면 false, 답이 없으면 null.
-Future<bool?> probePort(String host, int port, {Duration timeout = const Duration(seconds: 2)}) async {
+Future<bool?> probePort(String host, int port, {Duration? timeout}) async {
   try {
-    (await Socket.connect(host, port, timeout: timeout)).destroy();
+    (await Socket.connect(host, port, timeout: timeout ?? _patience)).destroy();
     return true;
   } on SocketException catch (e) {
-    return _refused.contains(e.osError?.errorCode) ? false : null;
+    return isRefused(e.osError?.errorCode) ? false : null;
   }
 }
 

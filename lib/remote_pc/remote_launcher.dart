@@ -2,7 +2,6 @@
 
 import 'dart:io';
 
-import 'pin_pairing.dart';
 import 'remote_pc_settings.dart';
 
 /// Sunshine 계열이 기본으로 만들어 두는, 바탕 화면 전체를 보내는 항목.
@@ -15,17 +14,40 @@ List<String> macOpenArguments(RemoteApp app, String host) => switch (app) {
   _ => ['-a', app.label],
 };
 
-String _windowsExe(RemoteApp app) {
-  final programs = Platform.environment['ProgramFiles'] ?? r'C:\Program Files';
+/// Windows 에서 앱이 설치되는 자리. Parsec 은 "나만 사용"으로 설치하면 사용자 폴더에 들어간다.
+List<String> windowsExeCandidates(RemoteApp app, Map<String, String> env) {
+  final programs = {env['ProgramFiles'] ?? r'C:\Program Files', ?env['ProgramW6432'], ?env['ProgramFiles(x86)']};
   return switch (app) {
-    RemoteApp.moonlight => '$programs\\Moonlight Game Streaming\\Moonlight.exe',
-    RemoteApp.parsec => '$programs\\Parsec\\parsecd.exe',
+    RemoteApp.moonlight => [for (final p in programs) '$p\\Moonlight Game Streaming\\Moonlight.exe'],
+    RemoteApp.parsec => [
+      for (final p in [...programs, ?env['APPDATA']]) '$p\\Parsec\\parsecd.exe',
+    ],
   };
+}
+
+/// 설치된 실행 파일. 없으면 null.
+Future<String?> findWindowsExe(RemoteApp app) async {
+  for (final path in windowsExeCandidates(app, Platform.environment)) {
+    if (await File(path).exists()) return path;
+  }
+  return null;
+}
+
+Future<bool> isMoonlightRunning() async {
+  try {
+    if (Platform.isWindows) {
+      final list = await Process.run('tasklist', ['/NH', '/FI', 'IMAGENAME eq Moonlight.exe']);
+      return '${list.stdout}'.contains('Moonlight.exe');
+    }
+    return (await Process.run('/usr/bin/pgrep', ['-x', 'Moonlight'])).exitCode == 0;
+  } on ProcessException {
+    return false;
+  }
 }
 
 /// 이 컴퓨터에 설치돼 있는가. macOS 는 응용 프로그램 폴더를 보고, 없으면 Spotlight 로 찾는다.
 Future<bool> isRemoteAppInstalled(RemoteApp app) async {
-  if (Platform.isWindows) return File(_windowsExe(app)).exists();
+  if (Platform.isWindows) return await findWindowsExe(app) != null;
   if (!Platform.isMacOS) return false;
   final name = '${app.label}.app';
   for (final dir in ['/Applications', '${Platform.environment['HOME']}/Applications']) {
@@ -47,8 +69,8 @@ Future<bool> launchRemoteApp(RemoteApp app, String host) async {
       return (await Process.run('/usr/bin/open', macOpenArguments(app, host))).exitCode == 0;
     }
     if (Platform.isWindows) {
-      final exe = _windowsExe(app);
-      if (!File(exe).existsSync()) return false;
+      final exe = await findWindowsExe(app);
+      if (exe == null) return false;
       // 인자 없이 여는 것은 앞으로 가져오는 뜻인데, Windows 에서는 하나 더 뜬다.
       if (app == RemoteApp.moonlight && host.isEmpty && await isMoonlightRunning()) return true;
       final stream = app == RemoteApp.moonlight && host.isNotEmpty;

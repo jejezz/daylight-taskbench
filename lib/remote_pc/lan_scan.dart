@@ -1,4 +1,4 @@
-// 집 네트워크에서 Windows PC 를 찾아 IP·MAC·이름을 알아낸다 (macOS).
+// 집 네트워크에서 Windows PC 를 찾아 IP·MAC·이름을 알아낸다 (macOS·Windows).
 // 같은 /24 의 주소마다 Windows 파일 공유 포트에 붙어 보고, 그때 채워진 ARP 표에서 MAC 을 읽는다.
 
 import 'dart:io';
@@ -34,6 +34,25 @@ Map<String, String> parseArp(String output) => {
     m.group(1)!: ?normalizeMac(m.group(2)!.split(':').map((p) => p.padLeft(2, '0')).join(':')),
 };
 
+/// Windows `arp -a` 출력 → IP 별 MAC. 글은 언어마다 달라 주소 모양만 본다.
+Map<String, String> parseWindowsArp(String output) => {
+  for (final m in RegExp(r'^\s+(\d+\.\d+\.\d+\.\d+)\s+((?:[0-9a-fA-F]{2}-){5}[0-9a-fA-F]{2})\s', multiLine: true).allMatches(output))
+    m.group(1)!: ?normalizeMac(m.group(2)!.replaceAll('-', ':')),
+};
+
+/// Windows `route print -4 0.0.0.0` 출력에서 우선순위가 가장 높은(메트릭이 작은) 게이트웨이.
+String? parseWindowsGateway(String output) {
+  final routes = [
+    for (final m in RegExp(r'^\s*0\.0\.0\.0\s+0\.0\.0\.0\s+(\d+\.\d+\.\d+\.\d+)\s+\S+\s+(\d+)\s*$', multiLine: true).allMatches(output))
+      (gateway: m.group(1)!, metric: int.parse(m.group(2)!)),
+  ]..sort((a, b) => a.metric - b.metric);
+  return routes.firstOrNull?.gateway;
+}
+
+/// `nbtstat -A` 출력의 컴퓨터 이름 (파일 공유 서비스 `<20>`).
+String parseNetbiosName(String output) =>
+    RegExp(r'^\s*(\S.*?)\s*<20>', multiLine: true).firstMatch(output)?.group(1) ?? '';
+
 /// `route -n get default` 출력의 게이트웨이.
 String? parseGateway(String output) => RegExp(r'gateway: (\d+\.\d+\.\d+\.\d+)').firstMatch(output)?.group(1);
 
@@ -57,7 +76,10 @@ const _batch = 64;
 const _windowsPorts = [445, 135];
 
 Future<LanScan> scanHomeNetwork() async {
-  final gateway = parseGateway(await _run('/sbin/route', ['-n', 'get', 'default']));
+  final windows = Platform.isWindows;
+  final gateway = windows
+      ? parseWindowsGateway(await _run('route', ['print', '-4', '0.0.0.0']))
+      : parseGateway(await _run('/sbin/route', ['-n', 'get', 'default']));
   if (gateway == null) return const LanScan();
   final targets = scanTargets(gateway, await localIPv4());
   final found = <String>[];
@@ -69,11 +91,14 @@ Future<LanScan> scanHomeNetwork() async {
         }),
     ]);
   }
-  final macs = parseArp(await _run('/usr/sbin/arp', ['-an']));
+  final macs = windows ? parseWindowsArp(await _run('arp', ['-a'])) : parseArp(await _run('/usr/sbin/arp', ['-an']));
+  Future<String> nameOf(String ip) async => windows
+      ? parseNetbiosName(await _run('nbtstat', ['-A', ip]))
+      : parseComputerName(await _run('/usr/bin/smbutil', ['status', ip]));
   final pcs = await Future.wait([
     for (final ip in found)
       if (macs[ip] case final mac?)
-        _run('/usr/bin/smbutil', ['status', ip]).then((o) => LanDevice(ip: ip, mac: mac, name: parseComputerName(o))),
+        nameOf(ip).then((name) => LanDevice(ip: ip, mac: mac, name: name)),
   ]);
   int last(LanDevice d) => int.parse(d.ip.split('.').last);
   return LanScan(router: gateway, pcs: pcs..sort((a, b) => last(a) - last(b)));

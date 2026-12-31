@@ -887,10 +887,11 @@ Flutter Runner 칸의 실행 탭, 빌드 구역 아래에 "베타 설치 파일"
 - **접속**: Moonlight(`stream <주소> Desktop`) 또는 Parsec을 연다. "켜지면 바로 접속"을 고를 수 있다.
 - **WebView**: 공유기(집 안·외부)와 Vibepollo 브라우저 화면(`https://<PC>:47990/webrtc`). macOS만 앱 안에서 보이고 Windows는 브라우저로 연다. 스스로 서명한 인증서는 처음에 묻고 기억하며, 달라지면 다시 묻는다. 비밀번호는 저장하지 않는다.
 - **준비 점검** (사용자 요청: 필수 조건 → 검사 → 설치 안내, `pc_checkup.dart`): 원격 PC와 접속하는 컴퓨터를 나눠 검사하고, 빠진 것은 설치 명령·다운로드 페이지·순서를 펼쳐 보인다. 화면을 열면 점검부터 하고, 빠진 것이 없을 때만 공유기 화면으로 넘어간다. 밖에서 볼 수 없는 것(WOL 설정, PC의 Parsec)은 통과로 치지 않고 "직접 확인"으로 두며, PC의 PowerShell에 붙여 넣는 읽기 전용 검사 명령을 복사해 준다. 같은 네트워크의 공유기까지 답이 없으면 macOS 로컬 네트워크 권한이 막힌 것으로 본다. **PowerShell 명령은 아직 Windows에서 돌려 보지 않았다.**
-- **페어링 검사** (사용자 요청, `moonlight_pairing.dart`, macOS만): 점검이 모두 통과인데 접속이 안 된 원인이 페어링이었다. Moonlight 설정에 그 PC의 인증서가 저장돼 있는지로 판단하고, 없으면 PIN 순서를 펼쳐 보인다. 페어링 전에 접속을 누르면 붙지 않고 할 일을 알린다. PC 쪽에서 해제한 것은 알 수 없다.
-- **페어링 시작** (사용자 요청, `pin_pairing.dart`, macOS만): Taskbench가 PIN을 만들어 `Moonlight pair <PC> --pin`에 넘기고, 창 안에 연 Vibepollo 화면의 PIN·기기 이름 칸을 채운다. 로그인과 보내기는 사람이 한다(비밀번호를 저장하지 않고, 접속 허락을 대신 누르지 않는다). 스크립트는 PC의 Vibepollo 주소에서만 실행한다. 이전 화면(`/clients`)과 새 화면(`/pair`)을 모두 다룬다. Moonlight가 떠 있으면 시작하지 않는다 — 나중에 자기 PC 목록을 저장하며 새 페어링을 지울 수 있다. 실제 PC와의 페어링은 **미확인**.
+- **페어링 검사** (사용자 요청, `moonlight_pairing.dart`, macOS·Windows. Windows는 레지스트리 `HKCU\Software\Moonlight Game Streaming Project\Moonlight\hosts`를 읽는다): 점검이 모두 통과인데 접속이 안 된 원인이 페어링이었다. Moonlight 설정에 그 PC의 인증서가 저장돼 있는지로 판단하고, 없으면 PIN 순서를 펼쳐 보인다. 페어링 전에 접속을 누르면 붙지 않고 할 일을 알린다. PC 쪽에서 해제한 것은 알 수 없다.
+- **페어링 시작** (사용자 요청, `pin_pairing.dart`, macOS·Windows. Windows는 입력 화면을 브라우저로 열고 PIN은 직접 적는다): Taskbench가 PIN을 만들어 `Moonlight pair <PC> --pin`에 넘기고, 창 안에 연 Vibepollo 화면의 PIN·기기 이름 칸을 채운다. 로그인과 보내기는 사람이 한다(비밀번호를 저장하지 않고, 접속 허락을 대신 누르지 않는다). 스크립트는 PC의 Vibepollo 주소에서만 실행한다. 이전 화면(`/clients`)과 새 화면(`/pair`)을 모두 다룬다. Moonlight가 떠 있으면 시작하지 않는다 — 나중에 자기 PC 목록을 저장하며 새 페어링을 지울 수 있다. 실제 PC와의 페어링은 **미확인**.
+- **Windows에서 점검** (사용자 요청): 연결 거절 번호 1225를 알아보고, 거절이 늦게 오는 만큼(약 2초) 더 기다리며, 사용자 폴더에 설치된 Parsec도 찾는다. 실제 Windows에서는 **미확인**.
 - **Moonlight는 하나만**: 떠 있으면 새로 띄우지 않고 그 창을 앞으로 가져온다. 둘이 같은 PC에 붙어 실제 모니터까지 켜진 것으로 보이는 일이 있었다.
-- **집 네트워크에서 찾기** (사용자 요청, `lan_scan.dart`, macOS만): 등록 창에서 같은 /24의 445·135 포트에 붙어 보고 ARP 표에서 MAC, `smbutil`로 컴퓨터 이름을 읽어 목록을 보인다. 고르면 IP·MAC이 채워지고, 비어 있으면 공유기 주소(기본 게이트웨이)도 채운다. 공유기의 WOL 목록은 읽지 못하므로 등록이 별개라는 것을 창에 적었다.
+- **집 네트워크에서 찾기** (사용자 요청, `lan_scan.dart`, macOS·Windows. Windows는 `route print`·`arp -a`·`nbtstat`를 쓴다): 등록 창에서 같은 /24의 445·135 포트에 붙어 보고 ARP 표에서 MAC, `smbutil`로 컴퓨터 이름을 읽어 목록을 보인다. 고르면 IP·MAC이 채워지고, 비어 있으면 공유기 주소(기본 게이트웨이)도 채운다. 공유기의 WOL 목록은 읽지 못하므로 등록이 별개라는 것을 창에 적었다.
 - macOS `Info.plist`: 웹 콘텐츠의 http 허용(`NSAllowsArbitraryLoadsInWebContent`), 로컬 네트워크 사용 설명.
 - **확인한 것**: 가짜 공유기·가짜 Vibepollo로 화면 표시, JS 확인 창, 인증서 확인을 macOS 디버그 앱에서 봤다. **못 한 것**: 실제 WOL·공유기·Vibepollo 영상, Moonlight·Parsec 실행, Windows 빌드.
 - **2차(아직 안 함)**: SSH로 빌드·설치·실행, 절전.

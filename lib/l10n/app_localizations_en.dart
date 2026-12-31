@@ -7423,6 +7423,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Moonlight is already open, so a second one wasn\'t started. Open Desktop in that window, or quit Moonlight and try again to connect directly.';
 
   @override
+  String get pcCkPairStartManual =>
+      'Pairing puts the same number (PIN) on both sides so the PC lets this computer connect. You only do this once.\n\nStart pairing creates a number, passes it to Moonlight, and shows it here. Sign in to Vibepollo in your browser, enter that number, and send it. The PC must be on with Vibepollo running.';
+
+  @override
+  String get pcPairingManual =>
+      'Open the PIN page, sign in, then enter this number and a name for this computer and send. Keep Moonlight open.';
+
+  @override
   String get pcTitle => 'Remote PC';
 
   @override

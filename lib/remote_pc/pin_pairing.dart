@@ -1,32 +1,30 @@
-// "페어링 시작": 같은 PIN 을 Moonlight 와 Vibepollo 양쪽에 넣는다 (macOS).
+// "페어링 시작": 같은 PIN 을 Moonlight 와 Vibepollo 양쪽에 넣는다 (macOS·Windows).
 // 로그인과 "보내기"는 사람이 한다 — PC 접속을 허락하는 일이라 대신 누르지 않는다.
 
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'remote_launcher.dart';
+import 'remote_pc_settings.dart';
+
 /// 네 자리 PIN. 한 번 쓰고 버린다.
 String newPin([Random? random]) => (random ?? Random.secure()).nextInt(10000).toString().padLeft(4, '0');
 
-/// Moonlight 가 [pin]으로 페어링을 시작하게 하는 `open` 인자.
-List<String> pairArguments(String host, String pin) => ['-n', '-a', 'Moonlight', '--args', 'pair', host, '--pin', pin];
+/// Moonlight 가 [pin]으로 페어링을 시작하게 하는 인자.
+List<String> pairArguments(String host, String pin) => ['pair', host, '--pin', pin];
 
 /// Moonlight 를 페어링 상태로 띄웠으면 true, 설치돼 있지 않으면 false.
 Future<bool> launchPairing(String host, String pin) async {
   try {
-    return (await Process.run('/usr/bin/open', pairArguments(host, pin))).exitCode == 0;
-  } on ProcessException {
-    return false;
-  }
-}
-
-Future<bool> isMoonlightRunning() async {
-  try {
     if (Platform.isWindows) {
-      final list = await Process.run('tasklist', ['/NH', '/FI', 'IMAGENAME eq Moonlight.exe']);
-      return '${list.stdout}'.contains('Moonlight.exe');
+      final exe = await findWindowsExe(RemoteApp.moonlight);
+      if (exe == null) return false;
+      await Process.start(exe, pairArguments(host, pin), mode: ProcessStartMode.detached);
+      return true;
     }
-    return (await Process.run('/usr/bin/pgrep', ['-x', 'Moonlight'])).exitCode == 0;
+    final args = ['-n', '-a', 'Moonlight', '--args', ...pairArguments(host, pin)];
+    return (await Process.run('/usr/bin/open', args)).exitCode == 0;
   } on ProcessException {
     return false;
   }

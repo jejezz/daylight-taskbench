@@ -4,6 +4,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/ui/notice_banner.dart';
@@ -187,11 +188,12 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
     final uri = _uriOf(_page);
     if (uri == null) return PcCheckupView(pc: _pc, onEdit: _edit, onPair: _pair, isMac: Platform.isMacOS);
     final pin = _page == _Page.pairing ? _pc.pairingPin : null;
+    final embed = widget.embedWeb ?? Platform.isMacOS;
     final web = WebPane(
       key: ValueKey(uri),
       uri: uri,
       store: _pc.store,
-      embed: widget.embedWeb ?? Platform.isMacOS,
+      embed: embed,
       exposed: _page == _Page.routerWan && uri.isScheme('http'),
       script: pin == null ? null : fillPinScript(pin, thisComputerName()),
     );
@@ -199,7 +201,7 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _PairingBar(pin: pin, onCancel: _pc.cancelPairing),
+        _PairingBar(pin: pin, onCancel: _pc.cancelPairing, page: embed ? null : uri),
         Expanded(child: web),
       ],
     );
@@ -208,10 +210,13 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
 
 /// 페어링하는 동안 위에 남는 줄: PIN 과 지금 할 일.
 class _PairingBar extends StatelessWidget {
-  const _PairingBar({required this.pin, required this.onCancel});
+  const _PairingBar({required this.pin, required this.onCancel, required this.page});
 
   final String pin;
   final VoidCallback onCancel;
+
+  /// 창 안에 띄울 수 없어 브라우저로 열 PIN 화면. 창 안에 떠 있으면 null.
+  final Uri? page;
 
   @override
   Widget build(BuildContext context) {
@@ -228,7 +233,13 @@ class _PairingBar extends StatelessWidget {
             ],
           ),
           const SizedBox(width: AppSpacing.lg),
-          Expanded(child: Text(l10n.pcPairingNow, style: theme.textTheme.bodyMedium)),
+          Expanded(
+            child: Text(page == null ? l10n.pcPairingNow : l10n.pcPairingManual, style: theme.textTheme.bodyMedium),
+          ),
+          if (page case final page?) ...[
+            const SizedBox(width: AppSpacing.sm),
+            FilledButton(onPressed: () => launchUrl(page), child: Text(l10n.pcCkPairOpenPin)),
+          ],
           const SizedBox(width: AppSpacing.sm),
           OutlinedButton(onPressed: onCancel, child: Text(l10n.commonCancel)),
         ],
