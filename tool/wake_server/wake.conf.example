@@ -1,0 +1,12 @@
+[server]
+# openssl rand -hex 32 로 만든 값. Taskbench 에도 같은 값을 적는다.
+token =
+listen = 127.0.0.1
+port = 8790
+
+[pc]
+# 깨울 PC. 집 안 IP 와 유선 랜카드의 MAC.
+ip = 192.168.0.10
+mac = AA:BB:CC:DD:EE:FF
+# 서브넷이 /24 가 아닐 때만 적는다. 비우면 ip 의 마지막 자리를 255 로 바꿔 쓴다.
+broadcast =
