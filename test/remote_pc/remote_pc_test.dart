@@ -18,6 +18,21 @@ Future<RemotePcStore> _store([RemotePcSettings settings = _pc]) async {
 }
 
 void main() {
+  test('집이나 VPN 안에서만 쓰는 주소를 알아본다', () {
+    for (final ip in ['10.40.0.1', '172.16.0.1', '172.31.0.1', '192.168.0.1']) {
+      expect(isPrivateIPv4(ip), isTrue, reason: ip);
+    }
+    for (final host in ['203.0.113.5', '172.32.0.1', '10.example.com', 'home.example.org', '']) {
+      expect(isPrivateIPv4(host), isFalse, reason: host);
+    }
+  });
+
+  test('예전에 저장한 외부 주소는 무시하고 읽는다', () {
+    final s = RemotePcSettings.fromJson(const {'host': '192.168.0.10', 'wanHost': 'home.example.org'});
+    expect(s.host, '192.168.0.10');
+    expect(s.toJson().containsKey('wanHost'), isFalse);
+  });
+
   group('입력값', () {
     test('MAC 은 여러 표기를 받아 한 가지로 맞춘다', () {
       for (final s in ['aa:bb:cc:dd:ee:ff', 'AA-BB-CC-DD-EE-FF', 'aabb.ccdd.eeff', ' aabbccddeeff ']) {
@@ -255,53 +270,6 @@ void main() {
       final c = await make();
       await Future.wait([c.connect(RemoteApp.moonlight), c.connect(RemoteApp.moonlight)]);
       expect(log, ['open moonlight 192.168.0.10']);
-    });
-
-    group('외부 주소', () {
-      const both = RemotePcSettings(host: '192.168.0.10', wanHost: 'home.example.org', mac: 'AA:BB:CC:DD:EE:FF');
-
-      /// [open]에 있는 주소에서만 Vibepollo 가 답한다.
-      Future<RemotePcController> at({required bool answers, required Set<String> open}) async {
-        final c = RemotePcController(
-          await _store(both),
-          answering: (_) async => answers,
-          probe: (host, _) async => open.contains(host) ? true : null,
-          launch: (_, host) async {
-            log.add(host);
-            return true;
-          },
-          installed: (_) async => true,
-          paired: (_) async => true,
-          moonlightRunning: () async => false,
-          addresses: () async => const [],
-        );
-        addTearDown(c.dispose);
-        await c.check();
-        await c.connect(RemoteApp.moonlight);
-        return c;
-      }
-
-      test('집 안에서는 집 안 주소로 접속한다', () async {
-        final c = await at(answers: true, open: {both.host, both.wanHost});
-        expect((c.status, c.away, log.last), (PcStatus.on, false, both.host));
-      });
-
-      test('집 밖에서는 외부 주소로 접속한다', () async {
-        final c = await at(answers: false, open: {both.wanHost});
-        expect((c.status, c.away, log.last), (PcStatus.on, true, both.wanHost));
-      });
-
-      test('밖에 같은 주소의 다른 기기가 있어도 외부 주소를 고른다', () async {
-        final c = await at(answers: true, open: {both.wanHost});
-        expect((c.away, log.last), (true, both.wanHost));
-      });
-
-      test('Vibepollo 가 꺼진 집 안의 PC 는 켜진 것으로 본다', () async {
-        final c = await at(answers: true, open: {});
-        expect((c.status, c.away), (PcStatus.on, false));
-      });
-
-      test('저장하고 다시 읽는다', () => expect(RemotePcSettings.fromJson(both.toJson()).wanHost, both.wanHost));
     });
 
     test('접속 앱이 없으면 알린다', () async {

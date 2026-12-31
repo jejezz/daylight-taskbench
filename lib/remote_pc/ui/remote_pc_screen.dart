@@ -74,7 +74,7 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
     _Page.pairing => _pc.pairingPin == null ? null : pinPage(_pc.settings.host),
     _Page.routerLan => parseWebAddress(_pc.settings.routerLan),
     _Page.routerWan => parseWebAddress(_pc.settings.routerWan),
-    _Page.screen => _pc.settings.host.isEmpty || _pc.away ? null : browserStreamUri(_pc.settings.host),
+    _Page.screen => _pc.settings.host.isEmpty ? null : browserStreamUri(_pc.settings.host),
   };
 
   void _pair() {
@@ -195,7 +195,7 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
       uri: uri,
       store: _pc.store,
       embed: embed,
-      exposed: _page == _Page.routerWan && uri.isScheme('http'),
+      exposed: _page == _Page.routerWan && uri.isScheme('http') && !isPrivateIPv4(uri.host),
       script: pin == null ? null : fillPinScript(pin, thisComputerName()),
     );
     if (pin == null) return web;
@@ -260,7 +260,7 @@ class _Controls extends StatelessWidget {
     final s = pc.settings;
     final waking = pc.status == PcStatus.waking;
     final (tone, icon, label) = switch (pc.status) {
-      PcStatus.on => (Tone.success, Icons.check_circle_outline_rounded, pc.away ? l10n.pcOnAway : l10n.pcOn),
+      PcStatus.on => (Tone.success, Icons.check_circle_outline_rounded, l10n.pcOn),
       PcStatus.waking => (Tone.primary, Icons.hourglass_top_rounded, l10n.pcWaking),
       PcStatus.checking => (Tone.neutral, Icons.sync_rounded, l10n.pcChecking),
       PcStatus.noAnswer => (Tone.neutral, Icons.power_off_rounded, l10n.pcNoAnswer),
@@ -283,7 +283,7 @@ class _Controls extends StatelessWidget {
           IconButton(
             tooltip: l10n.pcCheck,
             icon: const Icon(Icons.refresh_rounded, size: 18),
-            onPressed: s.host.isEmpty && s.wanHost.isEmpty || waking || pc.status == PcStatus.checking ? null : pc.check,
+            onPressed: s.host.isEmpty || waking || pc.status == PcStatus.checking ? null : pc.check,
           ),
           if (waking)
             OutlinedButton.icon(
@@ -309,7 +309,7 @@ class _Controls extends StatelessWidget {
           FilterChip(
             selected: s.connectWhenOn,
             label: Text(l10n.pcConnectWhenOn),
-            onSelected: s.host.isEmpty && s.wanHost.isEmpty ? null : (v) => pc.save(s.copyWith(connectWhenOn: v)),
+            onSelected: s.host.isEmpty ? null : (v) => pc.save(s.copyWith(connectWhenOn: v)),
           ),
         ],
       ),

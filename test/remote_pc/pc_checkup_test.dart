@@ -41,6 +41,13 @@ void main() {
     expect(_run(_parsec, paired: false).containsKey(PcCheckId.pairing), isFalse);
   });
 
+  test('다른 네트워크에서 Vibepollo 까지 답하면 집 밖 접속이 된 것이다', () {
+    expect(_run(_moonlight, stream: true, same: false)[PcCheckId.outside], CheckStatus.ok);
+    expect(_run(_moonlight, stream: true)[PcCheckId.outside], CheckStatus.info);
+    expect(_run(_moonlight, on: false, same: false)[PcCheckId.outside], CheckStatus.info);
+    expect(_run(_parsec, same: false).containsKey(PcCheckId.outside), isFalse);
+  });
+
   test('PC 가 꺼져 있으면 Vibepollo 가 없다고 단정하지 않는다', () {
     expect(_run(_moonlight, on: false)[PcCheckId.streamHost], CheckStatus.info);
   });

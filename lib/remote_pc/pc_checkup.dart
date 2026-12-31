@@ -39,7 +39,6 @@ class PcCheck {
 class PcFacts {
   const PcFacts({
     required this.answering,
-    this.away = false,
     required this.streamPortOpen,
     required this.routerAnswers,
     required this.sameNetwork,
@@ -50,9 +49,6 @@ class PcFacts {
   });
 
   final bool answering;
-
-  /// 외부 주소로 닿았는가.
-  final bool away;
   final bool streamPortOpen;
   final bool routerAnswers;
   final bool? sameNetwork;
@@ -76,7 +72,7 @@ List<PcCheck> evaluatePc(RemotePcSettings s, PcFacts f, {required bool isMac}) {
       ? CheckStatus.fail
       : CheckStatus.info;
   return [
-    PcCheck(PcCheckId.host, s.host.isEmpty && s.wanHost.isEmpty ? CheckStatus.fail : CheckStatus.ok),
+    PcCheck(PcCheckId.host, s.host.isEmpty ? CheckStatus.fail : CheckStatus.ok),
     PcCheck(PcCheckId.mac, s.mac.isEmpty ? CheckStatus.fail : CheckStatus.ok),
     PcCheck(PcCheckId.answering, f.answering ? CheckStatus.ok : CheckStatus.info),
     PcCheck(
@@ -89,8 +85,9 @@ List<PcCheck> evaluatePc(RemotePcSettings s, PcFacts f, {required bool isMac}) {
           : CheckStatus.info,
     ),
     if (!moonlight) const PcCheck(PcCheckId.parsecHost, CheckStatus.info),
-    // 집 안에서는 밖에서 들어오는 길을 시험할 수 없다.
-    if (moonlight) PcCheck(PcCheckId.outside, f.away ? CheckStatus.ok : CheckStatus.info),
+    // 집 안에서는 밖에서 들어오는 길을 시험할 수 없다. 다른 네트워크에서 답하면 VPN 이 이어진 것이다.
+    if (moonlight)
+      PcCheck(PcCheckId.outside, f.streamPortOpen && f.sameNetwork == false ? CheckStatus.ok : CheckStatus.info),
     PcCheck(PcCheckId.wake, _wake(f.self)),
     // 이 컴퓨터가 원격 PC 이면 접속하는 쪽은 다른 컴퓨터다.
     if (f.self == null) ...[
@@ -177,6 +174,8 @@ Uri downloadPage(RemoteApp app) => switch (app) {
 Uri pinPage(String host) => Uri(scheme: 'https', host: host, port: 47990, path: '/clients');
 
 final vibepolloDownload = Uri.https('github.com', '/Nonary/Vibepollo/releases/latest');
+
+final wireGuardDownload = Uri.https('www.wireguard.com', '/install/');
 
 /// 원격 PC 의 PowerShell 에 붙여 넣는 점검. 읽기만 하고 아무것도 바꾸지 않는다.
 /// 화면 설명과 짝이 되는 이름은 Windows 설정 화면의 영어 이름을 그대로 쓴다.

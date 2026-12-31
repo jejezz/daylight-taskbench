@@ -129,7 +129,7 @@ class _CheckTile extends StatelessWidget {
       steps: l10n.pcCkAppSteps,
     );
     return switch (check.id) {
-      PcCheckId.host => (title: ok ? l10n.pcCkHostOk(s.host.isEmpty ? s.wanHost : s.host) : l10n.pcCkHostFail, steps: l10n.pcCkHostSteps),
+      PcCheckId.host => (title: ok ? l10n.pcCkHostOk(s.host) : l10n.pcCkHostFail, steps: l10n.pcCkHostSteps),
       PcCheckId.mac => (title: ok ? l10n.pcCkMacOk(s.mac) : l10n.pcCkMacFail, steps: l10n.pcCkMacSteps),
       PcCheckId.answering => (title: ok ? l10n.pcCkOnOk : l10n.pcCkOnInfo, steps: l10n.pcCkOnSteps),
       PcCheckId.streamHost => (
@@ -144,12 +144,8 @@ class _CheckTile extends StatelessWidget {
       ),
       PcCheckId.parsecHost => (title: l10n.pcCkParsecHost, steps: l10n.pcCkParsecHostSteps),
       PcCheckId.outside => (
-        title: ok
-            ? l10n.pcCkOutOk(s.wanHost)
-            : s.wanHost.isEmpty
-            ? l10n.pcCkOutNone
-            : l10n.pcCkOutInfo(s.wanHost),
-        steps: l10n.pcCkOutSteps(s.host.isEmpty ? '192.168.0.10' : s.host),
+        title: ok ? l10n.pcCkOutOk : l10n.pcCkOutInfo,
+        steps: l10n.pcCkOutSteps(isPrivateIPv4(s.host) ? s.host : '192.168.0.10'),
       ),
       PcCheckId.wake => (
         title: switch (status) {
@@ -238,7 +234,7 @@ class _CheckTile extends StatelessWidget {
         ],
       ),
       PcCheckId.mac => (null, [...registerThis, edit]),
-      PcCheckId.outside => (null, [edit]),
+      PcCheckId.outside => (null, [link(wireGuardDownload), edit]),
       PcCheckId.answering || PcCheckId.network => (null, const <Widget>[]),
       PcCheckId.permission => (
         null,
@@ -252,7 +248,7 @@ class _CheckTile extends StatelessWidget {
         null,
         [
           FilledButton(
-            onPressed: pc.status == PcStatus.on && !pc.away ? onPair : null,
+            onPressed: pc.status == PcStatus.on ? onPair : null,
             child: Text(l10n.pcCkPairStartButton),
           ),
         ],
