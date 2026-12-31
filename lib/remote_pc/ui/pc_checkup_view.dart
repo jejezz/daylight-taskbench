@@ -16,6 +16,7 @@ import '../../ui/style/status_pill.dart';
 import '../pc_checkup.dart';
 import '../remote_pc_controller.dart';
 import '../remote_pc_settings.dart';
+import '../this_pc.dart';
 
 class PcCheckupView extends StatelessWidget {
   const PcCheckupView({super.key, required this.pc, required this.onEdit, required this.onPair, required this.isMac});
@@ -91,7 +92,13 @@ class PcCheckupView extends StatelessWidget {
             ),
             if (checks.isNotEmpty) ...[
               group(l10n.pcNeedsRemote, l10n.pcNeedsRemoteHelp, true),
-              group(l10n.pcNeedsLocal, l10n.pcNeedsLocalHelp, false),
+              if (checks.any((c) => !c.id.onRemote))
+                group(l10n.pcNeedsLocal, l10n.pcNeedsLocalHelp, false)
+              else
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.lg),
+                  child: Text(l10n.pcIsThisPc, style: theme.textTheme.bodySmall),
+                ),
             ],
           ],
         ),
@@ -144,7 +151,24 @@ class _CheckTile extends StatelessWidget {
             : l10n.pcCkOutInfo(s.wanHost),
         steps: l10n.pcCkOutSteps(s.host.isEmpty ? '192.168.0.10' : s.host),
       ),
-      PcCheckId.wake => (title: l10n.pcCkWake, steps: l10n.pcCkWakeSteps),
+      PcCheckId.wake => (
+        title: switch (status) {
+          CheckStatus.ok => l10n.pcCkWakeOk,
+          CheckStatus.info => l10n.pcCkWake,
+          _ => l10n.pcCkWakeProblems(
+            [
+              for (final p in pc.thisPc?.wakeProblems ?? const <WakeProblem>[])
+                switch (p) {
+                  WakeProblem.magicPacket => 'Wake on Magic Packet',
+                  WakeProblem.deviceWake => l10n.pcCkWakeDevice,
+                  WakeProblem.wireless => l10n.pcCkWakeWireless,
+                  WakeProblem.fastStartup => l10n.pcCkWakeFast,
+                },
+            ].join(', '),
+          ),
+        },
+        steps: status == CheckStatus.info ? l10n.pcCkWakeSteps : l10n.pcCkWakeSelfSteps,
+      ),
       PcCheckId.moonlight => app(RemoteApp.moonlight),
       PcCheckId.pairing => (
         title: ok
@@ -198,11 +222,23 @@ class _CheckTile extends StatelessWidget {
       icon: const Icon(Icons.open_in_new_rounded, size: 16),
       label: Text(l10n.pcCkDownload),
     );
+    final me = pc.canRegisterThisPc ? pc.thisPc : null;
+    final registerThis = [
+      if (me != null) FilledButton(onPressed: pc.registerThisPc, child: Text(l10n.pcRegisterThis(me.ip))),
+    ];
     final edit = OutlinedButton(onPressed: onEdit, child: Text(l10n.pcSettingsTitle));
     Widget changeApp() => TextButton(onPressed: onEdit, child: Text(l10n.pcCkOpenApp));
     final (String? command, List<Widget> actions) = switch (check.id) {
-      PcCheckId.host => (null, [FilledButton(onPressed: onEdit, child: Text(l10n.pcSetUp)), const _CopyScript()]),
-      PcCheckId.mac || PcCheckId.outside => (null, [edit]),
+      PcCheckId.host => (
+        null,
+        [
+          ...registerThis,
+          if (me == null) FilledButton(onPressed: onEdit, child: Text(l10n.pcSetUp)) else edit,
+          const _CopyScript(),
+        ],
+      ),
+      PcCheckId.mac => (null, [...registerThis, edit]),
+      PcCheckId.outside => (null, [edit]),
       PcCheckId.answering || PcCheckId.network => (null, const <Widget>[]),
       PcCheckId.permission => (
         null,

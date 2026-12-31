@@ -7460,6 +7460,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String pcRegisterThis(String ip) {
+    return 'Register this computer ($ip)';
+  }
+
+  @override
+  String get pcIsThisPc =>
+      'This computer is the remote PC, so the connecting side isn\'t checked. Open Taskbench on the computer you connect from.';
+
+  @override
+  String get pcCkWakeOk =>
+      'Wake (WOL): all Windows settings are on. Check Wake on LAN in the BIOS yourself';
+
+  @override
+  String pcCkWakeProblems(String items) {
+    return 'Wake (WOL): some settings need fixing ($items)';
+  }
+
+  @override
+  String get pcCkWakeDevice => 'device not allowed to wake the computer';
+
+  @override
+  String get pcCkWakeWireless => 'connected by Wi-Fi';
+
+  @override
+  String get pcCkWakeFast => 'Fast Startup is on';
+
+  @override
+  String get pcCkWakeSelfSteps =>
+      'Fix only what is listed above, then check again.\n\n• Wake on Magic Packet: turn it on in Device Manager → Network adapters → Properties → Advanced.\n• Waking the computer: in the same window under Power Management, turn on \'Allow this device to wake the computer\'.\n• Wi-Fi: connect by wired LAN. Many PCs can\'t be woken over Wi-Fi.\n• Fast Startup: a PC that was shut down may not wake. Turn it off in Control Panel → Power Options → Choose what the power buttons do.\n\nWake on LAN in the BIOS/UEFI can\'t be read here, so check it yourself.';
+
+  @override
   String get pcTitle => 'Remote PC';
 
   @override

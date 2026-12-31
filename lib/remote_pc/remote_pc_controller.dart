@@ -13,6 +13,7 @@ import 'pc_probe.dart';
 import 'pin_pairing.dart';
 import 'remote_launcher.dart';
 import 'remote_pc_settings.dart';
+import 'this_pc.dart';
 import 'wake_on_lan.dart';
 
 enum PcStatus { unknown, checking, on, noAnswer, waking }
@@ -32,6 +33,7 @@ class RemotePcController extends ChangeNotifier {
     this._paired = isMoonlightPaired,
     this._startPair = launchPairing,
     this._moonlightRunning = isMoonlightRunning,
+    this._readThisPc = readThisPc,
     Future<LanScan> Function()? findPcs,
     this.pollEvery = const Duration(seconds: 3),
     this.wakeLimit = const Duration(minutes: 3),
@@ -51,6 +53,7 @@ class RemotePcController extends ChangeNotifier {
   final Future<bool?> Function(String host) _paired;
   final Future<bool> Function(String host, String pin) _startPair;
   final Future<bool> Function() _moonlightRunning;
+  final Future<ThisPc?> Function(RemotePcSettings settings) _readThisPc;
 
   /// 집 네트워크에서 PC 를 찾는다. 이 OS 에서 못 하면 null.
   final Future<LanScan> Function()? findPcs;
@@ -76,6 +79,23 @@ class RemotePcController extends ChangeNotifier {
 
   /// 꼭 해야 하는데 빠진 것의 수.
   int get missing => _checks.where((c) => c.status == CheckStatus.fail).length;
+
+  /// 이 컴퓨터가 Windows 일 때 읽은 주소와 켜기 설정.
+  ThisPc? _thisPc;
+  ThisPc? get thisPc => _thisPc;
+
+  /// 등록한 PC 가 이 컴퓨터인가.
+  bool get isThisPc => _thisPc?.isRegisteredAs(_settings) ?? false;
+
+  /// 이 컴퓨터를 원격 PC 로 등록할 수 있는가 (비어 있는 칸이 있을 때).
+  bool get canRegisterThisPc =>
+      _thisPc != null && (_settings.host.isEmpty && _settings.mac.isEmpty || isThisPc && (_settings.host.isEmpty || _settings.mac.isEmpty));
+
+  Future<void> registerThisPc() async {
+    final me = _thisPc;
+    if (me == null || !canRegisterThisPc) return;
+    await save(_settings.copyWith(host: _settings.host.isEmpty ? me.ip : null, mac: me.mac));
+  }
 
   int _checkup = 0;
   bool _checkingUp = false;
@@ -137,15 +157,17 @@ class RemotePcController extends ChangeNotifier {
     final on = _status == PcStatus.on;
     _checkingUp = true;
     notifyListeners();
-    final (streamOpen, router, addresses, installed, paired) = await (
+    final (streamOpen, router, addresses, installed, paired, thisPc) = await (
       on ? _probe(address, streamHostPort) : Future<bool?>.value(),
       routerIsLocal(),
       _addresses(),
       Future.wait([for (final a in RemoteApp.values) _installed(a)]),
       _paired(s.host),
+      _readThisPc(s),
     ).wait;
     if (_disposed || run != _checkup) return;
     _checkingUp = false;
+    _thisPc = thisPc;
     _checks = evaluatePc(
       s,
       PcFacts(
@@ -157,6 +179,7 @@ class RemotePcController extends ChangeNotifier {
         routerNearby: looksSameNetwork(parseWebAddress(s.routerLan)?.host ?? '', addresses) == true,
         installed: {for (final (i, a) in RemoteApp.values.indexed) if (installed[i]) a},
         paired: paired,
+        self: thisPc != null && thisPc.isRegisteredAs(s) ? thisPc : null,
       ),
       isMac: Platform.isMacOS,
     );

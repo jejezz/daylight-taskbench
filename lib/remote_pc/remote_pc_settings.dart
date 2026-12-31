@@ -45,10 +45,10 @@ class RemotePcSettings {
 
   bool get isEmpty => host.isEmpty && wanHost.isEmpty && mac.isEmpty && routerLan.isEmpty && routerWan.isEmpty;
 
-  RemotePcSettings copyWith({bool? connectWhenOn}) => RemotePcSettings(
-    host: host,
+  RemotePcSettings copyWith({String? host, String? mac, bool? connectWhenOn}) => RemotePcSettings(
+    host: host ?? this.host,
     wanHost: wanHost,
-    mac: mac,
+    mac: mac ?? this.mac,
     routerLan: routerLan,
     routerWan: routerWan,
     app: app,

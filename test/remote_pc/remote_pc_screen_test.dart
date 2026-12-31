@@ -3,6 +3,7 @@ import 'package:daylight_taskbench/remote_pc/lan_scan.dart';
 import 'package:daylight_taskbench/remote_pc/pc_probe.dart';
 import 'package:daylight_taskbench/remote_pc/remote_pc_controller.dart';
 import 'package:daylight_taskbench/remote_pc/remote_pc_settings.dart';
+import 'package:daylight_taskbench/remote_pc/this_pc.dart';
 import 'package:daylight_taskbench/remote_pc/ui/remote_pc_screen.dart';
 import 'package:daylight_taskbench/remote_pc/ui/web_pane.dart';
 import 'package:daylight_taskbench/theme/app_theme.dart';
@@ -30,6 +31,7 @@ Future<RemotePcController> _pump(
   LanScan scan = const LanScan(),
   bool? paired = true,
   bool Function() moonlightRunning = _never,
+  ThisPc? thisPc,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final store = RemotePcStore(await SharedPreferences.getInstance());
@@ -46,6 +48,7 @@ Future<RemotePcController> _pump(
     paired: (_) async => paired,
     startPair: (_, _) async => true,
     moonlightRunning: () async => moonlightRunning(),
+    readThisPc: (_) async => thisPc,
   );
   addTearDown(controller.dispose);
   tester.view.physicalSize = size;
@@ -67,6 +70,25 @@ bool _never() => false;
 Uri? _shown(WidgetTester tester) => tester.widgetList<WebPane>(find.byType(WebPane)).firstOrNull?.uri;
 
 void main() {
+  testWidgets('원격 PC 에서 열면 한 번에 등록하고 켜기 설정을 바로 판정한다', (tester) async {
+    const me = ThisPc(
+      name: 'MY-PC',
+      ip: '192.168.0.10',
+      mac: 'AA:BB:CC:DD:EE:FF',
+      wired: true,
+      magicPacket: false,
+      deviceWake: true,
+      fastStartup: false,
+    );
+    final c = await _pump(tester, const RemotePcSettings(), thisPc: me, installed: const {});
+    await tester.tap(find.text('이 컴퓨터를 등록 (192.168.0.10)').first);
+    await tester.pumpAndSettle();
+    expect((c.settings.host, c.settings.mac), (me.ip, me.mac));
+    expect(find.text('켜기(WOL): 고칠 설정이 있습니다 (Wake on Magic Packet)'), findsOneWidget);
+    expect(find.text('접속하는 컴퓨터 (지금 이 컴퓨터)'), findsNothing);
+    expect(c.missing, 1);
+  });
+
   testWidgets('등록 전에는 안내만 보이고, 등록하면 저장된다', (tester) async {
     final c = await _pump(tester, const RemotePcSettings());
     await tester.tap(find.text('PC 등록'));

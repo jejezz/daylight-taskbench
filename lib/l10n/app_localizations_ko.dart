@@ -7128,6 +7128,37 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String pcRegisterThis(String ip) {
+    return '이 컴퓨터를 등록 ($ip)';
+  }
+
+  @override
+  String get pcIsThisPc =>
+      '이 컴퓨터가 원격 PC라서 접속하는 컴퓨터 쪽은 검사하지 않습니다. 접속할 컴퓨터에서 Taskbench를 열어 검사하세요.';
+
+  @override
+  String get pcCkWakeOk =>
+      '켜기(WOL): Windows 설정은 모두 켜져 있습니다. BIOS의 Wake on LAN만 직접 확인하세요';
+
+  @override
+  String pcCkWakeProblems(String items) {
+    return '켜기(WOL): 고칠 설정이 있습니다 ($items)';
+  }
+
+  @override
+  String get pcCkWakeDevice => '컴퓨터 깨우기 허용 꺼짐';
+
+  @override
+  String get pcCkWakeWireless => '무선 LAN으로 연결됨';
+
+  @override
+  String get pcCkWakeFast => '빠른 시작 켜짐';
+
+  @override
+  String get pcCkWakeSelfSteps =>
+      '위에 나온 것만 고친 뒤 다시 검사하세요.\n\n• Wake on Magic Packet: 장치 관리자 → 네트워크 어댑터 → 속성 → 고급에서 켭니다.\n• 컴퓨터 깨우기 허용: 같은 창의 전원 관리에서 \'이 장치를 사용하여 컴퓨터의 대기 모드를 종료할 수 있음\'을 켭니다.\n• 무선 LAN: 유선 LAN으로 연결합니다. 무선으로는 켜지지 않는 PC가 많습니다.\n• 빠른 시작: 완전히 끈 PC가 켜지지 않을 수 있습니다. 제어판 → 전원 옵션 → 전원 단추 작동 설정에서 끕니다.\n\nBIOS/UEFI의 Wake on LAN은 여기서 볼 수 없으니 직접 확인하세요.';
+
+  @override
   String get pcTitle => '원격 PC';
 
   @override

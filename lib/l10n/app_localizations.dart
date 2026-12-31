@@ -12041,6 +12041,54 @@ abstract class AppLocalizations {
   /// **'1. 공유기에서 DDNS를 등록하고, 이 PC의 IP({host})를 고정합니다.\n2. 공유기의 포트 포워드에서 아래 포트를 {host}(으)로 넘깁니다. 외부와 내부 포트는 같게 둡니다.\n   TCP 47984, 47989, 48010\n   UDP 47998-48000, 48002, 48010\n3. 원격 PC 설정의 \'집 밖에서 쓸 주소\'에 DDNS 주소를 적습니다.\n\n47990은 Vibepollo 관리 화면이니 열지 마세요. 그래서 페어링은 집 안에서 먼저 끝내야 합니다.'**
   String pcCkOutSteps(String host);
 
+  /// No description provided for @pcRegisterThis.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터를 등록 ({ip})'**
+  String pcRegisterThis(String ip);
+
+  /// No description provided for @pcIsThisPc.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터가 원격 PC라서 접속하는 컴퓨터 쪽은 검사하지 않습니다. 접속할 컴퓨터에서 Taskbench를 열어 검사하세요.'**
+  String get pcIsThisPc;
+
+  /// No description provided for @pcCkWakeOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜기(WOL): Windows 설정은 모두 켜져 있습니다. BIOS의 Wake on LAN만 직접 확인하세요'**
+  String get pcCkWakeOk;
+
+  /// No description provided for @pcCkWakeProblems.
+  ///
+  /// In ko, this message translates to:
+  /// **'켜기(WOL): 고칠 설정이 있습니다 ({items})'**
+  String pcCkWakeProblems(String items);
+
+  /// No description provided for @pcCkWakeDevice.
+  ///
+  /// In ko, this message translates to:
+  /// **'컴퓨터 깨우기 허용 꺼짐'**
+  String get pcCkWakeDevice;
+
+  /// No description provided for @pcCkWakeWireless.
+  ///
+  /// In ko, this message translates to:
+  /// **'무선 LAN으로 연결됨'**
+  String get pcCkWakeWireless;
+
+  /// No description provided for @pcCkWakeFast.
+  ///
+  /// In ko, this message translates to:
+  /// **'빠른 시작 켜짐'**
+  String get pcCkWakeFast;
+
+  /// No description provided for @pcCkWakeSelfSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'위에 나온 것만 고친 뒤 다시 검사하세요.\n\n• Wake on Magic Packet: 장치 관리자 → 네트워크 어댑터 → 속성 → 고급에서 켭니다.\n• 컴퓨터 깨우기 허용: 같은 창의 전원 관리에서 \'이 장치를 사용하여 컴퓨터의 대기 모드를 종료할 수 있음\'을 켭니다.\n• 무선 LAN: 유선 LAN으로 연결합니다. 무선으로는 켜지지 않는 PC가 많습니다.\n• 빠른 시작: 완전히 끈 PC가 켜지지 않을 수 있습니다. 제어판 → 전원 옵션 → 전원 단추 작동 설정에서 끕니다.\n\nBIOS/UEFI의 Wake on LAN은 여기서 볼 수 없으니 직접 확인하세요.'**
+  String get pcCkWakeSelfSteps;
+
   /// No description provided for @pcTitle.
   ///
   /// In ko, this message translates to:

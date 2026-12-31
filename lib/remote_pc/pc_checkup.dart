@@ -5,6 +5,7 @@ import 'dart:io';
 
 import '../core/check_status.dart';
 import 'remote_pc_settings.dart';
+import 'this_pc.dart';
 
 enum PcCheckId {
   // 원격 PC
@@ -45,6 +46,7 @@ class PcFacts {
     required this.routerNearby,
     required this.installed,
     required this.paired,
+    this.self,
   });
 
   final bool answering;
@@ -61,6 +63,9 @@ class PcFacts {
 
   /// 이 컴퓨터의 Moonlight 가 PC 와 페어링됐는가.
   final bool? paired;
+
+  /// 등록한 PC 가 이 컴퓨터일 때, 직접 읽은 설정.
+  final ThisPc? self;
 }
 
 List<PcCheck> evaluatePc(RemotePcSettings s, PcFacts f, {required bool isMac}) {
@@ -86,7 +91,9 @@ List<PcCheck> evaluatePc(RemotePcSettings s, PcFacts f, {required bool isMac}) {
     if (!moonlight) const PcCheck(PcCheckId.parsecHost, CheckStatus.info),
     // 집 안에서는 밖에서 들어오는 길을 시험할 수 없다.
     if (moonlight) PcCheck(PcCheckId.outside, f.away ? CheckStatus.ok : CheckStatus.info),
-    const PcCheck(PcCheckId.wake, CheckStatus.info),
+    PcCheck(PcCheckId.wake, _wake(f.self)),
+    // 이 컴퓨터가 원격 PC 이면 접속하는 쪽은 다른 컴퓨터다.
+    if (f.self == null) ...[
     PcCheck(PcCheckId.moonlight, app(RemoteApp.moonlight)),
     if (moonlight)
       PcCheck(
@@ -116,7 +123,17 @@ List<PcCheck> evaluatePc(RemotePcSettings s, PcFacts f, {required bool isMac}) {
             ? CheckStatus.fail
             : CheckStatus.info,
       ),
+    ],
   ];
+}
+
+/// 켜기 설정은 PC 안에서만 읽을 수 있다. BIOS 설정은 거기서도 볼 수 없다.
+CheckStatus _wake(ThisPc? self) {
+  if (self == null) return CheckStatus.info;
+  final problems = self.wakeProblems;
+  if (problems.contains(WakeProblem.magicPacket) || problems.contains(WakeProblem.deviceWake)) return CheckStatus.fail;
+  if (problems.isNotEmpty) return CheckStatus.warn;
+  return self.magicPacket == null || self.deviceWake == null ? CheckStatus.info : CheckStatus.ok;
 }
 
 /// [host]가 이 컴퓨터와 같은 집 네트워크로 보이는가 (IPv4 앞 세 자리). 이름으로 적었으면 null.
