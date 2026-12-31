@@ -147,6 +147,8 @@ void main() {
           return installed;
         },
         addresses: () async => const ['192.168.0.20'],
+        moonlightPcs: () async => const [],
+        throughVpn: (_) async => null,
         pollEvery: const Duration(milliseconds: 1),
         wakeLimit: limit,
       );
@@ -264,6 +266,18 @@ void main() {
       await c.connect(RemoteApp.moonlight);
       expect(log.last, 'open moonlight 192.168.0.10');
       expect(c.notice, isNull);
+    });
+
+    test('Moonlight 설정은 접속하지 않고 앱만 열고, 접속하면 안내가 사라진다', () async {
+      final c = await make(paired: false);
+      await c.openMoonlightSettings();
+      expect(log, ['open moonlight ']);
+      expect(c.notice, PcNotice.moonlightSettings);
+      await c.connect(RemoteApp.parsec);
+      expect(c.notice, isNull);
+      final missing = await make(installed: false);
+      await missing.openMoonlightSettings();
+      expect((missing.notice, missing.noticeDetail), (PcNotice.appMissing, 'Moonlight'));
     });
 
     test('빠르게 두 번 눌러도 하나만 띄운다', () async {

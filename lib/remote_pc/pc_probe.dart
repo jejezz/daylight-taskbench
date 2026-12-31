@@ -27,6 +27,21 @@ Future<bool?> probePort(String host, int port, {Duration? timeout}) async {
   }
 }
 
+/// [host]로 가는 길이 VPN 터널(WireGuard 등)인가. 알 수 없으면 null.
+Future<bool?> isRoutedThroughVpn(String host) async {
+  if (!Platform.isMacOS || host.isEmpty) return null;
+  try {
+    final r = await Process.run('/sbin/route', ['-n', 'get', host]);
+    return r.exitCode == 0 ? parseThroughVpn('${r.stdout}') : null;
+  } on ProcessException {
+    return null;
+  }
+}
+
+/// `route -n get <주소>` 출력에서 나가는 인터페이스를 본다.
+bool? parseThroughVpn(String output) =>
+    RegExp(r'interface: (\S+)').firstMatch(output)?.group(1)?.startsWith('utun');
+
 /// PC 가 한 포트라도 답하는가.
 Future<bool> isPcAnswering(String host) async {
   final answers = await Future.wait([for (final p in pcPorts) probePort(host, p)]);

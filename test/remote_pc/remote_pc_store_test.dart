@@ -26,6 +26,8 @@ void main() {
       addresses: () async => const [],
       paired: (_) async => true,
       readThisPc: (_) async => null,
+      moonlightPcs: () async => const [],
+      throughVpn: (_) async => null,
     );
     addTearDown(c.dispose);
     return c;
@@ -45,6 +47,23 @@ void main() {
       expect(again.load()!.isEmpty, isTrue);
       expect(again.certificateOf('a:1'), isNull);
     }
+  });
+
+  test('역할은 파일에 기억되고, 역할이 없는 예전 파일도 그대로 읽는다', () async {
+    file.parent.createSync(recursive: true);
+    file.writeAsStringSync('{"settings":{"host":"192.168.0.10","mac":"AA:BB:CC:DD:EE:FF","app":"parsec"}}');
+    final a = controller(RemotePcStore(file)), b = controller(RemotePcStore(file));
+    expect((a.role, a.settings.host, a.settings.app), (null, _pc.host, RemoteApp.parsec));
+    await a.chooseRole(PcRole.client);
+    expect(RemotePcStore(file).load()!.role, PcRole.client);
+    expect((a.settings.host, a.settings.app), (_pc.host, RemoteApp.parsec));
+    // 다른 창에서 고른 역할은 보던 화면을 바꾸지 않는다.
+    await b.chooseRole(PcRole.host);
+    await a.check();
+    expect(a.role, PcRole.client);
+    expect(controller(RemotePcStore(file)).role, PcRole.host);
+    file.writeAsStringSync('{"settings":{"role":"later"}}');
+    expect(RemotePcStore(file).load()!.role, isNull);
   });
 
   test('창이 여럿이어도 서로 바꾼 칸을 지우지 않는다', () async {

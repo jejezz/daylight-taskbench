@@ -23,6 +23,7 @@ CheckStatus _wake(ThisPc? self) => evaluatePc(
     paired: false,
     self: self,
   ),
+  role: PcRole.host,
   isMac: false,
 ).firstWhere((c) => c.id == PcCheckId.wake).status;
 

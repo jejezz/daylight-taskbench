@@ -22,6 +22,21 @@ void main() {
     expect(await check(prefs(paired), '192.168.0.31'), isFalse);
   });
 
+  test('페어링된 PC 의 이름·주소·MAC 을 읽고, 외부 주소는 쓰지 않는다', () async {
+    final pcs = await moonlightPcsIn((k) async => {
+      'hosts.size': '3',
+      'hosts.1.hostname': 'MY-PC',
+      'hosts.1.localaddress': '192.168.0.30',
+      'hosts.1.mac': '{length = 6, bytes = 0x112233445566}',
+      'hosts.1.srvcert': paired,
+      'hosts.2.localaddress': '192.168.0.31',
+      'hosts.2.srvcert': empty,
+      'hosts.3.remoteaddress': '203.0.113.5',
+      'hosts.3.srvcert': paired,
+    }[k]);
+    expect([for (final p in pcs) (p.name, p.address, p.mac)], [('MY-PC', '192.168.0.30', '11:22:33:44:55:66')]);
+  });
+
   test('Moonlight 를 연 적이 없으면 페어링되지 않은 것이다', () async {
     expect(await check({}, '192.168.0.30'), isFalse);
   });
@@ -39,5 +54,6 @@ void main() {
     expect(pairedInRegistry(output, '192.168.0.99'), isFalse);
     expect(pairedInRegistry(output, '192.168.0.77'), isFalse);
     expect(pairedInRegistry('', '192.168.0.30'), isFalse);
+    expect([for (final p in moonlightPcsInRegistry(output)) (p.name, p.address, p.mac)], [('MY-PC', '192.168.0.30', '')]);
   });
 }

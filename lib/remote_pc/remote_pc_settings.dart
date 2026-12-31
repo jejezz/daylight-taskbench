@@ -12,6 +12,15 @@ enum RemoteApp {
   final String label;
 }
 
+/// 이 컴퓨터의 역할. 화면은 고른 역할의 점검과 연결만 보인다.
+enum PcRole {
+  /// 접속을 받는 원격 PC.
+  host,
+
+  /// 원격 PC 에 접속하는 컴퓨터.
+  client,
+}
+
 class RemotePcSettings {
   const RemotePcSettings({
     this.host = '',
@@ -20,6 +29,7 @@ class RemotePcSettings {
     this.routerWan = '',
     this.app = RemoteApp.moonlight,
     this.connectWhenOn = true,
+    this.role,
   });
 
   /// PC 의 IP 또는 이름. 상태 확인과 접속에 쓴다. 집 밖에서도 VPN 을 켜고 같은 주소를 쓴다.
@@ -37,15 +47,19 @@ class RemotePcSettings {
   /// 켜기를 누른 뒤 PC 가 켜지면 [app]으로 바로 접속한다.
   final bool connectWhenOn;
 
+  /// 마지막으로 고른 역할. 아직 고르지 않았으면 null.
+  final PcRole? role;
+
   bool get isEmpty => host.isEmpty && mac.isEmpty && routerLan.isEmpty && routerWan.isEmpty;
 
-  RemotePcSettings copyWith({String? host, String? mac, bool? connectWhenOn}) => RemotePcSettings(
+  RemotePcSettings copyWith({String? host, String? mac, bool? connectWhenOn, PcRole? role}) => RemotePcSettings(
     host: host ?? this.host,
     mac: mac ?? this.mac,
     routerLan: routerLan,
     routerWan: routerWan,
     app: app,
     connectWhenOn: connectWhenOn ?? this.connectWhenOn,
+    role: role ?? this.role,
   );
 
   Map<String, Object> toJson() => {
@@ -55,6 +69,7 @@ class RemotePcSettings {
     'routerWan': routerWan,
     'app': app.name,
     'connectWhenOn': connectWhenOn,
+    'role': role?.name ?? '',
   };
 
   factory RemotePcSettings.fromJson(Map<String, Object?> json) {
@@ -66,6 +81,7 @@ class RemotePcSettings {
       routerWan: text('routerWan'),
       app: RemoteApp.values.asNameMap()[json['app']] ?? RemoteApp.moonlight,
       connectWhenOn: json['connectWhenOn'] != false,
+      role: PcRole.values.asNameMap()[json['role']],
     );
   }
 }
