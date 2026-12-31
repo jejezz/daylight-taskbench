@@ -6972,7 +6972,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pcCkNetSteps =>
-      '집 밖이라면 이 화면의 켜기 신호는 PC에 닿지 않습니다. 공유기(외부) 화면에서 켜세요.\nParsec은 집 밖에서도 접속할 수 있습니다. Moonlight와 \'PC 화면\'은 집 네트워크에 VPN으로 먼저 연결하는 것이 안전합니다.';
+      '집 밖이라면 VPN을 켜야 Moonlight와 \'PC 화면\'으로 접속할 수 있습니다. 설정 방법은 위의 \'집 밖에서 접속\'에 있습니다.\n이 화면의 켜기 신호는 VPN을 켜도 PC에 닿지 않습니다. 공유기(외부) 화면에서 켜세요.\nParsec은 VPN 없이도 집 밖에서 접속할 수 있습니다.';
 
   @override
   String get pcCkPermOk => '로컬 네트워크 접근이 허용돼 있습니다';
@@ -7073,31 +7073,14 @@ class AppLocalizationsKo extends AppLocalizations {
       'PIN 입력 화면을 열어 로그인하고, 이 번호와 알아볼 기기 이름을 적어 보내세요. Moonlight 창은 닫지 마세요.';
 
   @override
-  String get pcWanHost => '집 밖에서 쓸 주소 (선택)';
+  String get pcCkOutOk => '집 밖에서 접속: 다른 네트워크에서 PC에 닿습니다';
 
   @override
-  String get pcWanHostInvalid =>
-      'IP나 이름만 적으세요. 포트는 적지 않습니다 (예: myhome.iptime.org)';
-
-  @override
-  String get pcOnAway => '켜짐 (외부 주소)';
-
-  @override
-  String pcCkOutOk(String address) {
-    return '집 밖에서 접속: $address(으)로 닿습니다';
-  }
-
-  @override
-  String get pcCkOutNone => '집 밖에서 접속 (선택): 외부 주소를 등록하지 않았습니다';
-
-  @override
-  String pcCkOutInfo(String address) {
-    return '집 밖에서 접속: $address — 휴대폰 핫스팟 같은 다른 네트워크에서 확인하세요';
-  }
+  String get pcCkOutInfo => '집 밖에서 접속 (선택): VPN을 켜고 휴대폰 핫스팟 같은 다른 네트워크에서 확인하세요';
 
   @override
   String pcCkOutSteps(String host) {
-    return '1. 공유기에서 DDNS를 등록하고, 이 PC의 IP($host)를 고정합니다.\n2. 공유기의 포트 포워드에서 아래 포트를 $host(으)로 넘깁니다. 외부와 내부 포트는 같게 둡니다.\n   TCP 47984, 47989, 48010\n   UDP 47998-48000, 48002, 48010\n3. 원격 PC 설정의 \'집 밖에서 쓸 주소\'에 DDNS 주소를 적습니다.\n\n47990은 Vibepollo 관리 화면이니 열지 마세요. 그래서 페어링은 집 안에서 먼저 끝내야 합니다.';
+    return '집 공유기의 VPN(WireGuard)으로 접속합니다. 포트 포워딩은 필요 없고, PC 주소는 집 안과 똑같이 씁니다.\n\n1. 공유기에서 DDNS를 등록하고, PC의 IP($host)를 고정합니다.\n2. 공유기의 WireGuard 서버를 켜고 이 컴퓨터를 피어로 추가해 설정 파일을 받습니다. ipTIME은 VPN 설정 → WireGuard 서버 설정에 있고, \'VPN 내부 통신\'을 NAT 켜짐으로 둡니다.\n3. 이 컴퓨터에 WireGuard를 설치해 그 파일을 불러오고 이렇게 고칩니다.\n   AllowedIPs = $host/32, 공유기의 VPN 주소/32\n   Endpoint = DDNS 주소:포트 (포트는 그대로)\n   DNS 줄은 지웁니다.\n4. VPN을 켜고 다른 네트워크에서 접속해 봅니다.\n\n설정 파일에는 집 네트워크에 들어오는 열쇠가 있으니 다른 사람에게 보내지 마세요. PC를 켜는 신호는 VPN으로 넘어가지 않으므로, 집 밖에서는 공유기 화면에서 켭니다. 원격 PC 설정의 \'공유기 주소 (외부)\'에 http://공유기의 VPN 주소를 적어 열리는지 확인하세요.';
   }
 
   @override

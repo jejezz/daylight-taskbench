@@ -104,13 +104,10 @@ void main() {
     }
   });
 
-  testWidgets('다른 PC 나 외부 주소를 등록했으면 이 컴퓨터로 바꾸지 않는다', (tester) async {
+  testWidgets('다른 PC 를 등록했으면 이 컴퓨터로 바꾸지 않는다', (tester) async {
     const me = ThisPc(name: 'LAPTOP', ip: '192.168.0.20', mac: '11:22:33:44:55:66', wired: true);
-    for (final before in const [_full, RemotePcSettings(wanHost: 'home.example')]) {
-      final c = await _pump(tester, before, thisPc: me);
-      expect(c.settings.toJson(), before.toJson());
-      await tester.pumpWidget(const SizedBox());
-    }
+    final c = await _pump(tester, _full, thisPc: me);
+    expect(c.settings.toJson(), _full.toJson());
   });
 
   testWidgets('제목 앞의 ← 를 누르면 들어오기 전 화면으로 돌아간다', (tester) async {

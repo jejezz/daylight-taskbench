@@ -1,5 +1,7 @@
 // "원격 PC" 한 대의 주소와 접속 방법. 비밀번호는 저장하지 않는다 — 공유기·PC 로그인은 웹 화면에서 직접 한다.
 
+import 'dart:io';
+
 /// 원격 화면을 보는 앱.
 enum RemoteApp {
   moonlight('Moonlight'),
@@ -13,7 +15,6 @@ enum RemoteApp {
 class RemotePcSettings {
   const RemotePcSettings({
     this.host = '',
-    this.wanHost = '',
     this.mac = '',
     this.routerLan = '',
     this.routerWan = '',
@@ -21,11 +22,8 @@ class RemotePcSettings {
     this.connectWhenOn = true,
   });
 
-  /// PC 의 IP 또는 이름. 상태 확인과 접속에 쓴다.
+  /// PC 의 IP 또는 이름. 상태 확인과 접속에 쓴다. 집 밖에서도 VPN 을 켜고 같은 주소를 쓴다.
   final String host;
-
-  /// 집 밖에서 접속할 주소 (공유기의 외부 IP 나 DDNS). 공유기가 Moonlight 포트를 PC 로 넘겨야 한다.
-  final String wanHost;
 
   /// WOL 에 쓰는 MAC 주소 (`AA:BB:CC:DD:EE:FF`).
   final String mac;
@@ -39,11 +37,10 @@ class RemotePcSettings {
   /// 켜기를 누른 뒤 PC 가 켜지면 [app]으로 바로 접속한다.
   final bool connectWhenOn;
 
-  bool get isEmpty => host.isEmpty && wanHost.isEmpty && mac.isEmpty && routerLan.isEmpty && routerWan.isEmpty;
+  bool get isEmpty => host.isEmpty && mac.isEmpty && routerLan.isEmpty && routerWan.isEmpty;
 
   RemotePcSettings copyWith({String? host, String? mac, bool? connectWhenOn}) => RemotePcSettings(
     host: host ?? this.host,
-    wanHost: wanHost,
     mac: mac ?? this.mac,
     routerLan: routerLan,
     routerWan: routerWan,
@@ -53,7 +50,6 @@ class RemotePcSettings {
 
   Map<String, Object> toJson() => {
     'host': host,
-    'wanHost': wanHost,
     'mac': mac,
     'routerLan': routerLan,
     'routerWan': routerWan,
@@ -65,7 +61,6 @@ class RemotePcSettings {
     String text(String key) => switch (json[key]) { final String s => s, _ => '' };
     return RemotePcSettings(
       host: text('host'),
-      wanHost: text('wanHost'),
       mac: text('mac'),
       routerLan: text('routerLan'),
       routerWan: text('routerWan'),
@@ -90,6 +85,11 @@ Uri? parseWebAddress(String input) {
   if (uri == null || uri.host.isEmpty || !(uri.isScheme('http') || uri.isScheme('https'))) return null;
   return uri;
 }
+
+/// 집이나 VPN 안에서만 쓰는 IPv4 주소인가 (10.x, 172.16~31.x, 192.168.x).
+bool isPrivateIPv4(String host) =>
+    InternetAddress.tryParse(host)?.type == InternetAddressType.IPv4 &&
+    RegExp(r'^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)').hasMatch(host);
 
 /// PC 의 IP·이름으로 쓸 수 있는 글인가 (주소 앞뒤에 다른 것이 붙으면 안 된다).
 bool isValidHost(String input) => RegExp(r'^[A-Za-z0-9]([A-Za-z0-9.\-]*[A-Za-z0-9])?$').hasMatch(input);

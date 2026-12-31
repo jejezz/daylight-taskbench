@@ -7300,7 +7300,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcCkNetSteps =>
-      'Away from home, the wake signal from here doesn\'t reach the PC. Turn it on from the Router (away) page.\nParsec also connects from outside. For Moonlight and the PC screen tab, it\'s safer to join your home network over a VPN first.';
+      'Away from home, turn on the VPN to use Moonlight and the PC screen tab. Setup steps are under \'Away from home\' above.\nEven with the VPN on, the wake signal from here doesn\'t reach the PC. Turn it on from the Router (away) page.\nParsec connects from outside without a VPN.';
 
   @override
   String get pcCkPermOk => 'Local network access is allowed';
@@ -7404,32 +7404,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open the PIN page, sign in, then enter this number and a name for this computer and send. Keep Moonlight open.';
 
   @override
-  String get pcWanHost => 'Address for use away from home (optional)';
+  String get pcCkOutOk =>
+      'Away from home: the PC is reachable from another network';
 
   @override
-  String get pcWanHostInvalid =>
-      'Enter only an IP address or name, without a port (e.g. myhome.iptime.org)';
-
-  @override
-  String get pcOnAway => 'On (external address)';
-
-  @override
-  String pcCkOutOk(String address) {
-    return 'Away from home: reachable at $address';
-  }
-
-  @override
-  String get pcCkOutNone =>
-      'Away from home (optional): no external address registered';
-
-  @override
-  String pcCkOutInfo(String address) {
-    return 'Away from home: $address. Check it from another network, such as a phone hotspot';
-  }
+  String get pcCkOutInfo =>
+      'Away from home (optional): turn on the VPN and check from another network, such as a phone hotspot';
 
   @override
   String pcCkOutSteps(String host) {
-    return '1. On the router, register a DDNS name and reserve this PC\'s IP ($host).\n2. Forward these ports to $host, with the same external and internal numbers.\n   TCP 47984, 47989, 48010\n   UDP 47998-48000, 48002, 48010\n3. Enter the DDNS name under \'Address for use away from home\' in the remote PC settings.\n\nDon\'t open 47990: it is the Vibepollo admin page. That means pairing has to be done at home first.';
+    return 'Connect through a VPN (WireGuard) on your home router. No port forwarding is needed, and the PC address stays the same as at home.\n\n1. On the router, register a DDNS name and reserve the PC\'s IP ($host).\n2. Turn on the router\'s WireGuard server, add this computer as a peer, and download its configuration file. On ipTIME it is under the VPN menu; set the internal VPN traffic option to NAT on.\n3. Install WireGuard on this computer, import the file, and edit it:\n   AllowedIPs = $host/32, router\'s VPN address/32\n   Endpoint = DDNS name:port (keep the port)\n   Remove the DNS line.\n4. Turn on the VPN and connect from another network.\n\nThe file holds a key to your home network, so don\'t send it to anyone. The wake signal doesn\'t travel over the VPN, so away from home, turn the PC on from the router page. Enter http://router\'s VPN address under \'Router address (away)\' in the remote PC settings and check that it opens.';
   }
 
   @override
