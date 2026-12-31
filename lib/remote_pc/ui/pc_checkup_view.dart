@@ -18,10 +18,11 @@ import '../remote_pc_controller.dart';
 import '../remote_pc_settings.dart';
 
 class PcCheckupView extends StatelessWidget {
-  const PcCheckupView({super.key, required this.pc, required this.onEdit, required this.isMac});
+  const PcCheckupView({super.key, required this.pc, required this.onEdit, required this.onPair, required this.isMac});
 
   final RemotePcController pc;
   final VoidCallback onEdit;
+  final VoidCallback onPair;
   final bool isMac;
 
   @override
@@ -49,7 +50,7 @@ class PcCheckupView extends StatelessWidget {
                 for (final c in checks)
                   if (c.id.onRemote == remote)
                     // 결과가 바뀌면 펼침 상태도 새로 정한다.
-                    _CheckTile(c, pc: pc, onEdit: onEdit, isMac: isMac, key: ValueKey((c.id, c.status))),
+                    _CheckTile(c, pc: pc, onEdit: onEdit, onPair: onPair, isMac: isMac, key: ValueKey((c.id, c.status))),
               ],
             ),
           ),
@@ -100,11 +101,12 @@ class PcCheckupView extends StatelessWidget {
 }
 
 class _CheckTile extends StatelessWidget {
-  const _CheckTile(this.check, {super.key, required this.pc, required this.onEdit, required this.isMac});
+  const _CheckTile(this.check, {super.key, required this.pc, required this.onEdit, required this.onPair, required this.isMac});
 
   final PcCheck check;
   final RemotePcController pc;
   final VoidCallback onEdit;
+  final VoidCallback onPair;
   final bool isMac;
 
   ({String title, String steps}) _text(AppLocalizations l10n) {
@@ -142,7 +144,7 @@ class _CheckTile extends StatelessWidget {
             : status == CheckStatus.fail
             ? l10n.pcCkPairFail
             : l10n.pcCkPairInfo,
-        steps: l10n.pcCkPairSteps,
+        steps: status == CheckStatus.fail ? l10n.pcCkPairStart : l10n.pcCkPairSteps,
       ),
       PcCheckId.parsec => app(RemoteApp.parsec),
       PcCheckId.network => (
@@ -197,10 +199,20 @@ class _CheckTile extends StatelessWidget {
       PcCheckId.streamHost => (null, [link(vibepolloDownload)]),
       PcCheckId.parsecHost => (parsecHostCommand, [link(downloadPage(RemoteApp.parsec))]),
       PcCheckId.wake => (null, const [_CopyScript()]),
+      // Moonlight 의 페어링 상태를 읽을 수 있는 곳에서만 끝난 것을 알 수 있다.
+      PcCheckId.pairing when check.status == CheckStatus.fail => (
+        null,
+        [
+          FilledButton(
+            onPressed: pc.status == PcStatus.on ? onPair : null,
+            child: Text(l10n.pcCkPairStartButton),
+          ),
+        ],
+      ),
       PcCheckId.pairing => (
         null,
         [
-          FilledButton(onPressed: () => pc.connect(RemoteApp.moonlight), child: Text(l10n.pcCkPairOpenApp)),
+          FilledButton(onPressed: () => pc.openApp(RemoteApp.moonlight), child: Text(l10n.pcCkPairOpenApp)),
           if (pc.settings.host.isNotEmpty)
             OutlinedButton.icon(
               onPressed: () => launchUrl(pinPage(pc.settings.host)),

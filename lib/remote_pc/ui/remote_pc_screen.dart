@@ -10,6 +10,8 @@ import '../../core/ui/notice_banner.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 import '../../ui/style/status_pill.dart';
+import '../pc_checkup.dart';
+import '../pin_pairing.dart';
 import '../remote_pc_controller.dart';
 import '../remote_pc_settings.dart';
 import 'pc_checkup_view.dart';
@@ -17,7 +19,7 @@ import 'remote_pc_dialog.dart';
 import 'web_pane.dart';
 
 /// 아래쪽에 보이는 화면: 준비 점검과 웹 화면.
-enum _Page { checkup, routerLan, routerWan, screen }
+enum _Page { checkup, pairing, routerLan, routerWan, screen }
 
 class RemotePcScreen extends StatefulWidget {
   const RemotePcScreen({super.key, required this.controller, this.embedWeb});
@@ -68,10 +70,19 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
 
   Uri? _uriOf(_Page page) => switch (page) {
     _Page.checkup => null,
+    _Page.pairing => _pc.pairingPin == null ? null : pinPage(_pc.settings.host),
     _Page.routerLan => parseWebAddress(_pc.settings.routerLan),
     _Page.routerWan => parseWebAddress(_pc.settings.routerWan),
     _Page.screen => _pc.settings.host.isEmpty ? null : browserStreamUri(_pc.settings.host),
   };
+
+  void _pair() {
+    _pc.startPairing();
+    setState(() {
+      _picked = true;
+      _page = _Page.pairing;
+    });
+  }
 
   Future<void> _edit() async {
     final next = await showRemotePcDialog(context, _pc.settings, findPcs: _pc.findPcs);
@@ -87,6 +98,9 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
     PcNotice.wakeTimeout => l10n.pcWakeTimeout,
     PcNotice.appMissing => l10n.pcAppMissing(_pc.noticeDetail),
     PcNotice.notPaired => l10n.pcNotPaired,
+    PcNotice.paired => l10n.pcPaired,
+    PcNotice.pairFailed => l10n.pcPairFailed,
+    PcNotice.moonlightOpen => l10n.pcMoonlightOpen,
   };
 
   @override
@@ -141,6 +155,7 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
     final missing = _pc.missing;
     final labels = {
       _Page.checkup: missing > 0 ? l10n.pcPageCheckupMissing(missing) : l10n.pcPageCheckup,
+      _Page.pairing: l10n.pcPagePairing,
       _Page.routerLan: l10n.pcPageRouterLan,
       _Page.routerWan: l10n.pcPageRouterWan,
       _Page.screen: l10n.pcPageScreen,
@@ -154,7 +169,7 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
           for (final page in _Page.values)
             if (page == _Page.checkup || _uriOf(page) != null)
               ChoiceChip(
-                selected: page == _page,
+                selected: page == (_uriOf(_page) == null ? _Page.checkup : _page),
                 showCheckmark: false,
                 label: Text(labels[page]!),
                 onSelected: (_) => setState(() {
@@ -169,13 +184,54 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
 
   Widget _body() {
     final uri = _uriOf(_page);
-    if (uri == null) return PcCheckupView(pc: _pc, onEdit: _edit, isMac: Platform.isMacOS);
-    return WebPane(
+    if (uri == null) return PcCheckupView(pc: _pc, onEdit: _edit, onPair: _pair, isMac: Platform.isMacOS);
+    final pin = _page == _Page.pairing ? _pc.pairingPin : null;
+    final web = WebPane(
       key: ValueKey(uri),
       uri: uri,
       store: _pc.store,
       embed: widget.embedWeb ?? Platform.isMacOS,
       exposed: _page == _Page.routerWan && uri.isScheme('http'),
+      script: pin == null ? null : fillPinScript(pin, thisComputerName()),
+    );
+    if (pin == null) return web;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _PairingBar(pin: pin, onCancel: _pc.cancelPairing),
+        Expanded(child: web),
+      ],
+    );
+  }
+}
+
+/// 페어링하는 동안 위에 남는 줄: PIN 과 지금 할 일.
+class _PairingBar extends StatelessWidget {
+  const _PairingBar({required this.pin, required this.onCancel});
+
+  final String pin;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        children: [
+          Column(
+            children: [
+              Text('PIN', style: theme.textTheme.bodySmall),
+              SelectableText(pin, style: theme.textTheme.headlineSmall),
+            ],
+          ),
+          const SizedBox(width: AppSpacing.lg),
+          Expanded(child: Text(l10n.pcPairingNow, style: theme.textTheme.bodyMedium)),
+          const SizedBox(width: AppSpacing.sm),
+          OutlinedButton(onPressed: onCancel, child: Text(l10n.commonCancel)),
+        ],
+      ),
     );
   }
 }

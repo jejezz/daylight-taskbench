@@ -16,7 +16,7 @@ import '../../ui/style/status_pill.dart';
 import '../remote_pc_settings.dart';
 
 class WebPane extends StatefulWidget {
-  const WebPane({super.key, required this.uri, required this.store, required this.embed, this.exposed = false});
+  const WebPane({super.key, required this.uri, required this.store, required this.embed, this.exposed = false, this.script});
 
   final Uri uri;
   final RemotePcStore store;
@@ -26,6 +26,9 @@ class WebPane extends StatefulWidget {
 
   /// 인터넷을 암호화 없이 지나는 주소인가 — 비밀번호를 넣기 전에 알린다.
   final bool exposed;
+
+  /// [uri]와 같은 곳의 화면을 읽을 때마다 실행할 스크립트.
+  final String? script;
 
   @override
   State<WebPane> createState() => _WebPaneState();
@@ -55,6 +58,7 @@ class _WebPaneState extends State<WebPane> {
         NavigationDelegate(
           onPageStarted: (_) => _update(() => _error = null),
           onProgress: (p) => _update(() => _progress = p),
+          onPageFinished: _runScript,
           onUrlChange: (c) => _update(() => _address = c.url ?? _address),
           onWebResourceError: (e) {
             // -999: 다른 주소로 넘어가며 취소된 것 — 오류가 아니다.
@@ -70,6 +74,13 @@ class _WebPaneState extends State<WebPane> {
       ..setOnJavaScriptTextInputDialog(_onPrompt)
       ..loadRequest(widget.uri);
     _web = web;
+  }
+
+  void _runScript(String url) {
+    final script = widget.script;
+    // 다른 곳으로 넘어갔으면 넣지 않는다 — PIN 이 새어 나가면 안 된다.
+    if (script == null || Uri.tryParse(url)?.origin != widget.uri.origin) return;
+    unawaited(_web?.runJavaScript(script).catchError((Object _) {}));
   }
 
   void _update(VoidCallback change) {

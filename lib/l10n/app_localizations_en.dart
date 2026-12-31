@@ -7370,7 +7370,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcNotPaired =>
-      'Not paired with the PC yet. Select the PC in Moonlight to show a PIN, then follow the steps in Checkup.';
+      'Not paired with the PC yet. Select Start pairing in Checkup.';
 
   @override
   String get pcCkPairOk => 'Moonlight is paired with the PC';
@@ -7391,6 +7391,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcCkPairOpenPin => 'Open PIN page';
+
+  @override
+  String get pcCkPairStart =>
+      'Pairing puts the same number (PIN) on both sides so the PC lets this computer connect. You only do this once.\n\nStart pairing passes the number to Moonlight and fills it in on the Vibepollo page. All you do is sign in and send it. The PC must be on with Vibepollo running.';
+
+  @override
+  String get pcCkPairStartButton => 'Start pairing';
+
+  @override
+  String get pcPagePairing => 'Pairing';
+
+  @override
+  String get pcPairingNow =>
+      'Sign in to Vibepollo below and this number is filled in. Check it, then send. If it isn\'t filled in, type it yourself. Keep Moonlight open.';
+
+  @override
+  String get pcPaired =>
+      'Paired. Close the finished window in Moonlight, then connect.';
+
+  @override
+  String get pcPairFailed =>
+      'Pairing didn\'t finish. Moonlight was closed or the number wasn\'t sent. Select Start pairing again.';
+
+  @override
+  String get pcMoonlightOpen =>
+      'Moonlight is open. Quit it completely, then select Start pairing again.';
 
   @override
   String get pcTitle => 'Remote PC';

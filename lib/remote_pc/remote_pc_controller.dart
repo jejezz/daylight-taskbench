@@ -10,6 +10,7 @@ import 'lan_scan.dart';
 import 'moonlight_pairing.dart';
 import 'pc_checkup.dart';
 import 'pc_probe.dart';
+import 'pin_pairing.dart';
 import 'remote_launcher.dart';
 import 'remote_pc_settings.dart';
 import 'wake_on_lan.dart';
@@ -17,7 +18,7 @@ import 'wake_on_lan.dart';
 enum PcStatus { unknown, checking, on, noAnswer, waking }
 
 /// 화면에 한 줄로 알릴 결과.
-enum PcNotice { wakeSent, wakeFailed, wakeTimeout, appMissing, notPaired }
+enum PcNotice { wakeSent, wakeFailed, wakeTimeout, appMissing, notPaired, paired, pairFailed, moonlightOpen }
 
 class RemotePcController extends ChangeNotifier {
   RemotePcController(
@@ -29,9 +30,12 @@ class RemotePcController extends ChangeNotifier {
     this._installed = isRemoteAppInstalled,
     this._addresses = localIPv4,
     this._paired = isMoonlightPaired,
+    this._startPair = launchPairing,
+    this._moonlightRunning = isMoonlightRunning,
     Future<LanScan> Function()? findPcs,
     this.pollEvery = const Duration(seconds: 3),
     this.wakeLimit = const Duration(minutes: 3),
+    this.pairLimit = const Duration(minutes: 5),
   }) : _settings = store.load(),
        findPcs = findPcs ?? (Platform.isMacOS ? scanHomeNetwork : null);
 
@@ -45,11 +49,14 @@ class RemotePcController extends ChangeNotifier {
   final Future<bool> Function(RemoteApp app) _installed;
   final Future<List<String>> Function() _addresses;
   final Future<bool?> Function(String host) _paired;
+  final Future<bool> Function(String host, String pin) _startPair;
+  final Future<bool> Function() _moonlightRunning;
 
   /// 집 네트워크에서 PC 를 찾는다. 이 OS 에서 못 하면 null.
   final Future<LanScan> Function()? findPcs;
   final Duration pollEvery;
   final Duration wakeLimit;
+  final Duration pairLimit;
 
   RemotePcSettings _settings;
   RemotePcSettings get settings => _settings;
@@ -192,18 +199,69 @@ class RemotePcController extends ChangeNotifier {
   }
 
   Future<void> connect(RemoteApp app) async {
-    // 페어링 전에는 바로 붙을 수 없다. PIN 을 띄울 수 있게 Moonlight 만 연다.
-    final unpaired = app == RemoteApp.moonlight && await _paired(_settings.host) == false;
-    final opened = await _launch(app, unpaired ? '' : _settings.host);
+    // 페어링 전에는 붙을 수 없다. Moonlight 가 떠 있으면 페어링을 시작하지 못하므로 열지도 않는다.
+    if (app == RemoteApp.moonlight && await _paired(_settings.host) == false) {
+      if (_disposed) return;
+      _notice = PcNotice.notPaired;
+      notifyListeners();
+      return;
+    }
+    final opened = await _launch(app, _settings.host);
     if (_disposed) return;
     if (!opened) {
       noticeDetail = app.label;
       _notice = PcNotice.appMissing;
-    } else if (unpaired) {
-      _notice = PcNotice.notPaired;
     } else if (_notice == PcNotice.appMissing || _notice == PcNotice.notPaired) {
       _notice = null;
     }
+    notifyListeners();
+  }
+
+  /// 접속하지 않고 앱만 연다.
+  Future<void> openApp(RemoteApp app) => _launch(app, '');
+
+  /// 페어링하는 동안의 PIN. 하고 있지 않으면 null.
+  String? _pairingPin;
+  String? get pairingPin => _pairingPin;
+
+  /// 같은 PIN 을 Moonlight 에 넘기고, 사용자가 Vibepollo 에서 보내 페어링이 끝날 때까지 지켜본다.
+  Future<void> startPairing() async {
+    final host = _settings.host;
+    if (_pairingPin != null || host.isEmpty) return;
+    final pin = _pairingPin = newPin();
+    _notice = null;
+    notifyListeners();
+    // 떠 있던 Moonlight 가 나중에 자기 PC 목록을 저장하면 새 페어링이 지워질 수 있다.
+    if (await _moonlightRunning()) return _endPairing(pin, PcNotice.moonlightOpen);
+    if (_pairingPin != pin) return;
+    if (!await _startPair(host, pin)) {
+      noticeDetail = RemoteApp.moonlight.label;
+      return _endPairing(pin, PcNotice.appMissing);
+    }
+    final waited = Stopwatch()..start();
+    var closed = 0;
+    while (!_disposed && _pairingPin == pin) {
+      await Future<void>.delayed(pollEvery);
+      final running = await _moonlightRunning();
+      if (await _paired(host) == true) {
+        _endPairing(pin, PcNotice.paired);
+        if (!_disposed) await checkup();
+        return;
+      }
+      // 끝나면서 저장하는 동안을 기다려 준다.
+      closed = running ? 0 : closed + 1;
+      if (closed >= 2 || waited.elapsed >= pairLimit) return _endPairing(pin, PcNotice.pairFailed);
+    }
+  }
+
+  void cancelPairing() {
+    if (_pairingPin case final pin?) _endPairing(pin, null);
+  }
+
+  void _endPairing(String pin, PcNotice? notice) {
+    if (_disposed || _pairingPin != pin) return;
+    _pairingPin = null;
+    _notice = notice;
     notifyListeners();
   }
 

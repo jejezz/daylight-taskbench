@@ -11900,7 +11900,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcNotPaired.
   ///
   /// In ko, this message translates to:
-  /// **'아직 PC와 페어링되지 않았습니다. Moonlight에서 PC를 눌러 PIN을 띄우고, 준비 점검의 순서대로 연결하세요.'**
+  /// **'아직 PC와 페어링되지 않았습니다. 준비 점검에서 페어링 시작을 누르세요.'**
   String get pcNotPaired;
 
   /// No description provided for @pcCkPairOk.
@@ -11938,6 +11938,48 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'PIN 입력 화면 열기'**
   String get pcCkPairOpenPin;
+
+  /// No description provided for @pcCkPairStart.
+  ///
+  /// In ko, this message translates to:
+  /// **'PC가 이 컴퓨터의 접속을 허락하도록 양쪽에 같은 번호(PIN)를 넣는 일입니다. 한 번만 하면 됩니다.\n\n페어링 시작을 누르면 번호를 Moonlight에 넘기고 Vibepollo 화면에도 채웁니다. 직접 할 일은 로그인하고 보내기를 누르는 것뿐입니다. PC가 켜져 있고 Vibepollo가 실행 중이어야 합니다.'**
+  String get pcCkPairStart;
+
+  /// No description provided for @pcCkPairStartButton.
+  ///
+  /// In ko, this message translates to:
+  /// **'페어링 시작'**
+  String get pcCkPairStartButton;
+
+  /// No description provided for @pcPagePairing.
+  ///
+  /// In ko, this message translates to:
+  /// **'페어링'**
+  String get pcPagePairing;
+
+  /// No description provided for @pcPairingNow.
+  ///
+  /// In ko, this message translates to:
+  /// **'아래에서 Vibepollo에 로그인하면 이 번호가 채워집니다. 확인하고 보내기를 누르세요. 채워지지 않으면 직접 적으세요. Moonlight 창은 닫지 마세요.'**
+  String get pcPairingNow;
+
+  /// No description provided for @pcPaired.
+  ///
+  /// In ko, this message translates to:
+  /// **'페어링됐습니다. Moonlight의 완료 창을 닫고 Moonlight 접속을 누르면 바로 연결됩니다.'**
+  String get pcPaired;
+
+  /// No description provided for @pcPairFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'페어링하지 못했습니다. Moonlight가 닫혔거나 번호를 보내지 않았습니다. 페어링 시작을 다시 누르세요.'**
+  String get pcPairFailed;
+
+  /// No description provided for @pcMoonlightOpen.
+  ///
+  /// In ko, this message translates to:
+  /// **'Moonlight가 열려 있습니다. 완전히 종료한 뒤 페어링 시작을 다시 누르세요.'**
+  String get pcMoonlightOpen;
 
   /// No description provided for @pcTitle.
   ///

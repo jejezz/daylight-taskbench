@@ -29,6 +29,7 @@ Future<RemotePcController> _pump(
   bool streamHost = true,
   LanScan scan = const LanScan(),
   bool? paired = true,
+  bool Function() moonlightRunning = _never,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final store = RemotePcStore(await SharedPreferences.getInstance());
@@ -43,6 +44,8 @@ Future<RemotePcController> _pump(
     addresses: () async => ['192.168.0.20'],
     findPcs: () async => scan,
     paired: (_) async => paired,
+    startPair: (_, _) async => true,
+    moonlightRunning: () async => moonlightRunning(),
   );
   addTearDown(controller.dispose);
   tester.view.physicalSize = size;
@@ -58,6 +61,8 @@ Future<RemotePcController> _pump(
   await tester.pumpAndSettle();
   return controller;
 }
+
+bool _never() => false;
 
 Uri? _shown(WidgetTester tester) => tester.widgetList<WebPane>(find.byType(WebPane)).firstOrNull?.uri;
 
@@ -153,7 +158,26 @@ void main() {
     expect(_shown(tester), isNull);
     expect(find.text('준비 점검 · 할 일 1'), findsOneWidget);
     expect(find.text('Moonlight와 PC가 페어링되지 않았습니다'), findsOneWidget);
-    expect(find.text('PIN 입력 화면 열기'), findsOneWidget);
+    expect(find.text('페어링 시작'), findsOneWidget);
+  });
+
+  testWidgets('페어링 시작을 누르면 PIN 과 입력 화면이 함께 보이고, 취소하면 점검으로 돌아온다', (tester) async {
+    var calls = 0;
+    // 시작할 때는 꺼져 있고, 그다음부터는 떠 있다.
+    final c = await _pump(tester, _full, paired: false, size: const Size(680, 560), moonlightRunning: () => calls++ > 0);
+    await tester.scrollUntilVisible(find.text('페어링 시작'), 80, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('페어링 시작'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('페어링 시작'));
+    await tester.pump();
+    await tester.pump();
+    expect(_shown(tester).toString(), 'https://192.168.0.10:47990/clients');
+    expect(find.text(c.pairingPin!), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('취소'));
+    await tester.pump(const Duration(seconds: 4));
+    expect(_shown(tester), isNull);
+    expect(find.text('다시 검사'), findsOneWidget);
   });
 
   testWidgets('PC 검사 명령을 복사한다', (tester) async {

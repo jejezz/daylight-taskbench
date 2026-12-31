@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:daylight_taskbench/remote_pc/pc_probe.dart';
+import 'package:daylight_taskbench/remote_pc/pin_pairing.dart';
 import 'package:daylight_taskbench/remote_pc/remote_launcher.dart';
 import 'package:daylight_taskbench/remote_pc/remote_pc_controller.dart';
 import 'package:daylight_taskbench/remote_pc/remote_pc_settings.dart';
@@ -100,9 +101,11 @@ void main() {
       Object? wakeError,
       bool installed = true,
       bool? paired = true,
+      List<bool?> pairedSteps = const [],
+      List<bool> running = const [false],
       Duration limit = const Duration(seconds: 5),
     }) async {
-      var a = 0, s = 0;
+      var a = 0, s = 0, p = 0, r = 0;
       final c = RemotePcController(
         await _store(settings),
         wake: (mac, host) async {
@@ -119,7 +122,12 @@ void main() {
           return installed;
         },
         installed: (_) async => installed,
-        paired: (_) async => paired,
+        paired: (_) async => p < pairedSteps.length ? pairedSteps[p++] : (pairedSteps.isEmpty ? paired : pairedSteps.last),
+        moonlightRunning: () async => running[r < running.length ? r++ : running.length - 1],
+        startPair: (host, pin) async {
+          log.add('pair $host ${pin.length}');
+          return installed;
+        },
         addresses: () async => const ['192.168.0.20'],
         pollEvery: const Duration(milliseconds: 1),
         wakeLimit: limit,
@@ -182,14 +190,52 @@ void main() {
       expect(noHost.status, PcStatus.unknown);
     });
 
-    test('페어링 전이면 Moonlight 만 열고 알린다', () async {
+    test('페어링 전이면 접속하지 않고 알린다', () async {
       final c = await make(paired: false);
       await c.connect(RemoteApp.moonlight);
-      expect(log, ['open moonlight ']);
+      expect(log, isEmpty);
       expect(c.notice, PcNotice.notPaired);
       await c.connect(RemoteApp.parsec);
       expect(log.last, 'open parsec 192.168.0.10');
       expect(c.notice, isNull);
+    });
+
+    test('페어링: PIN 을 넘기고, 인증서가 저장되면 끝낸다', () async {
+      final c = await make(pairedSteps: [false, true], running: [false, true]);
+      final done = c.startPairing();
+      expect(c.pairingPin, matches(r'^\d{4}$'));
+      await done;
+      expect(log.first, 'pair 192.168.0.10 4');
+      expect(c.pairingPin, isNull);
+      expect(c.notice, PcNotice.paired);
+    });
+
+    test('페어링: Moonlight 가 떠 있으면 시작하지 않고, 닫히면 실패로 끝낸다', () async {
+      final open = await make(paired: false, running: [true]);
+      await open.startPairing();
+      expect(log, isEmpty);
+      expect(open.notice, PcNotice.moonlightOpen);
+      final closed = await make(paired: false, running: [false, true, false]);
+      await closed.startPairing();
+      expect(closed.notice, PcNotice.pairFailed);
+      expect(closed.pairingPin, isNull);
+    });
+
+    test('페어링: 취소하면 알림 없이 멈춘다', () async {
+      final c = await make(paired: false, running: [false, true]);
+      final done = c.startPairing();
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      c.cancelPairing();
+      await done;
+      expect(c.pairingPin, isNull);
+      expect(c.notice, isNull);
+    });
+
+    test('페어링 인자와 PIN', () {
+      expect(pairArguments('10.0.0.2', '0042'), ['-n', '-a', 'Moonlight', '--args', 'pair', '10.0.0.2', '--pin', '0042']);
+      for (var i = 0; i < 50; i++) {
+        expect(newPin(), matches(r'^\d{4}$'));
+      }
     });
 
     test('접속 앱이 없으면 알린다', () async {

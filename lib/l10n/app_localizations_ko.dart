@@ -7040,8 +7040,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '찾지 못했습니다. PC를 켜고 이 컴퓨터를 같은 공유기에 연결한 뒤 다시 찾으세요. 그래도 없으면 시스템 설정의 로컬 네트워크 권한을 확인하거나, 공유기의 WOL 목록에 있는 MAC 주소를 직접 적으세요.';
 
   @override
-  String get pcNotPaired =>
-      '아직 PC와 페어링되지 않았습니다. Moonlight에서 PC를 눌러 PIN을 띄우고, 준비 점검의 순서대로 연결하세요.';
+  String get pcNotPaired => '아직 PC와 페어링되지 않았습니다. 준비 점검에서 페어링 시작을 누르세요.';
 
   @override
   String get pcCkPairOk => 'Moonlight와 PC가 페어링돼 있습니다';
@@ -7061,6 +7060,32 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pcCkPairOpenPin => 'PIN 입력 화면 열기';
+
+  @override
+  String get pcCkPairStart =>
+      'PC가 이 컴퓨터의 접속을 허락하도록 양쪽에 같은 번호(PIN)를 넣는 일입니다. 한 번만 하면 됩니다.\n\n페어링 시작을 누르면 번호를 Moonlight에 넘기고 Vibepollo 화면에도 채웁니다. 직접 할 일은 로그인하고 보내기를 누르는 것뿐입니다. PC가 켜져 있고 Vibepollo가 실행 중이어야 합니다.';
+
+  @override
+  String get pcCkPairStartButton => '페어링 시작';
+
+  @override
+  String get pcPagePairing => '페어링';
+
+  @override
+  String get pcPairingNow =>
+      '아래에서 Vibepollo에 로그인하면 이 번호가 채워집니다. 확인하고 보내기를 누르세요. 채워지지 않으면 직접 적으세요. Moonlight 창은 닫지 마세요.';
+
+  @override
+  String get pcPaired =>
+      '페어링됐습니다. Moonlight의 완료 창을 닫고 Moonlight 접속을 누르면 바로 연결됩니다.';
+
+  @override
+  String get pcPairFailed =>
+      '페어링하지 못했습니다. Moonlight가 닫혔거나 번호를 보내지 않았습니다. 페어링 시작을 다시 누르세요.';
+
+  @override
+  String get pcMoonlightOpen =>
+      'Moonlight가 열려 있습니다. 완전히 종료한 뒤 페어링 시작을 다시 누르세요.';
 
   @override
   String get pcTitle => '원격 PC';
