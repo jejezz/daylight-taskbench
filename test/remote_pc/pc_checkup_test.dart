@@ -15,10 +15,11 @@ Map<PcCheckId, CheckStatus> _run(
   bool routerNearby = false,
   Set<RemoteApp> installed = const {},
   bool isMac = true,
+  bool? paired = true,
 }) => {
   for (final c in evaluatePc(
     s,
-    PcFacts(answering: on, streamPortOpen: stream, routerAnswers: router, sameNetwork: same, routerNearby: routerNearby, installed: installed),
+    PcFacts(answering: on, streamPortOpen: stream, routerAnswers: router, sameNetwork: same, routerNearby: routerNearby, installed: installed, paired: paired),
     isMac: isMac,
   ))
     c.id: c.status,
@@ -31,6 +32,13 @@ void main() {
     expect(r[PcCheckId.moonlight], CheckStatus.fail);
     expect(r[PcCheckId.parsec], CheckStatus.info);
     expect(r.containsKey(PcCheckId.parsecHost), isFalse);
+  });
+
+  test('페어링: 안 됐으면 꼭 할 일, 모르면 직접 확인, Parsec 이면 없다', () {
+    expect(_run(_moonlight)[PcCheckId.pairing], CheckStatus.ok);
+    expect(_run(_moonlight, paired: false)[PcCheckId.pairing], CheckStatus.fail);
+    expect(_run(_moonlight, paired: null)[PcCheckId.pairing], CheckStatus.info);
+    expect(_run(_parsec, paired: false).containsKey(PcCheckId.pairing), isFalse);
   });
 
   test('PC 가 꺼져 있으면 Vibepollo 가 없다고 단정하지 않는다', () {

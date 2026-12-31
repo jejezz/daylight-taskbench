@@ -99,6 +99,7 @@ void main() {
       List<bool?> stream = const [null, true],
       Object? wakeError,
       bool installed = true,
+      bool? paired = true,
       Duration limit = const Duration(seconds: 5),
     }) async {
       var a = 0, s = 0;
@@ -118,6 +119,7 @@ void main() {
           return installed;
         },
         installed: (_) async => installed,
+        paired: (_) async => paired,
         addresses: () async => const ['192.168.0.20'],
         pollEvery: const Duration(milliseconds: 1),
         wakeLimit: limit,
@@ -178,6 +180,16 @@ void main() {
       await noHost.wake();
       expect(noHost.notice, PcNotice.wakeSent);
       expect(noHost.status, PcStatus.unknown);
+    });
+
+    test('페어링 전이면 Moonlight 만 열고 알린다', () async {
+      final c = await make(paired: false);
+      await c.connect(RemoteApp.moonlight);
+      expect(log, ['open moonlight ']);
+      expect(c.notice, PcNotice.notPaired);
+      await c.connect(RemoteApp.parsec);
+      expect(log.last, 'open parsec 192.168.0.10');
+      expect(c.notice, isNull);
     });
 
     test('접속 앱이 없으면 알린다', () async {

@@ -136,6 +136,14 @@ class _CheckTile extends StatelessWidget {
       PcCheckId.parsecHost => (title: l10n.pcCkParsecHost, steps: l10n.pcCkParsecHostSteps),
       PcCheckId.wake => (title: l10n.pcCkWake, steps: l10n.pcCkWakeSteps),
       PcCheckId.moonlight => app(RemoteApp.moonlight),
+      PcCheckId.pairing => (
+        title: ok
+            ? l10n.pcCkPairOk
+            : status == CheckStatus.fail
+            ? l10n.pcCkPairFail
+            : l10n.pcCkPairInfo,
+        steps: l10n.pcCkPairSteps,
+      ),
       PcCheckId.parsec => app(RemoteApp.parsec),
       PcCheckId.network => (
         title: ok
@@ -189,6 +197,18 @@ class _CheckTile extends StatelessWidget {
       PcCheckId.streamHost => (null, [link(vibepolloDownload)]),
       PcCheckId.parsecHost => (parsecHostCommand, [link(downloadPage(RemoteApp.parsec))]),
       PcCheckId.wake => (null, const [_CopyScript()]),
+      PcCheckId.pairing => (
+        null,
+        [
+          FilledButton(onPressed: () => pc.connect(RemoteApp.moonlight), child: Text(l10n.pcCkPairOpenApp)),
+          if (pc.settings.host.isNotEmpty)
+            OutlinedButton.icon(
+              onPressed: () => launchUrl(pinPage(pc.settings.host)),
+              icon: const Icon(Icons.open_in_new_rounded, size: 16),
+              label: Text(l10n.pcCkPairOpenPin),
+            ),
+        ],
+      ),
       PcCheckId.moonlight || PcCheckId.parsec => () {
         final app = check.id == PcCheckId.moonlight ? RemoteApp.moonlight : RemoteApp.parsec;
         return (

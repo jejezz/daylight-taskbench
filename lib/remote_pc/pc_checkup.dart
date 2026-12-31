@@ -16,6 +16,7 @@ enum PcCheckId {
   wake,
   // 이 컴퓨터
   moonlight,
+  pairing,
   parsec,
   network,
   permission;
@@ -41,6 +42,7 @@ class PcFacts {
     required this.sameNetwork,
     required this.routerNearby,
     required this.installed,
+    required this.paired,
   });
 
   final bool answering;
@@ -51,6 +53,9 @@ class PcFacts {
   /// 등록한 공유기(집 안 주소)가 이 컴퓨터와 같은 네트워크에 있어, 막히지 않았다면 답해야 한다.
   final bool routerNearby;
   final Set<RemoteApp> installed;
+
+  /// 이 컴퓨터의 Moonlight 가 PC 와 페어링됐는가.
+  final bool? paired;
 }
 
 List<PcCheck> evaluatePc(RemotePcSettings s, PcFacts f, {required bool isMac}) {
@@ -76,6 +81,15 @@ List<PcCheck> evaluatePc(RemotePcSettings s, PcFacts f, {required bool isMac}) {
     if (!moonlight) const PcCheck(PcCheckId.parsecHost, CheckStatus.info),
     const PcCheck(PcCheckId.wake, CheckStatus.info),
     PcCheck(PcCheckId.moonlight, app(RemoteApp.moonlight)),
+    if (moonlight)
+      PcCheck(
+        PcCheckId.pairing,
+        switch (f.paired) {
+          true => CheckStatus.ok,
+          false => CheckStatus.fail,
+          null => CheckStatus.info,
+        },
+      ),
     PcCheck(PcCheckId.parsec, app(RemoteApp.parsec)),
     PcCheck(
       PcCheckId.network,
@@ -134,6 +148,9 @@ Uri downloadPage(RemoteApp app) => switch (app) {
   RemoteApp.moonlight => Uri.https('moonlight-stream.org'),
   RemoteApp.parsec => Uri.https('parsec.app', '/downloads'),
 };
+
+/// PIN 을 적는 Vibepollo 화면. 새 웹 화면에는 이 주소가 없고 Devices → Pair a device 에 있다.
+Uri pinPage(String host) => Uri(scheme: 'https', host: host, port: 47990, path: '/clients');
 
 final vibepolloDownload = Uri.https('github.com', '/Nonary/Vibepollo/releases/latest');
 

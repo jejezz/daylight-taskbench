@@ -28,6 +28,7 @@ Future<RemotePcController> _pump(
   Set<RemoteApp> installed = const {RemoteApp.moonlight, RemoteApp.parsec},
   bool streamHost = true,
   LanScan scan = const LanScan(),
+  bool? paired = true,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final store = RemotePcStore(await SharedPreferences.getInstance());
@@ -41,6 +42,7 @@ Future<RemotePcController> _pump(
     installed: (a) async => installed.contains(a),
     addresses: () async => ['192.168.0.20'],
     findPcs: () async => scan,
+    paired: (_) async => paired,
   );
   addTearDown(controller.dispose);
   tester.view.physicalSize = size;
@@ -146,6 +148,14 @@ void main() {
     expect(find.textContaining('--cask moonlight').evaluate().length + find.textContaining('winget').evaluate().length, 1);
   });
 
+  testWidgets('나머지가 다 갖춰져도 페어링 전이면 PIN 안내를 펼쳐 보인다', (tester) async {
+    await _pump(tester, _full, paired: false, size: const Size(900, 1200));
+    expect(_shown(tester), isNull);
+    expect(find.text('준비 점검 · 할 일 1'), findsOneWidget);
+    expect(find.text('Moonlight와 PC가 페어링되지 않았습니다'), findsOneWidget);
+    expect(find.text('PIN 입력 화면 열기'), findsOneWidget);
+  });
+
   testWidgets('PC 검사 명령을 복사한다', (tester) async {
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
@@ -164,7 +174,7 @@ void main() {
     for (final locale in AppLocalizations.supportedLocales) {
       await _pump(tester, _full, size: const Size(680, 560), locale: locale, on: false, atHome: false);
       expect(tester.takeException(), isNull, reason: '$locale');
-      await _pump(tester, _full, size: const Size(680, 560), locale: locale, installed: {}, streamHost: false);
+      await _pump(tester, _full, size: const Size(680, 560), locale: locale, installed: {}, streamHost: false, paired: false);
       expect(tester.takeException(), isNull, reason: '$locale 점검');
       await tester.tap(find.byIcon(Icons.tune_rounded));
       await tester.pumpAndSettle();

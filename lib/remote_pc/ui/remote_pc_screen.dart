@@ -86,6 +86,7 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
     PcNotice.wakeFailed => l10n.pcWakeFailed(_pc.noticeDetail),
     PcNotice.wakeTimeout => l10n.pcWakeTimeout,
     PcNotice.appMissing => l10n.pcAppMissing(_pc.noticeDetail),
+    PcNotice.notPaired => l10n.pcNotPaired,
   };
 
   @override

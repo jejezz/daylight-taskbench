@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/check_status.dart';
 import 'lan_scan.dart';
+import 'moonlight_pairing.dart';
 import 'pc_checkup.dart';
 import 'pc_probe.dart';
 import 'remote_launcher.dart';
@@ -16,7 +17,7 @@ import 'wake_on_lan.dart';
 enum PcStatus { unknown, checking, on, noAnswer, waking }
 
 /// 화면에 한 줄로 알릴 결과.
-enum PcNotice { wakeSent, wakeFailed, wakeTimeout, appMissing }
+enum PcNotice { wakeSent, wakeFailed, wakeTimeout, appMissing, notPaired }
 
 class RemotePcController extends ChangeNotifier {
   RemotePcController(
@@ -27,6 +28,7 @@ class RemotePcController extends ChangeNotifier {
     this._launch = launchRemoteApp,
     this._installed = isRemoteAppInstalled,
     this._addresses = localIPv4,
+    this._paired = isMoonlightPaired,
     Future<LanScan> Function()? findPcs,
     this.pollEvery = const Duration(seconds: 3),
     this.wakeLimit = const Duration(minutes: 3),
@@ -42,6 +44,7 @@ class RemotePcController extends ChangeNotifier {
   final Future<bool> Function(RemoteApp app, String host) _launch;
   final Future<bool> Function(RemoteApp app) _installed;
   final Future<List<String>> Function() _addresses;
+  final Future<bool?> Function(String host) _paired;
 
   /// 집 네트워크에서 PC 를 찾는다. 이 OS 에서 못 하면 null.
   final Future<LanScan> Function()? findPcs;
@@ -107,11 +110,12 @@ class RemotePcController extends ChangeNotifier {
     final on = _status == PcStatus.on;
     _checkingUp = true;
     notifyListeners();
-    final (streamOpen, router, addresses, installed) = await (
+    final (streamOpen, router, addresses, installed, paired) = await (
       on ? _probe(s.host, streamHostPort) : Future<bool?>.value(),
       routerIsLocal(),
       _addresses(),
       Future.wait([for (final a in RemoteApp.values) _installed(a)]),
+      _paired(s.host),
     ).wait;
     if (_disposed || run != _checkup) return;
     _checkingUp = false;
@@ -124,6 +128,7 @@ class RemotePcController extends ChangeNotifier {
         sameNetwork: looksSameNetwork(s.host, addresses),
         routerNearby: looksSameNetwork(parseWebAddress(s.routerLan)?.host ?? '', addresses) == true,
         installed: {for (final (i, a) in RemoteApp.values.indexed) if (installed[i]) a},
+        paired: paired,
       ),
       isMac: Platform.isMacOS,
     );
@@ -187,12 +192,16 @@ class RemotePcController extends ChangeNotifier {
   }
 
   Future<void> connect(RemoteApp app) async {
-    final opened = await _launch(app, _settings.host);
+    // 페어링 전에는 바로 붙을 수 없다. PIN 을 띄울 수 있게 Moonlight 만 연다.
+    final unpaired = app == RemoteApp.moonlight && await _paired(_settings.host) == false;
+    final opened = await _launch(app, unpaired ? '' : _settings.host);
     if (_disposed) return;
     if (!opened) {
       noticeDetail = app.label;
       _notice = PcNotice.appMissing;
-    } else if (_notice == PcNotice.appMissing) {
+    } else if (unpaired) {
+      _notice = PcNotice.notPaired;
+    } else if (_notice == PcNotice.appMissing || _notice == PcNotice.notPaired) {
       _notice = null;
     }
     notifyListeners();

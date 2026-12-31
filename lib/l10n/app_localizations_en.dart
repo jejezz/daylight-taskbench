@@ -7273,7 +7273,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcCkStreamSteps =>
-      '1. On the PC, open the download page, then get and run VibepolloSetup-….exe.\n2. In the PC\'s browser, open https://localhost:47990 and create an admin name and password. The certificate warning appears because the PC made its own certificate.\n3. Pick the PC in Moonlight on this computer to get a PIN, then enter it on Vibepollo\'s PIN page. You only do this once.\n\nDon\'t open port 47990 to the internet in your router.';
+      '1. On the PC, open the download page, then get and run VibepolloSetup-….exe.\n2. In the PC\'s browser, open https://localhost:47990 and create an admin name and password. The certificate warning appears because the PC made its own certificate.\n\nDon\'t open port 47990 to the internet in your router.';
 
   @override
   String get pcCkParsecHost =>
@@ -7367,6 +7367,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pcFindNone =>
       'No PC found. Turn on the PC, connect this computer to the same router, and search again. If it still isn\'t found, check the Local Network permission in System Settings, or copy the MAC address from your router\'s Wake-on-LAN list.';
+
+  @override
+  String get pcNotPaired =>
+      'Not paired with the PC yet. Select the PC in Moonlight to show a PIN, then follow the steps in Checkup.';
+
+  @override
+  String get pcCkPairOk => 'Moonlight is paired with the PC';
+
+  @override
+  String get pcCkPairFail => 'Moonlight isn\'t paired with the PC';
+
+  @override
+  String get pcCkPairInfo =>
+      'Moonlight pairing: can\'t be seen from here, so check it yourself';
+
+  @override
+  String get pcCkPairSteps =>
+      'Moonlight shows a number (PIN). Enter the same number in Vibepollo, and the PC lets this computer connect. You only do this once.\n\n1. Open Moonlight: select the PC to show a 4-digit PIN. Keep that window open.\n2. Open PIN page: sign in, enter that PIN and a name for this computer, then send.\n3. When the PIN window in Moonlight closes, you\'re done. Select Check again.\n\nIf you don\'t see the PIN field, go to Devices → Pair a device.';
+
+  @override
+  String get pcCkPairOpenApp => 'Open Moonlight';
+
+  @override
+  String get pcCkPairOpenPin => 'Open PIN page';
 
   @override
   String get pcTitle => 'Remote PC';

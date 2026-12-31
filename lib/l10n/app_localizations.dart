@@ -11738,7 +11738,7 @@ abstract class AppLocalizations {
   /// No description provided for @pcCkStreamSteps.
   ///
   /// In ko, this message translates to:
-  /// **'1. PC에서 다운로드 페이지를 열고 VibepolloSetup-….exe를 받아 설치합니다.\n2. PC의 브라우저로 https://localhost:47990 을 열어 관리자 이름과 비밀번호를 만듭니다. 인증서 경고는 PC가 스스로 만든 인증서라서 나옵니다.\n3. 이 컴퓨터의 Moonlight에서 PC를 고르면 PIN이 나옵니다. Vibepollo 화면의 PIN 칸에 적으면 연결됩니다. 한 번만 하면 됩니다.\n\n공유기에서 47990 포트를 외부로 열지 마세요.'**
+  /// **'1. PC에서 다운로드 페이지를 열고 VibepolloSetup-….exe를 받아 설치합니다.\n2. PC의 브라우저로 https://localhost:47990 을 열어 관리자 이름과 비밀번호를 만듭니다. 인증서 경고는 PC가 스스로 만든 인증서라서 나옵니다.\n\n공유기에서 47990 포트를 외부로 열지 마세요.'**
   String get pcCkStreamSteps;
 
   /// No description provided for @pcCkParsecHost.
@@ -11896,6 +11896,48 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'찾지 못했습니다. PC를 켜고 이 컴퓨터를 같은 공유기에 연결한 뒤 다시 찾으세요. 그래도 없으면 시스템 설정의 로컬 네트워크 권한을 확인하거나, 공유기의 WOL 목록에 있는 MAC 주소를 직접 적으세요.'**
   String get pcFindNone;
+
+  /// No description provided for @pcNotPaired.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 PC와 페어링되지 않았습니다. Moonlight에서 PC를 눌러 PIN을 띄우고, 준비 점검의 순서대로 연결하세요.'**
+  String get pcNotPaired;
+
+  /// No description provided for @pcCkPairOk.
+  ///
+  /// In ko, this message translates to:
+  /// **'Moonlight와 PC가 페어링돼 있습니다'**
+  String get pcCkPairOk;
+
+  /// No description provided for @pcCkPairFail.
+  ///
+  /// In ko, this message translates to:
+  /// **'Moonlight와 PC가 페어링되지 않았습니다'**
+  String get pcCkPairFail;
+
+  /// No description provided for @pcCkPairInfo.
+  ///
+  /// In ko, this message translates to:
+  /// **'Moonlight 페어링: 여기서는 알 수 없으니 직접 확인하세요'**
+  String get pcCkPairInfo;
+
+  /// No description provided for @pcCkPairSteps.
+  ///
+  /// In ko, this message translates to:
+  /// **'Moonlight가 보여 주는 번호(PIN)를 Vibepollo에 똑같이 적으면, PC가 이 컴퓨터의 접속을 허락합니다. 한 번만 하면 됩니다.\n\n1. Moonlight 열기: PC를 누르면 PIN 네 자리가 나옵니다. 창을 닫지 마세요.\n2. PIN 입력 화면 열기: 로그인한 뒤 \'새 기기 연결\' 칸에 그 PIN을, \'기기 이름\' 칸에 알아볼 이름을 적고 보냅니다.\n3. Moonlight에서 PIN 창이 사라지면 끝입니다. 다시 검사를 누르세요.\n\n입력 칸이 안 보이면 Devices → Pair a device를 누르세요.'**
+  String get pcCkPairSteps;
+
+  /// No description provided for @pcCkPairOpenApp.
+  ///
+  /// In ko, this message translates to:
+  /// **'Moonlight 열기'**
+  String get pcCkPairOpenApp;
+
+  /// No description provided for @pcCkPairOpenPin.
+  ///
+  /// In ko, this message translates to:
+  /// **'PIN 입력 화면 열기'**
+  String get pcCkPairOpenPin;
 
   /// No description provided for @pcTitle.
   ///
