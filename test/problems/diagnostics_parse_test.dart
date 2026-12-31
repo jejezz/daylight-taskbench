@@ -3,6 +3,8 @@
 import 'package:daylight_taskbench/problems/diagnostics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../path_support.dart';
+
 void main() {
   test('dart analyze --format=machine', () {
     final d = parseDiagnosticLine(
@@ -78,7 +80,7 @@ void main() {
 
   test('Kotlin (Gradle) — 새·옛 형식, build.gradle.kts', () {
     final a = parseDiagnosticLine('e: file:///p/app/src/main/kotlin/Main.kt:12:5 Unresolved reference: foo')!;
-    expect(a.path, '/p/app/src/main/kotlin/Main.kt');
+    expect(slashed(a.path), '/p/app/src/main/kotlin/Main.kt');
     expect((a.line, a.column), (12, 5));
     expect(a.message, 'Unresolved reference: foo');
     final b = parseDiagnosticLine('w: /p/Main.kt: (3, 7): Variable is never used')!;

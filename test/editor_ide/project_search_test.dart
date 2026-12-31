@@ -7,6 +7,8 @@ import 'package:daylight_taskbench/explorer/project_search.dart';
 import 'package:daylight_taskbench/explorer/project_search_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../path_support.dart';
+
 Future<Directory> _project() async {
   final dir = await Directory.systemTemp.createTemp('search_');
   addTearDown(() => dir.delete(recursive: true));
@@ -77,7 +79,7 @@ void main() {
         SearchRequest(root: d.path, query: 'Widget', overrides: {path: 'class Widget {}'}),
         _files(d),
       );
-      expect(r.files.single.path, path);
+      expect(slashed(r.files.single.path), slashed(path));
     });
 
     test('한도에서 멈추고 truncated 를 알린다', () {

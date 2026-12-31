@@ -347,7 +347,12 @@ class LspServer {
       'textDocument': {'uri': d.uri},
     });
     // 물어서 받은 진단은 닫으면 아무도 고쳐 주지 않는다 — 지운다 (VS Code 와 같다).
-    if (pullDiagnostics && _published.contains(path)) _setDiagnostics(path, const []);
+    // 탭의 경로와 서버가 준 경로는 표기(구분자·대소문자)가 다를 수 있다.
+    if (!pullDiagnostics) return;
+    final key = lspPathKey(path);
+    for (final p in _published.where((p) => lspPathKey(p) == key).toList()) {
+      _setDiagnostics(p, const []);
+    }
   }
 
   bool isOpen(String path) => _docs.containsKey(lspPathKey(path));

@@ -18,6 +18,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:re_editor/re_editor.dart';
 
+import '../path_support.dart';
 import 'fake_server.dart';
 
 const _spec = LanguageServerSpec(id: 'x', label: 'X', languageIdByExtension: {'.x': 'xlang'}, command: ['x-ls']);
@@ -106,7 +107,7 @@ void main() {
       final f = write('main.x', 'User u;\n');
       await c.openFile(f.path);
       final found = await c.definitionsAt(c.activeTab!);
-      expect(found.map((t) => (t.path, t.line, t.column)), [(p('model.x'), 4, 7)]);
+      expect(found.map((t) => (slashed(t.path), t.line, t.column)), [(slashed(p('model.x')), 4, 7)]);
     });
 
     test('이름 바꾸기: 열린 탭은 글만(되돌리기 가능), 아닌 파일은 디스크', () async {
