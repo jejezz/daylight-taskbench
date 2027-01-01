@@ -18,7 +18,7 @@ PLAN §4.1은 `RunnerModule`, `RunSession` 같은 이름을 썼지만 단계 1~6
 
 ## 1. 목표와 범위
 
-**목표**: 공유 영역에서 고른 폴더가 Rust 프로젝트(`Cargo.toml`)이면 아코디언에 Rust 칸이 켜지고,
+**목표**: 공유 영역에서 고른 폴더가 Rust 프로젝트(`Cargo.toml`)이면 Runner 패널에 Rust 칸이 켜지고,
 `cargo`의 build · run · test · check · clippy · fmt를 **버튼으로 실행하고 출력을 스트림으로 본다.**
 Branch · Flutty와 같은 원칙을 지킨다: 버튼이 실행할 **정확한 명령을 그대로 보여 준다**, 도구는 사용자가
 설치한 것을 호출한다(번들 없음).
