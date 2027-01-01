@@ -29,6 +29,14 @@ const double _labelsFrom = 720;
 /// Git 몫이 이보다 좁으면 상태를 하나만 보인다 (글자 크기 배율 1 기준).
 const double _compactGitBelow = 240;
 
+/// 진행 중인 병합·rebase 등과 충돌 수. 사이드바 아이콘의 툴팁도 쓴다.
+String operationLabel(AppLocalizations l10n, GitState g) => switch (g.operation) {
+  RepoOperation.rebasing => l10n.bdHeaderRebasing(g.conflictCount),
+  RepoOperation.cherryPicking => l10n.bdHeaderCherryPicking(g.conflictCount),
+  RepoOperation.reverting => l10n.bdHeaderReverting(g.conflictCount),
+  _ => l10n.bdHeaderMerging(g.conflictCount),
+};
+
 class StatusBar extends StatelessWidget {
   const StatusBar({
     super.key,
@@ -381,13 +389,7 @@ class _GitStatus extends StatelessWidget {
   List<Widget> _states(AppLocalizations l10n) {
     final g = git;
     if (g.operation != RepoOperation.none) {
-      final n = g.conflictCount;
-      final label = switch (g.operation) {
-        RepoOperation.rebasing => l10n.bdHeaderRebasing(n),
-        RepoOperation.cherryPicking => l10n.bdHeaderCherryPicking(n),
-        RepoOperation.reverting => l10n.bdHeaderReverting(n),
-        _ => l10n.bdHeaderMerging(n),
-      };
+      final label = operationLabel(l10n, g);
       return [_Item(label: label, tone: Tone.danger, icon: Icons.warning_amber_rounded, tooltip: label)];
     }
     return [

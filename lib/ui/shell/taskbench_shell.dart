@@ -818,6 +818,10 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     bool isRun(DockModule d) => d.isRunner || d is RunEmptyDock;
     final runs = [for (final d in shown) if (isRun(d)) d];
     final runner = runs.where((d) => d.id == _runnerId).firstOrNull ?? runs.firstOrNull;
+    // 아이콘의 느낌표는 충돌과 실패에만 단다. 나머지 상태는 상태 막대에 있다 (§2.5).
+    final git = ws.git;
+    final conflict = git != null && git.conflictCount > 0 ? operationLabel(l10n, git) : null;
+    final failed = runs.where((d) => !d.busy(ws) && d.mood(ws) == TaskbenchMood.failed).firstOrNull;
     String? keyOf(DockModule d) {
       final i = shown.indexOf(d);
       return i < _dockShortcuts.length ? shortcutLabel(_dockShortcuts[i]) : null;
@@ -832,6 +836,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
             label: d.title(l10n),
             selected: !panels.explorer && d.id == current,
             shortcut: keyOf(d),
+            alert: d is BranchDock ? conflict : null,
             onPressed: () => _select(d.id),
           ),
       if (runner != null)
@@ -841,6 +846,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
           label: l10n.sidebarRunner,
           selected: !panels.explorer && runs.any((d) => d.id == current),
           shortcut: keyOf(runner),
+          alert: failed == null ? null : '${failed.title(l10n)}: ${l10n.statusFailed}',
           onPressed: () => _select(runner.id),
         ),
       SidebarItem(

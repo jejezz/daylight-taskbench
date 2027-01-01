@@ -16,6 +16,7 @@ class SidebarItem {
     required this.selected,
     required this.onPressed,
     this.shortcut,
+    this.alert,
   });
 
   final String id;
@@ -28,6 +29,9 @@ class SidebarItem {
 
   /// 툴팁 둘째 줄의 단축키.
   final String? shortcut;
+
+  /// 확인이 필요한 일(충돌·실패). 있으면 아이콘에 빨간 느낌표를 달고 툴팁에 이 글을 보인다 (§2.5).
+  final String? alert;
 }
 
 class Sidebar extends StatelessWidget {
@@ -80,7 +84,7 @@ class _SidebarButton extends StatelessWidget {
     // 고대비에서는 옅은 배경이 보이지 않으므로 주색으로 꽉 채운다.
     final flat = !context.style.enabled;
     return IconButton(
-      tooltip: item.shortcut == null ? item.label : '${item.label}\n${item.shortcut}',
+      tooltip: [item.label, ?item.alert, ?item.shortcut].join('\n'),
       isSelected: item.selected,
       iconSize: 22,
       padding: EdgeInsets.zero,
@@ -92,8 +96,37 @@ class _SidebarButton extends StatelessWidget {
         foregroundColor: item.selected ? (flat ? scheme.onPrimary : scheme.primary) : scheme.onSurfaceVariant,
         backgroundColor: item.selected ? (flat ? scheme.primary : scheme.primary.withValues(alpha: 0.18)) : null,
       ),
-      icon: Icon(item.icon),
+      icon: item.alert == null
+          ? Icon(item.icon)
+          : Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(item.icon),
+                const Positioned(top: -5, right: -6, child: _AlertMark()),
+              ],
+            ),
       onPressed: item.onPressed,
+    );
+  }
+}
+
+/// 빨간 느낌표. 글자 크기 설정과 상관없이 아이콘에 맞춘 크기다 — 뜻은 툴팁과 상태 막대의 글자로도 보인다.
+class _AlertMark extends StatelessWidget {
+  const _AlertMark();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.error,
+        shape: BoxShape.circle,
+        border: Border.all(color: context.style.cardTop, width: 1.5),
+      ),
+      child: SizedBox.square(
+        dimension: 15,
+        child: Icon(Icons.priority_high_rounded, size: 10, color: scheme.onError),
+      ),
     );
   }
 }

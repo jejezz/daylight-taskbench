@@ -8,6 +8,7 @@ import 'package:daylight_taskbench/docks/dock_module.dart';
 import 'package:daylight_taskbench/l10n/app_localizations.dart';
 import 'package:daylight_taskbench/settings/app_settings.dart';
 import 'package:daylight_taskbench/theme/app_theme.dart';
+import 'package:daylight_taskbench/theme/taskbench_style.dart';
 import 'package:daylight_taskbench/explorer/explorer_panel.dart';
 import 'package:daylight_taskbench/explorer/project_search_view.dart';
 import 'package:daylight_taskbench/problems/problems_view.dart';
@@ -135,6 +136,16 @@ bool _selected(WidgetTester tester, String id) =>
 class _RunnerDock extends _ProbeDock {
   _RunnerDock(this.runnerId);
   final String runnerId;
+  TaskbenchMood now = TaskbenchMood.idle;
+  void show(TaskbenchMood m) {
+    now = m;
+    notifyListeners();
+  }
+
+  @override
+  TaskbenchMood mood(Workspace w) => now;
+  @override
+  bool busy(Workspace w) => now == TaskbenchMood.working;
   @override
   String get id => runnerId;
   @override
@@ -251,6 +262,38 @@ void main() {
     await tester.tap(_item('runner'));
     await tester.pumpAndSettle();
     expect(find.text('body B'), findsOneWidget);
+  });
+
+  testWidgets('느낌표: 충돌은 Git, 실패는 Runner 아이콘에만. 변경·실행 중에는 없다', (tester) async {
+    final b = _RunnerDock('B');
+    await _pump(tester, docks: [BranchDock(), _RunnerDock('A'), b]);
+    final ws = (tester.state(find.byType(TaskbenchShell)).widget as TaskbenchShell).workspace;
+    bool marked(String id) => find.descendant(of: _item(id), matching: find.byIcon(Icons.priority_high_rounded)).evaluate().isNotEmpty;
+    String tip(String id) => tester.widget<IconButton>(find.descendant(of: _item(id), matching: find.byType(IconButton))).tooltip!;
+    Future<void> git(GitState g) async {
+      ws.attachForTest(FakeGitStateSource(g), selectedDir: '/r');
+      await tester.pump();
+      await tester.pump();
+    }
+
+    await git(const GitState(root: '/r', branch: 'main', sha: 'a', upstream: 'o', ahead: 2, changedCount: 3));
+    b.show(TaskbenchMood.working);
+    await tester.pump();
+    expect([marked('branch'), marked('runner')], [false, false]);
+
+    await git(const GitState(root: '/r', branch: 'main', sha: 'a', operation: RepoOperation.merging, conflictCount: 2));
+    expect([marked('branch'), marked('runner')], [true, false]);
+    expect(tip('branch'), contains('2'));
+    await git(const GitState(root: '/r', branch: 'main', sha: 'a', operation: RepoOperation.merging));
+    expect(marked('branch'), isFalse); // 충돌을 다 풀었다
+
+    b.show(TaskbenchMood.failed);
+    await tester.pump();
+    expect([marked('branch'), marked('runner')], [false, true]);
+    expect(tip('runner'), contains('B Runner: 실패'));
+    b.show(TaskbenchMood.working); // 다시 실행
+    await tester.pump();
+    expect(marked('runner'), isFalse);
   });
 
   testWidgets('실행기가 하나면 고르는 줄이 없다', (tester) async {
