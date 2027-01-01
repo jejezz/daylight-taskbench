@@ -45,6 +45,10 @@ BetaVersion? betaVersionFor(String? pubspecVersion, {required bool tagged, Strin
   return BetaVersion('$numeric-$label${meta.isEmpty ? '' : '+$meta'}', numeric);
 }
 
+/// 버전을 읽을 수 없을 때 사용자가 고르면 쓰는 버전. 어떤 출시판보다도 낮다.
+BetaVersion fallbackBetaVersion({String? sha, bool dirty = false}) =>
+    betaVersionFor('0.0.0', tagged: false, sha: sha, dirty: dirty)!;
+
 /// 파일 이름에 쓰는 앱 이름: 표시 이름에서 글자·숫자만 (`Daylight Taskbench` → `DaylightTaskbench`).
 String betaFileName(String displayName) {
   final kept = displayName.replaceAll(RegExp(r'[^0-9A-Za-z]'), '');
@@ -133,8 +137,16 @@ class BetaPlan {
 
   /// 서명하지 않은 macOS 베타 — 다른 Mac에서는 "확인 없이 열기"가 필요하다.
   bool get unsigned => !steps.any((s) => s.kind == BetaStepKind.sign);
+
+  /// 공증 단계의 번호. 없으면 null.
+  int? get notarizeIndex {
+    final i = steps.indexWhere((s) => s.kind == BetaStepKind.notarize);
+    return i < 0 ? null : i;
+  }
 }
 
+/// [sign]을 끄면 인증서가 있어도 서명·공증을 건너뛴다. [zip]이면 app.iss가 있어도 설치 프로그램 대신 zip으로 묶는다.
+///
 /// 이 컴퓨터의 베타 설치 파일 계획. 이 OS의 데스크톱을 프로젝트가 지원하지 않으면 null (칸에 보이지 않는다).
 BetaPlan? buildBetaPlan({
   required FlutterProject project,
@@ -142,7 +154,9 @@ BetaPlan? buildBetaPlan({
   required bool hostIsMac,
   required bool hostIsWindows,
   BuildOptions options = const BuildOptions(),
+  bool sign = true,
   bool notarize = false,
+  bool zip = false,
   String windowsArch = 'x64',
   BetaTarget target = BetaTarget.desktop,
 }) {
@@ -191,7 +205,7 @@ BetaPlan? buildBetaPlan({
     final config = flavor.isEmpty ? 'Release' : 'Release-$flavor';
     final app = '$dir/build/macos/Build/Products/$config/$appName.app';
     final dmg = '$out/$file-${v.full}-macos.dmg';
-    final identity = facts.signIdentity;
+    final identity = sign ? facts.signIdentity : null;
     return BetaPlan(
       [
         BetaStep(BetaStepKind.build, build, workingDirectory: dir),
@@ -251,16 +265,16 @@ BetaPlan? buildBetaPlan({
         : '$dir\\build\\windows\\$windowsArch\\$flavor\\runner\\Release';
     final buildStep = BetaStep(BetaStepKind.build, build, workingDirectory: dir);
     final iss = facts.innoScript;
-    if (iss == null) {
-      final zip = '$out\\$file-${v.full}-windows-$windowsArch.zip';
+    if (iss == null || zip) {
+      final archive = '$out\\$file-${v.full}-windows-$windowsArch.zip';
       return BetaPlan(
         [
           buildStep,
           // Windows 10부터 들어 있는 tar(bsdtar)는 `-a`로 확장자를 보고 zip을 만든다.
-          BetaStep(BetaStepKind.zip, ['tar', '-a', '-c', '-f', zip, '-C', release, '.'], workingDirectory: dir),
+          BetaStep(BetaStepKind.zip, ['tar', '-a', '-c', '-f', archive, '-C', release, '.'], workingDirectory: dir),
         ],
         const [],
-        output: zip,
+        output: archive,
       );
     }
     final base = '$file-${v.full}-windows-$windowsArch-setup';

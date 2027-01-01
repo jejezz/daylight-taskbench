@@ -7219,7 +7219,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fdBetaNotaryFailed =>
-      'Notarization failed. If there\'s no notary profile, store one once in Terminal: xcrun notarytool store-credentials daylight-notary --apple-id <Apple ID> --team-id <Team ID>';
+      'Notarization failed. The installer itself was made. If there\'s no notary profile, store one once in Terminal: xcrun notarytool store-credentials daylight-notary --apple-id <Apple ID> --team-id <Team ID>';
 
   @override
   String get fdBetaStepBuild => 'Release build';
@@ -7825,4 +7825,142 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcCertificateTrust => 'It\'s my device';
+
+  @override
+  String get fdBetaSign => 'Sign with Developer ID';
+
+  @override
+  String get fdBetaSignSkipped =>
+      'Signing and notarizing are skipped. On other Macs the first launch needs \"Open Anyway\" in System Settings → Privacy & Security.';
+
+  @override
+  String get fdBetaNotNotarized =>
+      'Not notarized. On other Macs the first launch needs \"Open Anyway\" in System Settings → Privacy & Security.';
+
+  @override
+  String get fdBetaNotarizeOnly => 'Notarize only';
+
+  @override
+  String get fdBetaSkipNotarize => 'Skip notarizing';
+
+  @override
+  String get fdBetaZipInstead =>
+      'Zip instead of an installer (no Inno Setup needed)';
+
+  @override
+  String get fdBetaUseZip => 'Make a zip';
+
+  @override
+  String get fdBetaOpenPubspec => 'Open pubspec.yaml';
+
+  @override
+  String get fdBetaUseFallbackVersion => 'Use 0.0.0-beta';
+
+  @override
+  String get fdBetaUnsupportedMac =>
+      'This project has no macos/ or android/ folder, so there is no beta installer this Mac can make. For iPhone, choose the device above and install directly.';
+
+  @override
+  String get fdBetaUnsupportedWindows =>
+      'This project has no windows/ or android/ folder, so there is no beta installer this PC can make.';
+
+  @override
+  String get fdBusyBuild => 'Another build, run or clean is in progress.';
+
+  @override
+  String get fdBusyBeta => 'A beta installer is being made.';
+
+  @override
+  String get fdBusyCleaning => 'The project is being cleaned.';
+
+  @override
+  String fdStepsPlatformMissing(String platform) {
+    return '1. Run in the project folder: flutter create --platforms=$platform .\n2. Review and commit the new folder\n3. Or choose another device this project supports';
+  }
+
+  @override
+  String get bdReleaseGhWhy =>
+      'Releasing through a pull request needs gh. Starting now commits straight to the default branch without one.';
+
+  @override
+  String get bdReleaseGhLogin => 'Sign in to GitHub';
+
+  @override
+  String get bdReleaseStartDirect => 'Start without a PR';
+
+  @override
+  String get bdCheckGitBashWhy =>
+      'Used to run the version and packaging scripts. Install it, then check again.';
+
+  @override
+  String get bdCheckGitBashGet => 'Get Git for Windows';
+
+  @override
+  String bdCheckNoChanges(String branch) {
+    return 'The remote $branch has no new commits, and no unmerged branch was found.';
+  }
+
+  @override
+  String bdCheckWaiting(String name, int count, String base) {
+    return '$count commits on $name are not in $base yet. Releases are made from $base, so merge them first, then check again.';
+  }
+
+  @override
+  String bdCheckWaitingPr(String name, int count, String base, int number) {
+    return '$count commits on $name are not in $base yet. Merge PR #$number, then check again.';
+  }
+
+  @override
+  String get bdMergeShowPrTab => 'Show in the PR tab';
+
+  @override
+  String get bdTagTakenRemote =>
+      'This tag is already on the remote. Do not reuse a published tag; make the next version.';
+
+  @override
+  String get bdTagTakenLocal =>
+      'This tag already exists on this computer, perhaps from an earlier attempt.';
+
+  @override
+  String get bdTagNextVersion => 'Use the next version';
+
+  @override
+  String get bdTagDeleteLocal => 'Delete the local tag';
+
+  @override
+  String bdTagDeleteLocalTitle(String tag) {
+    return 'Delete tag $tag?';
+  }
+
+  @override
+  String get bdTagDeleteLocalMessage =>
+      'Only the tag on this computer is deleted. Commits and the remote stay as they are.';
+
+  @override
+  String bdTagDeleteLocalDone(String tag) {
+    return 'Deleted tag $tag';
+  }
+
+  @override
+  String bdCiNotStarted(String file) {
+    return 'The workflow has not started after 2 minutes. Actions may be turned off, the tagged commit may not contain $file, or GitHub may be slow.';
+  }
+
+  @override
+  String get bdCiOpenActions => 'Open Actions';
+
+  @override
+  String get bdCiOpenSecrets => 'Open secrets settings';
+
+  @override
+  String get bdCiFailNotary =>
+      'This looks like a notarization failure. Check the APPLE_ID, APPLE_ID_PASSWORD (app-specific password) and APPLE_TEAM_ID secrets, then re-run.';
+
+  @override
+  String get bdCiFailSigning =>
+      'The macOS signing certificate could not be used. Check the MACOS_CERTIFICATE_P12_BASE64 and MACOS_CERTIFICATE_PASSWORD secrets, then re-run.';
+
+  @override
+  String get bdCiFailUntranslated =>
+      'Some messages are not translated. Add the translations, commit, and release again as a new version. Re-running gives the same result.';
 }

@@ -24,6 +24,7 @@ class BetaController extends ChangeNotifier {
     required this.hostIsWindows,
     this.windowsArch = 'x64',
     this.isBusyElsewhere,
+    this.stopElsewhere,
     this.onRunEnded,
     this.watchPubspec = true,
   });
@@ -33,6 +34,8 @@ class BetaController extends ChangeNotifier {
 
   static const _notarizeKey = 'flutty.beta_notarize';
   static const _targetKey = 'flutty.beta_target';
+  static const _signKey = 'flutty.beta_sign';
+  static const _zipKey = 'flutty.beta_zip';
 
   final CommandRunner runner;
   final bool hostIsMac;
@@ -41,6 +44,12 @@ class BetaController extends ChangeNotifier {
 
   /// 같은 칸의 다른 일(빌드·실행·정리)이 도는 중이면 true — 그동안은 시작하지 않는다.
   final bool Function()? isBusyElsewhere;
+
+  /// 그 다른 일을 멈춘다.
+  final VoidCallback? stopElsewhere;
+
+  /// 같은 칸의 다른 일 때문에 지금은 시작할 수 없다.
+  bool get blockedByOther => !running && (isBusyElsewhere?.call() ?? false);
 
   /// 만들기가 끝났다 (사용자가 멈춘 것은 빼고).
   final void Function(RunEnd? end)? onRunEnded;
@@ -77,13 +86,28 @@ class BetaController extends ChangeNotifier {
     if (running || value == target) return;
     _chosen = value;
     _prefs?.setString(_targetKey, value.name);
+    _clearResult();
+    notifyListeners();
+  }
+
+  void _clearResult() {
     statuses = const [];
     output = null;
     failure = null;
     hint = null;
     missingCommand = null;
-    notifyListeners();
+    _made = null;
+    notarized = false;
   }
+
+  /// Developer ID로 서명할지 (인증서가 있을 때만 의미가 있다). 끄면 공증도 건너뛴다.
+  bool sign = true;
+
+  /// Windows: 설치 프로그램 대신 zip으로 묶을지. Inno Setup이 없어도 만들 수 있다.
+  bool zip = false;
+
+  /// 버전을 읽을 수 없을 때 `0.0.0-beta`로 만들기로 사용자가 골랐다. 이 프로젝트를 보는 동안만.
+  bool useFallbackVersion = false;
 
   /// 공증까지 할지 (Developer ID 인증서가 있을 때만 의미가 있다). 기본은 켬 — 다른 Mac에서 바로 열린다.
   bool notarize = true;
@@ -91,8 +115,23 @@ class BetaController extends ChangeNotifier {
   bool running = false;
   List<StepStatus> statuses = const [];
 
-  /// 마지막으로 만든 설치 파일. 실패하거나 다시 시작하면 지워진다.
+  /// 마지막으로 만든 설치 파일. 다시 시작하면 지워진다. 공증만 실패했거나 건너뛰었으면 그대로 남는다.
   String? output;
+
+  /// [output]이 공증까지 끝났다.
+  bool notarized = false;
+
+  /// [output]을 만든 계획 — 공증만 다시 할 때 쓴다.
+  BetaPlan? _made;
+
+  /// 만들어 둔 파일에 공증만 (다시) 할 수 있다.
+  bool get canNotarizeOnly => !running && output != null && !notarized && _made?.notarizeIndex != null;
+
+  /// 지금 공증하는 중이다 — 설치 파일은 이미 만들어졌으므로 여기서 멈춰도 쓸 수 있다.
+  bool get notarizing {
+    final i = _made?.notarizeIndex;
+    return running && i != null && i < statuses.length && statuses.skip(i).contains(StepStatus.running);
+  }
   BetaFailure? failure;
   FailureHint? hint;
   String? missingCommand;
@@ -148,7 +187,9 @@ class BetaController extends ChangeNotifier {
       hostIsMac: hostIsMac,
       hostIsWindows: hostIsWindows,
       options: options,
+      sign: sign,
       notarize: notarize,
+      zip: zip,
       windowsArch: windowsArch,
       target: target,
     );
@@ -161,12 +202,8 @@ class BetaController extends ChangeNotifier {
     project = next;
     options = nextOptions;
     if (changed) {
-      if (!running) {
-        statuses = const [];
-        output = null;
-        failure = null;
-        hint = null;
-      }
+      if (!running) _clearResult();
+      if (next?.path != watchedPath) useFallbackVersion = false;
       facts = null;
       if (next?.path != watchedPath) _watchPubspec();
       if (shown && available) refresh();
@@ -181,6 +218,26 @@ class BetaController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setSign(bool value) {
+    if (running || value == sign) return;
+    sign = value;
+    _prefs?.setBool(_signKey, value);
+    notifyListeners();
+  }
+
+  void setZip(bool value) {
+    if (running || value == zip) return;
+    zip = value;
+    _prefs?.setBool(_zipKey, value);
+    notifyListeners();
+  }
+
+  /// 버전을 읽을 수 없어도 `0.0.0-beta+<커밋>`으로 만든다.
+  Future<void> acceptFallbackVersion() {
+    useFallbackVersion = true;
+    return refresh();
+  }
+
   /// git(커밋·변경·태그)과 서명 인증서·설치 프로그램 도구를 다시 읽는다.
   Future<void> refresh() async {
     final p = project;
@@ -191,6 +248,8 @@ class BetaController extends ChangeNotifier {
     try {
       _prefs ??= await SharedPreferences.getInstance();
       notarize = _prefs!.getBool(_notarizeKey) ?? notarize;
+      sign = _prefs!.getBool(_signKey) ?? sign;
+      zip = _prefs!.getBool(_zipKey) ?? zip;
       _chosen = BetaTarget.values.asNameMap()[_prefs!.getString(_targetKey)] ?? _chosen;
     } on Object {
       // 기억해 둔 값은 편의일 뿐이다.
@@ -229,12 +288,10 @@ class BetaController extends ChangeNotifier {
       base == null ? Future.value(null) : _out(['git', 'tag', '--list', 'v$base'], dir),
       _out(['git', 'rev-parse', '--show-toplevel'], dir),
     ]);
-    final version = betaVersionFor(
-      pubspecVersion,
-      tagged: (results[2] ?? '').isNotEmpty,
-      sha: results[0],
-      dirty: (results[1] ?? '').isNotEmpty,
-    );
+    final dirty = (results[1] ?? '').isNotEmpty;
+    final version =
+        betaVersionFor(pubspecVersion, tagged: (results[2] ?? '').isNotEmpty, sha: results[0], dirty: dirty) ??
+        (useFallbackVersion ? fallbackBetaVersion(sha: results[0], dirty: dirty) : null);
     if (version == null) return null;
 
     var display = p.macosAppName;
@@ -285,10 +342,7 @@ class BetaController extends ChangeNotifier {
     if (running || (isBusyElsewhere?.call() ?? false) || project == null) return;
     running = true;
     final folder = project!.path;
-    output = null;
-    failure = null;
-    hint = null;
-    missingCommand = null;
+    _clearResult();
     notifyListeners();
     await refresh();
     final p = plan;
@@ -307,9 +361,28 @@ class BetaController extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    await _run(p, folder, from: 0);
+  }
+
+  /// 이미 만든 설치 파일에 공증만 한다. 빌드·서명·묶기는 다시 하지 않는다.
+  Future<void> notarizeOnly() async {
+    final p = _made;
+    if (!canNotarizeOnly || (isBusyElsewhere?.call() ?? false) || p == null || project == null) return;
+    running = true;
+    failure = null;
+    hint = null;
+    missingCommand = null;
+    final from = p.notarizeIndex!;
+    statuses = [for (var i = 0; i < p.steps.length; i++) i < from ? StepStatus.done : StepStatus.pending];
+    notifyListeners();
+    await _run(p, project!.path, from: from);
+  }
+
+  Future<void> _run(BetaPlan p, String folder, {required int from}) async {
+    _made = p;
     final result = await _session.run(
       p.steps,
-      [for (var i = 0; i < p.steps.length; i++) i],
+      [for (var i = from; i < p.steps.length; i++) i],
       onStatus: (i, s) {
         // 도는 중에 프로젝트가 바뀌었으면 단계 목록이 비어 있다.
         if (i < statuses.length) statuses[i] = s;
@@ -334,7 +407,11 @@ class BetaController extends ChangeNotifier {
       } on FileSystemException {
         failure = BetaFailure.other;
       }
+      notarized = failure == null && p.notarizeIndex != null;
     }
+    // 공증 앞까지 끝났으면 설치 파일은 이미 있다 — 공증이 실패하거나 멈춰도 버리지 않는다.
+    final packaged = p.notarizeIndex;
+    if (!result.ok && packaged != null && (from == packaged || _doneUpTo(packaged))) output = p.output;
     running = false;
     notifyListeners();
     final file = output?.split(RegExp(r'[\\/]')).last;
@@ -345,6 +422,9 @@ class BetaController extends ChangeNotifier {
           : RunEnd.of(result, p.steps, folder: folder, done: file),
     );
   }
+
+  bool _doneUpTo(int index) =>
+      statuses.length >= index && statuses.take(index).every((s) => s == StepStatus.done);
 
   /// 결과 폴더를 만들고, macOS면 DMG에 담을 폴더를 비운 뒤 `/Applications` 바로가기를 넣는다.
   Future<void> _prepare(BetaPlan p) async {

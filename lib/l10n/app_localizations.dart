@@ -11672,7 +11672,7 @@ abstract class AppLocalizations {
   /// No description provided for @fdBetaNotaryFailed.
   ///
   /// In ko, this message translates to:
-  /// **'공증에 실패했습니다. 공증 프로필이 없으면 터미널에서 한 번 등록하세요: xcrun notarytool store-credentials daylight-notary --apple-id <Apple ID> --team-id <Team ID>'**
+  /// **'공증에 실패했습니다. 설치 파일은 만들어져 있습니다. 공증 프로필이 없으면 터미널에서 한 번 등록하세요: xcrun notarytool store-credentials daylight-notary --apple-id <Apple ID> --team-id <Team ID>'**
   String get fdBetaNotaryFailed;
 
   /// No description provided for @fdBetaStepBuild.
@@ -12676,6 +12676,228 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'내 장치입니다'**
   String get pcCertificateTrust;
+
+  /// No description provided for @fdBetaSign.
+  ///
+  /// In ko, this message translates to:
+  /// **'Developer ID로 서명'**
+  String get fdBetaSign;
+
+  /// No description provided for @fdBetaSignSkipped.
+  ///
+  /// In ko, this message translates to:
+  /// **'서명과 공증을 건너뜁니다. 다른 Mac에서는 처음 열 때 시스템 설정 → 개인정보 보호 및 보안에서 \'그래도 열기\'를 눌러야 합니다.'**
+  String get fdBetaSignSkipped;
+
+  /// No description provided for @fdBetaNotNotarized.
+  ///
+  /// In ko, this message translates to:
+  /// **'공증하지 않은 파일입니다. 다른 Mac에서는 처음 열 때 시스템 설정 → 개인정보 보호 및 보안에서 \'그래도 열기\'를 눌러야 합니다.'**
+  String get fdBetaNotNotarized;
+
+  /// No description provided for @fdBetaNotarizeOnly.
+  ///
+  /// In ko, this message translates to:
+  /// **'공증만 하기'**
+  String get fdBetaNotarizeOnly;
+
+  /// No description provided for @fdBetaSkipNotarize.
+  ///
+  /// In ko, this message translates to:
+  /// **'공증 건너뛰기'**
+  String get fdBetaSkipNotarize;
+
+  /// No description provided for @fdBetaZipInstead.
+  ///
+  /// In ko, this message translates to:
+  /// **'설치 프로그램 대신 zip으로 묶기 (Inno Setup이 필요 없음)'**
+  String get fdBetaZipInstead;
+
+  /// No description provided for @fdBetaUseZip.
+  ///
+  /// In ko, this message translates to:
+  /// **'zip으로 만들기'**
+  String get fdBetaUseZip;
+
+  /// No description provided for @fdBetaOpenPubspec.
+  ///
+  /// In ko, this message translates to:
+  /// **'pubspec.yaml 열기'**
+  String get fdBetaOpenPubspec;
+
+  /// No description provided for @fdBetaUseFallbackVersion.
+  ///
+  /// In ko, this message translates to:
+  /// **'0.0.0-beta로 만들기'**
+  String get fdBetaUseFallbackVersion;
+
+  /// No description provided for @fdBetaUnsupportedMac.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 프로젝트에는 macos/와 android/ 폴더가 없어 이 Mac에서 만들 수 있는 베타 설치 파일이 없습니다. iPhone에는 위에서 기기를 골라 바로 설치하세요.'**
+  String get fdBetaUnsupportedMac;
+
+  /// No description provided for @fdBetaUnsupportedWindows.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 프로젝트에는 windows/와 android/ 폴더가 없어 이 PC에서 만들 수 있는 베타 설치 파일이 없습니다.'**
+  String get fdBetaUnsupportedWindows;
+
+  /// No description provided for @fdBusyBuild.
+  ///
+  /// In ko, this message translates to:
+  /// **'다른 빌드·실행이나 정리가 도는 중이라 시작할 수 없습니다.'**
+  String get fdBusyBuild;
+
+  /// No description provided for @fdBusyBeta.
+  ///
+  /// In ko, this message translates to:
+  /// **'베타 설치 파일을 만드는 중이라 시작할 수 없습니다.'**
+  String get fdBusyBeta;
+
+  /// No description provided for @fdBusyCleaning.
+  ///
+  /// In ko, this message translates to:
+  /// **'프로젝트를 정리하는 중이라 시작할 수 없습니다.'**
+  String get fdBusyCleaning;
+
+  /// No description provided for @fdStepsPlatformMissing.
+  ///
+  /// In ko, this message translates to:
+  /// **'1. 프로젝트 폴더에서 실행합니다: flutter create --platforms={platform} .\n2. 생긴 폴더를 확인하고 커밋합니다\n3. 또는 이 프로젝트가 지원하는 다른 기기를 고릅니다'**
+  String fdStepsPlatformMissing(String platform);
+
+  /// No description provided for @bdReleaseGhWhy.
+  ///
+  /// In ko, this message translates to:
+  /// **'PR을 거치는 릴리스에는 gh가 필요합니다. 지금 시작하면 PR 없이 기본 브랜치에 바로 커밋합니다.'**
+  String get bdReleaseGhWhy;
+
+  /// No description provided for @bdReleaseGhLogin.
+  ///
+  /// In ko, this message translates to:
+  /// **'GitHub 로그인'**
+  String get bdReleaseGhLogin;
+
+  /// No description provided for @bdReleaseStartDirect.
+  ///
+  /// In ko, this message translates to:
+  /// **'PR 없이 시작'**
+  String get bdReleaseStartDirect;
+
+  /// No description provided for @bdCheckGitBashWhy.
+  ///
+  /// In ko, this message translates to:
+  /// **'버전 올림·패키징 스크립트를 실행하는 데 씁니다. 설치한 뒤 다시 확인하세요.'**
+  String get bdCheckGitBashWhy;
+
+  /// No description provided for @bdCheckGitBashGet.
+  ///
+  /// In ko, this message translates to:
+  /// **'Git for Windows 받기'**
+  String get bdCheckGitBashGet;
+
+  /// No description provided for @bdCheckNoChanges.
+  ///
+  /// In ko, this message translates to:
+  /// **'원격 {branch}에 새 커밋이 없습니다. 병합되지 않은 다른 브랜치도 찾지 못했습니다.'**
+  String bdCheckNoChanges(String branch);
+
+  /// No description provided for @bdCheckWaiting.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}의 커밋 {count}개가 아직 {base}에 없습니다. 릴리스는 {base}에서 만드니 먼저 병합한 뒤 다시 확인하세요.'**
+  String bdCheckWaiting(String name, int count, String base);
+
+  /// No description provided for @bdCheckWaitingPr.
+  ///
+  /// In ko, this message translates to:
+  /// **'{name}의 커밋 {count}개가 아직 {base}에 없습니다. PR #{number}을(를) 병합한 뒤 다시 확인하세요.'**
+  String bdCheckWaitingPr(String name, int count, String base, int number);
+
+  /// No description provided for @bdMergeShowPrTab.
+  ///
+  /// In ko, this message translates to:
+  /// **'PR 탭에서 보기'**
+  String get bdMergeShowPrTab;
+
+  /// No description provided for @bdTagTakenRemote.
+  ///
+  /// In ko, this message translates to:
+  /// **'원격에 이미 있는 태그입니다. 공개된 태그는 다시 쓰지 말고 다음 버전으로 만드세요.'**
+  String get bdTagTakenRemote;
+
+  /// No description provided for @bdTagTakenLocal.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터에 이미 있는 태그입니다. 전에 만들다 멈췄을 수 있습니다.'**
+  String get bdTagTakenLocal;
+
+  /// No description provided for @bdTagNextVersion.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음 버전으로'**
+  String get bdTagNextVersion;
+
+  /// No description provided for @bdTagDeleteLocal.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터의 태그 지우기'**
+  String get bdTagDeleteLocal;
+
+  /// No description provided for @bdTagDeleteLocalTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag} 태그를 지울까요?'**
+  String bdTagDeleteLocalTitle(String tag);
+
+  /// No description provided for @bdTagDeleteLocalMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터의 태그만 지웁니다. 커밋과 원격은 그대로입니다.'**
+  String get bdTagDeleteLocalMessage;
+
+  /// No description provided for @bdTagDeleteLocalDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag} 태그를 지웠습니다'**
+  String bdTagDeleteLocalDone(String tag);
+
+  /// No description provided for @bdCiNotStarted.
+  ///
+  /// In ko, this message translates to:
+  /// **'2분이 지나도 워크플로가 시작되지 않았습니다. 저장소의 Actions가 꺼져 있거나, 태그가 달린 커밋에 {file}이(가) 없거나, GitHub가 늦는 중일 수 있습니다.'**
+  String bdCiNotStarted(String file);
+
+  /// No description provided for @bdCiOpenActions.
+  ///
+  /// In ko, this message translates to:
+  /// **'Actions 열기'**
+  String get bdCiOpenActions;
+
+  /// No description provided for @bdCiOpenSecrets.
+  ///
+  /// In ko, this message translates to:
+  /// **'비밀 값 설정 열기'**
+  String get bdCiOpenSecrets;
+
+  /// No description provided for @bdCiFailNotary.
+  ///
+  /// In ko, this message translates to:
+  /// **'Apple 공증에서 실패한 것으로 보입니다. 비밀 값 APPLE_ID, APPLE_ID_PASSWORD(앱 암호), APPLE_TEAM_ID를 확인한 뒤 다시 실행하세요.'**
+  String get bdCiFailNotary;
+
+  /// No description provided for @bdCiFailSigning.
+  ///
+  /// In ko, this message translates to:
+  /// **'macOS 서명 인증서를 쓰지 못한 것으로 보입니다. 비밀 값 MACOS_CERTIFICATE_P12_BASE64와 MACOS_CERTIFICATE_PASSWORD를 확인한 뒤 다시 실행하세요.'**
+  String get bdCiFailSigning;
+
+  /// No description provided for @bdCiFailUntranslated.
+  ///
+  /// In ko, this message translates to:
+  /// **'번역이 빠진 문구가 있어 멈췄습니다. 번역을 채워 커밋한 뒤 새 버전으로 다시 릴리스하세요. 다시 실행해도 같은 결과입니다.'**
+  String get bdCiFailUntranslated;
 }
 
 class _AppLocalizationsDelegate

@@ -286,6 +286,15 @@ abstract final class GitCommands {
 
   /// 마지막 태그 (없으면 실패).
   static const lastTag = ['git', 'describe', '--tags', '--abbrev=0'];
+  /// [base]에 병합되지 않은 브랜치 (최근 커밋 먼저). 로컬과 [remote]의 브랜치를 함께 본다.
+  static List<String> notMergedInto(String base, String remote) => [
+        'git', 'for-each-ref', '--sort=-committerdate', '--no-merged=$base',
+        '--format=%(refname)', 'refs/heads', 'refs/remotes/$remote',
+      ];
+  static List<String> countCommits(String base, String ref) => ['git', 'rev-list', '--count', '--no-merges', '$base..$ref'];
+
+  /// 두 커밋의 파일 내용이 같은가 (같으면 종료 코드 0).
+  static List<String> sameTree(String a, String b) => ['git', 'diff', '--quiet', a, b];
   static List<String> log({String? since, String until = 'HEAD'}) =>
       ['git', 'log', '--format=$commitFormat', since == null ? until : '$since..$until'];
   static List<String> changedFiles(String since) => ['git', 'diff', '--name-only', '$since..HEAD'];
@@ -351,6 +360,10 @@ abstract final class GhCommands {
         },
         '--json', fields, '-L', '$limit',
       ];
+
+  /// [head] → [base]의 열린 PR.
+  static List<String> prOpenFor({required String head, required String base}) =>
+      ['gh', 'pr', 'list', '--state', 'open', '--head', head, '--base', base, '--json', 'number,url', '-L', '1'];
 
   /// 리뷰 (PLAN.md 3.9 P2). 본문은 stdin으로 넘긴다.
   static List<String> prReview(int number, PrReviewKind kind) => [

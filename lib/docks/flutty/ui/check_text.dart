@@ -106,7 +106,9 @@ String blockerText(AppLocalizations l, Blocker b) => switch (b) {
   Blocker.needsTeamId => l.fdBlockerNeedsTeamId,
 };
 
-String? blockerSteps(AppLocalizations l, Blocker b) => switch (b) {
+/// [platform]은 고른 기기의 플랫폼 이름(`ios`, `android` …) — 플랫폼 폴더를 만드는 명령에 쓴다.
+String? blockerSteps(AppLocalizations l, Blocker b, {String? platform}) => switch (b) {
+  Blocker.platformMissing when platform != null => l.fdStepsPlatformMissing(platform),
   Blocker.wireless => l.fdStepsWireless,
   Blocker.developerModeOff => l.fdStepsDeveloperMode,
   Blocker.androidUnauthorized => l.fdStepsAndroidAuth,

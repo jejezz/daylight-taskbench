@@ -49,7 +49,7 @@ class NextStepBanner extends StatelessWidget {
       toolMissing = true;
     } else if (blockers.isNotEmpty) {
       text = blockerText(l10n, blockers.first);
-      steps = blockerSteps(l10n, blockers.first);
+      steps = blockerSteps(l10n, blockers.first, platform: controller.device?.platform.name);
     } else if (controller.missingCommand != null) {
       text = l10n.fdHintMissingCommand(controller.missingCommand!);
       toolMissing = FluttyController.configurableTools.contains(

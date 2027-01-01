@@ -7,6 +7,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/blocked_note.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
 import '../../../workspace/workspace.dart';
@@ -104,6 +105,11 @@ class _FluttyDockBodyState extends State<FluttyDockBody> with SingleTickerProvid
                     // 이 OS의 데스크톱을 지원하는 프로젝트에서만: 태그 없이 이 컴퓨터용 설치 파일을 만든다.
                     if (c.beta.available) ...[
                       BetaSection(key: ValueKey(c.project?.path), controller: c.beta),
+                      const SizedBox(height: AppSpacing.lg),
+                    ] else if (c.project != null) ...[
+                      // 숨기기만 하면 베타가 왜 없는지 알 수 없다.
+                      SectionTitle(l10n.fdBetaTitle),
+                      BlockedNote(c.hostIsWindows ? l10n.fdBetaUnsupportedWindows : l10n.fdBetaUnsupportedMac),
                       const SizedBox(height: AppSpacing.lg),
                     ],
                     OutputSection(log: widget.workspace.runner.log),

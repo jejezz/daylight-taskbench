@@ -42,6 +42,7 @@ class FluttyController extends ChangeNotifier {
       hostIsWindows: this.hostIsWindows,
       windowsArch: _windowsArch,
       isBusyElsewhere: () => running || cleaning,
+      stopElsewhere: cancel,
       onRunEnded: _ended,
     )..addListener(notifyListeners);
   }
@@ -382,7 +383,7 @@ class FluttyController extends ChangeNotifier {
   /// 다른 단계의 이전 결과(체크 표시)는 그대로 둔다.
   Future<void> start({RunPhase phase = RunPhase.all}) async {
     final p = plan;
-    if (running || beta.running || !p.runnable) return;
+    if (busy || !p.runnable) return;
     final indices = p.indicesOf(phase);
     if (indices.isEmpty) return;
     running = true;
@@ -431,6 +432,7 @@ class FluttyController extends ChangeNotifier {
     final p = project;
     if (p == null || running || cleaning || beta.running) return false;
     cleaning = true;
+    final handle = _cleanHandle = RunHandle();
     cleanResult = null;
     missingCommand = null;
     hint = null;
@@ -442,7 +444,8 @@ class FluttyController extends ChangeNotifier {
       ['flutter', 'clean'],
       ['flutter', 'pub', 'get'],
     ]) {
-      final r = await runner.run(args, workingDirectory: p.path);
+      final r = await runner.run(args, workingDirectory: p.path, handle: handle);
+      if (handle.cancelled) break;
       if (!r.ok) {
         ok = false;
         output = r.combined;
@@ -451,13 +454,25 @@ class FluttyController extends ChangeNotifier {
       }
     }
     cleaning = false;
+    _cleanHandle = null;
+    // 사용자가 멈춘 것은 성공도 실패도 아니다.
+    if (handle.cancelled) {
+      notifyListeners();
+      return false;
+    }
     cleanResult = ok;
     notifyListeners();
     _ended(RunEnd(ok: ok, what: 'flutter clean', output: output, folder: p.path));
     return ok;
   }
 
-  void cancel() => _session.cancel();
+  RunHandle? _cleanHandle;
+
+  /// 도는 빌드·실행이나 정리를 멈춘다.
+  void cancel() {
+    _session.cancel();
+    _cleanHandle?.cancel();
+  }
 
   @override
   void dispose() {

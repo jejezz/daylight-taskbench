@@ -45,6 +45,49 @@ enum SyncProblem {
   sameContent,
 }
 
+/// 릴리스할 커밋이 기본 브랜치에는 없고 다른 브랜치에 있을 때 그 브랜치.
+class WaitingBranch {
+  const WaitingBranch({required this.name, required this.ref, required this.count, this.prNumber, this.prUrl});
+
+  /// 원격 이름을 뺀 브랜치 이름 (`staging`).
+  final String name;
+
+  /// 커밋을 읽을 때 쓰는 이름 (`staging` 또는 `origin/staging`).
+  final String ref;
+
+  /// 기본 브랜치에 없는 커밋 수.
+  final int count;
+
+  /// 기본 브랜치로 가는 열린 PR이 이미 있으면 그 번호와 주소.
+  final int? prNumber;
+  final String? prUrl;
+}
+
+/// CI가 실패한 이유 중 따로 안내할 것.
+enum CiFailure {
+  /// 공증이 거부됐거나 로그인하지 못했다 (Apple 계정 비밀 값).
+  notary,
+
+  /// 서명 인증서를 읽지 못했거나 찾지 못했다 (인증서 비밀 값).
+  signing,
+
+  /// 번역이 빠졌다.
+  untranslated,
+}
+
+/// 실패 로그에서 아는 이유를 찾는다. 모르면 null — 그때는 로그를 그대로 보여 준다.
+CiFailure? explainCiFailure(String log) {
+  bool has(String pattern) => RegExp(pattern, caseSensitive: false).hasMatch(log);
+  if (has(r'::error::Untranslated messages|##\[error\]Untranslated messages')) return CiFailure.untranslated;
+  if (has(r'notarytool.*(error|invalid)|HTTP status code: 40[13]|status: Invalid|must be signed with.*app-specific password')) {
+    return CiFailure.notary;
+  }
+  if (has(r'security: SecKeychainItemImport|MAC verification failed|no identity found|errSecInternalComponent|0 valid identities found')) {
+    return CiFailure.signing;
+  }
+  return null;
+}
+
 /// 원격과 같은지 판정한다. null이면 통과. [sameContent]는 HEAD와 추적 브랜치의
 /// 트리가 같은가 (`git diff --quiet @{u} HEAD`). [allowAhead]면 올릴 커밋은
 /// 괜찮다 — 바로 커밋 방식의 ⑤는 버전 올림 커밋을 태그와 함께 push한다.
@@ -166,6 +209,9 @@ class ReleaseFlow extends ChangeNotifier {
   final Map<ReleaseCheck, bool> checks = {};
   String? lastTag;
   List<Commit> commits = const [];
+
+  /// 릴리스할 커밋이 없을 때, 아직 기본 브랜치에 병합되지 않은 커밋이 있는 브랜치.
+  WaitingBranch? waiting;
   List<String> _risks = const [];
   List<VersionFile> files = const [];
 
@@ -188,7 +234,23 @@ class ReleaseFlow extends ChangeNotifier {
   String notes = '';
   WorkflowRun? run;
   String failedLog = '';
+
+  /// 실패 로그 전체 — [failedLog]는 끝 20줄이라 이유가 잘려 나갈 수 있다.
+  String _fullLog = '';
+  CiFailure? get ciFailure => explainCiFailure(_fullLog.isEmpty ? failedLog : _fullLog);
+
   GitHubRelease? release;
+
+  /// 태그를 올렸는데 워크플로가 이만큼 지나도 시작되지 않으면 이유를 알린다.
+  static const ciStartLimit = Duration(minutes: 2);
+
+  /// 워크플로가 시작되기를 기다리기 시작한 때.
+  DateTime? ciWaitingSince;
+
+  bool get ciStartOverdue {
+    final since = ciWaitingSince;
+    return run == null && since != null && DateTime.now().difference(since) >= ciStartLimit;
+  }
 
   Timer? _poll;
 
@@ -264,6 +326,7 @@ class ReleaseFlow extends ChangeNotifier {
       if (number != null) await refreshPr(number: number);
       final runId = m['run'] as int?;
       if (runId != null) await _loadRun(runId);
+      if (step == ReleaseStep.ci && run == null) ciWaitingSince = DateTime.now();
       if (step == ReleaseStep.ci && packagesLocally) {
         await _loadRelease();
         unawaited(checkTools());
@@ -286,6 +349,9 @@ class ReleaseFlow extends ChangeNotifier {
     release = null;
     packaged = false;
     failedLog = '';
+    _fullLog = '';
+    ciWaitingSince = null;
+    waiting = null;
     _poll?.cancel();
     await _save();
     notifyListeners();
@@ -310,6 +376,7 @@ class ReleaseFlow extends ChangeNotifier {
     await _loadBuildSetup();
 
     await _loadSameContent();
+    waiting = releaseCommits.isEmpty ? await _findWaiting() : null;
 
     final s = repo.status;
     checks
@@ -342,6 +409,49 @@ class ReleaseFlow extends ChangeNotifier {
   Future<void> _loadCommits() async {
     final log = await repo.read(GitCommands.log(since: lastTag, until: 'origin/$defaultBranch'));
     commits = log.ok ? Commit.parse(log.stdout) : const [];
+  }
+
+  /// 기본 브랜치에 아직 없는 커밋이 있는 브랜치 하나: 지금 브랜치가 먼저, 아니면 가장 최근 것.
+  /// squash로 병합돼 내용이 같은 브랜치는 건너뛴다.
+  Future<WaitingBranch?> _findWaiting() async {
+    final base = '$remote/$defaultBranch';
+    final list = await repo.read(GitCommands.notMergedInto(base, remote));
+    if (!list.ok) return null;
+    const heads = 'refs/heads/';
+    final remotes = 'refs/remotes/$remote/';
+    final refs = <String, String>{}; // 이름 → 읽을 때 쓰는 이름. 로컬이 있으면 로컬.
+    for (final line in list.stdout.split('\n').map((l) => l.trim())) {
+      if (line.startsWith(heads)) {
+        final name = line.substring(heads.length);
+        refs[name] = name;
+      } else if (line.startsWith(remotes)) {
+        final name = line.substring(remotes.length);
+        if (name != 'HEAD') refs.putIfAbsent(name, () => '$remote/$name');
+      }
+    }
+    refs.remove(defaultBranch);
+    final head = repo.status.head;
+    final names = [if (refs.containsKey(head)) head!, ...refs.keys.where((n) => n != head)];
+    for (final name in names.take(5)) {
+      final ref = refs[name]!;
+      if ((await repo.read(GitCommands.sameTree(base, ref))).ok) continue;
+      final count = int.tryParse((await repo.read(GitCommands.countCommits(base, ref))).stdout.trim()) ?? 0;
+      if (count == 0) continue;
+      int? number;
+      String? url;
+      if (github) {
+        final r = await repo.read(GhCommands.prOpenFor(head: name, base: defaultBranch));
+        try {
+          final found = r.ok ? (jsonDecode(r.stdout) as List).firstOrNull as Map<String, dynamic>? : null;
+          number = found?['number'] as int?;
+          url = found?['url'] as String?;
+        } on Object {
+          // PR을 못 읽으면 새로 만들기를 권한다 — 이미 있으면 gh가 알려 준다.
+        }
+      }
+      return WaitingBranch(name: name, ref: ref, count: count, prNumber: number, prUrl: url);
+    }
+    return null;
   }
 
   /// 태그 전 수동 빌드 (3.8.1): 기본 브랜치로 release 워크플로를 돌린다.
@@ -556,6 +666,30 @@ class ReleaseFlow extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool get tagOnRemote => repo.remoteTagNames?.contains(tag) ?? false;
+
+  /// 태그가 이 컴퓨터에만 있다고 확인됐다. 원격을 읽지 못했으면 false — 공개된 태그를 지우지 않게.
+  bool get tagOnlyLocal =>
+      repo.remoteTagNames != null && !tagOnRemote && repo.tags.any((t) => t.name == tag);
+
+  /// 이미 쓴 태그일 때: 비어 있는 다음 버전을 골라 버전 단계로 돌아간다.
+  Future<void> backToNextVersion() async {
+    files = detectVersionFiles(repo.root, custom: customVersionFile);
+    bool taken(SemVer v) =>
+        repo.tags.any((t) => t.name == v.tag) || (repo.remoteTagNames?.contains(v.tag) ?? false);
+    var v = bump(current, BumpKind.patch);
+    for (var i = 0; i < 100 && taken(v); i++) {
+      v = bump(v, BumpKind.patch);
+    }
+    // 여러 번 올려도 build number는 하나만 올린다.
+    next = withNextBuild(current, v);
+    pr = null;
+    tagChecks.clear();
+    step = ReleaseStep.version;
+    await _save();
+    notifyListeners();
+  }
+
   /// 태그 전 점검에서 본 기본 브랜치의 버전 (다를 때 이유에 쓴다).
   String get defaultBranchVersion {
     final onDisk = detectVersionFiles(repo.root, custom: customVersionFile);
@@ -586,6 +720,7 @@ class ReleaseFlow extends ChangeNotifier {
     if (!ciMode && header.existsSync()) notes = '$notes\n\n---\n\n${header.readAsStringSync()}';
     await _save();
     var result = r;
+    if (step == ReleaseStep.ci) ciWaitingSince = DateTime.now();
     if (step == ReleaseStep.ci && ciStartsByHand) result = await startCiRelease();
     _schedulePoll();
     notifyListeners();
@@ -597,7 +732,10 @@ class ReleaseFlow extends ChangeNotifier {
 
   List<String> get ciReleaseCommand => GhCommands.workflowRun(workflow?.file ?? '', tag ?? '', publish: true);
 
-  Future<CommandResult> startCiRelease() => repo.execute(ciReleaseCommand);
+  Future<CommandResult> startCiRelease() {
+    ciWaitingSince = DateTime.now();
+    return repo.execute(ciReleaseCommand);
+  }
 
   // --- ⑥ 노트 -------------------------------------------------------------
 
@@ -690,6 +828,7 @@ class ReleaseFlow extends ChangeNotifier {
         await _save();
       } else if (failedLog.isEmpty) {
         final log = await repo.read(GhCommands.runFailedLog(run!.id));
+        _fullLog = log.stdout;
         failedLog = tail(log.stdout);
       }
     }
@@ -719,6 +858,7 @@ class ReleaseFlow extends ChangeNotifier {
   Future<void> backToTagStep() async {
     run = null;
     failedLog = '';
+    _fullLog = '';
     step = ReleaseStep.tag;
     await _save();
     await runTagChecks();
@@ -731,6 +871,7 @@ class ReleaseFlow extends ChangeNotifier {
     final r = await repo.execute(GhCommands.runRerunFailed(id));
     if (r.ok) {
       failedLog = '';
+      _fullLog = '';
       await _loadRun(id);
       _schedulePoll();
     }

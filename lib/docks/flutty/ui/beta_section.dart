@@ -1,7 +1,10 @@
 // Run 탭 아래의 "베타 설치 파일" 구역 — 이 컴퓨터용 설치 파일을 태그 없이 만든다 (beta/beta_plan.dart).
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/blocked_note.dart';
 import '../../../core/ui/command_text.dart';
 import '../../../core/ui/step_status_icon.dart';
 import '../../../explorer/native_files.dart';
@@ -9,6 +12,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../settings/settings_dialog.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/style/status_pill.dart';
+import '../../../workspace/workspace_scope.dart';
 import '../beta/beta_controller.dart';
 import '../beta/beta_plan.dart';
 import 'check_text.dart';
@@ -41,6 +45,15 @@ class _BetaSectionState extends State<BetaSection> {
     BetaStepKind.zip => l10n.fdBetaStepZip,
   };
 
+  Widget _check(String label, bool value, ValueChanged<bool>? onChanged) => CheckboxListTile(
+    contentPadding: EdgeInsets.zero,
+    dense: true,
+    controlAffinity: ListTileControlAffinity.leading,
+    value: value,
+    onChanged: onChanged == null ? null : (v) => onChanged(v ?? false),
+    title: Text(label, style: Theme.of(context).textTheme.bodySmall),
+  );
+
   @override
   Widget build(BuildContext context) {
     final c = widget.controller;
@@ -53,7 +66,22 @@ class _BetaSectionState extends State<BetaSection> {
 
     final notes = <Widget>[];
     if (facts == null) {
-      notes.add(Text(c.loading ? l10n.fdBetaReading : l10n.fdBetaNoVersion, style: c.loading ? small : error));
+      if (c.loading) {
+        notes.add(Text(l10n.fdBetaReading, style: small));
+      } else {
+        final ws = WorkspaceScope.maybeOf(context);
+        final dir = c.project?.path;
+        notes.add(
+          BlockedNote(
+            l10n.fdBetaNoVersion,
+            actions: [
+              if (ws != null && ws.canOpenFiles && dir != null)
+                BlockedAction(l10n.fdBetaOpenPubspec, () => ws.requestOpenFile('$dir${Platform.pathSeparator}pubspec.yaml')),
+              BlockedAction(l10n.fdBetaUseFallbackVersion, c.acceptFallbackVersion),
+            ],
+          ),
+        );
+      }
     } else {
       notes.add(SelectableText(l10n.fdBetaVersion(facts.version.full), style: theme.textTheme.labelLarge));
       final desktop = c.target == BetaTarget.desktop;
@@ -61,10 +89,16 @@ class _BetaSectionState extends State<BetaSection> {
       if (desktop && c.hostIsMac && plan != null && plan.blockers.isEmpty) {
         notes.add(
           Text(
-            facts.signIdentity == null ? l10n.fdBetaUnsigned : l10n.fdBetaSignedWith(facts.signIdentity!),
+            facts.signIdentity == null
+                ? l10n.fdBetaUnsigned
+                : c.sign
+                ? l10n.fdBetaSignedWith(facts.signIdentity!)
+                : l10n.fdBetaSignSkipped,
             style: small,
           ),
         );
+        // 서명했어도 공증하지 않으면 받는 사람이 겪을 일을 미리 알린다.
+        if (facts.signIdentity != null && c.sign && !c.notarize) notes.add(Text(l10n.fdBetaNotNotarized, style: small));
       }
       if (desktop && c.hostIsWindows && facts.innoScript == null) notes.add(Text(l10n.fdBetaZipNote, style: small));
       for (final b in plan?.blockers ?? const <BetaBlocker>[]) {
@@ -76,14 +110,13 @@ class _BetaSectionState extends State<BetaSection> {
         );
         if (b == BetaBlocker.noInnoSetup) {
           notes.add(
-            TextButton.icon(
-              onPressed: () async {
+            BlockedActions([
+              BlockedAction(l10n.fdBetaUseZip, () => c.setZip(true)),
+              BlockedAction(l10n.fdBetaOpenTools, () async {
                 await showSettingsDialog(context, initial: SettingsSection.tools);
                 await c.refresh();
-              },
-              icon: const Icon(Icons.build_outlined, size: 16),
-              label: Text(l10n.fdBetaOpenTools),
-            ),
+              }),
+            ]),
           );
         }
       }
@@ -129,15 +162,13 @@ class _BetaSectionState extends State<BetaSection> {
                     padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                     child: n,
                   ),
-                if (c.target == BetaTarget.desktop && c.hostIsMac && facts?.signIdentity != null)
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    value: c.notarize,
-                    onChanged: c.running ? null : (v) => c.setNotarize(v ?? false),
-                    title: Text(l10n.fdBetaNotarize, style: small),
-                  ),
+                if (c.target == BetaTarget.desktop && c.hostIsMac && facts?.signIdentity != null) ...[
+                  _check(l10n.fdBetaSign, c.sign, c.running ? null : c.setSign),
+                  // 서명하지 않은 앱은 공증할 수 없다.
+                  _check(l10n.fdBetaNotarize, c.sign && c.notarize, c.running || !c.sign ? null : c.setNotarize),
+                ],
+                if (c.target == BetaTarget.desktop && c.hostIsWindows && facts?.innoScript != null)
+                  _check(l10n.fdBetaZipInstead, c.zip, c.running ? null : c.setZip),
                 if (plan != null && plan.steps.isNotEmpty) ...[
                   const Divider(height: AppSpacing.lg),
                   for (var i = 0; i < plan.steps.length; i++)
@@ -172,10 +203,21 @@ class _BetaSectionState extends State<BetaSection> {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
+        if (c.blockedByOther) ...[
+          BlockedNote(
+            l10n.fdBusyBuild,
+            actions: [if (c.stopElsewhere != null) BlockedAction(l10n.fdHomeActionStop, c.stopElsewhere)],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         c.running
-            ? OutlinedButton(onPressed: c.cancel, child: Text(l10n.fdHomeActionCancel))
+            // 공증 중이면 설치 파일은 이미 있다 — 멈추는 것이 아니라 건너뛰는 것이다.
+            ? OutlinedButton(
+                onPressed: c.cancel,
+                child: Text(c.notarizing ? l10n.fdBetaSkipNotarize : l10n.fdHomeActionCancel),
+              )
             : FilledButton.tonalIcon(
-                onPressed: plan != null && plan.runnable && !c.loading ? c.start : null,
+                onPressed: plan != null && plan.runnable && !c.loading && !c.blockedByOther ? c.start : null,
                 icon: const Icon(Icons.inventory_2_outlined, size: 18),
                 label: Text(l10n.fdBetaAction),
               ),
@@ -190,6 +232,13 @@ class _BetaSectionState extends State<BetaSection> {
               ),
               TextButton(onPressed: () => NativeFiles.reveal(c.output!), child: Text(l10n.fdBetaReveal)),
             ],
+          ),
+        ],
+        if (c.canNotarizeOnly) ...[
+          const SizedBox(height: AppSpacing.xs),
+          BlockedNote(
+            l10n.fdBetaNotNotarized,
+            actions: [BlockedAction(l10n.fdBetaNotarizeOnly, c.blockedByOther ? null : c.notarizeOnly)],
           ),
         ],
         if (c.failure != null && !c.running)

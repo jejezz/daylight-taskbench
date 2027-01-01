@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/blocked_note.dart';
 import '../../../core/ui/command_text.dart';
 import '../../../core/ui/step_status_icon.dart';
 import '../../../l10n/app_localizations.dart';
@@ -52,7 +53,7 @@ class BuildSectionState extends State<BuildSection> {
         Tooltip(
           message: l10n.fdHomeCleanHelp,
           child: OutlinedButton.icon(
-            onPressed: c.running || c.cleaning ? null : c.cleanProject,
+            onPressed: c.busy ? null : c.cleanProject,
             icon: c.cleaning
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.cleaning_services_rounded, size: 18),
@@ -72,7 +73,7 @@ class BuildSectionState extends State<BuildSection> {
   }
 
   Widget _runOnlyButton(FluttyController c, AppLocalizations l10n, InstallPlan plan) {
-    final ready = plan.runnable && c.artifactReady;
+    final ready = plan.runnable && c.artifactReady && !c.cleaning && !c.beta.running;
     final button = OutlinedButton(
       onPressed: ready ? () => c.start(phase: RunPhase.run) : null,
       child: Text((c.device?.isDesktop ?? false) ? l10n.fdHomeActionRunOnly : l10n.fdHomeActionInstallOnly),
@@ -89,6 +90,8 @@ class BuildSectionState extends State<BuildSection> {
     final plan = c.plan;
     final isIos = c.device?.platform == DevicePlatform.ios;
     final interactive = plan.steps.isNotEmpty && plan.steps.first.interactive;
+    // 정리·베타가 도는 동안에는 시작할 수 없다 — 단추를 끄고 아래에 이유를 적는다.
+    final ready = plan.runnable && !c.cleaning && !c.beta.running;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -174,7 +177,7 @@ class BuildSectionState extends State<BuildSection> {
                       child: Text(interactive ? l10n.fdHomeActionStop : l10n.fdHomeActionCancel),
                     )
                   : FilledButton(
-                      onPressed: plan.runnable ? c.start : null,
+                      onPressed: ready ? c.start : null,
                       // 데스크톱(이 컴퓨터)은 바로 실행하고, 폰은 설치한다.
                       child: Text(
                         interactive
@@ -200,6 +203,13 @@ class BuildSectionState extends State<BuildSection> {
             ],
           ],
         ),
+        if (!c.running && (c.cleaning || c.beta.running)) ...[
+          const SizedBox(height: AppSpacing.sm),
+          BlockedNote(
+            c.cleaning ? l10n.fdBusyCleaning : l10n.fdBusyBeta,
+            actions: [BlockedAction(l10n.fdHomeActionStop, c.cleaning ? c.cancel : c.beta.cancel)],
+          ),
+        ],
         // release: 빌드와 실행을 따로 할 수 있다. 실행만은 이미 만든 결과물이 있을 때 쓴다.
         if (plan.splittable && !c.running) ...[
           const SizedBox(height: AppSpacing.sm),
@@ -207,7 +217,7 @@ class BuildSectionState extends State<BuildSection> {
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed: plan.runnable ? () => c.start(phase: RunPhase.build) : null,
+                  onPressed: ready ? () => c.start(phase: RunPhase.build) : null,
                   child: Text(l10n.fdHomeActionBuildOnly),
                 ),
               ),

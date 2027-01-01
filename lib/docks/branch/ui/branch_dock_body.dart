@@ -46,7 +46,7 @@ import 'tabs/tags_tab.dart';
 /// 변경 · 브랜치 · 태그 · 원격 · 릴리스 · PR · CI · 기록 (UI_UX.md §3 D).
 /// 기록은 v0.4.0에 더해 맨 뒤에 둔다 — 기존 ⌘1–7이 바뀌지 않게.
 const branchTabCount = 8;
-const branchTabChanges = 0, branchTabBranches = 1, branchTabTags = 2, branchTabRemotes = 3, branchTabRelease = 4;
+const branchTabChanges = 0, branchTabBranches = 1, branchTabTags = 2, branchTabRemotes = 3, branchTabRelease = 4, branchTabPr = 5;
 
 /// 이 너비 이상이면 넓은 창 배치 (왼쪽 레일 + 오른쪽 내용).
 const wideLayoutWidth = 840.0;
@@ -370,7 +370,11 @@ class _BranchDockBodyState extends State<BranchDockBody> with TickerProviderStat
         const BranchesTab(),
         TagsTab(onOpenReleaseWizard: _openReleaseWizard),
         const RemotesTab(),
-        ReleaseTab(flow: flow, onShowChanges: () => _tabs.animateTo(branchTabChanges)),
+        ReleaseTab(
+          flow: flow,
+          onShowChanges: () => _tabs.animateTo(branchTabChanges),
+          onShowPrs: () => _tabs.animateTo(branchTabPr),
+        ),
         const PrTab(),
         const ActionsTab(),
         const HistoryTab(),

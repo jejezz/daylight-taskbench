@@ -37,6 +37,7 @@ class _Runner extends CommandRunner {
   _Runner(this.answers) : super(log: CommandLog(), path: '/usr/bin');
   final Map<String, CommandResult> answers;
   final ran = <List<String>>[];
+  void Function(List<String> args)? onRun;
 
   @override
   Future<CommandResult> run(
@@ -51,6 +52,8 @@ class _Runner extends CommandRunner {
     void Function(String chunk)? onOutput,
   }) async {
     ran.add(args);
+    onRun?.call(args);
+    if (handle?.cancelled ?? false) return const CommandResult(-15, '', '');
     for (var n = args.length; n > 0; n--) {
       final a = answers[args.take(n).join(' ')];
       if (a != null) return a;
@@ -210,6 +213,19 @@ void main() {
       )!;
       expect(p.blockers, [BetaBlocker.noInnoSetup]);
     });
+  });
+
+  test('Windows: zip skips the installer even without Inno Setup', () {
+    final p = buildBetaPlan(
+      project: _mac,
+      facts: _facts(iss: r'C:\p\app.iss'),
+      hostIsMac: false,
+      hostIsWindows: true,
+      zip: true,
+    )!;
+    expect(p.runnable, isTrue);
+    expect(p.steps.map((s) => s.kind), [BetaStepKind.build, BetaStepKind.zip]);
+    expect(p.output, endsWith('.zip'));
   });
 
   group('Android plan', () {
@@ -476,8 +492,98 @@ void main() {
       busy = false;
       await c.start();
       expect(c.failure, BetaFailure.notary);
-      expect(c.output, isNull);
+      // DMG는 이미 만들어졌다 — 버리지 않고 공증만 다시 할 수 있다.
+      expect(c.output, endsWith('-macos.dmg'));
+      expect(c.notarized, isFalse);
+      expect(c.canNotarizeOnly, isTrue);
       expect(c.statuses.last, StepStatus.pending);
+
+      runner.answers.remove('xcrun notarytool');
+      runner.ran.clear();
+      await c.notarizeOnly();
+      expect(runner.ran.map((a) => a.take(2).join(' ')), ['xcrun notarytool', 'xcrun stapler']);
+      expect([c.failure, c.notarized, c.canNotarizeOnly], [null, true, false]);
+      expect(c.output, endsWith('-macos.dmg'));
+      expect(c.statuses, everyElement(StepStatus.done));
+    });
+
+    test('stopping during notarization keeps the DMG; stopping the build does not', () async {
+      final dir = await Directory.systemTemp.createTemp('beta_test');
+      addTearDown(() => dir.delete(recursive: true));
+      final project = FlutterProject(
+        path: dir.path,
+        name: 'app',
+        version: '0.2.0',
+        hasIos: false,
+        hasAndroid: false,
+        hasMacos: true,
+        macosAppName: 'App',
+      );
+      final runner = _Runner({
+        'security find-identity': const CommandResult(0, '"Developer ID Application: Me (T)"', ''),
+      });
+      final c = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false)
+        ..update(project, const BuildOptions());
+      runner.onRun = (args) {
+        if (args.contains('notarytool')) {
+          expect(c.notarizing, isTrue);
+          c.cancel();
+        }
+      };
+      await c.start();
+      expect([c.failure, c.notarized, c.canNotarizeOnly], [null, false, true]);
+      expect(c.output, endsWith('-macos.dmg'));
+
+      runner.onRun = (args) {
+        if (args.first == 'flutter') {
+          expect(c.notarizing, isFalse);
+          c.cancel();
+        }
+      };
+      await c.start();
+      expect(c.output, isNull);
+      expect(c.canNotarizeOnly, isFalse);
+    });
+
+    test('signing and the installer can be skipped, and the choice is remembered', () async {
+      final runner = _Runner({
+        'security find-identity': const CommandResult(0, '"Developer ID Application: Me (T)"', ''),
+      });
+      final c = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false, watchPubspec: false)
+        ..update(_mac, const BuildOptions());
+      await c.refresh();
+      expect(c.plan!.steps.map((s) => s.kind), contains(BetaStepKind.notarize));
+      c.setSign(false);
+      c.setZip(true);
+      expect(c.plan!.steps.map((s) => s.kind), [BetaStepKind.build, BetaStepKind.copy, BetaStepKind.image]);
+
+      final again = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false, watchPubspec: false)
+        ..update(_mac, const BuildOptions());
+      await again.refresh();
+      expect([again.sign, again.zip], [false, true]);
+    });
+
+    test('an unreadable version blocks until the fallback is accepted', () async {
+      const odd = FlutterProject(
+        path: '/p/odd',
+        name: 'odd',
+        version: 'next',
+        hasIos: false,
+        hasAndroid: false,
+        hasMacos: true,
+        macosAppName: 'Odd',
+      );
+      final runner = _Runner({'git rev-parse --short': const CommandResult(0, 'abc1234\n', '')});
+      final c = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false, watchPubspec: false)
+        ..update(odd, const BuildOptions());
+      await c.refresh();
+      expect(c.plan, isNull);
+      await c.acceptFallbackVersion();
+      expect(c.facts!.version.full, '0.0.0-beta+abc1234');
+      expect(c.plan!.runnable, isTrue);
+      // 다른 프로젝트까지 따라가지 않는다.
+      c.update(_mac, const BuildOptions());
+      expect(c.useFallbackVersion, isFalse);
     });
   });
 
@@ -515,6 +621,99 @@ void main() {
     expect(find.text('6. Staple the ticket'), findsOneWidget);
     expect(find.text('Make beta installer'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  Future<void> pumpSection(WidgetTester tester, BetaController c) async {
+    tester.view.physicalSize = const Size(380, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ListenableBuilder(
+              listenable: c,
+              builder: (_, _) => SingleChildScrollView(child: BetaSection(controller: c)),
+            ),
+          ),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pump();
+  }
+
+  FilledButton makeButton(WidgetTester tester) => tester.widget<FilledButton>(
+    find.ancestor(of: find.text('Make beta installer'), matching: find.bySubtype<FilledButton>()),
+  );
+
+  testWidgets('turning signing off drops notarizing and says what the receiver will see', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final c = BetaController(
+      runner: _Runner({'security find-identity': const CommandResult(0, '"Developer ID Application: Me (T)"', '')}),
+      hostIsMac: true,
+      hostIsWindows: false,
+    )..update(_mac, const BuildOptions());
+    await pumpSection(tester, c);
+    await tester.tap(find.text('Sign with Developer ID'));
+    await tester.pump();
+    expect(find.textContaining('Signing and notarizing are skipped'), findsOneWidget);
+    expect(find.text('3. Make the DMG'), findsOneWidget);
+    expect(makeButton(tester).onPressed, isNotNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('without Inno Setup a zip can be made instead', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    late Directory dir;
+    await tester.runAsync(() async {
+      dir = await Directory.systemTemp.createTemp('beta_test');
+      File('${dir.path}/installer/windows/app.iss')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('');
+    });
+    addTearDown(() => tester.runAsync(() => dir.delete(recursive: true)));
+    final c = BetaController(runner: _Runner({}), hostIsMac: false, hostIsWindows: true, watchPubspec: false)
+      ..update(
+        FlutterProject(
+          path: dir.path,
+          name: 'app',
+          version: '1.0.0',
+          hasIos: false,
+          hasAndroid: false,
+          hasWindows: true,
+          windowsBinaryName: 'app',
+        ),
+        const BuildOptions(),
+      );
+    await pumpSection(tester, c);
+    expect(makeButton(tester).onPressed, isNull);
+    await tester.tap(find.text('Make a zip'));
+    await tester.pump();
+    expect(makeButton(tester).onPressed, isNotNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('another build in progress is explained and can be stopped', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    var busy = true;
+    final c = BetaController(
+      runner: _Runner({}),
+      hostIsMac: true,
+      hostIsWindows: false,
+      isBusyElsewhere: () => busy,
+      stopElsewhere: () => busy = false,
+    )..update(_mac, const BuildOptions());
+    await pumpSection(tester, c);
+    expect(makeButton(tester).onPressed, isNull);
+    await tester.tap(find.text('Stop'));
+    c.update(_mac, const BuildOptions());
+    await tester.pump();
+    expect(busy, isFalse);
+    expect(makeButton(tester).onPressed, isNotNull);
   });
 
   testWidgets('a project with macOS and Android offers both targets', (tester) async {
