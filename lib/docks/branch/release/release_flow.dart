@@ -19,6 +19,9 @@ import 'version_files.dart';
 /// [ReleaseStep.ci]는 마지막 빌드 단계다: CI 방식은 워크플로를 지켜보고, 로컬 방식은 패키지를 만들어 올린다.
 enum ReleaseStep { check, version, pr, merge, tag, notes, ci, done }
 
+/// 무엇으로 공개하는가. 정식이 아니면 GitHub에 프리릴리스로 올라간다.
+enum ReleaseChannel { stable, beta, rc }
+
 /// ① 점검 항목.
 enum ReleaseCheck { cleanTree, onDefaultBranch, synced, github, hasChanges, bash }
 
@@ -208,7 +211,22 @@ class ReleaseFlow extends ChangeNotifier {
   // ① 점검
   final Map<ReleaseCheck, bool> checks = {};
   String? lastTag;
+
+  /// [lastTag]가 프리릴리스일 때, 그 앞의 마지막 정식 태그. 없으면 null.
+  String? stableTag;
+
+  /// 이 릴리스에 담기는 커밋 ([baseTag] 이후).
   List<Commit> commits = const [];
+
+  /// [lastTag] 이후의 커밋. 프리릴리스를 정식으로 올릴 때는 비어 있을 수 있다.
+  List<Commit> _newCommits = const [];
+  List<Commit> get newReleaseCommits => _newCommits.where((c) => !c.isMerge && !c.isRelease).toList();
+
+  /// 마지막 태그가 프리릴리스라 새 커밋 없이도 정식으로 올릴 수 있다.
+  bool get canPromote => SemVer.tryParse(lastTag ?? '')?.pre != null;
+
+  /// 커밋을 세기 시작하는 태그: 정식은 프리릴리스를 건너뛰고 마지막 정식부터 모은다.
+  String? get baseTag => channel == ReleaseChannel.stable && canPromote ? stableTag : lastTag;
 
   /// 릴리스할 커밋이 없을 때, 아직 기본 브랜치에 병합되지 않은 커밋이 있는 브랜치.
   WaitingBranch? waiting;
@@ -223,6 +241,46 @@ class ReleaseFlow extends ChangeNotifier {
 
   // ② 버전
   SemVer? next;
+  ReleaseChannel channel = ReleaseChannel.stable;
+  BumpKind _kind = BumpKind.patch;
+
+  /// 이 컴퓨터에서 만든 마지막 베타의 번호를 알려 준다 (셸이 잇는다). 공개하는 베타가 그보다 낮아지지 않게.
+  Future<int> Function(String series)? lastLocalBeta;
+  final _localBetas = <String, int>{};
+
+  /// [kind]를 골랐을 때의 버전. 프리릴리스면 이미 쓴 번호 다음 번호를 붙인다.
+  SemVer optionFor(BumpKind kind) {
+    final base = bump(current, kind);
+    if (channel == ReleaseChannel.stable) return base;
+    final series = '${base.name}-${channel.name}';
+    final re = RegExp('^v?${RegExp.escape(series)}\\.(\\d+)\$');
+    var last = channel == ReleaseChannel.beta ? _localBetas[series] ?? 0 : 0;
+    for (final name in [current.name, ...repo.tags.map((t) => t.name), ...?repo.remoteTagNames]) {
+      final n = int.tryParse(re.firstMatch(name)?.group(1) ?? '') ?? 0;
+      if (n > last) last = n;
+    }
+    return SemVer(base.major, base.minor, base.patch, pre: '${channel.name}.${last + 1}', build: base.build);
+  }
+
+  void chooseKind(BumpKind kind) {
+    _kind = kind;
+    next = optionFor(kind);
+    notifyListeners();
+  }
+
+  /// 정식 · 베타 · RC를 바꾼다. 올림 크기는 그대로 두고 번호와 담길 커밋을 다시 정한다.
+  Future<void> setChannel(ReleaseChannel value) async {
+    channel = value;
+    if (value == ReleaseChannel.beta && lastLocalBeta != null) {
+      for (final k in const [BumpKind.patch, BumpKind.minor, BumpKind.major]) {
+        final series = '${bump(current, k).name}-beta';
+        _localBetas[series] = await lastLocalBeta!(series);
+      }
+    }
+    await _loadCommits();
+    if (_disposed || channel != value) return;
+    chooseKind(_kind);
+  }
 
   // ③·④ PR
   PullRequest? pr;
@@ -317,6 +375,10 @@ class ReleaseFlow extends ChangeNotifier {
       next = SemVer.tryParse(m['next'] as String);
       lastTag = m['lastTag'] as String?;
       direct = (m['direct'] ?? false) as bool;
+      final pre = next?.pre;
+      channel = pre == null
+          ? ReleaseChannel.stable
+          : (pre.startsWith('beta') ? ReleaseChannel.beta : ReleaseChannel.rc);
       step = ReleaseStep.values.asNameMap()[m['step']] ?? ReleaseStep.check;
       files = detectVersionFiles(repo.root, custom: customVersionFile);
       // 진행 중에 방식이 바뀌지 않게, 네트워크가 안 되면 시작할 때 읽은 값을 쓴다.
@@ -344,6 +406,8 @@ class ReleaseFlow extends ChangeNotifier {
   Future<void> cancel() async {
     step = ReleaseStep.check;
     next = null;
+    channel = ReleaseChannel.stable;
+    _kind = BumpKind.patch;
     pr = null;
     run = null;
     release = null;
@@ -376,7 +440,7 @@ class ReleaseFlow extends ChangeNotifier {
     await _loadBuildSetup();
 
     await _loadSameContent();
-    waiting = releaseCommits.isEmpty ? await _findWaiting() : null;
+    waiting = newReleaseCommits.isEmpty ? await _findWaiting() : null;
 
     final s = repo.status;
     checks
@@ -384,7 +448,7 @@ class ReleaseFlow extends ChangeNotifier {
       ..[ReleaseCheck.onDefaultBranch] = s.head == defaultBranch
       ..[ReleaseCheck.synced] = syncIssue() == null
       ..[ReleaseCheck.github] = ghReady && repo.githubRemote != null
-      ..[ReleaseCheck.hasChanges] = releaseCommits.isNotEmpty
+      ..[ReleaseCheck.hasChanges] = newReleaseCommits.isNotEmpty || canPromote
       ..[ReleaseCheck.bash] = !needsGitBash || repo.runner.gitBashPath() != null;
     loading = false;
     notifyListeners();
@@ -407,8 +471,19 @@ class ReleaseFlow extends ChangeNotifier {
   }
 
   Future<void> _loadCommits() async {
-    final log = await repo.read(GitCommands.log(since: lastTag, until: 'origin/$defaultBranch'));
-    commits = log.ok ? Commit.parse(log.stdout) : const [];
+    Future<List<Commit>> since(String? tag) async {
+      final log = await repo.read(GitCommands.log(since: tag, until: 'origin/$defaultBranch'));
+      return log.ok ? Commit.parse(log.stdout) : const [];
+    }
+
+    if (canPromote) {
+      final stable = await repo.read(GitCommands.lastStableTag);
+      stableTag = stable.ok ? stable.stdout.trim() : null;
+    } else {
+      stableTag = null;
+    }
+    _newCommits = await since(lastTag);
+    commits = baseTag == lastTag ? _newCommits : await since(baseTag);
   }
 
   /// 기본 브랜치에 아직 없는 커밋이 있는 브랜치 하나: 지금 브랜치가 먼저, 아니면 가장 최근 것.
@@ -433,25 +508,31 @@ class ReleaseFlow extends ChangeNotifier {
     final head = repo.status.head;
     final names = [if (refs.containsKey(head)) head!, ...refs.keys.where((n) => n != head)];
     for (final name in names.take(5)) {
-      final ref = refs[name]!;
-      if ((await repo.read(GitCommands.sameTree(base, ref))).ok) continue;
-      final count = int.tryParse((await repo.read(GitCommands.countCommits(base, ref))).stdout.trim()) ?? 0;
-      if (count == 0) continue;
-      int? number;
-      String? url;
-      if (github) {
-        final r = await repo.read(GhCommands.prOpenFor(head: name, base: defaultBranch));
-        try {
-          final found = r.ok ? (jsonDecode(r.stdout) as List).firstOrNull as Map<String, dynamic>? : null;
-          number = found?['number'] as int?;
-          url = found?['url'] as String?;
-        } on Object {
-          // PR을 못 읽으면 새로 만들기를 권한다 — 이미 있으면 gh가 알려 준다.
-        }
-      }
-      return WaitingBranch(name: name, ref: ref, count: count, prNumber: number, prUrl: url);
+      final found = await waitingOn(name, refs[name]!);
+      if (found != null) return found;
     }
     return null;
+  }
+
+  /// [ref]에 기본 브랜치에 아직 없는 커밋이 있으면 그 수와 열린 PR. 없거나 내용이 같으면 null.
+  Future<WaitingBranch?> waitingOn(String name, String ref) async {
+    final base = '$remote/$defaultBranch';
+    if ((await repo.read(GitCommands.sameTree(base, ref))).ok) return null;
+    final count = int.tryParse((await repo.read(GitCommands.countCommits(base, ref))).stdout.trim()) ?? 0;
+    if (count == 0) return null;
+    int? number;
+    String? url;
+    if (github) {
+      final r = await repo.read(GhCommands.prOpenFor(head: name, base: defaultBranch));
+      try {
+        final found = r.ok ? (jsonDecode(r.stdout) as List).firstOrNull as Map<String, dynamic>? : null;
+        number = found?['number'] as int?;
+        url = found?['url'] as String?;
+      } on Object {
+        // PR을 못 읽으면 새로 만들기를 권한다 — 이미 있으면 gh가 알려 준다.
+      }
+    }
+    return WaitingBranch(name: name, ref: ref, count: count, prNumber: number, prUrl: url);
   }
 
   /// 태그 전 수동 빌드 (3.8.1): 기본 브랜치로 release 워크플로를 돌린다.
@@ -487,7 +568,10 @@ class ReleaseFlow extends ChangeNotifier {
 
   void proceedToVersion() {
     step = ReleaseStep.version;
-    next ??= bump(current, suggestBump(current, commits).kind);
+    if (next == null) {
+      _kind = suggestBump(current, commits).kind;
+      next = optionFor(_kind);
+    }
     notifyListeners();
   }
 
@@ -591,7 +675,7 @@ class ReleaseFlow extends ChangeNotifier {
 
   String prBody(String changesTitle) {
     final lines = releaseCommits.map((c) => '- ${c.subject} (${c.shortHash})').join('\n');
-    return '## $changesTitle${lastTag == null ? '' : ' ($lastTag → ${next?.tag})'}\n\n$lines\n';
+    return '## $changesTitle${baseTag == null ? '' : ' ($baseTag → ${next?.tag})'}\n\n$lines\n';
   }
 
   List<List<String>> get prCommands => [
@@ -677,8 +761,9 @@ class ReleaseFlow extends ChangeNotifier {
     files = detectVersionFiles(repo.root, custom: customVersionFile);
     bool taken(SemVer v) =>
         repo.tags.any((t) => t.name == v.tag) || (repo.remoteTagNames?.contains(v.tag) ?? false);
-    var v = bump(current, BumpKind.patch);
-    for (var i = 0; i < 100 && taken(v); i++) {
+    // 프리릴리스는 번호만, 정식은 patch를 올린다.
+    var v = optionFor(BumpKind.patch);
+    for (var i = 0; i < 100 && channel == ReleaseChannel.stable && taken(v); i++) {
       v = bump(v, BumpKind.patch);
     }
     // 여러 번 올려도 build number는 하나만 올린다.
@@ -760,6 +845,16 @@ class ReleaseFlow extends ChangeNotifier {
   /// CI가 만든 릴리스의 노트를 고친다.
   Future<CommandResult> editReleaseNotes(String body) async {
     final r = await repo.execute(GhCommands.releaseEditNotes(tag ?? ''), stdin: body);
+    if (r.ok) await _loadRelease();
+    notifyListeners();
+    return r;
+  }
+
+  /// 프리릴리스 버전인데 워크플로가 정식으로 올렸다 — 모두에게 '최신'으로 보인다.
+  bool get publishedAsStable => next?.pre != null && release != null && !release!.prerelease;
+
+  Future<CommandResult> markPrerelease() async {
+    final r = await repo.execute(GhCommands.releaseSetPrerelease(tag ?? '', true));
     if (r.ok) await _loadRelease();
     notifyListeners();
     return r;

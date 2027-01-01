@@ -20,12 +20,9 @@ import 'package:daylight_taskbench/theme/app_theme.dart';
 import 'package:daylight_taskbench/workspace/workspace.dart';
 import '../branch_dock.dart';
 import '../git/commands.dart';
-import '../github/models.dart';
 import '../release/release_flow.dart';
-import '../release/repo_release_info.dart';
 import '../repo/next_action.dart';
 import '../repo/repo_controller.dart';
-import '../repo/repo_prefs.dart';
 import 'command_bar.dart';
 import 'command_palette.dart';
 import 'recovery_sheet.dart';
@@ -62,9 +59,11 @@ class BranchDockBody extends StatefulWidget {
 }
 
 class _BranchDockBodyState extends State<BranchDockBody> with TickerProviderStateMixin, WindowListener {
-  late final AppServices _services = AppServices(runner: ws.runner, prefs: RepoPrefs(ws.prefs));
+  late final AppServices _services = dock.servicesFor(ws);
   RepoController? _repo;
-  ReleaseFlow? _flow;
+
+  /// [Taskbench에서 달라진 곳] 릴리스 진행은 칸이 쥔다 — 만들기 위저드와 함께 쓴다.
+  ReleaseFlow? get _flow => dock.flow;
   bool _logExpanded = false;
   final _dismissed = <String>{};
   int _epoch = 0;
@@ -109,7 +108,6 @@ class _BranchDockBodyState extends State<BranchDockBody> with TickerProviderStat
     _autoFetch?.cancel();
     ws.removeListener(_sync);
     dock.removeListener(_onDock);
-    _flow?.dispose();
     _tabs.dispose();
     _commitFocus.dispose();
     super.dispose();
@@ -125,31 +123,28 @@ class _BranchDockBodyState extends State<BranchDockBody> with TickerProviderStat
     }
   }
 
-  /// Workspace 의 저장소가 바뀌었으면 ReleaseFlow·탭을 새로 한다.
+  /// Workspace 의 저장소가 바뀌었으면 탭을 새로 한다.
   void _sync() {
     final repo = ws.repo;
     if (repo == _repo) {
       if (mounted) setState(() {});
       return;
     }
-    _flow?.dispose();
-    _flow = null;
     _repo?.removeListener(_onRepo);
     _repo = repo;
     repo?.addListener(_onRepo);
     if (repo != null) {
-      final flow = ReleaseFlow(repo, ghReady: ws.environment.ghReady)
-        ..onRunFinished = _onReleaseRunFinished
-        ..customVersionFile = _services.prefs.customVersionFile(repo.root);
       repo.ghReady = ws.environment.ghReady;
       unawaited(repo.loadHeadPr());
-      _flow = flow;
       _dismissed.clear();
       _tabs.index = _services.prefs.lastTab(repo.root).clamp(0, branchTabCount - 1);
       // 진행 중이던 릴리스가 있으면 이어서 연다 (UI_UX.md §4.5).
-      flow.resume().then((resumed) {
-        if (resumed && mounted && _flow == flow) _tabs.index = branchTabRelease;
+      dock.resumed.then((resumed) {
+        if (resumed && mounted && _repo == repo) _tabs.index = branchTabRelease;
       });
+      // 이 화면이 만들어지기 전에 온 요청 (위저드에서 탭을 골라 연다).
+      final t = dock.takeTabRequest();
+      if (t != null) _tabs.index = t.clamp(0, branchTabCount - 1);
     }
     if (mounted) setState(() {});
   }
@@ -163,35 +158,13 @@ class _BranchDockBodyState extends State<BranchDockBody> with TickerProviderStat
     _flow?.poll();
   }
 
-  /// 릴리스 CI·수동 빌드가 끝나면 창이 뒤에 있을 때 OS 알림 (PLAN.md 3.8.5).
-  void _onReleaseRunFinished(WorkflowRun run, {required bool manualBuild}) {
-    if (!mounted) return;
-    final l10n = AppLocalizations.of(context);
-    final state = runStateLabel(l10n, run.state);
-    final title = manualBuild ? l10n.bdNotifyManualBuild(state) : l10n.bdNotifyReleaseRun(_flow?.tag ?? '', state);
-    ws.addNotice(runNoticeKind(run.state), title);
-    _services.notifyIfAway(
-      title,
-      _repo?.name ?? '',
-    );
-  }
-
   Future<void> _openPath(String path) => ws.requestOpen(path);
 
   /// 릴리스 탭으로 가서 마법사를 시작한다 (⌘⇧R, 태그 탭의 버전 불일치 안내).
   void _openReleaseWizard() {
-    final repo = _repo;
-    final flow = _flow;
-    if (repo == null || flow == null) return;
+    if (_repo == null) return;
     _tabs.animateTo(branchTabRelease);
-    if (flow.checks.isEmpty &&
-        flow.step == ReleaseStep.check &&
-        repo.githubRemote != null &&
-        ws.environment.ghReady &&
-        missingReleaseFiles(repo.root).isEmpty) {
-      flow.ghReady = ws.environment.ghReady;
-      flow.runChecks();
-    }
+    dock.startRelease(ws);
   }
 
   void _dismiss(String key) => setState(() => _dismissed.add(key));

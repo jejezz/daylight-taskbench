@@ -268,6 +268,9 @@ class FluttyDock extends DockModule {
   }
 
   @override
+  Future<int> lastBetaNumber(String series) async => await _controller?.beta.lastNumber(series) ?? 0;
+
+  @override
   Widget makeView(BuildContext context, Workspace w, MakeKind kind) =>
       FluttyMakeView(dock: this, workspace: w, beta: kind == MakeKind.beta);
 }

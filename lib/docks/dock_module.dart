@@ -21,7 +21,7 @@ enum MakeKind {
   /// 테스터에게 건넬 파일을 만든다.
   beta,
 
-  /// 태그를 달아 공개한다. 저장소의 일이라 Git 칸이 맡는다.
+  /// 태그를 달아 공개한다. 저장소의 일이라 Git 칸의 릴리스 진행을 그대로 쓴다.
   release,
 }
 
@@ -72,6 +72,9 @@ abstract class DockModule extends ChangeNotifier {
   /// 위저드에서 이 칸으로 [kind]를 만들 수 없는 이유. 만들 수 있으면 null.
   String? makeBlocked(AppLocalizations l10n, Workspace w, MakeKind kind) =>
       kind == MakeKind.beta ? l10n.makeBetaFlutterOnly : null;
+
+  /// 이 칸이 [series](`2.0.1-beta`)로 마지막에 만든 베타의 번호. 공개하는 베타의 번호를 정할 때 쓴다.
+  Future<int> lastBetaNumber(String series) async => 0;
 
   /// 위저드의 두 번째 화면: 대상을 고르고 만드는 내용. 이 칸의 화면과 **같은 상태**를 쓴다 — 어느 쪽에서 시작해도 이어진다.
   /// 일이 끝나면 [onRunEnded]로 알린다.

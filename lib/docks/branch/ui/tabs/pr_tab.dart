@@ -147,6 +147,7 @@ class PrCard extends StatefulWidget {
     required this.repo,
     required this.onChanged,
     this.showMerge = true,
+    this.deleteBranch = true,
     this.activity,
   });
 
@@ -154,6 +155,9 @@ class PrCard extends StatefulWidget {
   final RepoController repo;
   final VoidCallback onChanged;
   final bool showMerge;
+
+  /// '병합한 뒤 브랜치 지우기'의 처음 값.
+  final bool deleteBranch;
 
   /// 미리 읽은 리뷰·코멘트 (테스트용). 없으면 카드가 gh로 읽는다.
   final List<PrActivity>? activity;
@@ -175,7 +179,7 @@ String? prBlockedReason(AppLocalizations l10n, PullRequest pr) {
 
 class _PrCardState extends State<PrCard> {
   PrMergeMethod _method = PrMergeMethod.merge;
-  bool _deleteBranch = true;
+  late bool _deleteBranch = widget.deleteBranch;
 
   @override
   Widget build(BuildContext context) {

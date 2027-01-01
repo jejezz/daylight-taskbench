@@ -63,9 +63,12 @@ void main() {
 
   test('번호가 붙는 버전과 붙지 않는 버전', () {
     String? v(String pubspec, {bool tagged = false}) =>
-        betaVersionFor(pubspec, tagged: tagged, sha: 'abc', numberOf: (_) => 3)?.full;
+        betaVersionFor(pubspec, tagged: tagged, sha: 'abc', numberOf: (_, atLeast) => atLeast > 3 ? atLeast : 3)?.full;
     expect(v('2.0.1+40'), '2.0.1-beta.3+abc');
     expect(v('2.0.0+40', tagged: true), '2.0.1-beta.3+abc');
+    // 공개한 베타 뒤에는 번호만 잇는다.
+    expect(v('2.0.1-beta.4+41', tagged: true), '2.0.1-beta.5+abc');
+    expect(v('2.0.1-rc.1+41', tagged: true), '2.0.1-rc.1.beta.3+abc');
     // 태그하지 않은 프리릴리스는 사용자가 정한 이름 그대로다.
     expect(v('1.4.0-rc.1+40'), '1.4.0-rc.1+abc');
   });

@@ -1,13 +1,20 @@
 // 만들기 위저드 (docs/RELEASE_WIZARD.md): ① 브랜치와 종류를 고르고 ② 그 실행기의 화면에서 대상을 확인해 만든다.
-// 실행기 칸과는 DockModule.makeView·makeBlocked 로만 이야기한다. 정식은 아직 Git 칸의 릴리스 탭이 맡는다.
+// 실행기 칸과는 DockModule.makeView·makeBlocked 로만 이야기한다. 정식은 Git 칸의 릴리스 진행을 그대로 쓴다 —
+// 릴리스 탭에서 시작한 것도 여기서 이어진다.
 
 import 'package:flutter/material.dart';
 
 import '../../../core/ui/blocked_note.dart';
+import '../../../docks/branch/branch_dock.dart';
 import '../../../docks/branch/git/refs.dart';
+import '../../../docks/branch/release/release_flow.dart';
 import '../../../docks/branch/repo/repo_controller.dart';
+import '../../../docks/branch/ui/branch_dock_body.dart' show branchTabChanges, branchTabPr;
+import '../../../docks/branch/ui/release_gap.dart';
 import '../../../docks/branch/ui/repo_actions.dart';
 import '../../../docks/branch/ui/repo_scope.dart';
+import '../../../docks/branch/ui/services.dart';
+import '../../../docks/branch/ui/tabs/release_tab.dart';
 import '../../../docks/branch/ui/widgets.dart' show relativeTime;
 import '../../../docks/branch/ui/worktree_actions.dart';
 import '../../../docks/dock_module.dart';
@@ -26,7 +33,8 @@ class MakePanel extends StatelessWidget {
     required this.runnerId,
     required this.onRunner,
     required this.onShowRunner,
-    required this.onOpenRelease,
+    required this.git,
+    required this.onGitTab,
   });
 
   final MakeFlow flow;
@@ -37,13 +45,31 @@ class MakePanel extends StatelessWidget {
   final String? runnerId;
   final ValueChanged<String> onRunner;
   final ValueChanged<String> onShowRunner;
-  final VoidCallback onOpenRelease;
+
+  /// Git 칸 — 정식 릴리스의 진행을 쥔다.
+  final BranchDock? git;
+
+  /// Git 패널의 탭을 보인다.
+  final ValueChanged<int> onGitTab;
+
+  ReleaseFlow? get release => git?.flow;
+
+  /// 버전을 정한 뒤로 아직 끝나지 않은 릴리스.
+  bool get releasing => switch (release?.step) {
+    null || ReleaseStep.check || ReleaseStep.version || ReleaseStep.done => false,
+    _ => true,
+  };
+
+  void startRelease() {
+    git?.startRelease(workspace, again: true);
+    flow.enterRelease();
+  }
 
   @override
   Widget build(BuildContext context) {
     final repo = workspace.repo;
     return ListenableBuilder(
-      listenable: Listenable.merge([flow, workspace, ?repo, ...runners]),
+      listenable: Listenable.merge([flow, workspace, ?repo, ?release, ...runners]),
       builder: (context, _) {
         final l10n = AppLocalizations.of(context);
         final theme = Theme.of(context);
@@ -72,25 +98,31 @@ class MakePanel extends StatelessWidget {
                 ),
               ],
             ),
-            _Steps(kind: kind, current: !making ? 0 : (busy || flow.result != null ? 2 : 1)),
+            _Steps(kind: kind, current: !making ? 0 : (kind == MakeKind.release ? _releasePart : (busy || flow.result != null ? 2 : 1))),
             Expanded(
               child: making
-                  ? _MakeStep(panel: this, dock: dock)
+                  ? (kind == MakeKind.release ? _ReleaseStep(panel: this) : _MakeStep(panel: this, dock: dock))
                   : _ChooseStep(panel: this, dock: dock, kind: kind, repo: repo),
             ),
           ],
         );
-        return repo == null
-            ? content
-            : RepoScope(
-                repo: repo,
-                environment: workspace.environment,
-                openRepo: workspace.requestOpen,
-                child: content,
-              );
+        if (repo == null) return content;
+        final scoped = RepoScope(
+          repo: repo,
+          environment: workspace.environment,
+          openRepo: workspace.requestOpen,
+          child: content,
+        );
+        final services = git?.servicesFor(workspace);
+        return services == null ? scoped : ServicesScope(services: services, child: scoped);
       },
     );
   }
+
+  int get _releasePart => switch (release?.step) {
+    ReleaseStep.notes || ReleaseStep.ci || ReleaseStep.done => 2,
+    _ => 1,
+  };
 
   String? blocked(AppLocalizations l10n, DockModule? dock, MakeKind kind) => kind == MakeKind.release
       ? null
@@ -120,7 +152,7 @@ class _Steps extends StatelessWidget {
       ...switch (kind) {
         MakeKind.local => [l10n.makeStepTarget, l10n.makeStepRun],
         MakeKind.beta => [l10n.makeStepCheck, l10n.makeStepMake],
-        MakeKind.release => [l10n.makeStepRelease],
+        MakeKind.release => [l10n.makeStepPrepare, l10n.makeStepMake],
       },
     ];
     return Padding(
@@ -172,7 +204,11 @@ class _ChooseStep extends StatelessWidget {
   Future<void> _next(BuildContext context, Branch? to) async {
     final flow = panel.flow, r = repo, runner = dock;
     if (kind == MakeKind.release) {
-      panel.onOpenRelease();
+      if (panel.releasing || r == null || r.status.head == r.defaultBranch) {
+        panel.startRelease();
+      } else {
+        await WorktreeActions.switchToDefault(context, r, onSwitched: () async => panel.startRelease());
+      }
       return;
     }
     if (runner == null) return;
@@ -212,6 +248,11 @@ class _ChooseStep extends StatelessWidget {
     final shown = chosen ?? r?.localBranches.where((b) => b.name == current).firstOrNull;
     final changes = git?.changedCount ?? 0;
     final base = r?.defaultBranch ?? 'main';
+    final releaseFlow = panel.release;
+    // 변경을 든 채 기본 브랜치로 옮기지 않는다 — 어차피 점검에서 막히고 변경만 엉뚱한 브랜치로 간다.
+    final tracked = r == null ? 0 : r.status.staged.length + r.status.unstaged.length + r.status.conflicts.length;
+    final needsBase = release && !panel.releasing && r != null && r.status.head != base;
+    final dirty = needsBase && tracked > 0;
 
     Widget option(MakeKind k, IconData icon, String title, String help) {
       final reason = panel.blocked(l10n, dock, k);
@@ -288,18 +329,42 @@ class _ChooseStep extends StatelessWidget {
               option(MakeKind.local, Icons.play_arrow_rounded, l10n.makeLocal, l10n.makeLocalHelp),
               option(MakeKind.beta, Icons.card_giftcard_rounded, l10n.makeBeta, l10n.makeBetaHelp),
               option(MakeKind.release, Icons.rocket_launch_outlined, l10n.makeRelease, l10n.makeReleaseHelp(base)),
-              if (release) BlockedNote(l10n.makeReleaseInTab),
+              if (release && panel.releasing)
+                BlockedNote(
+                  l10n.makeReleaseResume(releaseFlow?.tag ?? ''),
+                  actions: [BlockedAction(l10n.makeReleaseResumeAction, flow.enterRelease)],
+                )
+              else if (release) ...[
+                if (needsBase) Text(l10n.makeReleaseOn(base), style: small),
+                if (dirty) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  BlockedNote(
+                    l10n.makeReleaseDirty(tracked, base),
+                    actions: [BlockedAction(l10n.bdCheckShowChanges, () => panel.onGitTab(branchTabChanges))],
+                  ),
+                ],
+                if (releaseFlow != null && shown != null && shown.shortName != base) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  ReleaseGap(
+                    flow: releaseFlow,
+                    branch: shown,
+                    onBeta: panel.blocked(l10n, dock, MakeKind.beta) == null && !locked
+                        ? () => flow.setKind(MakeKind.beta)
+                        : null,
+                  ),
+                ],
+              ],
             ],
           ),
         ),
         _Footer(
           right: FilledButton(
             key: const ValueKey('make.next'),
-            onPressed: locked || (r?.busy ?? false) ? null : () => _next(context, chosen),
+            onPressed: locked || dirty || (r?.busy ?? false) ? null : () => _next(context, chosen),
             child: Text(switch (kind) {
               MakeKind.local => l10n.makeNextTarget,
               MakeKind.beta => l10n.makeNextCheck,
-              MakeKind.release => l10n.makeOpenRelease,
+              MakeKind.release => panel.releasing ? l10n.makeReleaseResumeAction : l10n.makeNextRelease,
             }),
           ),
         ),
@@ -428,8 +493,52 @@ class _MakeStep extends StatelessWidget {
                   child: Text(l10n.makeThenBeta),
                 )
               : flow.kind == MakeKind.beta
-              ? FilledButton.tonal(onPressed: panel.onOpenRelease, child: Text(l10n.makeThenRelease))
+              // 브랜치가 기본 브랜치에 병합됐는지부터 봐야 해서 첫 화면으로 간다.
+              ? FilledButton.tonal(
+                  onPressed: () {
+                    flow
+                      ..setKind(MakeKind.release)
+                      ..back();
+                  },
+                  child: Text(l10n.makeThenRelease),
+                )
               : null,
+        ),
+      ],
+    );
+  }
+}
+
+/// 정식: 릴리스 탭과 같은 화면과 진행.
+class _ReleaseStep extends StatelessWidget {
+  const _ReleaseStep({required this.panel});
+
+  final MakePanel panel;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final release = panel.release;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: release == null
+              ? const SizedBox.shrink()
+              : ReleaseTab(
+                  flow: release,
+                  onShowChanges: () => panel.onGitTab(branchTabChanges),
+                  onShowPrs: () => panel.onGitTab(branchTabPr),
+                  onLeave: panel.flow.back,
+                ),
+        ),
+        _Footer(
+          left: TextButton.icon(
+            key: const ValueKey('make.back'),
+            onPressed: panel.flow.back,
+            icon: const Icon(Icons.arrow_back_rounded, size: 16),
+            label: Text(l10n.makeBack),
+          ),
         ),
       ],
     );

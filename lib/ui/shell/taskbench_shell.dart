@@ -13,6 +13,8 @@ import 'package:window_manager/window_manager.dart';
 
 import '../../app_identity.dart';
 import '../../docks/branch/branch_dock.dart';
+import '../../docks/branch/github/models.dart' show WorkflowRun;
+import '../../docks/branch/ui/tabs/release_tab.dart' show runNoticeKind, runStateLabel;
 import '../../docks/dock_module.dart';
 import '../../docks/registry.dart';
 import '../../editor/editor_controller.dart';
@@ -53,7 +55,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/taskbench_style.dart';
 import '../../workspace/git_state.dart';
 import '../../workspace/workspace.dart';
-import '../../docks/branch/ui/branch_dock_body.dart' show branchTabBranches, branchTabRelease;
+import '../../docks/branch/ui/branch_dock_body.dart' show branchTabBranches;
 import '../../docks/branch/ui/onboarding.dart';
 import '../../docks/branch/ui/widgets.dart' show showCommandError, showDone;
 import '../repo_choice.dart';
@@ -376,6 +378,9 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _restoreRunner = _runnerId = ws.prefs.getString(_expandedKey);
+    widget.docks.whereType<BranchDock>().firstOrNull
+      ?..onReleaseRunEnded = _releaseRunEnded
+      ..lastLocalBeta = _lastLocalBeta;
     for (final d in widget.docks) {
       d
         ..onRunEnded = ((e) => _runEnded(d, e))
@@ -523,6 +528,27 @@ class _TaskbenchShellState extends State<TaskbenchShell>
       detail: end.output,
       project: folderName(end.folder),
     );
+  }
+
+  /// 릴리스 CI·수동 빌드가 끝났다. 창이 뒤에 있으면 OS 알림도 띄운다 (PLAN.md 3.8.5).
+  void _releaseRunEnded(WorkflowRun run, {required bool manualBuild}) {
+    final branch = widget.docks.whereType<BranchDock>().firstOrNull;
+    if (!mounted || branch == null) return;
+    final l10n = AppLocalizations.of(context);
+    final state = runStateLabel(l10n, run.state);
+    final title = manualBuild ? l10n.bdNotifyManualBuild(state) : l10n.bdNotifyReleaseRun(branch.flow?.tag ?? '', state);
+    ws.addNotice(runNoticeKind(run.state), title);
+    branch.servicesFor(ws).notifyIfAway(title, ws.repo?.name ?? '');
+  }
+
+  /// 공개하는 베타의 번호가 이 컴퓨터에서 만든 베타보다 낮아지지 않게 Git 칸에 알려 준다 (칸은 서로를 모른다).
+  Future<int> _lastLocalBeta(String series) async {
+    var last = 0;
+    for (final d in widget.docks) {
+      final n = await d.lastBetaNumber(series);
+      if (n > last) last = n;
+    }
+    return last;
   }
 
   StreamSubscription<void>? _refreshRequests;
@@ -1069,7 +1095,8 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                 runnerId: _runnerOf(shown)?.id,
                 onRunner: (id) => setState(() => _runnerId = id),
                 onShowRunner: _select,
-                onOpenRelease: () => _showGitTab(branchTabRelease),
+                git: widget.docks.whereType<BranchDock>().firstOrNull,
+                onGitTab: _showGitTab,
               ),
             ),
             PanelId.git => PanelEntry(

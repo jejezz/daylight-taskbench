@@ -3,6 +3,8 @@
 import 'dart:io';
 
 import 'package:daylight_taskbench/core/run_session.dart';
+import 'package:daylight_taskbench/docks/branch/branch_dock.dart';
+import 'package:daylight_taskbench/docks/branch/ui/branch_dock_body.dart' show branchTabChanges;
 import 'package:daylight_taskbench/docks/dock_module.dart';
 import 'package:daylight_taskbench/l10n/app_localizations.dart';
 import 'package:daylight_taskbench/theme/app_theme.dart';
@@ -50,7 +52,8 @@ void main() {
   late Directory dir;
   late Workspace ws;
   late MakeFlow flow;
-  var releases = 0;
+  late BranchDock gitDock;
+  final gitTabs = <int>[];
   final shownRunners = <String>[];
 
   Future<void> settle(WidgetTester tester) async {
@@ -64,7 +67,7 @@ void main() {
     tester.view.physicalSize = Size(width, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    releases = 0;
+    gitTabs.clear();
     shownRunners.clear();
     await tester.runAsync(() async {
       dir = await makeRepo('make');
@@ -73,10 +76,12 @@ void main() {
       await ws.open(dir.path);
     });
     flow = MakeFlow(ws);
+    gitDock = BranchDock()..attach(ws);
     var picked = docks.firstOrNull?.id;
     addTearDown(() => tester.runAsync(() async {
       await tester.pumpWidget(const SizedBox());
       flow.dispose();
+      gitDock.dispose();
       ws.dispose();
       await Future<void>.delayed(const Duration(milliseconds: 100));
       deleteTemp(dir);
@@ -96,7 +101,8 @@ void main() {
               runnerId: picked,
               onRunner: (id) => setState(() => picked = id),
               onShowRunner: shownRunners.add,
-              onOpenRelease: () => releases++,
+              git: gitDock,
+              onGitTab: gitTabs.add,
             ),
           ),
         ),
@@ -149,7 +155,7 @@ void main() {
     expect(File('${dir.path}/a.txt').readAsStringSync(), 'changed');
   });
 
-  testWidgets('만들 수 없는 종류는 이유를 보이고 골라지지 않는다. 정식은 릴리스 탭으로 간다', (tester) async {
+  testWidgets('만들 수 없는 종류는 이유를 보이고 골라지지 않는다. 정식은 릴리스 단계로 간다', (tester) async {
     await pump(tester, [_Dock('a', beta: false), _Dock('b')]);
     expect(find.text('베타는 아직 Flutter 프로젝트만 됩니다.'), findsOneWidget);
     await tester.tap(kind(MakeKind.beta));
@@ -165,14 +171,19 @@ void main() {
     await tester.tap(kind(MakeKind.release));
     await tester.pump();
     await tester.tap(next);
-    expect(releases, 1);
-    expect(flow.step, MakeStep.choose);
+    await settle(tester);
+    expect(flow.step, MakeStep.make);
+    // 원격이 없는 저장소: 왜 시작할 수 없는지 보인다.
+    expect(find.text(lookupAppLocalizations(const Locale('ko')).bdReleaseNeedsRemote), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('make.back')));
+    await tester.pump();
+    expect(next, findsOneWidget);
   });
 
   testWidgets('빌드할 프로젝트가 없으면 정식만 고를 수 있다', (tester) async {
     await pump(tester, []);
     expect(find.text('이 폴더에서 빌드할 프로젝트를 찾지 못했습니다.'), findsNWidgets(2));
-    expect(find.text('릴리스 탭 열기'), findsOneWidget);
+    expect(find.text('다음: 점검'), findsOneWidget);
   });
 
   testWidgets('만드는 중에는 잠그고 돌아갈 길을 보이며, 끝나면 다음 일을 권한다', (tester) async {
@@ -201,7 +212,45 @@ void main() {
     flow.ended('a', const RunEnd(ok: true, what: 'x'));
     await tester.pump();
     await tester.tap(find.text('이어서 정식 릴리스'));
-    expect(releases, 1);
+    await tester.pump();
+    // 기본 브랜치에 병합됐는지부터 보도록 첫 화면으로 간다.
+    expect((flow.step, flow.kind), (MakeStep.choose, MakeKind.release));
+  });
+
+  testWidgets('정식인데 다른 브랜치면 남은 커밋과 길을 보이고, 커밋하지 않은 변경이 있으면 전환하지 않는다', (tester) async {
+    await pump(tester, [_Dock('a')]);
+    await tester.runAsync(() async {
+      final remote = '${dir.path}/.git/remote.git';
+      await git(dir.path, ['init', '-q', '--bare', '-b', 'main', remote]);
+      await git(dir.path, ['remote', 'add', 'origin', remote]);
+      await git(dir.path, ['push', '-q', '-u', 'origin', 'main']);
+      await git(dir.path, ['switch', '-q', 'feature']);
+      File('${dir.path}/b.txt').writeAsStringSync('b');
+      await git(dir.path, ['add', '-A']);
+      await git(dir.path, ['commit', '-q', '-m', 'feat: b']);
+      File('${dir.path}/a.txt').writeAsStringSync('changed');
+      await ws.repo!.refresh();
+    });
+    await settle(tester);
+    await tester.tap(kind(MakeKind.release));
+    await settle(tester);
+    expect(find.textContaining('feature의 커밋 1개가 아직 main에 없습니다'), findsOneWidget);
+    expect(find.textContaining('먼저 main에 병합하세요'), findsOneWidget);
+    expect(find.textContaining('main 브랜치로 전환하지 않습니다'), findsOneWidget);
+    expect(enabled(tester), isFalse);
+    await tester.tap(find.text('변경 보기'));
+    expect(gitTabs, [branchTabChanges]);
+
+    await tester.runAsync(() async {
+      await git(dir.path, ['checkout', '-q', '--', '.']);
+      await ws.repo!.refresh();
+    });
+    await settle(tester);
+    expect(enabled(tester), isTrue);
+    await tester.tap(find.text('대신 베타로 만들기'));
+    await tester.pump();
+    expect(flow.kind, MakeKind.beta);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('다른 실행기가 도는 중이면 그 칸을 보여 준다', (tester) async {

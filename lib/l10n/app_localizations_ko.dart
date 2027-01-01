@@ -2119,9 +2119,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bdBumpFinal => '정식';
 
   @override
-  String get bdBumpPrerelease => '프리릴리스';
-
-  @override
   String bdDoneReleaseCommit(String tag) {
     return '$tag 버전 올림을 커밋했습니다';
   }
@@ -7676,9 +7673,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get makeStepMake => '만들기';
 
   @override
-  String get makeStepRelease => '릴리스 탭';
-
-  @override
   String get makeProject => '프로젝트';
 
   @override
@@ -7734,12 +7728,8 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String makeReleaseHelp(String branch) {
-    return '버전을 올리고 태그를 달아 공개합니다. $branch에서만 만듭니다.';
+    return '버전을 올리고 태그를 달아 공개합니다. 프리릴리스도 됩니다. $branch에서만 만듭니다.';
   }
-
-  @override
-  String get makeReleaseInTab =>
-      '정식은 Git & GitHub의 릴리스 탭에서 이어집니다. 브랜치는 그 점검 단계에서 확인합니다.';
 
   @override
   String get makeBetaFlutterOnly => '베타는 아직 Flutter 프로젝트만 됩니다.';
@@ -7762,9 +7752,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get makeNextCheck => '다음: 확인';
 
   @override
-  String get makeOpenRelease => '릴리스 탭 열기';
-
-  @override
   String get makeBack => '처음으로';
 
   @override
@@ -7772,4 +7759,94 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get makeThenRelease => '이어서 정식 릴리스';
+
+  @override
+  String get bdBumpNext => '다음 번호';
+
+  @override
+  String get bdChannelStable => '정식';
+
+  @override
+  String get bdChannelBeta => '베타';
+
+  @override
+  String get bdChannelPreWhy =>
+      'GitHub에 프리릴리스로 공개합니다. \'최신 릴리스\'로 보이지 않고, 나중에 정식으로 올릴 수 있습니다.';
+
+  @override
+  String get bdChannelPromoteOnly => '마지막 프리릴리스 뒤로 새 커밋이 없어 정식으로만 올릴 수 있습니다.';
+
+  @override
+  String bdCheckPromote(String tag) {
+    return '새 커밋은 없지만 $tag를 정식으로 올릴 수 있습니다.';
+  }
+
+  @override
+  String bdVersionLower(String version) {
+    return '지금 버전 $version보다 낮습니다.';
+  }
+
+  @override
+  String bdTagConfirmPreMessage(String tag, String branch) {
+    return '$branch의 병합 커밋에 $tag를 답니다. push하면 프리릴리스로 공개되고, 태그는 옮기거나 지우지 않는 것이 규칙입니다.';
+  }
+
+  @override
+  String get bdPublishedAsStable =>
+      '프리릴리스 버전인데 정식 릴리스로 올라갔습니다. 모두에게 \'최신\'으로 보입니다.';
+
+  @override
+  String get makeStepPrepare => '점검 · 버전 · 태그';
+
+  @override
+  String get makeNextRelease => '다음: 점검';
+
+  @override
+  String makeReleaseOn(String base) {
+    return '정식은 $base에서 만듭니다. [다음]을 누르면 $base 브랜치로 전환합니다.';
+  }
+
+  @override
+  String makeReleaseGap(String branch, int count, String base) {
+    return '$branch의 커밋 $count개가 아직 $base에 없습니다. 지금 [다음]을 누르면 $base에 있는 것만 릴리스합니다.';
+  }
+
+  @override
+  String makeReleaseGapNone(String branch, String base) {
+    return '$branch의 커밋은 모두 $base에 있습니다.';
+  }
+
+  @override
+  String makeReleaseGapPr(String branch, String base) {
+    return '$branch → $base PR 만들기';
+  }
+
+  @override
+  String get makeReleaseGapMerge => '먼저 이 PR을 병합하세요.';
+
+  @override
+  String makeReleaseGapNoGh(String base) {
+    return '먼저 $base에 병합하세요. GitHub 저장소가 아니거나 gh가 준비되지 않아 여기서 PR을 만들 수 없습니다.';
+  }
+
+  @override
+  String makeReleaseUnpushed(int count) {
+    return '이 브랜치에 아직 올리지 않은 커밋 $count개는 PR에 들어가지 않습니다.';
+  }
+
+  @override
+  String get makeReleaseAsBeta => '대신 베타로 만들기';
+
+  @override
+  String makeReleaseDirty(int count, String base) {
+    return '커밋하지 않은 변경 $count개가 있어 $base 브랜치로 전환하지 않습니다. 먼저 커밋하거나 보관하세요.';
+  }
+
+  @override
+  String makeReleaseResume(String tag) {
+    return '$tag 릴리스가 진행 중입니다.';
+  }
+
+  @override
+  String get makeReleaseResumeAction => '이어서 하기';
 }

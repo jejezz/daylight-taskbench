@@ -286,6 +286,9 @@ abstract final class GitCommands {
 
   /// 마지막 태그 (없으면 실패).
   static const lastTag = ['git', 'describe', '--tags', '--abbrev=0'];
+
+  /// 프리릴리스(`v1.2.0-beta.1`)를 뺀 마지막 태그.
+  static const lastStableTag = ['git', 'describe', '--tags', '--abbrev=0', '--exclude', '*-*'];
   /// [base]에 병합되지 않은 브랜치 (최근 커밋 먼저). 로컬과 [remote]의 브랜치를 함께 본다.
   static List<String> notMergedInto(String base, String remote) => [
         'git', 'for-each-ref', '--sort=-committerdate', '--no-merged=$base',

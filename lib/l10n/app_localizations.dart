@@ -3749,12 +3749,6 @@ abstract class AppLocalizations {
   /// **'정식'**
   String get bdBumpFinal;
 
-  /// No description provided for @bdBumpPrerelease.
-  ///
-  /// In ko, this message translates to:
-  /// **'프리릴리스'**
-  String get bdBumpPrerelease;
-
   /// No description provided for @bdDoneReleaseCommit.
   ///
   /// In ko, this message translates to:
@@ -13001,12 +12995,6 @@ abstract class AppLocalizations {
   /// **'만들기'**
   String get makeStepMake;
 
-  /// No description provided for @makeStepRelease.
-  ///
-  /// In ko, this message translates to:
-  /// **'릴리스 탭'**
-  String get makeStepRelease;
-
   /// No description provided for @makeProject.
   ///
   /// In ko, this message translates to:
@@ -13094,14 +13082,8 @@ abstract class AppLocalizations {
   /// No description provided for @makeReleaseHelp.
   ///
   /// In ko, this message translates to:
-  /// **'버전을 올리고 태그를 달아 공개합니다. {branch}에서만 만듭니다.'**
+  /// **'버전을 올리고 태그를 달아 공개합니다. 프리릴리스도 됩니다. {branch}에서만 만듭니다.'**
   String makeReleaseHelp(String branch);
-
-  /// No description provided for @makeReleaseInTab.
-  ///
-  /// In ko, this message translates to:
-  /// **'정식은 Git & GitHub의 릴리스 탭에서 이어집니다. 브랜치는 그 점검 단계에서 확인합니다.'**
-  String get makeReleaseInTab;
 
   /// No description provided for @makeBetaFlutterOnly.
   ///
@@ -13139,12 +13121,6 @@ abstract class AppLocalizations {
   /// **'다음: 확인'**
   String get makeNextCheck;
 
-  /// No description provided for @makeOpenRelease.
-  ///
-  /// In ko, this message translates to:
-  /// **'릴리스 탭 열기'**
-  String get makeOpenRelease;
-
   /// No description provided for @makeBack.
   ///
   /// In ko, this message translates to:
@@ -13162,6 +13138,138 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'이어서 정식 릴리스'**
   String get makeThenRelease;
+
+  /// No description provided for @bdBumpNext.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음 번호'**
+  String get bdBumpNext;
+
+  /// No description provided for @bdChannelStable.
+  ///
+  /// In ko, this message translates to:
+  /// **'정식'**
+  String get bdChannelStable;
+
+  /// No description provided for @bdChannelBeta.
+  ///
+  /// In ko, this message translates to:
+  /// **'베타'**
+  String get bdChannelBeta;
+
+  /// No description provided for @bdChannelPreWhy.
+  ///
+  /// In ko, this message translates to:
+  /// **'GitHub에 프리릴리스로 공개합니다. \'최신 릴리스\'로 보이지 않고, 나중에 정식으로 올릴 수 있습니다.'**
+  String get bdChannelPreWhy;
+
+  /// No description provided for @bdChannelPromoteOnly.
+  ///
+  /// In ko, this message translates to:
+  /// **'마지막 프리릴리스 뒤로 새 커밋이 없어 정식으로만 올릴 수 있습니다.'**
+  String get bdChannelPromoteOnly;
+
+  /// No description provided for @bdCheckPromote.
+  ///
+  /// In ko, this message translates to:
+  /// **'새 커밋은 없지만 {tag}를 정식으로 올릴 수 있습니다.'**
+  String bdCheckPromote(String tag);
+
+  /// No description provided for @bdVersionLower.
+  ///
+  /// In ko, this message translates to:
+  /// **'지금 버전 {version}보다 낮습니다.'**
+  String bdVersionLower(String version);
+
+  /// No description provided for @bdTagConfirmPreMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'{branch}의 병합 커밋에 {tag}를 답니다. push하면 프리릴리스로 공개되고, 태그는 옮기거나 지우지 않는 것이 규칙입니다.'**
+  String bdTagConfirmPreMessage(String tag, String branch);
+
+  /// No description provided for @bdPublishedAsStable.
+  ///
+  /// In ko, this message translates to:
+  /// **'프리릴리스 버전인데 정식 릴리스로 올라갔습니다. 모두에게 \'최신\'으로 보입니다.'**
+  String get bdPublishedAsStable;
+
+  /// No description provided for @makeStepPrepare.
+  ///
+  /// In ko, this message translates to:
+  /// **'점검 · 버전 · 태그'**
+  String get makeStepPrepare;
+
+  /// No description provided for @makeNextRelease.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음: 점검'**
+  String get makeNextRelease;
+
+  /// No description provided for @makeReleaseOn.
+  ///
+  /// In ko, this message translates to:
+  /// **'정식은 {base}에서 만듭니다. [다음]을 누르면 {base} 브랜치로 전환합니다.'**
+  String makeReleaseOn(String base);
+
+  /// No description provided for @makeReleaseGap.
+  ///
+  /// In ko, this message translates to:
+  /// **'{branch}의 커밋 {count}개가 아직 {base}에 없습니다. 지금 [다음]을 누르면 {base}에 있는 것만 릴리스합니다.'**
+  String makeReleaseGap(String branch, int count, String base);
+
+  /// No description provided for @makeReleaseGapNone.
+  ///
+  /// In ko, this message translates to:
+  /// **'{branch}의 커밋은 모두 {base}에 있습니다.'**
+  String makeReleaseGapNone(String branch, String base);
+
+  /// No description provided for @makeReleaseGapPr.
+  ///
+  /// In ko, this message translates to:
+  /// **'{branch} → {base} PR 만들기'**
+  String makeReleaseGapPr(String branch, String base);
+
+  /// No description provided for @makeReleaseGapMerge.
+  ///
+  /// In ko, this message translates to:
+  /// **'먼저 이 PR을 병합하세요.'**
+  String get makeReleaseGapMerge;
+
+  /// No description provided for @makeReleaseGapNoGh.
+  ///
+  /// In ko, this message translates to:
+  /// **'먼저 {base}에 병합하세요. GitHub 저장소가 아니거나 gh가 준비되지 않아 여기서 PR을 만들 수 없습니다.'**
+  String makeReleaseGapNoGh(String base);
+
+  /// No description provided for @makeReleaseUnpushed.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 브랜치에 아직 올리지 않은 커밋 {count}개는 PR에 들어가지 않습니다.'**
+  String makeReleaseUnpushed(int count);
+
+  /// No description provided for @makeReleaseAsBeta.
+  ///
+  /// In ko, this message translates to:
+  /// **'대신 베타로 만들기'**
+  String get makeReleaseAsBeta;
+
+  /// No description provided for @makeReleaseDirty.
+  ///
+  /// In ko, this message translates to:
+  /// **'커밋하지 않은 변경 {count}개가 있어 {base} 브랜치로 전환하지 않습니다. 먼저 커밋하거나 보관하세요.'**
+  String makeReleaseDirty(int count, String base);
+
+  /// No description provided for @makeReleaseResume.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag} 릴리스가 진행 중입니다.'**
+  String makeReleaseResume(String tag);
+
+  /// No description provided for @makeReleaseResumeAction.
+  ///
+  /// In ko, this message translates to:
+  /// **'이어서 하기'**
+  String get makeReleaseResumeAction;
 }
 
 class _AppLocalizationsDelegate

@@ -68,6 +68,16 @@ class MakeFlow extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// 릴리스 화면으로 간다. 진행은 Git 칸이 쥐고 있어 여기서는 화면만 바꾼다.
+  void enterRelease() {
+    setKind(MakeKind.release);
+    branch = null;
+    runnerId = null;
+    result = null;
+    step = MakeStep.make;
+    notifyListeners();
+  }
+
   /// 도는 일을 두고 첫 화면에 왔다가 돌아간다.
   void resume() {
     step = MakeStep.make;

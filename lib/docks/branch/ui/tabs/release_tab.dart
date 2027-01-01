@@ -33,7 +33,10 @@ import 'tags_tab.dart' show deleteRemoteTag;
 
 /// 릴리스 탭과 마법사 (UI_UX.md §4.5, PLAN.md 3.8). PR 경유가 기본.
 class ReleaseTab extends StatefulWidget {
-  const ReleaseTab({super.key, required this.flow, required this.onShowChanges, this.onShowPrs});
+  const ReleaseTab({super.key, required this.flow, required this.onShowChanges, this.onShowPrs, this.onLeave});
+
+  /// 만들기 위저드 안에서: 그만두거나 마치면 부른다. 있으면 지난 릴리스 목록은 보이지 않는다.
+  final VoidCallback? onLeave;
 
   final ReleaseFlow flow;
   final VoidCallback onShowChanges;
@@ -59,15 +62,17 @@ class _ReleaseTabState extends State<ReleaseTab> {
     return ListenableBuilder(
       listenable: flow,
       builder: (context, _) => flow.step == ReleaseStep.check && flow.checks.isEmpty && !flow.loading
-          ? _Overview(flow: flow)
-          : _Wizard(flow: flow, onShowChanges: widget.onShowChanges, onShowPrs: widget.onShowPrs),
+          ? _Overview(flow: flow, inWizard: widget.onLeave != null)
+          : _Wizard(flow: flow, onShowChanges: widget.onShowChanges, onShowPrs: widget.onShowPrs, onLeave: widget.onLeave),
     );
   }
 }
 
 /// 새 릴리스를 시작하기 전: 마지막 태그와 시작 버튼.
 class _Overview extends StatelessWidget {
-  const _Overview({required this.flow});
+  const _Overview({required this.flow, this.inWizard = false});
+
+  final bool inWizard;
 
   final ReleaseFlow flow;
 
@@ -91,7 +96,7 @@ class _Overview extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
-        SectionHeader(title: l10n.bdReleaseTitle),
+        if (!inWizard) SectionHeader(title: l10n.bdReleaseTitle),
         // 두 번째 OS부터: 새 버전 없이 이미 있는 릴리스에 이 컴퓨터의 패키지를 더한다.
         if (github && (hasPackageScript(repo.root) || detectReleaseWorkflows(repo.root).isNotEmpty))
           AddOsPackageCard(repo: repo, latestTag: latest?.name),
@@ -139,14 +144,16 @@ class _Overview extends StatelessWidget {
             ),
           ),
         // 릴리스 관리 (PLAN.md 3.8.6)
-        if (github) ReleaseList(key: ValueKey(repo.remoteViewEpoch), repo: repo),
+        if (github && !inWizard) ReleaseList(key: ValueKey(repo.remoteViewEpoch), repo: repo),
       ],
     );
   }
 }
 
 class _Wizard extends StatelessWidget {
-  const _Wizard({required this.flow, required this.onShowChanges, this.onShowPrs});
+  const _Wizard({required this.flow, required this.onShowChanges, this.onShowPrs, this.onLeave});
+
+  final VoidCallback? onLeave;
 
   final ReleaseFlow flow;
   final VoidCallback onShowChanges;
@@ -177,9 +184,9 @@ class _Wizard extends StatelessWidget {
         ReleaseStep.check => flow.buildRun == null
             ? l10n.bdStepCheckDone
             : '${l10n.bdStepCheckDone} · ${l10n.bdManualBuildShort(runStateLabel(l10n, flow.buildRun!.state))}',
-        ReleaseStep.version => '${flow.current} → ${flow.next} · ${flow.releaseBranch}',
+        ReleaseStep.version => '${flow.current} → ${flow.next}${flow.direct ? '' : ' · ${flow.releaseBranch}'}',
         ReleaseStep.pr => flow.pr == null ? '' : '#${flow.pr!.number} ${flow.pr!.title}',
-        ReleaseStep.merge => l10n.bdStepMergeDone(flow.pr?.number ?? 0),
+        ReleaseStep.merge => flow.direct ? '' : l10n.bdStepMergeDone(flow.pr?.number ?? 0),
         ReleaseStep.tag => flow.tag ?? '',
         ReleaseStep.notes => flow.ciMode ? l10n.bdStepNotesCiSummary : (flow.release?.url ?? ''),
         ReleaseStep.ci => flow.run == null ? '' : runStateLabel(l10n, flow.run!.state),
@@ -218,6 +225,7 @@ class _Wizard extends StatelessWidget {
                 }
                 flow.checks.clear();
                 await flow.cancel();
+                onLeave?.call();
               },
             ),
           ]),
@@ -237,7 +245,7 @@ class _Wizard extends StatelessWidget {
                     (_steps[i] == ReleaseStep.ci && !flow.ciMode && !flow.packagesLocally)),
             child: i == index ? _content(context, _steps[i]) : null,
           ),
-        if (current == ReleaseStep.done) _Done(flow: flow),
+        if (current == ReleaseStep.done) _Done(flow: flow, onLeave: onLeave),
       ],
     );
   }
@@ -536,9 +544,9 @@ class _CheckStep extends StatelessWidget {
       ),
       _CheckRow(
         ok: c(ReleaseCheck.hasChanges),
-        label: flow.lastTag == null ? l10n.bdCheckFirstRelease : l10n.bdCheckChangesSince(flow.releaseCommits.length, flow.lastTag!),
+        label: flow.lastTag == null ? l10n.bdCheckFirstRelease : l10n.bdCheckChangesSince(flow.newReleaseCommits.length, flow.lastTag!),
         detail: c(ReleaseCheck.hasChanges) != false
-            ? null
+            ? (flow.canPromote && flow.newReleaseCommits.isEmpty ? l10n.bdCheckPromote(flow.lastTag!) : null)
             : waiting == null
             ? l10n.bdCheckNoChanges(flow.defaultBranch)
             : waiting.prNumber == null
@@ -687,27 +695,48 @@ class _VersionStepState extends State<_VersionStep> {
     final flow = widget.flow;
     final current = flow.current;
     final suggestion = suggestBump(current, flow.commits);
+    final stable = flow.channel == ReleaseChannel.stable;
     final options = <(BumpKind, String)>[
-      (BumpKind.patch, current.pre != null ? l10n.bdBumpFinal : 'patch'),
+      (BumpKind.patch, current.pre == null ? 'patch' : (stable ? l10n.bdBumpFinal : l10n.bdBumpNext)),
       (BumpKind.minor, 'minor'),
       (BumpKind.major, 'major'),
-      (BumpKind.prerelease, l10n.bdBumpPrerelease),
     ];
+    // 프리릴리스에서 새 커밋이 없으면 정식으로 올리는 것만 뜻이 있다.
+    final promoteOnly = flow.canPromote && flow.newReleaseCommits.isEmpty;
+    final lower = flow.next != null && flow.next!.compareTo(current) < 0;
     final taken = flow.repo.tags.map((t) => t.name).toSet();
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(l10n.bdVersionCurrent(current.toString(), flow.files.isEmpty ? l10n.bdVersionFromTag : flow.files.first.path),
           style: theme.textTheme.bodySmall),
       const SizedBox(height: AppSpacing.sm),
+      SegmentedButton<ReleaseChannel>(
+        showSelectedIcon: false,
+        segments: [
+          ButtonSegment(value: ReleaseChannel.stable, label: Text(l10n.bdChannelStable)),
+          ButtonSegment(value: ReleaseChannel.beta, label: Text(l10n.bdChannelBeta), enabled: !promoteOnly),
+          ButtonSegment(value: ReleaseChannel.rc, label: const Text('RC'), enabled: !promoteOnly),
+        ],
+        selected: {flow.channel},
+        onSelectionChanged: (v) {
+          _custom.clear();
+          flow.setChannel(v.first);
+        },
+      ),
+      if (!stable || promoteOnly) ...[
+        const SizedBox(height: 4),
+        Text(promoteOnly ? l10n.bdChannelPromoteOnly : l10n.bdChannelPreWhy, style: theme.textTheme.bodySmall),
+      ],
+      const SizedBox(height: AppSpacing.sm),
       Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
         for (final (kind, label) in options)
           () {
-            final v = bump(current, kind);
+            final v = flow.optionFor(kind);
             final selected = flow.next == v;
             final recommended = kind == suggestion.kind;
             return ChoiceChip(
               selected: selected,
-              onSelected: taken.contains(v.tag) ? null : (_) => flow.chooseVersion(v),
+              onSelected: taken.contains(v.tag) || v.compareTo(current) < 0 ? null : (_) => flow.chooseKind(kind),
               label: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(mainAxisSize: MainAxisSize.min, children: [
                   Text(label, style: theme.textTheme.labelMedium),
@@ -761,12 +790,13 @@ class _VersionStepState extends State<_VersionStep> {
         Text(l10n.bdVersionNoFiles, style: theme.textTheme.bodySmall),
       if (flow.next != null && taken.contains(flow.next!.tag))
         Text(l10n.bdTagNameExists, style: TextStyle(color: theme.colorScheme.error)),
+      if (lower) Text(l10n.bdVersionLower(current.name), style: TextStyle(color: theme.colorScheme.error)),
       CommandPreview(commands: flow.versionCommands),
       const SizedBox(height: AppSpacing.sm),
       Align(
         alignment: Alignment.centerRight,
         child: FilledButton(
-          onPressed: flow.next == null || flow.repo.busy || taken.contains(flow.next!.tag)
+          onPressed: flow.next == null || lower || flow.repo.busy || taken.contains(flow.next!.tag)
               ? null
               : () => _report(context, flow.createReleaseCommit(), l10n.bdDoneReleaseCommit(flow.next!.tag)),
           child: Text(l10n.bdVersionCommit),
@@ -955,7 +985,11 @@ class _TagStep extends StatelessWidget {
                       content: SizedBox(
                         width: 360,
                         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(l10n.bdTagConfirmMessage(tag, flow.defaultBranch)),
+                          Text(
+                            flow.next?.pre == null
+                                ? l10n.bdTagConfirmMessage(tag, flow.defaultBranch)
+                                : l10n.bdTagConfirmPreMessage(tag, flow.defaultBranch),
+                          ),
                           const SizedBox(height: AppSpacing.md),
                           CommandPreview(commands: flow.tagPreviewCommands),
                         ]),
@@ -1291,7 +1325,9 @@ class RunView extends StatelessWidget {
 }
 
 class _Done extends StatefulWidget {
-  const _Done({required this.flow});
+  const _Done({required this.flow, this.onLeave});
+
+  final VoidCallback? onLeave;
 
   final ReleaseFlow flow;
 
@@ -1326,6 +1362,15 @@ class _DoneState extends State<_Done> {
           const SizedBox(height: AppSpacing.sm),
           Text(r.name.isEmpty ? r.tag : r.name, style: theme.textTheme.titleSmall),
           if (r.prerelease) StatusPill(label: l10n.bdReleasePrerelease, tone: Tone.warning),
+          if (flow.publishedAsStable) ...[
+            const SizedBox(height: AppSpacing.sm),
+            BlockedNote(l10n.bdPublishedAsStable, actions: [
+              BlockedAction(
+                l10n.bdReleaseMakePrerelease,
+                flow.repo.busy ? null : () => _report(context, flow.markPrerelease(), l10n.bdDoneReleaseMadePrerelease(r.tag)),
+              ),
+            ]),
+          ],
           for (final a in r.assets)
             Text('${a.name}  ${(a.size / 1024 / 1024).toStringAsFixed(1)} MB',
                 style: AppFonts.mono.copyWith(fontSize: 11.5)),
@@ -1368,6 +1413,7 @@ class _DoneState extends State<_Done> {
             onPressed: () {
               flow.checks.clear();
               flow.cancel();
+              widget.onLeave?.call();
             },
             child: Text(l10n.commonClose),
           ),

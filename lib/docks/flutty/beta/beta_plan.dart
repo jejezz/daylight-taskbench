@@ -31,6 +31,7 @@ class BetaVersion {
 ///
 /// - 그 버전에 이미 태그가 있으면(출시됨) 다음 patch의 베타다 — 업데이트 확인이 베타를 출시판보다 낮게 보지 않게.
 /// - 프리릴리스 버전(`1.4.0-rc.1`)은 그 뒤에 `.beta`를 붙인다(태그가 있을 때만) — 순서상 rc.1보다 높고 1.4.0보다 낮다.
+/// - 공개한 베타(`1.4.0-beta.3`) 뒤에는 같은 이름으로 번호만 잇는다 (`beta.4`부터).
 /// - [numberOf]가 그 버전의 몇 번째 베타인지 정한다 (`beta.2`). 태그하지 않은 프리릴리스는 사용자가 이미 이름을 정한 것이라 붙이지 않는다.
 /// - `+` 뒤에는 커밋을 적는다. 커밋하지 않은 변경이 있으면 `.dirty`.
 BetaVersion? betaVersionFor(
@@ -38,7 +39,7 @@ BetaVersion? betaVersionFor(
   required bool tagged,
   String? sha,
   bool dirty = false,
-  int Function(String series)? numberOf,
+  int Function(String series, int atLeast)? numberOf,
 }) {
   final m = RegExp(r'^\s*(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+\S*)?\s*$').firstMatch(pubspecVersion ?? '');
   if (m == null) return null;
@@ -46,16 +47,19 @@ BetaVersion? betaVersionFor(
   var patch = int.parse(m[3]!);
   final pre = m[4];
   String label;
+  var atLeast = 1;
   if (pre == null) {
     if (tagged) patch++;
     label = 'beta';
   } else {
-    label = tagged ? '$pre.beta' : pre;
+    final published = tagged ? RegExp(r'^beta\.(\d+)$').firstMatch(pre) : null;
+    if (published != null) atLeast = int.parse(published[1]!) + 1;
+    label = published != null ? 'beta' : (tagged ? '$pre.beta' : pre);
   }
   final numeric = '$major.$minor.$patch';
   final meta = [if (sha != null && RegExp(r'^[0-9a-f]+$').hasMatch(sha)) sha, if (dirty) 'dirty'].join('.');
   final series = pre == null || tagged ? '$numeric-$label' : null;
-  final number = series == null ? null : numberOf?.call(series);
+  final number = series == null ? null : numberOf?.call(series, atLeast);
   return BetaVersion(
     '$numeric-$label${number == null ? '' : '.$number'}${meta.isEmpty ? '' : '+$meta'}',
     numeric,
@@ -64,7 +68,7 @@ BetaVersion? betaVersionFor(
 }
 
 /// 버전을 읽을 수 없을 때 사용자가 고르면 쓰는 버전. 어떤 출시판보다도 낮다.
-BetaVersion fallbackBetaVersion({String? sha, bool dirty = false, int Function(String series)? numberOf}) =>
+BetaVersion fallbackBetaVersion({String? sha, bool dirty = false, int Function(String series, int atLeast)? numberOf}) =>
     betaVersionFor('0.0.0', tagged: false, sha: sha, dirty: dirty, numberOf: numberOf)!;
 
 /// 파일 이름에 쓰는 앱 이름: 표시 이름에서 글자·숫자만 (`Daylight Taskbench` → `DaylightTaskbench`).

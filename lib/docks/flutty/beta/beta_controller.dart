@@ -3,6 +3,7 @@
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -357,6 +358,21 @@ class BetaController extends ChangeNotifier {
     }
   }
 
+  static const _gitCommonDir = ['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'];
+  static const _gitPrefix = ['git', 'rev-parse', '--show-prefix'];
+
+  static String _numbersKeyOf(String dir, String? repo, String? prefix) =>
+      '$_numbersKey${(repo ?? '').isEmpty ? dir : '$repo|${prefix ?? ''}'}';
+
+  /// 이 컴퓨터에서 [series]로 마지막에 만든 베타의 번호. 없으면 0.
+  Future<int> lastNumber(String series) async {
+    final dir = project?.path;
+    if (dir == null) return 0;
+    final prefs = _prefs ??= await SharedPreferences.getInstance();
+    final r = await Future.wait([_out(_gitCommonDir, dir), _out(_gitPrefix, dir)]);
+    return BetaNumbers.decode(prefs.getString(_numbersKeyOf(dir, r[0], r[1])))[series]?.number ?? 0;
+  }
+
   /// 계획에 필요한 사실을 읽는다. 버전을 읽을 수 없으면 null.
   @visibleForTesting
   Future<BetaFacts?> readFacts(FlutterProject p) async {
@@ -374,22 +390,21 @@ class BetaController extends ChangeNotifier {
       _out(['git', 'status', '--porcelain'], dir),
       base == null ? Future.value(null) : _out(['git', 'tag', '--list', 'v$base'], dir),
       _out(['git', 'rev-parse', '--show-toplevel'], dir),
-      _out(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], dir),
-      _out(['git', 'rev-parse', '--show-prefix'], dir),
+      _out(_gitCommonDir, dir),
+      _out(_gitPrefix, dir),
     ]);
     final commit = (results[0] ?? '').isEmpty ? null : results[0];
     final changes = results[1]?.split('\n').where((l) => l.trim().isNotEmpty).toList();
     final dirty = changes?.any((l) => !l.startsWith('??')) ?? false;
     // 번호는 저장소와 그 안의 프로젝트마다 센다 — worktree끼리는 저장소가 같다.
-    final repo = results[4] ?? '';
-    final numbersKey = '$_numbersKey${repo.isEmpty ? dir : '$repo|${results[5] ?? ''}'}';
+    final numbersKey = _numbersKeyOf(dir, results[4], results[5]);
     final numbers = BetaNumbers.decode(_prefs?.getString(numbersKey));
     int? number;
-    int numberOf(String series) {
+    int numberOf(String series, int atLeast) {
       final chosen = _numberChoice;
       return number = chosen != null && chosen.series == series
           ? chosen.number
-          : nextBetaNumber(numbers[series], commit: commit, dirty: dirty);
+          : math.max(atLeast, nextBetaNumber(numbers[series], commit: commit, dirty: dirty));
     }
 
     final version =

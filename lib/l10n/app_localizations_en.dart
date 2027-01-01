@@ -2246,9 +2246,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bdBumpFinal => 'Final';
 
   @override
-  String get bdBumpPrerelease => 'Pre-release';
-
-  @override
   String bdDoneReleaseCommit(String tag) {
     return 'Committed the $tag version bump';
   }
@@ -8027,9 +8024,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get makeStepMake => 'Make';
 
   @override
-  String get makeStepRelease => 'Release tab';
-
-  @override
   String get makeProject => 'Project';
 
   @override
@@ -8087,12 +8081,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String makeReleaseHelp(String branch) {
-    return 'Bumps the version, tags it and publishes. Made only from $branch.';
+    return 'Bumps the version, tags it and publishes, also as a pre-release. Made only from $branch.';
   }
-
-  @override
-  String get makeReleaseInTab =>
-      'Releases continue in the Release tab of Git & GitHub. Its check step looks at the branch.';
 
   @override
   String get makeBetaFlutterOnly =>
@@ -8116,9 +8106,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get makeNextCheck => 'Next: review';
 
   @override
-  String get makeOpenRelease => 'Open the Release tab';
-
-  @override
   String get makeBack => 'Start over';
 
   @override
@@ -8126,4 +8113,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get makeThenRelease => 'Release next';
+
+  @override
+  String get bdBumpNext => 'Next number';
+
+  @override
+  String get bdChannelStable => 'Final';
+
+  @override
+  String get bdChannelBeta => 'Beta';
+
+  @override
+  String get bdChannelPreWhy =>
+      'Published on GitHub as a pre-release. It is not shown as the latest release, and can be made final later.';
+
+  @override
+  String get bdChannelPromoteOnly =>
+      'There are no new commits since the last pre-release, so it can only be made final.';
+
+  @override
+  String bdCheckPromote(String tag) {
+    return 'No new commits, but $tag can be made final.';
+  }
+
+  @override
+  String bdVersionLower(String version) {
+    return 'This is lower than the current version $version.';
+  }
+
+  @override
+  String bdTagConfirmPreMessage(String tag, String branch) {
+    return 'Tags the merge commit on $branch with $tag. Pushing publishes a pre-release, and published tags are not moved or deleted.';
+  }
+
+  @override
+  String get bdPublishedAsStable =>
+      'This pre-release version was published as a final release, so everyone sees it as the latest.';
+
+  @override
+  String get makeStepPrepare => 'Check · version · tag';
+
+  @override
+  String get makeNextRelease => 'Next: checks';
+
+  @override
+  String makeReleaseOn(String base) {
+    return 'Releases are made from $base. Next switches to $base.';
+  }
+
+  @override
+  String makeReleaseGap(String branch, int count, String base) {
+    return '$count commits on $branch are not in $base yet. Next releases only what is in $base now.';
+  }
+
+  @override
+  String makeReleaseGapNone(String branch, String base) {
+    return 'All commits on $branch are in $base.';
+  }
+
+  @override
+  String makeReleaseGapPr(String branch, String base) {
+    return 'Create PR $branch → $base';
+  }
+
+  @override
+  String get makeReleaseGapMerge => 'Merge this PR first.';
+
+  @override
+  String makeReleaseGapNoGh(String base) {
+    return 'Merge into $base first. This is not a GitHub repository or gh is not ready, so a PR cannot be created here.';
+  }
+
+  @override
+  String makeReleaseUnpushed(int count) {
+    return '$count commits on this branch are not pushed, so they are not in the PR.';
+  }
+
+  @override
+  String get makeReleaseAsBeta => 'Make a beta instead';
+
+  @override
+  String makeReleaseDirty(int count, String base) {
+    return 'There are $count uncommitted changes, so this does not switch to $base. Commit or stash them first.';
+  }
+
+  @override
+  String makeReleaseResume(String tag) {
+    return 'Release $tag is in progress.';
+  }
+
+  @override
+  String get makeReleaseResumeAction => 'Continue';
 }
