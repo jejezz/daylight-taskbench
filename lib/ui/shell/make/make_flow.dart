@@ -44,6 +44,7 @@ class MakeFlow extends ChangeNotifier {
     step = MakeStep.choose;
     runnerId = null;
     result = null;
+    confirmed = false;
     notifyListeners();
   }
 
@@ -64,6 +65,7 @@ class MakeFlow extends ChangeNotifier {
     branch = null;
     runnerId = runner;
     result = null;
+    confirmed = false;
     step = MakeStep.make;
     notifyListeners();
   }
@@ -74,6 +76,7 @@ class MakeFlow extends ChangeNotifier {
     branch = null;
     runnerId = null;
     result = null;
+    confirmed = false;
     step = MakeStep.make;
     notifyListeners();
   }
@@ -93,6 +96,15 @@ class MakeFlow extends ChangeNotifier {
   void ended(String dockId, RunEnd end) {
     if (dockId != runnerId) return;
     result = end;
+    if (!end.ok) confirmed = false;
+    notifyListeners();
+  }
+
+  /// 마지막 실행을 사용자가 확인했다. 도는 앱을 멈춰도(결과가 없어도) 다음 일을 권할 수 있다.
+  bool confirmed = false;
+
+  void confirm() {
+    confirmed = true;
     notifyListeners();
   }
 

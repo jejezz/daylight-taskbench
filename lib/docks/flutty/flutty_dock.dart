@@ -9,6 +9,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../core/build_record.dart';
+import '../../core/run_session.dart';
 import '../../core/tool_paths.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/taskbench_style.dart';
@@ -269,6 +271,15 @@ class FluttyDock extends DockModule {
 
   @override
   Future<int> lastBetaNumber(String series) async => await _controller?.beta.lastNumber(series) ?? 0;
+
+  @override
+  LocalRun? localRun(Workspace w) => _controller?.localRun;
+
+  @override
+  String? projectPath(Workspace w) => selected(w)?.path;
+
+  @override
+  Future<BuildRecord?> lastBeta(Workspace w) async => _controller?.beta.lastBeta();
 
   @override
   Widget makeView(BuildContext context, Workspace w, MakeKind kind) =>

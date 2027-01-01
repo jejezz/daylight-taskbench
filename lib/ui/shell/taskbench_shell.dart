@@ -66,6 +66,7 @@ import '../../window/window_mode.dart';
 import '../style/aurora_background.dart';
 import 'make/make_flow.dart';
 import 'make/make_panel.dart';
+import 'make/make_records.dart';
 import 'notice_panel.dart';
 import 'panel_host.dart';
 import 'panels/center_area.dart';
@@ -335,6 +336,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
 
   /// 만들기 위저드 — 다른 패널을 봐도 고른 것과 진행이 남는다.
   late final MakeFlow _make;
+  late final MakeRecords _records;
 
   /// 셸 단축키가 듣는 자리. 포커스를 쥔 패널이 숨으면 여기로 돌려준다.
   final _shellFocus = FocusNode(debugLabel: 'shell');
@@ -410,6 +412,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     ws.openFileHandler = _openFile;
     ws.makeHandler = _showMake;
     _make = MakeFlow(ws);
+    _records = MakeRecords(ws, [for (final d in widget.docks) if (d.isRunner) d]);
     ws.openLocationHandler = _openLocation;
     widget.editor?.pickSavePath = _pickSavePath;
     ws.addListener(_syncTitle);
@@ -521,6 +524,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   void _runEnded(DockModule dock, RunEnd end) {
     if (!mounted) return;
     _make.ended(dock.id, end);
+    _records.ended(dock.id, end);
     final l10n = AppLocalizations.of(context);
     ws.notices.add(
       end.ok ? NoticeKind.done : NoticeKind.failure,
@@ -586,6 +590,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     if (ws.pickFolderHandler == _pickAndOpen) ws.pickFolderHandler = null;
     if (ws.makeHandler == _showMake) ws.makeHandler = null;
     _make.dispose();
+    _records.dispose();
     if (ws.openFileHandler == _openFile) ws.openFileHandler = null;
     if (ws.openLocationHandler == _openLocation) ws.openLocationHandler = null;
     ws.unregisterBusyCheck(_anyBusy);
@@ -1090,6 +1095,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
               label: l10n.makeTitle,
               builder: (_) => MakePanel(
                 flow: _make,
+                records: _records,
                 workspace: ws,
                 runners: [for (final d in runs) if (d.isRunner) d],
                 runnerId: _runnerOf(shown)?.id,

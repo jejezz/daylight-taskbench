@@ -10,6 +10,7 @@ import 'package:daylight_taskbench/l10n/app_localizations.dart';
 import 'package:daylight_taskbench/theme/app_theme.dart';
 import 'package:daylight_taskbench/ui/shell/make/make_flow.dart';
 import 'package:daylight_taskbench/ui/shell/make/make_panel.dart';
+import 'package:daylight_taskbench/ui/shell/make/make_records.dart';
 import 'package:daylight_taskbench/workspace/workspace.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -81,10 +82,12 @@ void main() {
     });
     final make = MakeFlow(ws);
     final dock = BranchDock()..attach(ws);
+    final records = MakeRecords(ws, const []);
     addTearDown(() => tester.runAsync(() async {
       await tester.pumpWidget(const SizedBox());
       make.dispose();
       dock.dispose();
+      records.dispose();
       ws.dispose();
       await Future<void>.delayed(const Duration(milliseconds: 200));
       deleteTemp(dir);
@@ -100,6 +103,7 @@ void main() {
         home: Scaffold(
           body: MakePanel(
             flow: make,
+            records: records,
             workspace: ws,
             runners: const [],
             runnerId: null,

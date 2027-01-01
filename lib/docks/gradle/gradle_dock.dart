@@ -250,6 +250,12 @@ class GradleDock extends DockModule {
   Widget body(BuildContext context, Workspace w) => GradleDockBody(dock: this, workspace: w);
 
   @override
+  LocalRun? localRun(Workspace w) => _controller?.localRun;
+
+  @override
+  String? projectPath(Workspace w) => selected(w)?.path;
+
+  @override
   Widget makeView(BuildContext context, Workspace w, MakeKind kind) {
     final c = _controller;
     if (c == null) return const SizedBox.shrink();

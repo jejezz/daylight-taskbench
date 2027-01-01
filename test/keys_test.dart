@@ -17,6 +17,7 @@ const _commonKeys = {
   'editor_embedded', 'sidebar_side', 'panel_left', // 왼쪽에 둔 패널 · 내장 에디터 설정 · 사이드바 위치
   'terminal_font_size', 'terminal_scrollback', 'terminal_color_scheme', // 터미널 설정 (§1.13)
   'make_kind', // 만들기 위저드: 저장소마다 마지막에 고른 종류
+  'make_tried', // 만들기 위저드: 마지막으로 실행해 확인한 커밋
   'panel_width_dock', // 패널 너비
   'panel_width_explorer', 'panel_width_left', // 탐색기 너비
   'ui_font_family', 'editor_font_family', 'editor_color_scheme', // 화면 글꼴 · 편집기 글꼴 · 편집기 색상 구성표

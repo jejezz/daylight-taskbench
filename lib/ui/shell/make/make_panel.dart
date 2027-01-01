@@ -20,14 +20,18 @@ import '../../../docks/branch/ui/worktree_actions.dart';
 import '../../../docks/dock_module.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
+import '../../style/status_pill.dart';
 import '../../../workspace/workspace.dart';
 import '../panels/panel_header.dart';
 import 'make_flow.dart';
+import 'make_history_view.dart';
+import 'make_records.dart';
 
 class MakePanel extends StatelessWidget {
   const MakePanel({
     super.key,
     required this.flow,
+    required this.records,
     required this.workspace,
     required this.runners,
     required this.runnerId,
@@ -38,6 +42,7 @@ class MakePanel extends StatelessWidget {
   });
 
   final MakeFlow flow;
+  final MakeRecords records;
   final Workspace workspace;
 
   /// 이 폴더에서 쓸 수 있는 실행기들과 지금 고른 것.
@@ -69,7 +74,7 @@ class MakePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final repo = workspace.repo;
     return ListenableBuilder(
-      listenable: Listenable.merge([flow, workspace, ?repo, ?release, ...runners]),
+      listenable: Listenable.merge([flow, records, workspace, ?repo, ?release, ...runners]),
       builder: (context, _) {
         final l10n = AppLocalizations.of(context);
         final theme = Theme.of(context);
@@ -98,7 +103,10 @@ class MakePanel extends StatelessWidget {
                 ),
               ],
             ),
-            _Steps(kind: kind, current: !making ? 0 : (kind == MakeKind.release ? _releasePart : (busy || flow.result != null ? 2 : 1))),
+            _Steps(
+              kind: kind,
+              current: !making ? 0 : (kind == MakeKind.release ? _releasePart : (busy || flow.result != null ? 2 : 1)),
+            ),
             Expanded(
               child: making
                   ? (kind == MakeKind.release ? _ReleaseStep(panel: this) : _MakeStep(panel: this, dock: dock))
@@ -254,7 +262,10 @@ class _ChooseStep extends StatelessWidget {
     final needsBase = release && !panel.releasing && r != null && r.status.head != base;
     final dirty = needsBase && tracked > 0;
 
-    Widget option(MakeKind k, IconData icon, String title, String help) {
+    final canRun = dock != null;
+    final canBeta = panel.blocked(l10n, dock, MakeKind.beta) == null;
+
+    Widget option(MakeKind k, IconData icon, String title, String help, {bool next = false}) {
       final reason = panel.blocked(l10n, dock, k);
       return _KindCard(
         key: ValueKey('make.${k.name}'),
@@ -262,113 +273,157 @@ class _ChooseStep extends StatelessWidget {
         title: title,
         help: reason ?? help,
         selected: k == kind,
+        next: next,
         onTap: reason != null || locked ? null : () => flow.setKind(k),
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
-            children: [
-              if (locked) ...[
-                BlockedNote(
-                  l10n.makeBusy(busyDock.title(l10n)),
-                  actions: [
-                    BlockedAction(
-                      l10n.makeShowProgress,
-                      flow.runnerId == busyDock.id ? flow.resume : () => panel.onShowRunner(busyDock.id),
+    // 지금 브랜치에서 방금 실행한 커밋이면 여기서도 확인할 수 있다 (Runner에서 실행했을 때).
+    final pending = panel.records.pendingFor(dock);
+    final canConfirm = chosen == null && pending != null && pending.record.commit == git?.sha;
+
+    return MakeHistoryLoader(
+      repo: r,
+      refName: chosen?.name,
+      tip: chosen == null ? git?.sha : (chosen.subject, chosen.lastCommit),
+      dock: dock,
+      workspace: ws,
+      records: panel.records,
+      builder: (context, history) {
+        final nextKind = history?.next(canRun: canRun, canBeta: canBeta, changed: chosen == null && tracked > 0);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg),
+                children: [
+                  if (locked) ...[
+                    BlockedNote(
+                      l10n.makeBusy(busyDock.title(l10n)),
+                      actions: [
+                        BlockedAction(
+                          l10n.makeShowProgress,
+                          flow.runnerId == busyDock.id ? flow.resume : () => panel.onShowRunner(busyDock.id),
+                        ),
+                      ],
                     ),
+                    const SizedBox(height: AppSpacing.md),
                   ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              if (panel.runners.length > 1) ...[
-                Text(l10n.makeProject, style: theme.textTheme.labelLarge),
-                DropdownButton<String>(
-                  isExpanded: true,
-                  value: dock?.id,
-                  items: [
-                    for (final d in panel.runners) DropdownMenuItem(value: d.id, child: Text(d.title(l10n))),
-                  ],
-                  onChanged: locked ? null : (id) => id == null ? null : panel.onRunner(id),
-                ),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              Text(l10n.makeBranch, style: theme.textTheme.labelLarge),
-              DropdownButton<String>(
-                key: const ValueKey('make.branch'),
-                isExpanded: true,
-                value: chosen == null ? '' : _keyOf(chosen),
-                items: [
-                  DropdownMenuItem(
-                    value: '',
-                    child: Text(
-                      current == null ? l10n.makeBranchDetached(_short(git?.sha)) : l10n.makeBranchCurrent(current),
-                      overflow: TextOverflow.ellipsis,
+                  if (panel.runners.length > 1) ...[
+                    Text(l10n.makeProject, style: theme.textTheme.labelLarge),
+                    DropdownButton<String>(
+                      isExpanded: true,
+                      value: dock?.id,
+                      items: [for (final d in panel.runners) DropdownMenuItem(value: d.id, child: Text(d.title(l10n)))],
+                      onChanged: locked ? null : (id) => id == null ? null : panel.onRunner(id),
                     ),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                  Text(l10n.makeBranch, style: theme.textTheme.labelLarge),
+                  DropdownButton<String>(
+                    key: const ValueKey('make.branch'),
+                    isExpanded: true,
+                    value: chosen == null ? '' : _keyOf(chosen),
+                    items: [
+                      DropdownMenuItem(
+                        value: '',
+                        child: Text(
+                          current == null ? l10n.makeBranchDetached(_short(git?.sha)) : l10n.makeBranchCurrent(current),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      for (final b in others)
+                        DropdownMenuItem(
+                          value: _keyOf(b),
+                          child: Text(b.name, overflow: TextOverflow.ellipsis),
+                        ),
+                    ],
+                    onChanged: locked ? null : (v) => flow.setBranch(v == null || v.isEmpty ? null : v),
                   ),
-                  for (final b in others)
-                    DropdownMenuItem(value: _keyOf(b), child: Text(b.name, overflow: TextOverflow.ellipsis)),
+                  if (shown != null && shown.subject.isNotEmpty)
+                    Text(l10n.makeLastCommit(shown.subject, relativeTime(l10n, shown.lastCommit)), style: small),
+                  if (chosen == null) ...[
+                    if (changes > 0) Text(l10n.makeChanges(changes), style: small),
+                  ] else if (!release) ...[
+                    Text(l10n.makeWillSwitch(chosen.shortName), style: small),
+                    if (changes > 0) Text(l10n.makeCarryChanges(changes), style: small),
+                  ],
+                  if (history != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    MakeHistoryRows(
+                      history: history,
+                      canRun: canRun,
+                      canBeta: canBeta,
+                      onConfirm: canConfirm ? panel.records.confirm : null,
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(l10n.makeKind, style: theme.textTheme.labelLarge),
+                  const SizedBox(height: AppSpacing.sm),
+                  option(
+                    MakeKind.local,
+                    Icons.play_arrow_rounded,
+                    l10n.makeLocal,
+                    l10n.makeLocalHelp,
+                    next: nextKind == MakeKind.local,
+                  ),
+                  option(
+                    MakeKind.beta,
+                    Icons.card_giftcard_rounded,
+                    l10n.makeBeta,
+                    l10n.makeBetaHelp,
+                    next: nextKind == MakeKind.beta,
+                  ),
+                  option(
+                    MakeKind.release,
+                    Icons.rocket_launch_outlined,
+                    l10n.makeRelease,
+                    l10n.makeReleaseHelp(base),
+                    next: nextKind == MakeKind.release,
+                  ),
+                  if (release && panel.releasing)
+                    BlockedNote(
+                      l10n.makeReleaseResume(releaseFlow?.tag ?? ''),
+                      actions: [BlockedAction(l10n.makeReleaseResumeAction, flow.enterRelease)],
+                    )
+                  else if (release) ...[
+                    if (needsBase) Text(l10n.makeReleaseOn(base), style: small),
+                    if (dirty) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      BlockedNote(
+                        l10n.makeReleaseDirty(tracked, base),
+                        actions: [BlockedAction(l10n.bdCheckShowChanges, () => panel.onGitTab(branchTabChanges))],
+                      ),
+                    ],
+                    if (releaseFlow != null && shown != null && shown.shortName != base) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      ReleaseGap(
+                        flow: releaseFlow,
+                        branch: shown,
+                        onBeta: panel.blocked(l10n, dock, MakeKind.beta) == null && !locked
+                            ? () => flow.setKind(MakeKind.beta)
+                            : null,
+                      ),
+                    ],
+                  ],
                 ],
-                onChanged: locked ? null : (v) => flow.setBranch(v == null || v.isEmpty ? null : v),
               ),
-              if (shown != null && shown.subject.isNotEmpty)
-                Text(l10n.makeLastCommit(shown.subject, relativeTime(l10n, shown.lastCommit)), style: small),
-              if (chosen == null) ...[
-                if (changes > 0) Text(l10n.makeChanges(changes), style: small),
-              ] else if (!release) ...[
-                Text(l10n.makeWillSwitch(chosen.shortName), style: small),
-                if (changes > 0) Text(l10n.makeCarryChanges(changes), style: small),
-              ],
-              const SizedBox(height: AppSpacing.lg),
-              Text(l10n.makeKind, style: theme.textTheme.labelLarge),
-              const SizedBox(height: AppSpacing.sm),
-              option(MakeKind.local, Icons.play_arrow_rounded, l10n.makeLocal, l10n.makeLocalHelp),
-              option(MakeKind.beta, Icons.card_giftcard_rounded, l10n.makeBeta, l10n.makeBetaHelp),
-              option(MakeKind.release, Icons.rocket_launch_outlined, l10n.makeRelease, l10n.makeReleaseHelp(base)),
-              if (release && panel.releasing)
-                BlockedNote(
-                  l10n.makeReleaseResume(releaseFlow?.tag ?? ''),
-                  actions: [BlockedAction(l10n.makeReleaseResumeAction, flow.enterRelease)],
-                )
-              else if (release) ...[
-                if (needsBase) Text(l10n.makeReleaseOn(base), style: small),
-                if (dirty) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  BlockedNote(
-                    l10n.makeReleaseDirty(tracked, base),
-                    actions: [BlockedAction(l10n.bdCheckShowChanges, () => panel.onGitTab(branchTabChanges))],
-                  ),
-                ],
-                if (releaseFlow != null && shown != null && shown.shortName != base) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  ReleaseGap(
-                    flow: releaseFlow,
-                    branch: shown,
-                    onBeta: panel.blocked(l10n, dock, MakeKind.beta) == null && !locked
-                        ? () => flow.setKind(MakeKind.beta)
-                        : null,
-                  ),
-                ],
-              ],
-            ],
-          ),
-        ),
-        _Footer(
-          right: FilledButton(
-            key: const ValueKey('make.next'),
-            onPressed: locked || dirty || (r?.busy ?? false) ? null : () => _next(context, chosen),
-            child: Text(switch (kind) {
-              MakeKind.local => l10n.makeNextTarget,
-              MakeKind.beta => l10n.makeNextCheck,
-              MakeKind.release => panel.releasing ? l10n.makeReleaseResumeAction : l10n.makeNextRelease,
-            }),
-          ),
-        ),
-      ],
+            ),
+            _Footer(
+              right: FilledButton(
+                key: const ValueKey('make.next'),
+                onPressed: locked || dirty || (r?.busy ?? false) ? null : () => _next(context, chosen),
+                child: Text(switch (kind) {
+                  MakeKind.local => l10n.makeNextTarget,
+                  MakeKind.beta => l10n.makeNextCheck,
+                  MakeKind.release => panel.releasing ? l10n.makeReleaseResumeAction : l10n.makeNextRelease,
+                }),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -383,7 +438,11 @@ class _KindCard extends StatelessWidget {
     required this.help,
     required this.selected,
     required this.onTap,
+    this.next = false,
   });
+
+  /// 이 커밋에서 다음에 할 만한 일이다.
+  final bool next;
 
   final IconData icon;
   final String title;
@@ -423,9 +482,19 @@ class _KindCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          title,
-                          style: theme.textTheme.labelLarge?.copyWith(color: off ? theme.disabledColor : null),
+                        Row(
+                          children: [
+                            Text(
+                              title,
+                              style: theme.textTheme.labelLarge?.copyWith(color: off ? theme.disabledColor : null),
+                            ),
+                            if (next) ...[
+                              const SizedBox(width: AppSpacing.sm),
+                              Flexible(
+                                child: StatusPill(label: AppLocalizations.of(context).makeNextPill, tone: Tone.primary),
+                              ),
+                            ],
+                          ],
                         ),
                         Text(help, style: theme.textTheme.bodySmall),
                       ],
@@ -458,22 +527,34 @@ class _MakeStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final flow = panel.flow, d = dock;
-    final done = d != null && !d.busy(panel.workspace) && (flow.result?.ok ?? false);
+    final done = d != null && !d.busy(panel.workspace) && ((flow.result?.ok ?? false) || flow.confirmed);
+    final pending = flow.kind == MakeKind.local ? panel.records.pendingFor(d) : null;
+    if (pending != null) flow.confirmed = false; // 다시 실행했다
     final thenBeta = flow.kind == MakeKind.local && d != null && panel.blocked(l10n, d, MakeKind.beta) == null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
           child: d == null
-              ? Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: BlockedNote(l10n.makeNoProject),
-                )
+              ? Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: BlockedNote(l10n.makeNoProject))
               : KeyedSubtree(
                   key: ValueKey('${d.id}.${flow.kind.name}'),
                   child: d.makeView(context, panel.workspace, flow.kind),
                 ),
         ),
+        if (pending != null)
+          ConfirmRunBar(
+            pending: pending,
+            onConfirm: () async {
+              await panel.records.confirm();
+              flow.confirm();
+            },
+          )
+        else if (flow.confirmed)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+            child: Text(l10n.makeConfirmed, style: Theme.of(context).textTheme.bodySmall),
+          ),
         _Footer(
           left: TextButton.icon(
             key: const ValueKey('make.back'),
@@ -492,17 +573,15 @@ class _MakeStep extends StatelessWidget {
                   },
                   child: Text(l10n.makeThenBeta),
                 )
-              : flow.kind == MakeKind.beta
-              // 브랜치가 기본 브랜치에 병합됐는지부터 봐야 해서 첫 화면으로 간다.
-              ? FilledButton.tonal(
+              // 로컬 다음은 베타, 베타를 만들 수 없는 프로젝트와 베타 다음은 정식이다. 브랜치가 기본 브랜치에 병합됐는지부터 봐야 해서 첫 화면으로 간다.
+              : FilledButton.tonal(
                   onPressed: () {
                     flow
                       ..setKind(MakeKind.release)
                       ..back();
                   },
                   child: Text(l10n.makeThenRelease),
-                )
-              : null,
+                ),
         ),
       ],
     );
@@ -554,12 +633,16 @@ class _Footer extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-    decoration: BoxDecoration(border: Border(top: BorderSide(color: Theme.of(context).dividerColor))),
+    decoration: BoxDecoration(
+      border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
+    ),
     child: Row(
       children: [
         ?left,
         const SizedBox(width: AppSpacing.sm),
-        Expanded(child: Align(alignment: Alignment.centerRight, child: right)),
+        Expanded(
+          child: Align(alignment: Alignment.centerRight, child: right),
+        ),
       ],
     ),
   );

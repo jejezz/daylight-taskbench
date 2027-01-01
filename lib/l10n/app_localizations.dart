@@ -13270,6 +13270,96 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'이어서 하기'**
   String get makeReleaseResumeAction;
+
+  /// No description provided for @makeHistoryTried.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행 확인'**
+  String get makeHistoryTried;
+
+  /// No description provided for @makeHistoryBeta.
+  ///
+  /// In ko, this message translates to:
+  /// **'베타'**
+  String get makeHistoryBeta;
+
+  /// No description provided for @makeHistoryRelease.
+  ///
+  /// In ko, this message translates to:
+  /// **'릴리스'**
+  String get makeHistoryRelease;
+
+  /// No description provided for @makeHistoryNotYet.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 안 함'**
+  String get makeHistoryNotYet;
+
+  /// No description provided for @makeHistoryBehind.
+  ///
+  /// In ko, this message translates to:
+  /// **'커밋 {count}개 전 ({label})'**
+  String makeHistoryBehind(int count, String label);
+
+  /// No description provided for @makeHistoryElsewhere.
+  ///
+  /// In ko, this message translates to:
+  /// **'다른 커밋 ({label})'**
+  String makeHistoryElsewhere(String label);
+
+  /// No description provided for @makeHistoryDirty.
+  ///
+  /// In ko, this message translates to:
+  /// **'커밋하지 않은 변경을 담음 ({label})'**
+  String makeHistoryDirty(String label);
+
+  /// No description provided for @makeHistoryReleased.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag}에 들어 있음'**
+  String makeHistoryReleased(String tag);
+
+  /// No description provided for @makeHistorySinceTag.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag} 뒤로 커밋 {count}개'**
+  String makeHistorySinceTag(String tag, int count);
+
+  /// No description provided for @makeHistoryNoTag.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 없음'**
+  String get makeHistoryNoTag;
+
+  /// No description provided for @makeConfirm.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인함'**
+  String get makeConfirm;
+
+  /// No description provided for @makeConfirmAsk.
+  ///
+  /// In ko, this message translates to:
+  /// **'앱이 잘 되는지 봤으면 이 커밋에 남겨 두세요.'**
+  String get makeConfirmAsk;
+
+  /// No description provided for @makeConfirmAskDirty.
+  ///
+  /// In ko, this message translates to:
+  /// **'앱이 잘 되는지 봤으면 남겨 두세요. 커밋하지 않은 변경을 담아 실행한 것으로 적습니다.'**
+  String get makeConfirmAskDirty;
+
+  /// No description provided for @makeConfirmed.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행 확인을 남겼습니다.'**
+  String get makeConfirmed;
+
+  /// No description provided for @makeNextPill.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음 할 일'**
+  String get makeNextPill;
 }
 
 class _AppLocalizationsDelegate

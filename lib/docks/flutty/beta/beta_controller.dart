@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/build_record.dart';
 import '../../../core/command_runner.dart';
 import '../../../core/run_session.dart';
 import '../flutter/flutter_project.dart';
@@ -49,6 +50,7 @@ class BetaController extends ChangeNotifier {
   static const _signKey = 'flutty.beta_sign';
   static const _zipKey = 'flutty.beta_zip';
   static const _numbersKey = 'flutty.beta_numbers:';
+  static const _lastBetaKey = 'flutty.last_beta:';
 
   final CommandRunner runner;
   final bool hostIsMac;
@@ -364,14 +366,19 @@ class BetaController extends ChangeNotifier {
   static String _numbersKeyOf(String dir, String? repo, String? prefix) =>
       '$_numbersKey${(repo ?? '').isEmpty ? dir : '$repo|${prefix ?? ''}'}';
 
-  /// 이 컴퓨터에서 [series]로 마지막에 만든 베타의 번호. 없으면 0.
-  Future<int> lastNumber(String series) async {
+  Future<String?> _stored(String keyPrefix) async {
     final dir = project?.path;
-    if (dir == null) return 0;
+    if (dir == null) return null;
     final prefs = _prefs ??= await SharedPreferences.getInstance();
     final r = await Future.wait([_out(_gitCommonDir, dir), _out(_gitPrefix, dir)]);
-    return BetaNumbers.decode(prefs.getString(_numbersKeyOf(dir, r[0], r[1])))[series]?.number ?? 0;
+    return prefs.getString(_numbersKeyOf(dir, r[0], r[1]).replaceFirst(_numbersKey, keyPrefix));
   }
+
+  /// 이 컴퓨터에서 [series]로 마지막에 만든 베타의 번호. 없으면 0.
+  Future<int> lastNumber(String series) async => BetaNumbers.decode(await _stored(_numbersKey))[series]?.number ?? 0;
+
+  /// 이 컴퓨터에서 마지막으로 만든 베타. 없으면 null.
+  Future<BuildRecord?> lastBeta() async => BuildRecord.decode(await _stored(_lastBetaKey));
 
   /// 계획에 필요한 사실을 읽는다. 버전을 읽을 수 없으면 null.
   @visibleForTesting
@@ -598,6 +605,15 @@ class BetaController extends ChangeNotifier {
   Future<void> _rememberNumber(BetaFacts f) async {
     final series = f.version.series, number = f.number, key = f.numbersKey, prefs = _prefs;
     _numberChoice = null;
+    if (f.commit case final commit? when key != null && prefs != null) {
+      final made = BuildRecord(
+        commit: commit,
+        dirty: f.dirty,
+        label: f.version.full.split('+').first,
+        at: DateTime.now(),
+      );
+      await prefs.setString(key.replaceFirst(_numbersKey, _lastBetaKey), made.encode());
+    }
     if (series == null || number == null || key == null || prefs == null) return;
     final mark = BetaMark(number: number, commit: f.commit, dirty: f.dirty);
     await prefs.setString(key, BetaNumbers.decode(prefs.getString(key)).record(series, mark).encode());

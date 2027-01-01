@@ -8204,4 +8204,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get makeReleaseResumeAction => 'Continue';
+
+  @override
+  String get makeHistoryTried => 'Run checked';
+
+  @override
+  String get makeHistoryBeta => 'Beta';
+
+  @override
+  String get makeHistoryRelease => 'Release';
+
+  @override
+  String get makeHistoryNotYet => 'Not yet';
+
+  @override
+  String makeHistoryBehind(int count, String label) {
+    return '$count commits ago ($label)';
+  }
+
+  @override
+  String makeHistoryElsewhere(String label) {
+    return 'Another commit ($label)';
+  }
+
+  @override
+  String makeHistoryDirty(String label) {
+    return 'With uncommitted changes ($label)';
+  }
+
+  @override
+  String makeHistoryReleased(String tag) {
+    return 'Included in $tag';
+  }
+
+  @override
+  String makeHistorySinceTag(String tag, int count) {
+    return '$count commits since $tag';
+  }
+
+  @override
+  String get makeHistoryNoTag => 'None yet';
+
+  @override
+  String get makeConfirm => 'It works';
+
+  @override
+  String get makeConfirmAsk => 'If the app works, mark this commit as checked.';
+
+  @override
+  String get makeConfirmAskDirty =>
+      'If the app works, mark it as checked. It is recorded as run with uncommitted changes.';
+
+  @override
+  String get makeConfirmed => 'Marked as checked.';
+
+  @override
+  String get makeNextPill => 'Next';
 }

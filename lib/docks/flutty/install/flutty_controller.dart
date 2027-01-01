@@ -113,6 +113,10 @@ class FluttyController extends ChangeNotifier {
 
   bool running = false;
 
+  /// 도는 중인 일 (위저드가 어느 커밋을 실행했는지 적는 데 쓴다).
+  LocalRun? localRun;
+
+
   /// `flutter clean` + `flutter pub get`을 실행 중인지, 마지막 결과(null이면 아직 안 함).
   bool cleaning = false;
   bool? cleanResult;
@@ -388,6 +392,12 @@ class FluttyController extends ChangeNotifier {
     if (indices.isEmpty) return;
     running = true;
     final folder = project?.path ?? '';
+    localRun = LocalRun(
+      folder: folder,
+      target: device?.name ?? '',
+      builds: phase != RunPhase.run,
+      launches: indices.any((i) => p.steps[i].phase == RunPhase.run),
+    );
     hint = null;
     missingCommand = null;
     if (phase == RunPhase.all || statuses.length != p.steps.length) {
@@ -414,9 +424,11 @@ class FluttyController extends ChangeNotifier {
       if (r.exitCode == 127) missingCommand = p.steps[failed].args.first;
       hint = explainFailure(r.combined);
     }
+    final run = localRun;
+    localRun = null;
     running = false;
     notifyListeners();
-    _ended(RunEnd.of(out, p.steps, folder: folder));
+    _ended(RunEnd.of(out, p.steps, folder: folder, run: run));
   }
 
   /// 빌드 없이 실행할 수 있는지: release 결과물이 이미 있다.

@@ -7849,4 +7849,60 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get makeReleaseResumeAction => '이어서 하기';
+
+  @override
+  String get makeHistoryTried => '실행 확인';
+
+  @override
+  String get makeHistoryBeta => '베타';
+
+  @override
+  String get makeHistoryRelease => '릴리스';
+
+  @override
+  String get makeHistoryNotYet => '아직 안 함';
+
+  @override
+  String makeHistoryBehind(int count, String label) {
+    return '커밋 $count개 전 ($label)';
+  }
+
+  @override
+  String makeHistoryElsewhere(String label) {
+    return '다른 커밋 ($label)';
+  }
+
+  @override
+  String makeHistoryDirty(String label) {
+    return '커밋하지 않은 변경을 담음 ($label)';
+  }
+
+  @override
+  String makeHistoryReleased(String tag) {
+    return '$tag에 들어 있음';
+  }
+
+  @override
+  String makeHistorySinceTag(String tag, int count) {
+    return '$tag 뒤로 커밋 $count개';
+  }
+
+  @override
+  String get makeHistoryNoTag => '아직 없음';
+
+  @override
+  String get makeConfirm => '확인함';
+
+  @override
+  String get makeConfirmAsk => '앱이 잘 되는지 봤으면 이 커밋에 남겨 두세요.';
+
+  @override
+  String get makeConfirmAskDirty =>
+      '앱이 잘 되는지 봤으면 남겨 두세요. 커밋하지 않은 변경을 담아 실행한 것으로 적습니다.';
+
+  @override
+  String get makeConfirmed => '실행 확인을 남겼습니다.';
+
+  @override
+  String get makeNextPill => '다음 할 일';
 }

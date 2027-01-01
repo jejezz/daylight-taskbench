@@ -10,6 +10,7 @@ import 'package:daylight_taskbench/l10n/app_localizations.dart';
 import 'package:daylight_taskbench/theme/app_theme.dart';
 import 'package:daylight_taskbench/ui/shell/make/make_flow.dart';
 import 'package:daylight_taskbench/ui/shell/make/make_panel.dart';
+import 'package:daylight_taskbench/ui/shell/make/make_records.dart';
 import 'package:daylight_taskbench/workspace/workspace.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +24,20 @@ class _Dock extends DockModule {
   final String id;
   final bool beta;
   bool working = false;
+  LocalRun? run;
+  String? folder;
+
+  /// 앱을 실행하기 시작했거나(값) 끝났다(null).
+  void setRun(LocalRun? value) {
+    run = value;
+    working = value != null;
+    notifyListeners();
+  }
+
+  @override
+  LocalRun? localRun(Workspace w) => run;
+  @override
+  String? projectPath(Workspace w) => folder;
 
   void setWorking(bool value) {
     working = value;
@@ -53,6 +68,7 @@ void main() {
   late Workspace ws;
   late MakeFlow flow;
   late BranchDock gitDock;
+  late MakeRecords records;
   final gitTabs = <int>[];
   final shownRunners = <String>[];
 
@@ -77,11 +93,16 @@ void main() {
     });
     flow = MakeFlow(ws);
     gitDock = BranchDock()..attach(ws);
+    for (final d in docks) {
+      d.folder = ws.root;
+    }
+    records = MakeRecords(ws, docks);
     var picked = docks.firstOrNull?.id;
     addTearDown(() => tester.runAsync(() async {
       await tester.pumpWidget(const SizedBox());
       flow.dispose();
       gitDock.dispose();
+      records.dispose();
       ws.dispose();
       await Future<void>.delayed(const Duration(milliseconds: 100));
       deleteTemp(dir);
@@ -96,6 +117,7 @@ void main() {
           body: StatefulBuilder(
             builder: (context, setState) => MakePanel(
               flow: flow,
+              records: records,
               workspace: ws,
               runners: docks,
               runnerId: picked,
@@ -132,6 +154,7 @@ void main() {
     final again = MakeFlow(ws);
     expect(again.kind, MakeKind.beta);
     again.dispose();
+    await settle(tester); // 기록을 읽는 git이 끝날 때까지
     expect(tester.takeException(), isNull);
   });
 
@@ -178,6 +201,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('make.back')));
     await tester.pump();
     expect(next, findsOneWidget);
+    await settle(tester); // 기록을 읽는 git이 끝날 때까지
   });
 
   testWidgets('빌드할 프로젝트가 없으면 정식만 고를 수 있다', (tester) async {
@@ -215,6 +239,7 @@ void main() {
     await tester.pump();
     // 기본 브랜치에 병합됐는지부터 보도록 첫 화면으로 간다.
     expect((flow.step, flow.kind), (MakeStep.choose, MakeKind.release));
+    await settle(tester); // 기록을 읽는 git이 끝날 때까지
   });
 
   testWidgets('정식인데 다른 브랜치면 남은 커밋과 길을 보이고, 커밋하지 않은 변경이 있으면 전환하지 않는다', (tester) async {
@@ -250,6 +275,44 @@ void main() {
     await tester.tap(find.text('대신 베타로 만들기'));
     await tester.pump();
     expect(flow.kind, MakeKind.beta);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('실행하고 [확인함]을 눌러야 기록되고, 새 커밋이 생기면 표시가 지워진다', (tester) async {
+    final a = _Dock('a');
+    await pump(tester, [a]);
+    expect(find.textContaining('아직 안 함'), findsNWidgets(2)); // 실행 확인 · 베타
+    Finder pill(MakeKind k) => find.descendant(of: kind(k), matching: find.text('다음 할 일'));
+    expect(pill(MakeKind.local), findsOneWidget);
+
+    await tester.tap(next);
+    await settle(tester);
+    await tester.runAsync(() async => a.setRun(LocalRun(folder: dir.path, target: 'Mac', builds: true, launches: true)));
+    await settle(tester);
+    final confirm = find.byKey(const ValueKey('make.confirm'));
+    expect(confirm, findsOneWidget);
+    await tester.runAsync(() => tester.tap(confirm));
+    await settle(tester);
+    expect(confirm, findsNothing);
+    expect(find.text('실행 확인을 남겼습니다.'), findsOneWidget);
+    expect(find.text('이어서 베타 만들기'), findsNothing); // 아직 도는 중
+    await tester.runAsync(() async => a.setRun(null)); // 멈췄다
+    await tester.pump();
+    expect(find.text('이어서 베타 만들기'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('make.back')));
+    await settle(tester);
+    expect(find.textContaining('Mac · 방금'), findsOneWidget);
+    expect(pill(MakeKind.beta), findsOneWidget);
+
+    await tester.runAsync(() async {
+      File('${dir.path}/a.txt').writeAsStringSync('b');
+      await git(dir.path, ['commit', '-qam', 'fix: b']);
+      await ws.repo!.refresh();
+    });
+    await settle(tester);
+    expect(find.textContaining('커밋 1개 전 (Mac · 방금)'), findsOneWidget);
+    expect(pill(MakeKind.local), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

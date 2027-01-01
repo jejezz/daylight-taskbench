@@ -151,6 +151,18 @@ void main() {
       expect(c.output, contains('beta.4+'));
     });
 
+    test('마지막 베타의 커밋을 적는다. 실패한 빌드는 적지 않는다', () async {
+      final c = open();
+      expect(await c.lastBeta(), isNull);
+      await c.start();
+      final made = (await c.lastBeta())!;
+      expect([made.label, made.commit, made.dirty], ['2.0.1-beta.1', c.facts!.commit, false]);
+      await commit('one');
+      runner.buildExit = 1;
+      await c.start();
+      expect((await c.lastBeta())!.commit, made.commit);
+    });
+
     test('직접 고친 번호에서 이어지고, worktree 와 번호를 함께 쓴다', () async {
       final c = open();
       await c.refresh();

@@ -37,25 +37,46 @@ class RunSessionResult {
   bool get ok => failedIndex == null && !cancelled;
 }
 
+/// 도는 중인 로컬 빌드·실행. 시작할 때 만들고 끝나면 버린다 — 새로 시작하면 새 것이다.
+class LocalRun {
+  LocalRun({required this.folder, required this.target, required this.builds, required this.launches});
+
+  /// 프로젝트 폴더.
+  final String folder;
+
+  /// 어디서(기기) 또는 무엇으로(스크립트) 실행하는가.
+  final String target;
+
+  /// 지금 소스로 빌드한다. 거짓이면 전에 빌드한 것을 실행만 한다.
+  final bool builds;
+
+  /// 앱을 띄운다. 거짓이면 빌드·테스트·정리 같은 일이다.
+  final bool launches;
+}
+
 /// 실행기 칸의 일 하나가 끝났다 (사용자가 멈춘 것은 알리지 않는다). 셸이 알림으로 남긴다.
 class RunEnd {
-  const RunEnd({required this.ok, required this.what, this.output = '', this.folder = ''});
+  const RunEnd({required this.ok, required this.what, this.output = '', this.folder = '', this.run});
 
   /// [result]가 멈춘 것이면 null. 실패면 실패한 명령을, 성공이면 [done](없으면 첫 명령)을 [what]으로 한다.
-  static RunEnd? of(RunSessionResult result, List<RunStep> steps, {String folder = '', String? done}) {
+  static RunEnd? of(RunSessionResult result, List<RunStep> steps, {String folder = '', String? done, LocalRun? run}) {
     if (result.cancelled || steps.isEmpty) return null;
     final failed = result.failedIndex;
     return failed == null
-        ? RunEnd(ok: true, what: done ?? formatCommandLine(steps.first.args), folder: folder)
+        ? RunEnd(ok: true, what: done ?? formatCommandLine(steps.first.args), folder: folder, run: run)
         : RunEnd(
             ok: false,
             what: formatCommandLine(steps[failed].args),
             output: result.failedResult?.combined ?? '',
             folder: folder,
+            run: run,
           );
   }
 
   final bool ok;
+
+  /// 끝난 로컬 빌드·실행. 베타·정리면 null.
+  final LocalRun? run;
 
   /// 무엇을 했는가: 명령이나 만든 파일 이름.
   final String what;

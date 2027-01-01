@@ -66,6 +66,10 @@ class GradleController extends ChangeNotifier {
   bool loadingTasks = false;
 
   bool running = false;
+
+  /// 도는 중인 일 (위저드가 어느 커밋을 실행했는지 적는 데 쓴다).
+  LocalRun? localRun;
+
   List<StepStatus> statuses = const [];
   GradleFailure? hint;
   String? hintDetail;
@@ -283,6 +287,12 @@ class GradleController extends ChangeNotifier {
     if (running || !p.runnable) return;
     running = true;
     final folder = project?.path ?? '';
+    localRun = LocalRun(
+      folder: folder,
+      target: action == GradleAction.installRun ? selectedDevice?.name ?? '' : action.name,
+      builds: true,
+      launches: p.steps.any((s) => s.interactive || s.kind == GradleStepKind.launch),
+    );
     hint = null;
     hintDetail = null;
     missingCommand = null;
@@ -302,9 +312,11 @@ class GradleController extends ChangeNotifier {
       hint = explainGradleFailure(r.combined);
       if (hint == GradleFailure.installFailed) hintDetail = installFailedCode(r.combined);
     }
+    final run = localRun;
+    localRun = null;
     running = false;
     notifyListeners();
-    _ended(RunEnd.of(out, p.steps, folder: folder));
+    _ended(RunEnd.of(out, p.steps, folder: folder, run: run));
   }
 
   void cancel() => _session.cancel();

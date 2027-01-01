@@ -6,7 +6,8 @@
 
 import 'package:flutter/material.dart';
 
-import '../core/run_session.dart' show RunEnd;
+import '../core/build_record.dart';
+import '../core/run_session.dart' show LocalRun, RunEnd;
 import '../l10n/app_localizations.dart';
 import '../lsp/language_server_spec.dart';
 import '../theme/taskbench_style.dart';
@@ -72,6 +73,15 @@ abstract class DockModule extends ChangeNotifier {
   /// 위저드에서 이 칸으로 [kind]를 만들 수 없는 이유. 만들 수 있으면 null.
   String? makeBlocked(AppLocalizations l10n, Workspace w, MakeKind kind) =>
       kind == MakeKind.beta ? l10n.makeBetaFlutterOnly : null;
+
+  /// 도는 중인 로컬 빌드·실행 (베타·정리·점검은 아니다). 시작할 때마다 새 것이고 없으면 null.
+  LocalRun? localRun(Workspace w) => null;
+
+  /// 지금 고른 프로젝트의 폴더.
+  String? projectPath(Workspace w) => null;
+
+  /// 이 컴퓨터에서 마지막으로 만든 베타.
+  Future<BuildRecord?> lastBeta(Workspace w) async => null;
 
   /// 이 칸이 [series](`2.0.1-beta`)로 마지막에 만든 베타의 번호. 공개하는 베타의 번호를 정할 때 쓴다.
   Future<int> lastBetaNumber(String series) async => 0;
