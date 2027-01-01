@@ -181,4 +181,20 @@ void main() {
     p.setExplorer(true);
     expect(n, 1);
   });
+
+  test('사이드바 위치: 기본은 왼쪽, 바꾸면 한 번 알리고 저장하며, 이상한 값은 왼쪽', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final panels = PanelLayout(prefs);
+    expect(panels.sidebarSide, SidebarSide.left);
+    var notified = 0;
+    panels
+      ..addListener(() => notified++)
+      ..setSidebarSide(SidebarSide.right)
+      ..setSidebarSide(SidebarSide.right);
+    expect(notified, 1);
+    expect(PanelLayout(prefs).sidebarSide, SidebarSide.right);
+    await prefs.setString(PanelLayout.sidebarSideKey, 'top');
+    expect(PanelLayout(prefs).sidebarSide, SidebarSide.left);
+  });
 }

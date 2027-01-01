@@ -335,6 +335,10 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   /// 패널은 창 모드가 바뀌어도 같은 State 를 유지한다 (고른 탭·스크롤·실행 중 빌드가 그대로).
   final _topKey = GlobalKey(debugLabel: 'top');
   final _panelKey = GlobalKey(debugLabel: 'panel');
+
+  /// 사이드바를 끄는 동안 놓일 쪽과 사이드바의 높이.
+  final _sidebarDrop = ValueNotifier<({SidebarSide side, double height})?>(null);
+  final _sidebarKey = GlobalKey(debugLabel: 'sidebar');
   WindowMode? _lastWindowMode;
 
   Workspace get ws => widget.workspace;
@@ -389,8 +393,12 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     final mode = widget.panels.windowMode;
     if (mode == _lastWindowMode) return;
     _lastWindowMode = mode;
-    widget.windowMode?.switchTo(mode);
+    _resizeWindow(mode);
   }
+
+  /// 사이드바가 있는 쪽 가장자리를 고정하고 창을 넓히거나 좁힌다.
+  void _resizeWindow(WindowMode mode) =>
+      widget.windowMode?.switchTo(mode, anchorRight: widget.panels.sidebarSide == SidebarSide.right);
 
   String? _title;
 
@@ -438,6 +446,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     _lspSetup.dispose();
     _lsp.dispose();
     widget.panels.removeListener(_syncWindowMode);
+    _sidebarDrop.dispose();
     if (ws.refreshHandler == _refresh) ws.refreshHandler = null;
     if (ws.openHandler == _openPath) ws.openHandler = null;
     if (ws.pickFolderHandler == _pickAndOpen) ws.pickFolderHandler = null;
@@ -661,13 +670,13 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   Future<void> _openCover(WidgetBuilder builder) async {
     if (_coverOpen) return;
     setState(() => _coverOpen = true);
-    widget.windowMode?.switchTo(WindowMode.expanded);
+    _resizeWindow(WindowMode.expanded);
     try {
       await Navigator.of(context).push<void>(MaterialPageRoute(fullscreenDialog: true, builder: builder));
     } finally {
       if (mounted) {
         setState(() => _coverOpen = false);
-        widget.windowMode?.switchTo(widget.panels.windowMode);
+        _resizeWindow(widget.panels.windowMode);
       }
     }
   }
@@ -917,10 +926,12 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   );
 
   /// 제목 줄·프로젝트 줄([top])은 창 전체 폭으로 맨 위에 있고, 그 아래가 [sidebar] · [panel] · 가운데(에디터|터미널)다.
+  /// 사이드바가 오른쪽이면 좌우를 뒤집는다 (가운데 · 패널 · 사이드바).
   /// 사이드바와 카드의 윗변은 같은 높이다. 가운데가 없으면 패널이 남는 폭을 다 쓴다 (docs/SIDEBAR_LAYOUT.md §2).
   Widget _body(Widget top, Widget sidebar, Widget panel) {
     final panels = widget.panels;
     final widths = _panelWidths;
+    final right = panels.sidebarSide == SidebarSide.right;
     return Column(
       children: [
         top,
@@ -935,44 +946,62 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                   hasCenter: panels.hasCenter,
                   preferred: widths.dock,
                 );
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    sidebar,
-                    const SizedBox(width: PanelWidths.pad),
-                    SizedBox(
-                      width: column - PanelWidths.pad - PanelWidths.handle,
-                      height: c.maxHeight,
-                      // 칸들은 창이 아니라 **패널의 크기**를 화면 크기로 본다. 그렇지 않으면 창이 넓다는 이유로 Git 칸이
-                      // "넓은 창 배치"(왼쪽 레일)로 바뀌고 단추 라벨 힌트가 좁은 패널에 넘친다.
-                      child: MediaQuery(
-                        data: MediaQuery.of(context).copyWith(size: Size(column, c.maxHeight)),
-                        child: panel,
-                      ),
+                // 키가 있어야 좌우를 뒤집어도 편집기·터미널의 State 가 남는다.
+                final parts = [
+                  sidebar,
+                  const SizedBox(width: PanelWidths.pad),
+                  SizedBox(
+                    key: const ValueKey('body.panel'),
+                    width: column - PanelWidths.pad - PanelWidths.handle,
+                    height: c.maxHeight,
+                    // 칸들은 창이 아니라 **패널의 크기**를 화면 크기로 본다. 그렇지 않으면 창이 넓다는 이유로 Git 칸이
+                    // "넓은 창 배치"(왼쪽 레일)로 바뀌고 단추 라벨 힌트가 좁은 패널에 넘친다.
+                    child: MediaQuery(
+                      data: MediaQuery.of(context).copyWith(size: Size(column, c.maxHeight)),
+                      child: panel,
                     ),
-                    if (panels.hasCenter) ...[
-                      PanelDivider(
-                        semanticLabel: AppLocalizations.of(context).panelResizeHandle,
-                        // 오른쪽으로 끌면 패널이 넓어진다 (지금 보이는 폭에서 시작한다).
-                        onDelta: (dx) => widths.setDock(column + dx),
-                        onReset: widths.resetDock,
-                      ),
-                      Expanded(
-                        child: SizedBox(
-                          height: c.maxHeight,
-                          child: PanelCard(
-                            child: CenterArea(
-                              panels: panels,
-                              workspace: ws,
-                              terminals: _terminals,
-                              terminalSettings: _terminalSettings,
-                              editor: _editor,
-                            ),
+                  ),
+                  if (panels.hasCenter) ...[
+                    PanelDivider(
+                      key: const ValueKey('body.divider'),
+                      semanticLabel: AppLocalizations.of(context).panelResizeHandle,
+                      // 가운데 쪽으로 끌면 패널이 넓어진다 (지금 보이는 폭에서 시작한다).
+                      onDelta: (dx) => widths.setDock(right ? column - dx : column + dx),
+                      onReset: widths.resetDock,
+                    ),
+                    Expanded(
+                      key: const ValueKey('body.center'),
+                      child: SizedBox(
+                        height: c.maxHeight,
+                        child: PanelCard(
+                          child: CenterArea(
+                            panels: panels,
+                            workspace: ws,
+                            terminals: _terminals,
+                            terminalSettings: _terminalSettings,
+                            editor: _editor,
                           ),
                         ),
                       ),
-                    ],
-                    const SizedBox(width: PanelWidths.pad),
+                    ),
+                  ],
+                  const SizedBox(width: PanelWidths.pad),
+                ];
+                return Stack(
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: right ? parts.reversed.toList() : parts,
+                    ),
+                    ValueListenableBuilder(
+                      valueListenable: _sidebarDrop,
+                      builder: (_, drop, _) => drop == null
+                          ? const SizedBox.shrink()
+                          : Align(
+                              alignment: drop.side == SidebarSide.left ? Alignment.topLeft : Alignment.topRight,
+                              child: SidebarGhost(side: drop.side, height: drop.height),
+                            ),
+                    ),
                   ],
                 );
               },
@@ -1101,7 +1130,15 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                                 ],
                               ),
                             ),
-                            Sidebar(items: _sidebarItems(shown, current)),
+                            Sidebar(
+                              key: _sidebarKey,
+                              items: _sidebarItems(shown, current),
+                              side: widget.panels.sidebarSide,
+                              onSide: widget.panels.setSidebarSide,
+                              onDrag: (side) => _sidebarDrop.value = side == null
+                                  ? null
+                                  : (side: side, height: _sidebarKey.currentContext?.size?.height ?? 0),
+                            ),
                             KeyedSubtree(
                               key: _panelKey,
                               child: GithubAdminScope(

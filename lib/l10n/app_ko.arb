@@ -3461,6 +3461,11 @@
     }
   },
   "sidebarRunner": "Runner",
+  "sidebarMoveRight": "사이드바를 오른쪽으로 옮기기",
+  "sidebarMoveLeft": "사이드바를 왼쪽으로 옮기기",
+  "settingsSidebarSide": "사이드바 위치",
+  "settingsSidebarLeft": "왼쪽",
+  "settingsSidebarRight": "오른쪽",
   "sidebarCenter": "편집기 / 터미널",
   "panelExplorer": "탐색기",
   "panelEditor": "편집기",

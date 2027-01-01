@@ -3409,6 +3409,11 @@
     }
   },
   "sidebarRunner": "Runner",
+  "sidebarMoveRight": "Move sidebar to the right",
+  "sidebarMoveLeft": "Move sidebar to the left",
+  "settingsSidebarSide": "Sidebar position",
+  "settingsSidebarLeft": "Left",
+  "settingsSidebarRight": "Right",
   "sidebarCenter": "Editor / Terminal",
   "panelExplorer": "Explorer",
   "panelEditor": "Editor",

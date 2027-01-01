@@ -8141,6 +8141,36 @@ abstract class AppLocalizations {
   /// **'Runner'**
   String get sidebarRunner;
 
+  /// No description provided for @sidebarMoveRight.
+  ///
+  /// In ko, this message translates to:
+  /// **'사이드바를 오른쪽으로 옮기기'**
+  String get sidebarMoveRight;
+
+  /// No description provided for @sidebarMoveLeft.
+  ///
+  /// In ko, this message translates to:
+  /// **'사이드바를 왼쪽으로 옮기기'**
+  String get sidebarMoveLeft;
+
+  /// No description provided for @settingsSidebarSide.
+  ///
+  /// In ko, this message translates to:
+  /// **'사이드바 위치'**
+  String get settingsSidebarSide;
+
+  /// No description provided for @settingsSidebarLeft.
+  ///
+  /// In ko, this message translates to:
+  /// **'왼쪽'**
+  String get settingsSidebarLeft;
+
+  /// No description provided for @settingsSidebarRight.
+  ///
+  /// In ko, this message translates to:
+  /// **'오른쪽'**
+  String get settingsSidebarRight;
+
   /// No description provided for @sidebarCenter.
   ///
   /// In ko, this message translates to:

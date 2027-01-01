@@ -14,6 +14,9 @@ import 'package:daylight_taskbench/explorer/project_search_view.dart';
 import 'package:daylight_taskbench/problems/problems_view.dart';
 import 'package:daylight_taskbench/editor/problem_marks.dart';
 import 'package:daylight_taskbench/ui/shell/panels/center_area.dart';
+import 'package:daylight_taskbench/settings/system_fonts.dart';
+import 'package:daylight_taskbench/ui/shell/panel_host.dart';
+import 'package:daylight_taskbench/ui/shell/panels/panel_divider.dart';
 import 'package:daylight_taskbench/ui/shell/panels/panel_layout.dart';
 import 'package:daylight_taskbench/ui/shell/panels/panel_widths.dart';
 import 'package:daylight_taskbench/ui/shell/sidebar.dart';
@@ -24,6 +27,7 @@ import 'package:daylight_taskbench/workspace/git_state.dart';
 import 'package:daylight_taskbench/workspace/workspace.dart';
 import 'package:daylight_taskbench/ui/shell/shared_bar.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -193,7 +197,7 @@ void main() {
       }
       expect(bar.left, 0);
       expect(bar.width, PanelWidths.sidebar);
-      expect(bar.height, lessThan(260));
+      expect(bar.height, lessThan(300));
       expect(tester.getRect(cards.last).right, size.width - PanelWidths.pad);
       expect(tester.takeException(), isNull);
     });
@@ -334,6 +338,111 @@ void main() {
     panels.setExplorer(false);
     await tester.pumpAndSettle();
     expect(ExplorerDropZone.contains(center), isFalse);
+  });
+
+  group('사이드바 위치', () {
+    for (final size in const [Size(488, 960), Size(428, 560), Size(1240, 820)]) {
+      testWidgets('오른쪽이면 좌우가 뒤집힌다: 가운데 · 패널 · 사이드바 (${size.width})', (tester) async {
+        final panels = await _pump(tester, size: size, docks: [BranchDock()], prefs: {'sidebar_side': 'right'});
+        if (size.width > 1000) {
+          panels.toggleCenter();
+          await tester.pumpAndSettle();
+        }
+        final bar = tester.getRect(find.byType(Sidebar));
+        final rects = [for (final e in find.byType(PanelCard).evaluate()) tester.getRect(find.byWidget(e.widget))]
+          ..sort((a, b) => a.left.compareTo(b.left));
+        expect(bar.right, size.width);
+        expect(rects.first.left, PanelWidths.pad);
+        expect(rects.last.right, bar.left - PanelWidths.pad);
+        for (final r in rects) {
+          expect([r.top, r.bottom], [bar.top, size.height - statusBarHeight - PanelWidths.pad]);
+        }
+        if (size.width > 1000) {
+          expect(tester.getRect(find.byType(CenterArea)).right, lessThan(rects.last.left));
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('⇄ 단추로 옮기고, 칸과 가운데의 State 가 남는다', (tester) async {
+      final panels = await _pump(tester);
+      await tester.tap(find.text('count 0'));
+      panels.toggleCenter();
+      await tester.pumpAndSettle();
+      final center = tester.state(find.descendant(of: find.byType(CenterArea), matching: find.byWidgetPredicate((w) => w is StatefulWidget)).first);
+      await tester.tap(_item('side'));
+      await tester.pumpAndSettle();
+      expect(panels.sidebarSide, SidebarSide.right);
+      expect(tester.getRect(find.byType(Sidebar)).right, 1240);
+      expect(find.text('count 1'), findsOneWidget);
+      expect(center.mounted, isTrue);
+      await tester.tap(_item('side'));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.byType(Sidebar)).left, 0);
+      expect(find.text('count 1'), findsOneWidget);
+    });
+
+    testWidgets('끌기: 반대쪽 반으로 넘겨 놓으면 옮겨지고, 넘기지 않으면 그대로다. 끄는 동안 놓일 쪽을 보인다', (tester) async {
+      final panels = await _pump(tester, size: const Size(488, 960));
+      final g = await tester.startGesture(tester.getCenter(_item('explorer')), kind: PointerDeviceKind.mouse);
+      await g.moveBy(const Offset(30, 0));
+      await g.moveBy(const Offset(30, 0));
+      await tester.pump();
+      expect(tester.getRect(find.byType(SidebarGhost)).left, 0);
+      await g.moveBy(const Offset(300, 0));
+      await tester.pump();
+      expect(tester.getRect(find.byType(SidebarGhost)).right, 488);
+      expect(tester.getRect(find.byType(SidebarGhost)).height, tester.getRect(find.byType(Sidebar)).height);
+      await g.moveBy(const Offset(-300, 0));
+      await g.up();
+      await tester.pumpAndSettle();
+      expect(panels.sidebarSide, SidebarSide.left);
+      expect(find.byType(SidebarGhost), findsNothing);
+      expect(panels.explorer, isFalse); // 끌기는 누르기가 아니다
+
+      await tester.dragFrom(tester.getCenter(_item('explorer')), const Offset(400, 0), kind: PointerDeviceKind.mouse);
+      await tester.pumpAndSettle();
+      expect(panels.sidebarSide, SidebarSide.right);
+      await tester.dragFrom(tester.getCenter(_item('explorer')), const Offset(-400, 0), kind: PointerDeviceKind.mouse);
+      await tester.pumpAndSettle();
+      expect(panels.sidebarSide, SidebarSide.left);
+    });
+
+    testWidgets('마우스가 조금 흔들려도 누른 것으로 본다', (tester) async {
+      final panels = await _pump(tester, size: const Size(488, 960));
+      final g = await tester.startGesture(tester.getCenter(_item('explorer')), kind: PointerDeviceKind.mouse);
+      await g.moveBy(const Offset(4, 1));
+      await g.moveBy(const Offset(4, 1));
+      await g.up();
+      await tester.pumpAndSettle();
+      expect(panels.explorer, isTrue);
+      expect(panels.sidebarSide, SidebarSide.left);
+    });
+
+    testWidgets('오른쪽일 때 구분선을 왼쪽으로 끌면 패널이 넓어진다', (tester) async {
+      final panels = await _pump(tester, prefs: {'sidebar_side': 'right'});
+      panels.toggleCenter();
+      await tester.pumpAndSettle();
+      double width() => tester.getRect(find.byType(PanelHost)).width;
+      final before = width();
+      await tester.drag(find.byType(PanelDivider), const Offset(-60, 0), kind: PointerDeviceKind.mouse);
+      await tester.pumpAndSettle();
+      expect(width(), greaterThan(before + 20));
+    });
+
+    testWidgets('설정에서도 바꾼다', (tester) async {
+      SystemFonts.instance.debugSet(['Segoe UI', 'Consolas']);
+      final panels = await _pump(tester, size: const Size(900, 900));
+      await tester.tap(find.byTooltip('설정').first);
+      await tester.pumpAndSettle();
+      final button = find.descendant(of: find.byType(SegmentedButton<SidebarSide>), matching: find.text('오른쪽'));
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(panels.sidebarSide, SidebarSide.right);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   testWidgets('새로 고침은 프로젝트 이름 앞, 앱 바에는 설정과 정보만 있다', (tester) async {

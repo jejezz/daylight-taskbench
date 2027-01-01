@@ -10,11 +10,20 @@ import '../../../window/window_mode.dart' show WindowMode;
 /// 가운데 영역에 보이는 것. 에디터와 터미널은 동시에 보이지 않고 서로 전환된다.
 enum CenterView { editor, terminal }
 
+/// 사이드바를 두는 쪽. 패널은 언제나 사이드바 바로 옆이다.
+enum SidebarSide {
+  left,
+  right;
+
+  SidebarSide get opposite => this == left ? right : left;
+}
+
 class PanelLayout extends ChangeNotifier {
   /// 탐색기·에디터·터미널 켜짐은 **저장하지 않는다** — 앱은 항상 도킹 모드(기본 화면)로 시작한다.
-  /// 저장하는 것은 내장 에디터 설정과 가운데에서 마지막으로 본 쪽뿐이다.
+  /// 저장하는 것은 사이드바 위치, 내장 에디터 설정, 가운데에서 마지막으로 본 쪽뿐이다.
   PanelLayout(this._prefs)
-    : _embeddedEditor = _prefs.getBool(embeddedEditorKey) ?? true,
+    : _sidebarSide = SidebarSide.values.asNameMap()[_prefs.getString(sidebarSideKey)] ?? SidebarSide.left,
+      _embeddedEditor = _prefs.getBool(embeddedEditorKey) ?? true,
       _preferred =
           CenterView.values.asNameMap()[_prefs.getString(centerKey)] ??
           CenterView.editor;
@@ -22,8 +31,10 @@ class PanelLayout extends ChangeNotifier {
   /// 저장 키 — 앱 공통 목록(`keys_test`)에 있다.
   static const centerKey = 'panel_center';
   static const embeddedEditorKey = 'editor_embedded';
+  static const sidebarSideKey = 'sidebar_side';
 
   final SharedPreferences _prefs;
+  SidebarSide _sidebarSide;
   bool _explorer = false;
   bool _editor = false;
   bool _terminal = false;
@@ -61,6 +72,16 @@ class PanelLayout extends ChangeNotifier {
   /// 파일을 내장 에디터로 열 상황인가. 탐색기나 에디터 자리를 쓰는 중이면 그렇고, 좁은 창에서 Git·Runner 만 보는 중이면
   /// 옆에 둔 외부 편집기로 연다.
   bool get opensInEditor => _embeddedEditor && (_explorer || hasCenter);
+
+  SidebarSide get sidebarSide => _sidebarSide;
+
+  /// 사이드바를 옮긴다. 보이던 패널과 가운데는 그대로 두고 좌우만 뒤집는다.
+  void setSidebarSide(SidebarSide side) {
+    if (side == _sidebarSide) return;
+    _sidebarSide = side;
+    _prefs.setString(sidebarSideKey, side.name);
+    notifyListeners();
+  }
 
   void setExplorer(bool on) {
     if (on == _explorer) return;

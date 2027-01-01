@@ -3,7 +3,7 @@
 //
 // - 모드가 바뀌면 **너비만** 그 모드의 것으로 바꾼다. 높이는 사용자가 맞춰 둔 그대로 둔다 (패널을 켰다고
 //   창 높이가 바뀌면 안 된다). 너비는 모드별로 기억한다.
-// - **사이드바가 있는 쪽 가장자리를 고정한 채** 반대쪽으로 늘어나거나 줄어든다 (지금은 왼쪽 고정). 창이 화면 밖으로
+// - **사이드바가 있는 쪽 가장자리를 고정한 채** 반대쪽으로 늘어나거나 줄어든다. 창이 화면 밖으로
 //   나가지 않게 모니터 작업 영역 안으로 맞추고, 그래서 밀렸으면 다시 좁아질 때 밀리기 전 자리로 돌아간다.
 // - 앱은 항상 도킹 모드로 시작한다 (패널 켜짐은 저장하지 않는다). Windows 는 기존 [WindowPlacement]가 도킹
 //   모드의 위치·크기를 기억한다 (다른 모드에서는 저장하지 않아 다음 시작이 큰 창으로 열리지 않는다).
@@ -60,10 +60,10 @@ WindowModeSpec specOf(WindowMode mode) => switch (mode) {
 
 /// 크기 계산 (화면에 아무것도 하지 않는 순수 함수라서 테스트할 수 있다).
 abstract final class WindowModeMath {
-  /// [current] 창을 [target] 크기로 바꾼다. 왼쪽 가장자리와 위쪽을 고정하고 오른쪽으로 늘어난다.
+  /// [current] 창을 [target] 크기로 바꾼다. 위쪽과 사이드바가 있는 가장자리([right]면 오른쪽, 아니면 왼쪽)를 고정한다.
   /// [work]가 있으면 그 작업 영역 안에 들어오도록 줄이고 밀어 넣는다.
-  static Rect anchoredLeft(Rect current, Size target, {Rect? work}) {
-    final rect = current.topLeft & target;
+  static Rect anchored(Rect current, Size target, {bool right = false, Rect? work}) {
+    final rect = Offset(right ? current.right - target.width : current.left, current.top) & target;
     return work == null ? rect : fitInto(rect, work);
   }
 
@@ -79,9 +79,9 @@ abstract final class WindowModeMath {
     );
   }
 
-  /// 좁은 창으로 돌아갈 때의 왼쪽. 넓힐 때 화면 끝에 걸려 [from]에서 [to]로 밀렸고 그 뒤 창이 그대로면 [from],
+  /// 좁은 창으로 돌아갈 때 고정할 가장자리의 x. 넓힐 때 화면 끝에 걸려 [from]에서 [to]로 밀렸고 그 뒤 창이 그대로면 [from],
   /// 사용자가 옮겼으면(또는 밀리지 않았으면) 지금 자리 [current].
-  static double returnLeft(double current, ({double from, double to})? pushed) =>
+  static double returnEdge(double current, ({double from, double to})? pushed) =>
       pushed != null && (current - pushed.to).abs() <= 2 ? pushed.from : current;
 
   /// 모드가 바뀔 때의 목표 크기: 너비는 그 모드의 기억(없으면 기본), 높이는 지금 높이 그대로.
@@ -168,8 +168,9 @@ class WindowModeController with WindowListener {
   /// 이번 실행에서 저장된 좁은 창을 넓혔다.
   late final bool _widened;
 
-  /// 넓은 창이 화면 끝에 걸려 밀렸을 때, 밀리기 전과 뒤의 왼쪽 좌표.
+  /// 넓은 창이 화면 끝에 걸려 밀렸을 때, 밀리기 전과 뒤의 고정한 가장자리 x. [_pushedRight]는 그때 고정한 쪽.
   ({double from, double to})? _pushed;
+  bool _pushedRight = false;
   WindowMode _mode = WindowMode.dock;
   Timer? _debounce;
 
@@ -322,7 +323,8 @@ class WindowModeController with WindowListener {
   // ── 모드 전환 ────────────────────────────────────────────────────────────
 
   /// 모드가 바뀌었을 때 창의 **너비만** 그 모드의 것으로 바꾼다 (높이는 그대로). 같은 모드면 아무것도 하지 않는다.
-  Future<void> switchTo(WindowMode next) async {
+  /// [anchorRight]는 사이드바가 오른쪽에 있는가 — 그쪽 가장자리를 고정한다.
+  Future<void> switchTo(WindowMode next, {bool anchorRight = false}) async {
     if (next == _mode) return;
     final prev = _mode;
     final from = specOf(prev);
@@ -348,16 +350,13 @@ class WindowModeController with WindowListener {
         spec: to,
       );
       final widening = next == WindowMode.expanded;
-      final start = widening
-          ? current
-          : Rect.fromLTWH(
-              WindowModeMath.returnLeft(current.left, _pushed),
-              current.top,
-              current.width,
-              current.height,
-            );
-      final bounds = WindowModeMath.anchoredLeft(start, target, work: await _workAreaOf(current));
-      _pushed = widening && bounds.left != current.left ? (from: current.left, to: bounds.left) : null;
+      double edge(Rect r) => anchorRight ? r.right : r.left;
+      // 넓은 동안 사이드바를 반대쪽으로 옮겼으면 밀린 기록은 다른 가장자리의 것이라 쓰지 않는다.
+      final pushed = widening || _pushedRight != anchorRight ? null : _pushed;
+      final start = current.translate(WindowModeMath.returnEdge(edge(current), pushed) - edge(current), 0);
+      final bounds = WindowModeMath.anchored(start, target, right: anchorRight, work: await _workAreaOf(current));
+      _pushed = widening && edge(bounds) != edge(current) ? (from: edge(current), to: edge(bounds)) : null;
+      _pushedRight = anchorRight;
       await windowManager.setBounds(bounds);
       await windowManager.setMinimumSize(to.minimum);
     } catch (e) {

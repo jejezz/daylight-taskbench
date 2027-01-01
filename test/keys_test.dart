@@ -14,7 +14,7 @@ const _commonKeys = {
   'recent_dirs', 'dock_expanded', 'editor_command', // Workspace · 셸 · 편집기 명령(공통)
   'window_placement', // 창 크기·위치 (window-placement.md 템플릿)
   'window_size_dock', 'window_pos_dock', 'window_width_dock', 'window_width_expanded', 'window_sidebar', // 모드별 창 크기 · 사이드바만큼 넓혔음
-  'panel_center', 'editor_embedded', // 확장 패널: 가운데 마지막 선택 · 내장 에디터 설정 (§1.13)
+  'panel_center', 'editor_embedded', 'sidebar_side', // 가운데 마지막 선택 · 내장 에디터 설정 · 사이드바 위치
   'terminal_font_size', 'terminal_scrollback', 'terminal_color_scheme', // 터미널 설정 (§1.13)
   'panel_width_dock', // 패널 너비
   'ui_font_family', 'editor_font_family', 'editor_color_scheme', // 화면 글꼴 · 편집기 글꼴 · 편집기 색상 구성표

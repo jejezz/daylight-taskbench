@@ -4784,6 +4784,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sidebarRunner => 'Runner';
 
   @override
+  String get sidebarMoveRight => '사이드바를 오른쪽으로 옮기기';
+
+  @override
+  String get sidebarMoveLeft => '사이드바를 왼쪽으로 옮기기';
+
+  @override
+  String get settingsSidebarSide => '사이드바 위치';
+
+  @override
+  String get settingsSidebarLeft => '왼쪽';
+
+  @override
+  String get settingsSidebarRight => '오른쪽';
+
+  @override
   String get sidebarCenter => '편집기 / 터미널';
 
   @override

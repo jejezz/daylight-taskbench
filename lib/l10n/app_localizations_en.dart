@@ -5055,6 +5055,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sidebarRunner => 'Runner';
 
   @override
+  String get sidebarMoveRight => 'Move sidebar to the right';
+
+  @override
+  String get sidebarMoveLeft => 'Move sidebar to the left';
+
+  @override
+  String get settingsSidebarSide => 'Sidebar position';
+
+  @override
+  String get settingsSidebarLeft => 'Left';
+
+  @override
+  String get settingsSidebarRight => 'Right';
+
+  @override
   String get sidebarCenter => 'Editor / Terminal';
 
   @override
