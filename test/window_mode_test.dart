@@ -128,11 +128,11 @@ void main() {
   });
 
   test('사이드바와 패널이 들어가는 최소 폭', () {
-    expect(dockSpec.minimum.width, PanelWidths.sidebar + PanelWidths.minDock);
-    expect(dockSpec.size.width, PanelWidths.sidebar + PanelWidths.defaultDock);
+    expect(dockSpec.minimum.width, PanelWidths.sidebar + PanelColumn.right.min);
+    expect(dockSpec.size.width, PanelWidths.sidebar + PanelColumn.right.normal);
     expect(
       expandedSpec.minimum.width,
-      greaterThanOrEqualTo(PanelWidths.sidebar + PanelWidths.minDock + PanelWidths.minCenter + PanelWidths.minExplorer + PanelWidths.pad),
+      greaterThanOrEqualTo(PanelWidths.sidebar + PanelColumn.right.min + PanelWidths.minCenter + PanelColumn.explorer.min + PanelWidths.pad),
     );
   });
 

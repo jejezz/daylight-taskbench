@@ -356,6 +356,9 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   /// 사이드바를 끄는 동안 놓일 쪽과 사이드바의 높이.
   final _sidebarDrop = ValueNotifier<({SidebarSide side, double height})?>(null);
   final _sidebarKey = GlobalKey(debugLabel: 'sidebar');
+
+  /// 패널을 끄는 동안 놓일 쪽.
+  final _panelDrop = ValueNotifier<PanelSide?>(null);
   WindowMode? _lastWindowMode;
 
   Workspace get ws => widget.workspace;
@@ -536,6 +539,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     _lsp.dispose();
     widget.panels.removeListener(_panelsChanged);
     _sidebarDrop.dispose();
+    _panelDrop.dispose();
     if (ws.refreshHandler == _refresh) ws.refreshHandler = null;
     if (ws.openHandler == _openPath) ws.openHandler = null;
     if (ws.pickFolderHandler == _pickAndOpen) ws.pickFolderHandler = null;
@@ -1187,9 +1191,12 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     final l10n = AppLocalizations.of(context);
     final widths = _panelWidths;
     final atRight = panels.sidebarSide == SidebarSide.right;
-    final left = start == null && panels.front(PanelSide.left) != null;
-    final right = start == null && panels.front(PanelSide.right) != null;
+    final leftColumn = start == null ? panels.columnOf(PanelSide.left) : null;
+    final rightColumn = start == null ? panels.columnOf(PanelSide.right) : null;
+    final left = leftColumn != null, right = rightColumn != null;
     final center = start == null && panels.front(PanelSide.center) != null;
+    // 가운데가 없으면 구분선은 폭이 정해진 쪽을 바꾼다.
+    final dividerMovesLeft = left && (center || (right && PanelWidths.leftIsFixed(leftColumn, rightColumn)));
     return Column(
       children: [
         top,
@@ -1200,27 +1207,42 @@ class _TaskbenchShellState extends State<TaskbenchShell>
               builder: (context, c) {
                 // 열의 폭 (카드 + 틈). 창 크기를 바꾸는 중에도 넘치지 않는다.
                 final area = c.maxWidth - (sidebar == null ? 0 : PanelWidths.sidebar);
-                final fit = PanelWidths.fit(
-                  area: area,
-                  dock: right ? widths.dock : null,
-                  explorer: left ? widths.explorer : null,
-                  center: center,
-                );
+                ColumnWidth? want(PanelColumn? c) => c == null ? null : (column: c, width: widths.of(c));
+                final fit = PanelWidths.fit(area: area, left: want(leftColumn), right: want(rightColumn), center: center);
                 // 칸들은 창이 아니라 **패널의 크기**를 화면 크기로 본다. 그렇지 않으면 창이 넓다는 이유로 Git 칸이
                 // "넓은 창 배치"(왼쪽 레일)로 바뀌고 단추 라벨 힌트가 좁은 패널에 넘친다.
-                Widget sized(double column, double gap, Widget child) => SizedBox(
-                  width: (column - gap).clamp(0, double.infinity),
+                const edges = PanelWidths.pad + PanelWidths.handle;
+                Widget sized(double width, Widget child) => SizedBox(
+                  width: width.clamp(0, double.infinity),
                   height: c.maxHeight,
                   child: MediaQuery(
-                    data: MediaQuery.of(context).copyWith(size: Size(column, c.maxHeight)),
+                    data: MediaQuery.of(context).copyWith(size: Size(width + edges, c.maxHeight)),
                     child: child,
                   ),
                 );
-                const edges = PanelWidths.pad + PanelWidths.handle;
                 final hosted = {
                   for (final side in PanelSide.values) side: [for (final e in entries) if (panels.sideOf(e.id) == side) e],
                 };
-                Widget host(PanelSide side) => PanelHost(side: side, panels: panels, entries: hosted[side]!);
+                Widget host(PanelSide side) => PanelHost(
+                  side: side,
+                  panels: panels,
+                  entries: hosted[side]!,
+                  onMoveTarget: (to) => _panelDrop.value = to,
+                );
+                // 안 보이는 쪽은 원하는 폭으로 둔다 — 폭 0으로 그리면 배치 오류가 난다.
+                Widget kept(PanelSide side, PanelColumn? shown, double card) {
+                  final wide = side == PanelSide.left ? PanelColumn.left : PanelColumn.right;
+                  final column = shown ?? (hosted[side]!.every((e) => e.id == PanelId.explorer) ? PanelColumn.explorer : wide);
+                  return Kept(
+                    key: ValueKey('body.${side.name}'),
+                    visible: shown != null,
+                    child: sized(
+                      shown == null ? widths.of(column) - column.gap : card,
+                      MinWidthBox(minWidth: column.minCard, child: host(side)),
+                    ),
+                  );
+                }
+
                 // 키가 있어야 사이드바를 옮기거나 다른 자리를 켜고 꺼도 State 가 남는다.
                 return Stack(
                   children: [
@@ -1229,27 +1251,17 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                       children: [
                         if (!atRight) ?sidebar,
                         const SizedBox(width: PanelWidths.pad),
-                        if (start != null) sized(area, edges, start),
-                        // 안 보이는 쪽은 원하는 폭으로 둔다 — 폭 0으로 그리면 배치 오류가 난다.
-                        if (hosted[PanelSide.left]!.isNotEmpty)
-                          Kept(
-                            key: const ValueKey('body.left'),
-                            visible: left,
-                            child: sized(
-                              left ? fit.explorer : widths.explorer,
-                              PanelWidths.handle,
-                              MinWidthBox(
-                                minWidth: PanelWidths.minExplorer - PanelWidths.handle,
-                                child: host(PanelSide.left),
-                              ),
-                            ),
-                          ),
+                        if (start != null) sized(area - edges, start),
+                        if (hosted[PanelSide.left]!.isNotEmpty) kept(PanelSide.left, leftColumn, fit.left),
                         if (left && (center || right))
                           PanelDivider(
                             key: const ValueKey('body.leftDivider'),
                             semanticLabel: l10n.panelResizeHandle,
-                            onDelta: (dx) => widths.setExplorer(fit.explorer + dx),
-                            onReset: widths.resetExplorer,
+                            // 지금 보이는 폭에서 시작한다.
+                            onDelta: (dx) => dividerMovesLeft
+                                ? widths.set(leftColumn, fit.left + leftColumn.gap + dx)
+                                : widths.set(rightColumn!, fit.right + rightColumn.gap - dx),
+                            onReset: () => widths.reset(dividerMovesLeft ? leftColumn : rightColumn!),
                           ),
                         if (center)
                           Expanded(
@@ -1280,19 +1292,34 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                           PanelDivider(
                             key: const ValueKey('body.divider'),
                             semanticLabel: l10n.panelResizeHandle,
-                            // 가운데 쪽으로 끌면 넓어진다 (지금 보이는 폭에서 시작한다).
-                            onDelta: (dx) => widths.setDock(fit.dock - dx),
-                            onReset: widths.resetDock,
+                            // 가운데 쪽으로 끌면 넓어진다.
+                            onDelta: (dx) => widths.set(rightColumn, fit.right + rightColumn.gap - dx),
+                            onReset: () => widths.reset(rightColumn),
                           ),
-                        if (hosted[PanelSide.right]!.isNotEmpty)
-                          Kept(
-                            key: const ValueKey('body.right'),
-                            visible: right,
-                            child: sized(right ? fit.dock : widths.dock, edges, host(PanelSide.right)),
-                          ),
+                        if (hosted[PanelSide.right]!.isNotEmpty) kept(PanelSide.right, rightColumn, fit.right),
                         const SizedBox(width: PanelWidths.pad),
                         if (atRight) ?sidebar,
                       ],
+                    ),
+                    ValueListenableBuilder(
+                      valueListenable: _panelDrop,
+                      builder: (_, side, _) {
+                        if (side == null) return const SizedBox.shrink();
+                        final atLeft = side == PanelSide.left;
+                        final bar = sidebar == null ? 0.0 : PanelWidths.sidebar;
+                        // 그쪽에 패널이 있으면 그 자리, 없으면 창의 3분의 1.
+                        final card = (atLeft ? left : right) && (center || (left && right))
+                            ? (atLeft ? fit.left : fit.right)
+                            : area / 3;
+                        return Positioned(
+                          top: 0,
+                          bottom: 0,
+                          width: card,
+                          left: atLeft ? (atRight ? 0 : bar) + PanelWidths.pad : null,
+                          right: atLeft ? null : (atRight ? bar : 0) + PanelWidths.pad,
+                          child: PanelGhost(isLeft: atLeft),
+                        );
+                      },
                     ),
                     ValueListenableBuilder(
                       valueListenable: _sidebarDrop,

@@ -43,13 +43,26 @@ class PanelEntry {
 }
 
 class PanelHost extends StatelessWidget {
-  const PanelHost({super.key, required this.side, required this.panels, required this.entries});
+  const PanelHost({super.key, required this.side, required this.panels, required this.entries, this.onMoveTarget});
 
   final PanelSide side;
   final PanelLayout panels;
 
   /// 여기에 놓인 패널들 (탭 순서). 끈 것도 살려 둘 것이면 들어 있다.
   final List<PanelEntry> entries;
+
+  /// 패널을 끄는 동안 놓일 쪽. 끝나면 null.
+  final ValueChanged<PanelSide?>? onMoveTarget;
+
+  static PanelSide _sideOf(bool left) => left ? PanelSide.left : PanelSide.right;
+
+  PanelMove? _moveOf(PanelId id) => !panels.canMove(id)
+      ? null
+      : PanelMove(
+          isLeft: side == PanelSide.left,
+          to: (left) => panels.move(id, _sideOf(left)),
+          onTarget: (left) => onMoveTarget?.call(left == null ? null : _sideOf(left)),
+        );
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +71,7 @@ class PanelHost extends StatelessWidget {
     return PanelFrame(
       child: Column(
         children: [
-          if (tabs.length > 1) _PanelTabs(tabs: tabs, front: front, onSelect: panels.show),
+          if (tabs.length > 1) _PanelTabs(tabs: tabs, front: front, onSelect: panels.show, moveOf: _moveOf),
           Expanded(
             child: Stack(
               fit: StackFit.expand,
@@ -70,6 +83,7 @@ class PanelHost extends StatelessWidget {
                       visible: e.id == front,
                       child: PanelActions(
                         onClose: () => panels.close(e.id),
+                        move: _moveOf(e.id),
                         child: Builder(builder: e.builder),
                       ),
                     ),
@@ -84,8 +98,9 @@ class PanelHost extends StatelessWidget {
 
 /// 같은 자리에 켠 패널들의 탭. 폭을 똑같이 나누고, 좁으면 이름을 줄인다.
 class _PanelTabs extends StatelessWidget {
-  const _PanelTabs({required this.tabs, required this.front, required this.onSelect});
+  const _PanelTabs({required this.tabs, required this.front, required this.onSelect, required this.moveOf});
 
+  final PanelMove? Function(PanelId id) moveOf;
   final List<PanelEntry> tabs;
   final PanelId? front;
   final ValueChanged<PanelId> onSelect;
@@ -104,33 +119,36 @@ class _PanelTabs extends StatelessWidget {
               child: Semantics(
                 selected: t.id == front,
                 button: true,
-                child: Tooltip(
-                  message: t.label,
-                  child: InkWell(
-                    key: ValueKey('panelTab.${t.id.name}'),
-                    onTap: () => onSelect(t.id),
-                    child: Container(
-                      height: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                      decoration: t.id == front
-                          ? BoxDecoration(border: Border(bottom: BorderSide(color: scheme.primary, width: 2)))
-                          : null,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(t.icon, size: 15, color: t.id == front ? scheme.primary : scheme.onSurfaceVariant),
-                          const SizedBox(width: AppSpacing.xs),
-                          Flexible(
-                            child: Text(
-                              t.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: t.id == front ? scheme.primary : scheme.onSurfaceVariant,
+                child: PanelDragArea(
+                  move: moveOf(t.id),
+                  child: Tooltip(
+                    message: t.label,
+                    child: InkWell(
+                      key: ValueKey('panelTab.${t.id.name}'),
+                      onTap: () => onSelect(t.id),
+                      child: Container(
+                        height: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                        decoration: t.id == front
+                            ? BoxDecoration(border: Border(bottom: BorderSide(color: scheme.primary, width: 2)))
+                            : null,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(t.icon, size: 15, color: t.id == front ? scheme.primary : scheme.onSurfaceVariant),
+                            const SizedBox(width: AppSpacing.xs),
+                            Flexible(
+                              child: Text(
+                                t.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: t.id == front ? scheme.primary : scheme.onSurfaceVariant,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

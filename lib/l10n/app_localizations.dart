@@ -8171,6 +8171,36 @@ abstract class AppLocalizations {
   /// **'사이드바를 왼쪽으로 옮기기'**
   String get sidebarMoveLeft;
 
+  /// No description provided for @panelMoveLeft.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 패널을 왼쪽으로 옮기기'**
+  String get panelMoveLeft;
+
+  /// No description provided for @panelMoveRight.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 패널을 오른쪽으로 옮기기'**
+  String get panelMoveRight;
+
+  /// No description provided for @settingsPanelPlaces.
+  ///
+  /// In ko, this message translates to:
+  /// **'패널 위치'**
+  String get settingsPanelPlaces;
+
+  /// No description provided for @settingsPanelPlacesHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'패널 머리줄이나 탭을 끌거나 화살표를 눌러 왼쪽과 오른쪽으로 옮깁니다. 편집기와 터미널은 늘 가운데입니다.'**
+  String get settingsPanelPlacesHelp;
+
+  /// No description provided for @settingsPanelPlacesReset.
+  ///
+  /// In ko, this message translates to:
+  /// **'기본 배치로 되돌리기'**
+  String get settingsPanelPlacesReset;
+
   /// No description provided for @settingsSidebarSide.
   ///
   /// In ko, this message translates to:

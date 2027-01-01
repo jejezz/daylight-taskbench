@@ -2,7 +2,6 @@
 // 위치는 창의 왼쪽이나 오른쪽이고, 맨 아래 ⇄ 단추나 반대쪽으로 끌어서 옮긴다 (§2.2).
 // 높이는 아이콘 수만큼이고, 창이 낮아 다 들어가지 않으면 안에서 스크롤한다. 무엇을 보일지는 셸이 정하고 여기서는 그리기만 한다.
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -11,6 +10,7 @@ import '../../theme/taskbench_style.dart';
 import 'panels/panel_card.dart';
 import 'panels/panel_layout.dart' show SidebarSide;
 import 'panels/panel_widths.dart';
+import 'side_drag.dart';
 
 class SidebarItem {
   const SidebarItem({
@@ -120,65 +120,13 @@ class Sidebar extends StatelessWidget {
         ),
       ),
     );
-    return _SideDrag(onSide: onSide, onDrag: onDrag, child: bar);
+    SidebarSide to(bool left) => left ? SidebarSide.left : SidebarSide.right;
+    return SideDrag(
+      onTarget: (left) => onDrag(left == null ? null : to(left)),
+      onDrop: (left) => onSide(to(left)),
+      child: bar,
+    );
   }
-}
-
-/// 사이드바를 잡고 옆으로 끄는 동작. 창의 반쪽을 넘겨 놓으면 그쪽으로 간다.
-class _SideDrag extends StatefulWidget {
-  const _SideDrag({required this.onSide, required this.onDrag, required this.child});
-
-  final ValueChanged<SidebarSide> onSide;
-  final ValueChanged<SidebarSide?> onDrag;
-  final Widget child;
-
-  @override
-  State<_SideDrag> createState() => _SideDragState();
-}
-
-class _SideDragState extends State<_SideDrag> {
-  SidebarSide? _target;
-
-  void _move(Offset global) {
-    final next = global.dx < MediaQuery.sizeOf(context).width / 2 ? SidebarSide.left : SidebarSide.right;
-    if (next == _target) return;
-    setState(() => _target = next);
-    widget.onDrag(next);
-  }
-
-  void _end({required bool drop}) {
-    final target = _target;
-    if (target == null) return;
-    setState(() => _target = null);
-    widget.onDrag(null);
-    if (drop) widget.onSide(target);
-  }
-
-  @override
-  Widget build(BuildContext context) => RawGestureDetector(
-    gestures: {
-      _SideDragRecognizer: GestureRecognizerFactoryWithHandlers<_SideDragRecognizer>(
-        _SideDragRecognizer.new,
-        (r) => r
-          ..onStart = ((d) => _move(d.globalPosition))
-          ..onUpdate = ((d) => _move(d.globalPosition))
-          ..onEnd = ((_) => _end(drop: true))
-          ..onCancel = (() => _end(drop: false)),
-      ),
-    },
-    child: Opacity(opacity: _target == null ? 1 : 0.5, child: widget.child),
-  );
-}
-
-/// 마우스는 1px만 움직여도 끌기로 보므로, 그대로 쓰면 아이콘을 누르다 조금 흔들린 것이 클릭으로 잡히지 않는다.
-/// 12px 넘게 움직여야 끌기다. 트랙패드의 두 손가락 쓸기는 끌기로 보지 않는다.
-class _SideDragRecognizer extends HorizontalDragGestureRecognizer {
-  _SideDragRecognizer()
-    : super(supportedDevices: const {PointerDeviceKind.mouse, PointerDeviceKind.touch, PointerDeviceKind.stylus});
-
-  @override
-  bool hasSufficientGlobalDistanceToAccept(PointerDeviceKind pointerDeviceKind, double? deviceTouchSlop) =>
-      globalDistanceMoved.abs() > 12;
 }
 
 /// 끄는 동안 놓일 자리를 보이는 테두리.

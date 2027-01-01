@@ -38,3 +38,26 @@ class PanelCard extends StatelessWidget {
   Widget build(BuildContext context) =>
       GlassCard(radius: panelRadius, active: true, child: child);
 }
+
+/// 패널을 끄는 동안 놓일 자리.
+class PanelGhost extends StatelessWidget {
+  const PanelGhost({super.key, required this.isLeft});
+
+  final bool isLeft;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return IgnorePointer(
+      child: Container(
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(panelRadius),
+          border: Border.all(color: color, width: 2),
+        ),
+        child: Icon(isLeft ? Icons.west_rounded : Icons.east_rounded, color: color),
+      ),
+    );
+  }
+}

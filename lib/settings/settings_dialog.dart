@@ -332,6 +332,17 @@ class _AppearanceSection extends StatelessWidget {
             selected: {panels.sidebarSide},
             onSelectionChanged: (s) => panels.setSidebarSide(s.first),
           ),
+          _Heading(l10n.settingsPanelPlaces),
+          Text(l10n.settingsPanelPlacesHelp, style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.restart_alt_rounded, size: 18),
+              label: Text(l10n.settingsPanelPlacesReset),
+              onPressed: panels.isDefaultPlaces ? null : panels.resetPlaces,
+            ),
+          ),
         ],
         const SizedBox(height: 8),
         SwitchListTile(

@@ -24,91 +24,98 @@ Future<void> dragBy(WidgetTester tester, Finder finder, double dx) =>
     tester.drag(finder, Offset(dx + (dx < 0 ? -kDragSlopDefault : kDragSlopDefault), 0));
 
 void main() {
-  group('PanelWidths — 계산', () {
+  const pad = PanelWidths.pad, handle = PanelWidths.handle, center = PanelWidths.minCenter;
+  ColumnWidth explorer(double w) => (column: PanelColumn.explorer, width: w);
+  ColumnWidth left(double w) => (column: PanelColumn.left, width: w);
+  ColumnWidth right(double w) => (column: PanelColumn.right, width: w);
+
+  group('PanelWidths — 계산 (카드 폭)', () {
     test('원하는 폭을 최소 이상으로 맞추고, 가운데가 최소 폭을 지키게 줄인다', () {
-      expect(PanelWidths.fit(area: 1500, dock: 500), (dock: 500.0, explorer: 0.0));
-      expect(PanelWidths.fit(area: 1500, dock: 100).dock, PanelWidths.minDock);
-      expect(PanelWidths.fit(area: 800, dock: 700).dock, 800 - PanelWidths.minCenter - PanelWidths.pad);
+      expect(PanelWidths.fit(area: 1500, right: right(500)), (left: 0.0, right: 484.0));
+      expect(PanelWidths.fit(area: 1500, left: left(500)), (left: 484.0, right: 0.0));
+      expect(PanelWidths.fit(area: 1500, right: right(100)).right, PanelColumn.right.minCard);
+      expect(PanelWidths.fit(area: 800, right: right(700)).right, 800 - pad * 2 - handle - center);
+      expect(PanelWidths.fit(area: 1500), (left: 0.0, right: 0.0));
     });
 
-    test('탐색기까지 있으면 탐색기, 패널 순서로 줄인다', () {
-      expect(PanelWidths.fit(area: 1500, dock: 500, explorer: 300), (dock: 500.0, explorer: 300.0));
-      final least = expandedSpec.minimum.width - PanelWidths.sidebar;
-      final f = PanelWidths.fit(area: least, dock: 760, explorer: 480);
-      expect(f.explorer, greaterThanOrEqualTo(PanelWidths.minExplorer));
-      expect(f.dock, greaterThanOrEqualTo(PanelWidths.minDock));
-      expect(least - f.dock - f.explorer - PanelWidths.pad, greaterThanOrEqualTo(PanelWidths.minCenter));
-    });
-
-    test('창이 넓어지는 중이라 자리가 모자라면 패널을 우선하되 넘치지 않는다', () {
-      for (final area in [0.0, 5.0, 300.0, 380.0, 440.0, 560.0]) {
-        final f = PanelWidths.fit(area: area, dock: 440, explorer: 260);
-        expect(f.dock + f.explorer, lessThanOrEqualTo(area < PanelWidths.pad ? 0 : area - PanelWidths.pad));
+    test('양쪽과 가운데: 기본 폭은 그대로, 모자라면 탐색기(없으면 왼쪽)부터 줄인다', () {
+      expect(PanelWidths.fit(area: 1500, left: explorer(260), right: right(440)), (left: 252.0, right: 424.0));
+      for (final (l, r, spec) in [
+        (explorer(480), right(760), expandedSpec),
+        (left(760), explorer(480), expandedSpec),
+        (left(760), right(760), expandedWideSpec),
+      ]) {
+        final area = spec.minimum.width - PanelWidths.sidebar;
+        final f = PanelWidths.fit(area: area, left: l, right: r);
+        expect(f.left, greaterThanOrEqualTo(l.column.minCard));
+        expect(f.right, greaterThanOrEqualTo(r.column.minCard));
+        expect(area - pad * 2 - handle * 2 - f.left - f.right, greaterThanOrEqualTo(center));
       }
-      expect(PanelWidths.fit(area: 440, dock: 440, explorer: 260).dock, PanelWidths.minDock);
     });
-  });
 
-  test('PanelWidths — 에디터가 없거나 한쪽이 비었을 때', () {
-    const pad = PanelWidths.pad, handle = PanelWidths.handle;
-    // 한쪽만: 남는 폭을 다 쓴다.
-    expect(PanelWidths.fit(area: 440, dock: 600, center: false), (dock: 440.0, explorer: 0.0));
-    expect(PanelWidths.fit(area: 440, explorer: 200, center: false), (dock: 0.0, explorer: 440 - pad));
-    // 양쪽: 탐색기는 원하는 폭, 패널이 나머지. 창 최소 폭에서도 둘 다 최소를 지킨다.
-    final both = PanelWidths.fit(area: 708, dock: 440, explorer: 260, center: false);
-    expect(both, (dock: 448.0, explorer: 260.0));
-    final least = PanelWidths.fit(area: pairSpec.minimum.width - PanelWidths.sidebar, dock: 440, explorer: 480, center: false);
-    expect(least.dock, greaterThanOrEqualTo(PanelWidths.minDock));
-    expect(least.explorer, greaterThanOrEqualTo(PanelWidths.minExplorer));
-    // 창이 넓어지는 중에도 넘치지 않는다.
-    for (final area in [0.0, 5.0, 200.0, 380.0, 440.0]) {
-      final f = PanelWidths.fit(area: area, dock: 440, explorer: 260, center: false);
-      expect(f.dock + f.explorer - handle, lessThanOrEqualTo(area < pad ? 0 : area - pad), reason: '$area');
-      expect(f.explorer, greaterThanOrEqualTo(0));
-    }
-    // 에디터와 한쪽만.
-    expect(PanelWidths.fit(area: 1000, explorer: 260), (dock: 0.0, explorer: 260.0));
-    expect(PanelWidths.fit(area: 1000), (dock: 0.0, explorer: 0.0));
+    test('가운데가 없으면: 하나는 전부, 둘은 정해진 쪽이 제 폭이고 다른 쪽이 나머지', () {
+      expect(PanelWidths.fit(area: 440, right: right(600), center: false), (left: 0.0, right: 424.0));
+      expect(PanelWidths.fit(area: 440, left: explorer(210), center: false), (left: 424.0, right: 0.0));
+      expect(PanelWidths.fit(area: 708, left: explorer(260), right: right(440), center: false), (left: 252.0, right: 432.0));
+      expect(PanelWidths.fit(area: 708, left: left(440), right: explorer(260), center: false), (left: 432.0, right: 252.0));
+      expect(PanelWidths.fit(area: 1000, left: left(440), right: right(440), center: false), (left: 424.0, right: 552.0));
+      for (final (l, r, spec) in [(explorer(480), right(440), pairSpec), (left(760), right(440), pairWideSpec)]) {
+        final f = PanelWidths.fit(area: spec.minimum.width - PanelWidths.sidebar, left: l, right: r, center: false);
+        expect(f.left, greaterThanOrEqualTo(l.column.minCard));
+        expect(f.right, greaterThanOrEqualTo(r.column.minCard));
+      }
+    });
+
+    test('창이 넓어지는 중이라 자리가 모자라도 넘치지 않는다', () {
+      for (final area in [0.0, 5.0, 17.0, 200.0, 380.0, 440.0, 560.0]) {
+        for (final mid in [true, false]) {
+          for (final (l, r) in [(explorer(260), right(440)), (left(440), explorer(260)), (left(440), right(440)), (null, right(440)), (left(440), null)]) {
+            final f = PanelWidths.fit(area: area, left: l, right: r, center: mid);
+            expect([f.left >= 0, f.right >= 0, f.left + f.right <= (area - pad * 2).clamp(0, 9999)], [true, true, true], reason: '$area $mid $l $r $f');
+          }
+        }
+      }
+    });
   });
 
   group('PanelWidths — 저장', () {
     test('탐색기 폭도 범위 안으로 맞춰 따로 저장한다', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
-      await PanelWidths(prefs).setExplorer(300);
-      expect([PanelWidths(prefs).explorer, PanelWidths(prefs).dock], [300, PanelWidths.defaultDock]);
-      await PanelWidths(prefs).setExplorer(9999);
-      expect(PanelWidths(prefs).explorer, PanelWidths.maxExplorer);
+      await PanelWidths(prefs).set(PanelColumn.explorer, 300);
+      expect([PanelWidths(prefs).of(PanelColumn.explorer), PanelWidths(prefs).of(PanelColumn.right)], [300, PanelColumn.right.normal]);
+      await PanelWidths(prefs).set(PanelColumn.explorer, 9999);
+      expect(PanelWidths(prefs).of(PanelColumn.explorer), PanelColumn.explorer.max);
     });
 
     test('범위 안으로 맞추고, 바뀔 때만 알리고, 저장했다가 다시 읽는다', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       final w = PanelWidths(prefs);
-      expect(w.dock, PanelWidths.defaultDock);
+      expect(w.of(PanelColumn.right), PanelColumn.right.normal);
       var n = 0;
       w.addListener(() => n++);
-      await w.setDock(PanelWidths.defaultDock); // 같은 값
+      await w.set(PanelColumn.right, PanelColumn.right.normal); // 같은 값
       expect(n, 0);
-      await w.setDock(9999);
-      expect(w.dock, PanelWidths.maxDock);
-      await w.setDock(1);
-      expect(w.dock, PanelWidths.minDock);
+      await w.set(PanelColumn.right, 9999);
+      expect(w.of(PanelColumn.right), PanelColumn.right.max);
+      await w.set(PanelColumn.right, 1);
+      expect(w.of(PanelColumn.right), PanelColumn.right.min);
       expect(n, 2);
       final again = PanelWidths(prefs);
-      expect(again.dock, PanelWidths.minDock);
-      await w.resetDock();
-      expect(w.dock, PanelWidths.defaultDock);
+      expect(again.of(PanelColumn.right), PanelColumn.right.min);
+      await w.reset(PanelColumn.right);
+      expect(w.of(PanelColumn.right), PanelColumn.right.normal);
     });
 
     test('이상한 저장값은 기본값으로 읽는다', () async {
       SharedPreferences.setMockInitialValues({
         'panel_width_dock': double.nan,
       });
-      expect(PanelWidths(await SharedPreferences.getInstance()).dock, PanelWidths.defaultDock);
+      expect(PanelWidths(await SharedPreferences.getInstance()).of(PanelColumn.right), PanelColumn.right.normal);
       SharedPreferences.setMockInitialValues({'panel_width_dock': 5.0});
       final w = PanelWidths(await SharedPreferences.getInstance());
-      expect(w.dock, PanelWidths.minDock); // 범위 밖은 가까운 값으로
+      expect(w.of(PanelColumn.right), PanelColumn.right.min); // 범위 밖은 가까운 값으로
     });
   });
 
@@ -162,14 +169,14 @@ void main() {
       await pump(tester);
       panels.show(PanelId.editor);
       await tester.pumpAndSettle();
-      expect(column(tester), PanelWidths.defaultDock);
+      expect(column(tester), PanelColumn.right.normal);
       await dragBy(tester, find.byType(PanelDivider), -100);
       await tester.pumpAndSettle();
-      expect(widths.dock, PanelWidths.defaultDock + 100);
-      expect(column(tester), PanelWidths.defaultDock + 100);
+      expect(widths.of(PanelColumn.right), PanelColumn.right.normal + 100);
+      expect(column(tester), PanelColumn.right.normal + 100);
       await dragBy(tester, find.byType(PanelDivider), 60);
       await tester.pumpAndSettle();
-      expect(widths.dock, PanelWidths.defaultDock + 40);
+      expect(widths.of(PanelColumn.right), PanelColumn.right.normal + 40);
     });
 
     testWidgets('끌어도 최소 폭 밑으로 줄지 않고, 두 번 누르면 기본 너비로 돌아간다', (tester) async {
@@ -180,12 +187,12 @@ void main() {
         await dragBy(tester, find.byType(PanelDivider), 200);
         await tester.pumpAndSettle();
       }
-      expect(widths.dock, PanelWidths.minDock);
+      expect(widths.of(PanelColumn.right), PanelColumn.right.min);
       await tester.tap(find.byType(PanelDivider));
       await tester.pump(const Duration(milliseconds: 40));
       await tester.tap(find.byType(PanelDivider));
       await tester.pumpAndSettle();
-      expect(widths.dock, PanelWidths.defaultDock);
+      expect(widths.of(PanelColumn.right), PanelColumn.right.normal);
       expect(tester.takeException(), isNull);
     });
 
@@ -193,13 +200,13 @@ void main() {
       await pump(tester, size: const Size(760, 820));
       panels.show(PanelId.editor);
       await tester.pumpAndSettle();
-      await widths.setDock(PanelWidths.maxDock);
+      await widths.set(PanelColumn.right, PanelColumn.right.max);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(widths.dock, PanelWidths.maxDock);
+      expect(widths.of(PanelColumn.right), PanelColumn.right.max);
       // 카드(minCenter)의 안쪽: 테두리 1px 씩을 뺀다.
       expect(tester.getSize(find.byType(CenterArea)).width, greaterThanOrEqualTo(PanelWidths.minCenter - 2));
-      expect(column(tester), greaterThanOrEqualTo(PanelWidths.minDock));
+      expect(column(tester), greaterThanOrEqualTo(PanelColumn.right.min));
     });
 
     testWidgets('탐색기의 구분선은 오른쪽으로 끌면 넓어진다. 패널 폭은 그대로다', (tester) async {
@@ -210,8 +217,8 @@ void main() {
       await tester.pumpAndSettle();
       await dragBy(tester, find.byType(PanelDivider).first, 80);
       await tester.pumpAndSettle();
-      expect(widths.explorer, PanelWidths.defaultExplorer + 80);
-      expect(widths.dock, PanelWidths.defaultDock);
+      expect(widths.of(PanelColumn.explorer), PanelColumn.explorer.normal + 80);
+      expect(widths.of(PanelColumn.right), PanelColumn.right.normal);
       expect(tester.takeException(), isNull);
     });
 

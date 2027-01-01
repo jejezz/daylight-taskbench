@@ -1,6 +1,7 @@
 // 패널·가운데 상태와 거기서 파생되는 창 모드 (docs/SIDEBAR_LAYOUT.md).
 
 import 'package:daylight_taskbench/ui/shell/panels/panel_layout.dart';
+import 'package:daylight_taskbench/ui/shell/panels/panel_widths.dart';
 import 'package:daylight_taskbench/window/window_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -124,6 +125,60 @@ void main() {
     p.replace(PanelId.git, PanelId.runner);
     expect(n, 2);
     expect([p.isOpen(PanelId.git), p.isShown(PanelId.runner)], [false, true]);
+  });
+
+  test('옮기기: 그쪽에서 앞에 오고, 한 번만 알리고, 다시 시작해도 남는다. 되돌리면 지운다', () async {
+    final p = await _layout();
+    p
+      ..show(PanelId.runner)
+      ..show(PanelId.explorer);
+    var n = 0;
+    p.addListener(() => n++);
+    p.move(PanelId.runner, PanelSide.left);
+    expect(n, 1);
+    expect([p.front(PanelSide.left), p.front(PanelSide.right)], [PanelId.runner, PanelId.git]);
+    expect(p.openOn(PanelSide.left), [PanelId.runner, PanelId.explorer]);
+    p
+      ..move(PanelId.runner, PanelSide.left) // 이미 거기
+      ..move(PanelId.git, PanelSide.center) // 가운데에는 못 둔다
+      ..move(PanelId.terminal, PanelSide.left); // 가운데에서 못 옮긴다
+    expect(n, 1);
+    p.move(PanelId.notices, PanelSide.left); // 꺼진 것을 옮겨도 켜지지 않는다
+    expect(p.isOpen(PanelId.notices), isFalse);
+    final prefs = await SharedPreferences.getInstance();
+    final again = PanelLayout(prefs);
+    expect([for (final id in PanelId.values) if (again.sideOf(id) == PanelSide.left) id], [PanelId.runner, PanelId.explorer, PanelId.notices]);
+    again.resetPlaces();
+    expect([again.isDefaultPlaces, prefs.containsKey(PanelLayout.leftKey)], [true, false]);
+  });
+
+  test('모두 오른쪽에 둔 배치도 기억하고, 이상한 저장값은 무시한다', () async {
+    final p = await _layout();
+    p.move(PanelId.explorer, PanelSide.right);
+    expect(PanelLayout(await SharedPreferences.getInstance()).sideOf(PanelId.explorer), PanelSide.right);
+    final odd = await _layout({'panel_left': <String>['terminal', 'nope', 'git']});
+    expect([odd.sideOf(PanelId.terminal), odd.sideOf(PanelId.git)], [PanelSide.center, PanelSide.left]);
+  });
+
+  test('켠 것이 하나뿐이면 옮기지 않는다', () async {
+    final p = await _layout();
+    expect(p.canMove(PanelId.git), isFalse);
+    p.show(PanelId.terminal);
+    expect([p.canMove(PanelId.git), p.canMove(PanelId.terminal)], [true, false]);
+  });
+
+  test('양쪽이 넓은 패널이면 더 넓은 창. 탐색기가 다른 것과 탭이면 넓은 폭을 쓴다', () async {
+    final p = await _layout();
+    p
+      ..show(PanelId.runner)
+      ..move(PanelId.runner, PanelSide.left);
+    expect(p.windowMode, WindowMode.pairWide);
+    p.show(PanelId.explorer);
+    expect([p.front(PanelSide.left), p.columnOf(PanelSide.left)], [PanelId.explorer, PanelColumn.left]);
+    p.show(PanelId.editor);
+    expect(p.windowMode, WindowMode.expandedWide);
+    p.close(PanelId.runner);
+    expect([p.windowMode, p.columnOf(PanelSide.left)], [WindowMode.expanded, PanelColumn.explorer]);
   });
 
   test('사이드바 위치: 기본은 왼쪽, 바꾸면 한 번 알리고 저장하며, 이상한 값은 왼쪽', () async {

@@ -21,7 +21,8 @@ import 'package:window_manager/window_manager.dart';
 import 'window_placement.dart';
 
 /// 창 크기 모드. 패널이 한쪽에만 있으면 [dock], 양쪽에 있으면 [pair], 에디터나 터미널을 켜면 [expanded]다.
-enum WindowMode { dock, pair, expanded }
+/// 양쪽이 모두 넓은 패널(탐색기가 아닌 것)이면 `Wide`가 붙은 것이다.
+enum WindowMode { dock, pair, pairWide, expanded, expandedWide }
 
 class WindowModeSpec {
   const WindowModeSpec({
@@ -41,29 +42,46 @@ class WindowModeSpec {
 const sidebarExtra = 48.0;
 
 /// 좁은 창: 편집기 옆 세로 창 = 사이드바 48 + 패널 440 (최소 380).
-/// 넓은 창의 최소 폭 890 ≥ 사이드바 48 + 패널 최소 380 + 가운데 최소 270 + 탐색기 최소 180 + 여백 8.
+/// 넓은 창의 최소 폭 910 = 사이드바 48 + 패널 최소 380 + 가운데 최소 270 + 탐색기 최소 204 + 여백 8.
 const dockSpec = WindowModeSpec(
   size: Size(488, 960),
   minimum: Size(428, 560),
   widthKey: 'window_width_dock',
 );
 
-/// 양쪽에 패널: 사이드바 48 + 탐색기 260 (최소 180) + 패널 440 (최소 380) + 여백 8.
+/// 양쪽에 패널: 사이드바 48 + 탐색기 260 (최소 204) + 패널 440 (최소 380) + 여백 8.
 const pairSpec = WindowModeSpec(
   size: Size(756, 960),
-  minimum: Size(620, 560),
+  minimum: Size(640, 560),
   widthKey: 'window_width_pair',
+);
+
+/// 양쪽에 넓은 패널: 사이드바 48 + 패널 440 (최소 380) 둘.
+const pairWideSpec = WindowModeSpec(
+  size: Size(928, 960),
+  minimum: Size(808, 560),
+  widthKey: 'window_width_pair_wide',
 );
 const expandedSpec = WindowModeSpec(
   size: Size(1240, 820),
-  minimum: Size(890, 560),
+  minimum: Size(910, 560),
   widthKey: 'window_width_expanded',
+);
+
+
+/// 양쪽에 넓은 패널과 가운데. 최소 1086 = 사이드바 48 + 패널 최소 380 둘 + 가운데 최소 270 + 여백 8.
+const expandedWideSpec = WindowModeSpec(
+  size: Size(1440, 820),
+  minimum: Size(1086, 560),
+  widthKey: 'window_width_expanded_wide',
 );
 
 WindowModeSpec specOf(WindowMode mode) => switch (mode) {
   WindowMode.dock => dockSpec,
   WindowMode.pair => pairSpec,
+  WindowMode.pairWide => pairWideSpec,
   WindowMode.expanded => expandedSpec,
+  WindowMode.expandedWide => expandedWideSpec,
 };
 
 /// 크기 계산 (화면에 아무것도 하지 않는 순수 함수라서 테스트할 수 있다).

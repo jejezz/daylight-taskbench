@@ -4799,6 +4799,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sidebarMoveLeft => '사이드바를 왼쪽으로 옮기기';
 
   @override
+  String get panelMoveLeft => '이 패널을 왼쪽으로 옮기기';
+
+  @override
+  String get panelMoveRight => '이 패널을 오른쪽으로 옮기기';
+
+  @override
+  String get settingsPanelPlaces => '패널 위치';
+
+  @override
+  String get settingsPanelPlacesHelp =>
+      '패널 머리줄이나 탭을 끌거나 화살표를 눌러 왼쪽과 오른쪽으로 옮깁니다. 편집기와 터미널은 늘 가운데입니다.';
+
+  @override
+  String get settingsPanelPlacesReset => '기본 배치로 되돌리기';
+
+  @override
   String get settingsSidebarSide => '사이드바 위치';
 
   @override

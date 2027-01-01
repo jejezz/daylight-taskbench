@@ -5071,6 +5071,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sidebarMoveLeft => 'Move sidebar to the left';
 
   @override
+  String get panelMoveLeft => 'Move this panel to the left';
+
+  @override
+  String get panelMoveRight => 'Move this panel to the right';
+
+  @override
+  String get settingsPanelPlaces => 'Panel positions';
+
+  @override
+  String get settingsPanelPlacesHelp =>
+      'Drag a panel header or tab, or press its arrow, to move it left or right. The editor and terminal always stay in the center.';
+
+  @override
+  String get settingsPanelPlacesReset => 'Restore default positions';
+
+  @override
   String get settingsSidebarSide => 'Sidebar position';
 
   @override

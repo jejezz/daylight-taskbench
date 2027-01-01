@@ -653,7 +653,7 @@ void main() {
         Rect right() => tester.getRect(find.byType(PanelHost).last);
         final place = right();
         expect(left.right, lessThan(place.left));
-        expect(place.width, greaterThanOrEqualTo(PanelWidths.minDock - PanelWidths.pad - PanelWidths.handle));
+        expect(place.width, greaterThanOrEqualTo(PanelColumn.right.minCard));
         expect(place.right, size.width - PanelWidths.pad - (side == 'right' ? PanelWidths.sidebar : 0));
         for (final id in ['runner', 'remote', 'notices', 'probe']) {
           await tester.tap(_item(id));
@@ -717,7 +717,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     final explorer = tester.state(find.byType(ExplorerPanel));
-    for (final width in [620.0, 1240.0, 488.0]) {
+    for (final width in [640.0, 1240.0, 488.0]) {
       tester.view.physicalSize = Size(width, 860);
       width > 1000 ? panels.show(PanelId.editor) : panels.close(PanelId.editor);
       await tester.pumpAndSettle();
@@ -828,6 +828,137 @@ void main() {
       await tester.tap(button);
       await tester.pumpAndSettle();
       expect(panels.sidebarSide, SidebarSide.right);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('패널 옮기기', () {
+    Future<PanelLayout> two(WidgetTester tester, {Size size = const Size(1440, 820), Map<String, Object> prefs = const {}}) async {
+      final panels = await _pump(tester, size: size, prefs: prefs, docks: [_ProbeDock(), _RunnerDock('A')], remotePc: _remotePc());
+      await tester.tap(find.text('count 0'));
+      await tester.tap(_item('runner'));
+      await tester.pumpAndSettle();
+      await tester.tap(_item('probe'));
+      await tester.pumpAndSettle();
+      return panels;
+    }
+
+    testWidgets('화살표로 Git 을 왼쪽에 두면 Runner 와 나란히 보이고 State 가 남는다. 다시 누르면 돌아온다', (tester) async {
+      final panels = await two(tester);
+      expect(find.byType(PanelDivider), findsNothing);
+      await tester.tap(find.byTooltip('이 패널을 왼쪽으로 옮기기'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect([find.text('count 1').evaluate().length, find.text('body A').evaluate().length], [1, 1]);
+      expect(tester.getRect(find.text('count 1')).right, lessThan(tester.getRect(find.text('body A')).left));
+      expect(panels.windowMode, WindowMode.pairWide);
+      // 가운데를 켜면 그 사이에 들어간다.
+      await tester.tap(_item('editor'));
+      await tester.pumpAndSettle();
+      final center = tester.getRect(find.byType(CenterArea));
+      expect(tester.getRect(find.text('count 1')).right, lessThan(center.left));
+      expect(tester.getRect(find.text('body A')).left, greaterThan(center.right));
+      expect(panels.windowMode, WindowMode.expandedWide);
+      await tester.tap(find.byTooltip('이 패널을 오른쪽으로 옮기기'));
+      await tester.pumpAndSettle();
+      expect(find.text('count 1'), findsOneWidget);
+      expect(find.text('body A'), findsNothing); // 다시 탭 뒤다
+      expect(panels.isDefaultPlaces, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final from in ['머리줄', '탭']) {
+      testWidgets('$from을 반대쪽 반에 끌어 놓으면 옮겨지고, 끄는 동안 놓일 자리가 보인다', (tester) async {
+        final panels = await two(tester);
+        final grip = from == '탭' ? find.byKey(const ValueKey('panelTab.git')) : find.descendant(of: find.byType(PanelHost), matching: find.text('Probe'));
+        final start = tester.getCenter(grip);
+        var g = await tester.startGesture(start, kind: PointerDeviceKind.mouse);
+        await g.moveBy(const Offset(30, 0));
+        await g.moveBy(const Offset(30, 0));
+        await tester.pump();
+        expect(find.byType(PanelGhost), findsOneWidget);
+        await g.up(); // 넘기지 않았는데 창 왼쪽 반에서 시작했을 수 있다
+        await tester.pumpAndSettle();
+        expect(find.byType(PanelGhost), findsNothing);
+        panels.move(PanelId.git, PanelSide.right);
+        await tester.pumpAndSettle();
+        g = await tester.startGesture(tester.getCenter(grip), kind: PointerDeviceKind.mouse);
+        await g.moveTo(const Offset(700, 400));
+        await g.moveTo(const Offset(200, 400));
+        await tester.pump();
+        final ghost = tester.getRect(find.byType(PanelGhost));
+        expect(ghost.left, PanelWidths.sidebar + PanelWidths.pad);
+        expect(panels.sideOf(PanelId.git), PanelSide.right); // 아직 놓지 않았다
+        await g.up();
+        await tester.pumpAndSettle();
+        expect(panels.sideOf(PanelId.git), PanelSide.left);
+        expect(find.byType(PanelGhost), findsNothing);
+        expect(find.text('count 1'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('하나만 켰거나 편집기와 터미널이면 옮기는 단추가 없다. 탐색기 최소 폭에도 단추가 모두 들어간다', (tester) async {
+      final panels = await _pump(tester);
+      final arrows = find.byWidgetPredicate((w) => w is Tooltip && (w.message ?? '').startsWith('이 패널을'));
+      expect(arrows, findsNothing);
+      panels
+        ..show(PanelId.terminal)
+        ..show(PanelId.editor)
+        ..close(PanelId.git);
+      await tester.pumpAndSettle();
+      expect(arrows, findsNothing);
+      panels
+        ..show(PanelId.git)
+        ..show(PanelId.explorer);
+      tester.view.physicalSize = Size(expandedSpec.minimum.width, 820);
+      await tester.pumpAndSettle();
+      expect(arrows, findsNWidgets(2));
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final (mode, size) in [(WindowMode.pairWide, pairWideSpec.minimum), (WindowMode.expandedWide, expandedWideSpec.minimum)]) {
+      testWidgets('양쪽이 넓은 패널이어도 최소 창에서 최소 폭을 지킨다 (${mode.name})', (tester) async {
+        final panels = await _pump(tester, size: size, docks: [BranchDock(), _RunnerDock('A')], prefs: {'panel_left': ['git', 'explorer']});
+        panels.show(PanelId.runner);
+        if (mode == WindowMode.expandedWide) panels.show(PanelId.editor);
+        await tester.pumpAndSettle();
+        expect(panels.windowMode, mode);
+        final cards = find.byType(PanelCard);
+        for (final i in [0, cards.evaluate().length - 1]) {
+          expect(tester.getSize(cards.at(i)).width, greaterThanOrEqualTo(PanelColumn.right.minCard));
+        }
+        expect(tester.takeException(), isNull);
+        // 창이 아직 좁아도(넓어지는 중) 넘치지 않는다.
+        tester.view.physicalSize = const Size(428, 560);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('탐색기를 오른쪽에 두면 Git 이 남는 폭을 쓰고, 구분선은 탐색기 폭을 바꾼다', (tester) async {
+      await _pump(tester, size: const Size(900, 820), prefs: {'panel_left': ['git']});
+      await tester.tap(_item('explorer'));
+      await tester.pumpAndSettle();
+      double width() => tester.getRect(find.byType(PanelHost).last).width;
+      expect(width(), PanelColumn.explorer.normal - PanelColumn.explorer.gap);
+      await tester.drag(find.byType(PanelDivider), const Offset(-60, 0), kind: PointerDeviceKind.mouse);
+      await tester.pumpAndSettle();
+      expect(width(), greaterThan(PanelColumn.explorer.normal + 20));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('설정의 단추로 기본 배치로 되돌린다', (tester) async {
+      SystemFonts.instance.debugSet(['Segoe UI', 'Consolas']);
+      final panels = await _pump(tester, size: const Size(900, 900), prefs: {'panel_left': ['git']});
+      await tester.tap(find.byTooltip('설정').first);
+      await tester.pumpAndSettle();
+      final button = find.text('기본 배치로 되돌리기');
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(panels.isDefaultPlaces, isTrue);
       expect(tester.takeException(), isNull);
     });
   });
