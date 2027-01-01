@@ -12,6 +12,7 @@ import '../../../terminal/terminal_settings.dart';
 import '../../../workspace/workspace.dart';
 import 'panel_header.dart';
 import 'panel_layout.dart';
+import 'quiet_when_hidden.dart';
 
 /// 가운데: 위에 파일 탭 줄(오른쪽 끝에 에디터↔터미널 전환), 아래에 에디터 또는 터미널 중 하나만 보인다.
 class CenterArea extends StatelessWidget {
@@ -135,7 +136,7 @@ class _Switchable extends StatelessWidget {
   Widget build(BuildContext context) => Positioned.fill(
     child: Offstage(
       offstage: !visible,
-      child: TickerMode(enabled: visible, child: child),
+      child: QuietWhenHidden(visible: visible, child: child),
     ),
   );
 }

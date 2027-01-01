@@ -12,6 +12,7 @@ import '../style/pulse_dot.dart';
 import 'panels/panel_card.dart';
 import 'panels/panel_header.dart';
 import 'panels/panel_layout.dart' show PanelView;
+import 'panels/quiet_when_hidden.dart';
 
 /// 패널이 이보다 낮아지지 않는다. 창이 너무 낮으면 칸 안이 넘치는 대신 패널이 스크롤된다.
 const double _minPanelHeight = 320;
@@ -123,8 +124,8 @@ class Kept extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Offstage(
     offstage: !visible,
-    child: TickerMode(
-      enabled: visible,
+    child: QuietWhenHidden(
+      visible: visible,
       child: ExcludeFocus(excluding: !visible, child: child),
     ),
   );
