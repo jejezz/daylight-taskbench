@@ -109,7 +109,7 @@ class StatusBar extends StatelessWidget {
 
   List<Widget> _items(BuildContext context, {required bool labels}) {
     final l10n = AppLocalizations.of(context);
-    final tab = panels.editorShown ? editor.activeTab : null;
+    final tab = panels.isShown(PanelId.editor) ? editor.activeTab : null;
     final unsaved = editor.tabs.where((t) => t.dirty).length;
     final errors = problems.errorCount, warnings = problems.warningCount;
     final shells = terminals.sessions.length;
@@ -132,7 +132,7 @@ class StatusBar extends StatelessWidget {
           label: labels ? l10n.statusUnsaved(unsaved) : '$unsaved',
           tooltip: l10n.statusUnsaved(unsaved),
           tone: Tone.warning,
-          onTap: () => panels.setEditor(true),
+          onTap: () => panels.show(PanelId.editor),
         ),
       if (tab != null)
         // 커서가 움직일 때마다 이 글자만 다시 그린다.

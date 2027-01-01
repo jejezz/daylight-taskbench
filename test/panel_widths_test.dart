@@ -160,7 +160,7 @@ void main() {
 
     testWidgets('구분선을 왼쪽으로 끌면 패널이 넓어지고 오른쪽으로 끌면 좁아진다. 값은 저장된다', (tester) async {
       await pump(tester);
-      panels.setEditor(true);
+      panels.show(PanelId.editor);
       await tester.pumpAndSettle();
       expect(column(tester), PanelWidths.defaultDock);
       await dragBy(tester, find.byType(PanelDivider), -100);
@@ -174,7 +174,7 @@ void main() {
 
     testWidgets('끌어도 최소 폭 밑으로 줄지 않고, 두 번 누르면 기본 너비로 돌아간다', (tester) async {
       await pump(tester);
-      panels.setEditor(true);
+      panels.show(PanelId.editor);
       await tester.pumpAndSettle();
       for (var i = 0; i < 4; i++) {
         await dragBy(tester, find.byType(PanelDivider), 200);
@@ -191,7 +191,7 @@ void main() {
 
     testWidgets('원하는 폭이 커도 최소 창(760)에서는 가운데 최소 폭을 지키게 줄여서 보인다 (저장값은 그대로)', (tester) async {
       await pump(tester, size: const Size(760, 820));
-      panels.setEditor(true);
+      panels.show(PanelId.editor);
       await tester.pumpAndSettle();
       await widths.setDock(PanelWidths.maxDock);
       await tester.pumpAndSettle();
@@ -205,7 +205,7 @@ void main() {
     testWidgets('탐색기의 구분선은 오른쪽으로 끌면 넓어진다. 패널 폭은 그대로다', (tester) async {
       await pump(tester);
       panels
-        ..setEditor(true)
+        ..show(PanelId.editor)
         ..show(PanelId.explorer);
       await tester.pumpAndSettle();
       await dragBy(tester, find.byType(PanelDivider).first, 80);

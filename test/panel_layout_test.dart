@@ -14,12 +14,13 @@ void main() {
   test('처음에는 Git 하나만 있는 좁은 창이다', () async {
     final p = await _layout();
     expect([for (final id in PanelId.values) if (p.isOpen(id)) id], [PanelId.git]);
-    expect(p.editorShown, isFalse);
+    expect(p.isShown(PanelId.editor), isFalse);
     expect(p.windowMode, WindowMode.dock);
   });
 
-  test('처음 자리: 탐색기는 왼쪽, 나머지는 오른쪽', () async {
+  test('처음 자리: 탐색기는 왼쪽, 에디터와 터미널은 가운데, 나머지는 오른쪽', () async {
     final p = await _layout();
+    expect([for (final id in PanelId.values) if (p.sideOf(id) == PanelSide.center) id], [PanelId.editor, PanelId.terminal]);
     expect([for (final id in PanelId.values) if (p.sideOf(id) == PanelSide.left) id], [PanelId.explorer]);
   });
 
@@ -48,35 +49,41 @@ void main() {
   test('창 모드: 한쪽이면 좁은 창, 양쪽이면 중간, 에디터를 켜면 넓은 창. 모두 꺼도 좁은 창', () async {
     final p = await _layout();
     p
-      ..show(PanelId.terminal)
+      ..show(PanelId.remote)
       ..show(PanelId.runner);
     expect(p.windowMode, WindowMode.dock); // 탭은 자리가 하나다
     p.show(PanelId.explorer);
     expect(p.windowMode, WindowMode.pair);
-    p.setEditor(true);
+    p.show(PanelId.editor);
     expect(p.windowMode, WindowMode.expanded);
     p
-      ..setEditor(false)
+      ..close(PanelId.editor)
       ..close(PanelId.explorer);
     expect(p.windowMode, WindowMode.dock);
     for (final id in PanelId.values) {
       p.close(id);
     }
     expect(p.windowMode, WindowMode.dock);
-    p.setEditor(true);
+    p.show(PanelId.editor);
     expect(p.windowMode, WindowMode.expanded); // 에디터만
+    p
+      ..close(PanelId.editor)
+      ..show(PanelId.terminal);
+    expect(p.windowMode, WindowMode.expanded); // 터미널만
   });
 
   test('내장 에디터로 여는 때: 탐색기나 에디터를 켰고, 내장 에디터를 쓸 때만', () async {
     final p = await _layout();
     expect(p.opensInEditor, isFalse); // Git·Runner 만 — 옆에 둔 외부 편집기로
     p.show(PanelId.terminal);
-    expect(p.opensInEditor, isFalse);
-    p.show(PanelId.explorer);
+    expect(p.opensInEditor, isTrue); // 가운데를 쓰는 중이다
+    p
+      ..close(PanelId.terminal)
+      ..show(PanelId.explorer);
     expect(p.opensInEditor, isTrue);
     p
       ..close(PanelId.explorer)
-      ..setEditor(true);
+      ..show(PanelId.editor);
     expect(p.opensInEditor, isTrue);
     p.setEmbeddedEditor(false);
     expect(p.opensInEditor, isFalse);
@@ -85,21 +92,21 @@ void main() {
   test('내장 에디터를 끄면 에디터가 보이지 않는다 (켜 둔 값은 남는다)', () async {
     final p = await _layout();
     p
-      ..setEditor(true)
+      ..show(PanelId.editor)
       ..setEmbeddedEditor(false);
-    expect([p.editor, p.editorShown, p.windowMode], [true, false, WindowMode.dock]);
+    expect([p.isOpen(PanelId.editor), p.isShown(PanelId.editor), p.windowMode], [false, false, WindowMode.dock]);
     p.setEmbeddedEditor(true);
-    expect(p.editorShown, isTrue);
+    expect(p.isShown(PanelId.editor), isTrue);
   });
 
   test('무엇을 켰는지는 저장하지 않는다 — 다시 시작하면 항상 좁은 창이다', () async {
     final p = await _layout();
     p
       ..show(PanelId.explorer)
-      ..setEditor(true)
+      ..show(PanelId.editor)
       ..setEmbeddedEditor(false);
     final again = PanelLayout(await SharedPreferences.getInstance());
-    expect([again.isOpen(PanelId.explorer), again.editor, again.embeddedEditor], [false, false, false]);
+    expect([again.isOpen(PanelId.explorer), again.isOpen(PanelId.editor), again.embeddedEditor], [false, false, false]);
     expect(again.windowMode, WindowMode.dock);
   });
 
@@ -110,7 +117,7 @@ void main() {
     p
       ..close(PanelId.explorer) // 이미 꺼짐
       ..show(PanelId.git) // 이미 보임
-      ..setEditor(false);
+      ..close(PanelId.editor);
     expect(n, 0);
     p.show(PanelId.explorer);
     expect(n, 1);

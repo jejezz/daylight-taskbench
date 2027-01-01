@@ -1,4 +1,4 @@
-// 넓은 창의 너비 나누기 (docs/SIDEBAR_LAYOUT.md): 왼쪽(탐색기) · 에디터 · 오른쪽 패널. 패널과 탐색기는 구분선을 끌어 너비를
+// 넓은 창의 너비 나누기 (docs/SIDEBAR_LAYOUT.md): 왼쪽(탐색기) · 가운데(에디터, 터미널) · 오른쪽 패널. 패널과 탐색기는 구분선을 끌어 너비를
 // 바꾸고, 가운데는 남는 폭을 쓴다. 원하는 너비는 저장하고(다음 실행에도), 창이 좁아지면 그 순간만 최소 너비를 지키는
 // 선에서 줄여서 보인다(저장한 값은 그대로 둔다).
 // 계산은 화면과 무관한 순수 함수라서 테스트할 수 있다.
@@ -30,7 +30,7 @@ class PanelWidths extends ChangeNotifier {
   static const minExplorer = 180.0;
   static const maxExplorer = 480.0;
 
-  /// 에디터의 최소 폭.
+  /// 가운데의 최소 폭.
   static const minCenter = 270.0;
 
   /// 패널과 가운데 사이의 간격 = 구분선(끄는 자리)의 폭.
@@ -81,7 +81,7 @@ class PanelWidths extends ChangeNotifier {
   }
 
   /// 사이드바를 뺀 폭 [area] 안에서 오른쪽 패널 열([dock])과 왼쪽 탐색기 열([explorer])이 실제로 가질 폭. 그쪽에 켠 것이
-  /// 없으면 null 을 넘긴다. 에디터([center])가 있으면 남는 폭은 에디터가, 없으면 오른쪽(없으면 왼쪽)이 쓴다.
+  /// 없으면 null 을 넘긴다. 가운데([center])가 있으면 남는 폭은 가운데가, 없으면 오른쪽(없으면 왼쪽)이 쓴다.
   /// 자리가 모자라면 탐색기, 패널 순서로 최소 폭까지 줄인다. 그래도 모자라면(창이 넓어지는 중) 패널을 우선한다.
   static ({double dock, double explorer}) fit({
     required double area,

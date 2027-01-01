@@ -139,7 +139,7 @@ void main() {
     addTearDown(() => dir.deleteSync(recursive: true));
     await pump(tester, width: 1000, bar: await build());
     expect(_at('cursor'), findsNothing);
-    panels.setEditor(true);
+    panels.show(PanelId.editor);
     await tester.pump();
     expect(find.text('줄 2, 칸 3  ·  Dart'), findsOneWidget);
     editor.activeTab!.controller.selection = const CodeLineSelection.collapsed(index: 0, offset: 4);
@@ -148,11 +148,11 @@ void main() {
 
     editor.activeTab!.controller.replaceSelection('x');
     await tester.pump();
-    panels.setEditor(false);
+    panels.close(PanelId.editor);
     await tester.pump();
     expect(find.text('저장 안 함 1'), findsOneWidget);
     await tester.tap(_at('unsaved'));
-    expect(panels.editorShown, isTrue);
+    expect(panels.isShown(PanelId.editor), isTrue);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 2));
   });

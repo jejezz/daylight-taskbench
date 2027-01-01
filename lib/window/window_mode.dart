@@ -20,7 +20,7 @@ import 'package:window_manager/window_manager.dart';
 
 import 'window_placement.dart';
 
-/// 창 크기 모드. 패널이 한쪽에만 있으면 [dock], 양쪽에 있으면 [pair], 에디터를 켜면 [expanded]다.
+/// 창 크기 모드. 패널이 한쪽에만 있으면 [dock], 양쪽에 있으면 [pair], 에디터나 터미널을 켜면 [expanded]다.
 enum WindowMode { dock, pair, expanded }
 
 class WindowModeSpec {

@@ -1,4 +1,4 @@
-// 가운데에 고정된 에디터 (docs/SIDEBAR_LAYOUT.md §2.4). 켜면 창이 넓어진다. 열린 파일은 [EditorController]가 쥐고 있어 껐다 켜도 남는다.
+// 가운데 자리의 에디터 (docs/SIDEBAR_LAYOUT.md §2.4). 터미널과 탭으로 묶인다. 열린 파일은 [EditorController]가 쥐고 있어 껐다 켜도 남는다.
 
 import 'package:flutter/material.dart';
 

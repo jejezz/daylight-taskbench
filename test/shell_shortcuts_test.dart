@@ -72,28 +72,29 @@ void main() {
   group('PanelLayout 토글', () {
     test('모든 패널: 꺼짐→켬, 보이는 중→끔, 탭 뒤→앞으로. 다른 것은 그대로다', () async {
       for (final id in PanelId.values.where((id) => id != PanelId.git)) {
+        final sameSide = (await _layout()).sideOf(id) == PanelSide.right;
         final p = await _layout();
         p.toggle(id);
-        expect([p.isShown(id), p.isOpen(PanelId.git)], [true, true], reason: '$id');
+        expect([p.isShown(id), p.isOpen(PanelId.git), p.isShown(PanelId.git)], [true, true, !sameSide], reason: '$id');
         p.toggle(id);
         expect([p.isOpen(id), p.isShown(PanelId.git)], [false, true], reason: '$id');
       }
       final p = await _layout();
       p
-        ..show(PanelId.terminal)
+        ..show(PanelId.remote)
         ..toggle(PanelId.git);
-      expect([p.isShown(PanelId.git), p.isOpen(PanelId.terminal)], [true, true]);
+      expect([p.isShown(PanelId.git), p.isOpen(PanelId.remote)], [true, true]);
     });
 
     test('에디터는 켜고 끈다. 내장 에디터를 껐으면 아무 일도 하지 않는다', () async {
       final p = await _layout();
-      p.toggleEditor();
-      expect(p.editorShown, isTrue);
-      p.toggleEditor();
-      expect(p.editor, isFalse);
+      p.toggle(PanelId.editor);
+      expect(p.isShown(PanelId.editor), isTrue);
+      p.toggle(PanelId.editor);
+      expect(p.isOpen(PanelId.editor), isFalse);
       final off = await _layout({'editor_embedded': false});
-      off.toggleEditor();
-      expect(off.editor, isFalse);
+      off.toggle(PanelId.editor);
+      expect(off.isOpen(PanelId.editor), isFalse);
     });
   });
 

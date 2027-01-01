@@ -297,7 +297,7 @@ void main() {
         final panels = await pumpShell(tester);
         panels
           ..show(PanelId.explorer)
-          ..setEditor(true);
+          ..show(PanelId.editor);
         final keep = write('keep.txt', 'main');
         final gone = write('gone.txt', 'g');
         await tester.runAsync(() async {
@@ -328,7 +328,7 @@ void main() {
         expect(editor.message?.kind, EditorMessageKind.headChanged); // 아직 보이지 않았다
         panels
           ..show(PanelId.explorer)
-          ..setEditor(true);
+          ..show(PanelId.editor);
         await settle(tester);
         expect(find.textContaining('다시 읽음 1개'), findsOneWidget);
       });

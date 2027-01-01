@@ -200,10 +200,9 @@ void main() {
       await _flush(tester);
       expect(ptys.made, hasLength(1));
       expect(ptys.calls.single.cwd, '/repo');
-      panels.setEditor(true); // 에디터가 가운데에 켜져도 터미널은 그대로 옆에 있다
+      panels.show(PanelId.editor); // 같은 자리라 터미널은 탭 뒤로 간다
       await _flush(tester);
-      expect(panels.isShown(PanelId.terminal), isTrue);
-      panels.show(PanelId.git); // 탭 뒤로
+      expect([panels.isShown(PanelId.terminal), panels.isOpen(PanelId.terminal)], [false, true]);
       await _flush(tester);
       panels.show(PanelId.terminal);
       await _flush(tester);

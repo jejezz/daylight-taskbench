@@ -1,4 +1,4 @@
-// 에디터의 한쪽 자리 (docs/SIDEBAR_LAYOUT.md §2.3): 그쪽에 켠 패널 가운데 하나가 보이고, 둘 이상이면 위에 탭이 나온다.
+// 패널을 두는 자리 하나 (docs/SIDEBAR_LAYOUT.md §2.3): 거기에 켠 패널 가운데 하나가 보이고, 둘 이상이면 위에 탭이 나온다.
 // 안 보이는 패널도 위젯은 살아 있다 — 다른 메뉴를 봐도 빌드 출력과 원격 연결의 단계가 이어진다.
 
 import 'package:flutter/material.dart';
@@ -48,7 +48,7 @@ class PanelHost extends StatelessWidget {
   final PanelSide side;
   final PanelLayout panels;
 
-  /// 이쪽에 놓인 패널들 (탭 순서). 끈 것도 살려 둘 것이면 들어 있다.
+  /// 여기에 놓인 패널들 (탭 순서). 끈 것도 살려 둘 것이면 들어 있다.
   final List<PanelEntry> entries;
 
   @override
@@ -82,7 +82,7 @@ class PanelHost extends StatelessWidget {
   }
 }
 
-/// 같은 쪽에 켠 패널들의 탭. 폭을 똑같이 나누고, 좁으면 이름을 줄인다.
+/// 같은 자리에 켠 패널들의 탭. 폭을 똑같이 나누고, 좁으면 이름을 줄인다.
 class _PanelTabs extends StatelessWidget {
   const _PanelTabs({required this.tabs, required this.front, required this.onSelect});
 

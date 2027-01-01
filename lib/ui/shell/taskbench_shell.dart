@@ -455,8 +455,8 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     _startRemote = false;
     if (ws.isOpen) {
       final panels = widget.panels;
-      const work = [PanelId.git, PanelId.runner, PanelId.explorer, PanelId.terminal];
-      if (!panels.editorShown && !work.any(panels.isShown)) {
+      const work = [PanelId.git, PanelId.runner, PanelId.explorer, PanelId.editor, PanelId.terminal];
+      if (!work.any(panels.isShown)) {
         panels.show(panels.isOpen(PanelId.runner) ? PanelId.runner : PanelId.git);
       }
     } else {
@@ -755,7 +755,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
 
   /// 탐색기의 "새 파일": 에디터 패널을 켜고 제목 없는 탭을 연다. 이름은 처음 저장할 때 묻는다.
   void _newUntitled() {
-    widget.panels.setEditor(true);
+    widget.panels.show(PanelId.editor);
     _editor.openUntitled();
   }
 
@@ -792,7 +792,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   }) async {
     final panels = widget.panels;
     if (panels.opensInEditor) {
-      panels.setEditor(true);
+      panels.show(PanelId.editor);
       await embedded();
       return;
     }
@@ -818,7 +818,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     final root = ws.root;
     if (root == null) return;
     // 내장 에디터가 보이고 파일이 열려 있으면 `@`(그 파일의 심볼)·`:`(줄)도 쓸 수 있다.
-    final tab = widget.panels.editorShown ? _editorIfCreated?.activeTab : null;
+    final tab = widget.panels.isShown(PanelId.editor) ? _editorIfCreated?.activeTab : null;
     final current = tab == null || tab.isUntitled ? null : tab;
     final picked = await showQuickOpenAt(
       context,
@@ -846,7 +846,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     _explorerView.value = ExplorerView.search;
     final tab = _editorIfCreated?.activeTab;
     String? selected;
-    if (tab != null && panels.editorShown) {
+    if (tab != null && panels.isShown(PanelId.editor)) {
       final s = tab.controller.selection;
       if (!s.isCollapsed && s.isSameLine) {
         final line = tab.controller.codeLines[s.baseIndex].text;
@@ -987,13 +987,11 @@ class _TaskbenchShellState extends State<TaskbenchShell>
         shortcut: shortcutLabel(ShellShortcut.explorer),
       ),
       if (panels.embeddedEditor)
-        SidebarItem(
-          id: 'editor',
+        item(
+          PanelId.editor,
           icon: Icons.code_rounded,
           label: l10n.panelEditor,
-          selected: panels.editorShown,
           shortcut: shortcutLabel(ShellShortcut.editor),
-          onPressed: panels.toggleEditor,
         ),
       item(
         PanelId.terminal,
@@ -1052,11 +1050,21 @@ class _TaskbenchShellState extends State<TaskbenchShell>
               label: l10n.panelExplorer,
               builder: _explorer,
             ),
+            // 가운데의 둘은 끄면 내린다. 열린 파일과 터미널은 각자의 컨트롤러가 쥐고 있다.
+            PanelId.editor => PanelEntry(
+              id: id,
+              bodyKey: _panelKeys[id]!,
+              icon: Icons.code_rounded,
+              label: l10n.panelEditor,
+              keep: panels.isOpen(id),
+              builder: (_) => CenterArea(editor: _editor),
+            ),
             PanelId.terminal => PanelEntry(
               id: id,
               bodyKey: _panelKeys[id]!,
               icon: Icons.terminal_rounded,
               label: l10n.panelTerminal,
+              keep: panels.isOpen(id),
               builder: _terminal,
             ),
             PanelId.remote => PanelEntry(
@@ -1170,7 +1178,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     onOpenAt: _openLocation,
   );
 
-  /// 제목 줄·프로젝트 줄([top])은 창 전체 폭으로 맨 위에 있고, 그 아래가 왼쪽 패널 · 에디터 · 오른쪽 패널이다.
+  /// 제목 줄·프로젝트 줄([top])은 창 전체 폭으로 맨 위에 있고, 그 아래가 왼쪽 패널 · 가운데(에디터, 터미널) · 오른쪽 패널이다.
   /// 이 순서는 늘 같고 [sidebar]만 왼쪽 끝이나 오른쪽 끝에 붙는다. 사이드바와 카드의 윗변은 같은 높이다.
   /// 켠 것이 없는 자리는 사라지고, 하나뿐이면 남는 폭을 다 쓴다 (docs/SIDEBAR_LAYOUT.md §2).
   /// 시작 화면에는 사이드바와 패널이 없고 [start] 하나만 있다.
@@ -1181,7 +1189,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     final atRight = panels.sidebarSide == SidebarSide.right;
     final left = start == null && panels.front(PanelSide.left) != null;
     final right = start == null && panels.front(PanelSide.right) != null;
-    final center = start == null && panels.editorShown;
+    final center = start == null && panels.front(PanelSide.center) != null;
     return Column(
       children: [
         top,
@@ -1250,12 +1258,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                               height: c.maxHeight,
                               child: MinWidthBox(
                                 minWidth: PanelWidths.minCenter,
-                                child: PanelCard(
-                                  child: PanelActions(
-                                    onClose: () => panels.setEditor(false),
-                                    child: CenterArea(editor: _editor),
-                                  ),
-                                ),
+                                child: host(PanelSide.center),
                               ),
                             ),
                           )
@@ -1327,7 +1330,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
         if (ws.isOpen) widget.panels.toggle(PanelId.explorer);
       },
       activatorOf(ShellShortcut.editor): () {
-        if (ws.isOpen) widget.panels.toggleEditor();
+        if (ws.isOpen) widget.panels.toggle(PanelId.editor);
       },
       activatorOf(ShellShortcut.terminal): () {
         if (ws.isOpen) widget.panels.toggle(PanelId.terminal);
