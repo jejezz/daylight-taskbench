@@ -5118,7 +5118,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noticeRemove => 'Remove this notification';
 
   @override
-  String get sidebarCenter => 'Editor / Terminal';
+  String get sidebarEmpty => 'Choose a panel in the sidebar';
+
+  @override
+  String get panelGit => 'Git';
 
   @override
   String get panelExplorer => 'Explorer';

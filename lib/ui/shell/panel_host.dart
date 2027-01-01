@@ -1,4 +1,4 @@
-// 패널 자리 (docs/SIDEBAR_LAYOUT.md §2.3): 사이드바에서 고른 것 하나가 세로 전체를 쓴다. 탐색기는 여기가 아니라 가운데 왼쪽에 있다.
+// 에디터의 한쪽 자리 (docs/SIDEBAR_LAYOUT.md §2.3): 그쪽에 켠 패널 가운데 하나가 보이고, 둘 이상이면 위에 탭이 나온다.
 // 안 보이는 패널도 위젯은 살아 있다 — 다른 메뉴를 봐도 빌드 출력과 원격 연결의 단계가 이어진다.
 
 import 'package:flutter/material.dart';
@@ -11,89 +11,173 @@ import '../../workspace/workspace.dart';
 import '../style/pulse_dot.dart';
 import 'panels/panel_card.dart';
 import 'panels/panel_header.dart';
-import 'panels/panel_layout.dart' show PanelView;
+import 'panels/panel_layout.dart' show PanelId, PanelLayout, PanelSide;
 import 'panels/quiet_when_hidden.dart';
 
 /// 패널이 이보다 낮아지지 않는다. 창이 너무 낮으면 칸 안이 넘치는 대신 패널이 스크롤된다.
 const double _minPanelHeight = 320;
 
-class PanelHost extends StatefulWidget {
-  const PanelHost({
-    super.key,
-    required this.docks,
-    required this.workspace,
-    required this.shownDockId,
-    required this.view,
-    required this.remote,
-    required this.notices,
-    required this.onSelectDock,
+/// 자리에 놓을 패널 하나.
+class PanelEntry {
+  const PanelEntry({
+    required this.id,
+    required this.bodyKey,
+    required this.icon,
+    required this.label,
+    required this.builder,
+    this.keep = true,
   });
 
-  /// 지금 폴더에 맞는 칸들.
-  final List<DockModule> docks;
-  final Workspace workspace;
+  final PanelId id;
 
-  /// 고른 칸. 원격 연결 등을 보는 동안에도 그대로다.
-  final String? shownDockId;
+  /// 자리를 옮겨도 State 가 남게 하는 키.
+  final GlobalKey bodyKey;
+  final IconData icon;
 
-  /// 지금 보이는 것. 좁은 창에서 탐색기가 이 자리를 쓰면 null.
-  final PanelView? view;
-  final WidgetBuilder remote;
+  /// 탭에 보일 짧은 이름.
+  final String label;
+  final WidgetBuilder builder;
 
-  /// 알림은 보일 때만 만든다 — 있는 동안은 모두 읽은 것이 된다.
-  final WidgetBuilder notices;
-
-  /// 실행기가 둘 이상일 때 머리줄 아래에서 다른 실행기를 골랐다.
-  final ValueChanged<String> onSelectDock;
-
-  @override
-  State<PanelHost> createState() => _PanelHostState();
+  /// 안 보일 때도 살려 둔다. 알림은 보일 때만 만든다 — 있는 동안은 모두 읽은 것이 된다.
+  final bool keep;
 }
 
-class _PanelHostState extends State<PanelHost> {
-  /// 원격 연결은 처음 열 때 만든다 (안 쓰는 사람의 네트워크까지 읽지 않게). 그 뒤로는 살려 둔다.
-  late bool _remoteBuilt = widget.view == PanelView.remote;
+class PanelHost extends StatelessWidget {
+  const PanelHost({super.key, required this.side, required this.panels, required this.entries});
 
-  @override
-  void didUpdateWidget(PanelHost old) {
-    super.didUpdateWidget(old);
-    _remoteBuilt |= widget.view == PanelView.remote;
-  }
+  final PanelSide side;
+  final PanelLayout panels;
+
+  /// 이쪽에 놓인 패널들 (탭 순서). 끈 것도 살려 둘 것이면 들어 있다.
+  final List<PanelEntry> entries;
 
   @override
   Widget build(BuildContext context) {
-    final runners = [for (final d in widget.docks) if (d.isRunner) d];
+    final front = panels.front(side);
+    final tabs = [for (final e in entries) if (panels.isOpen(e.id)) e];
     return PanelFrame(
-      child: Stack(
-        fit: StackFit.expand,
+      child: Column(
         children: [
-          for (final dock in widget.docks)
-            Kept(
-              key: ValueKey('panel.${dock.id}'),
-              visible: widget.view == PanelView.dock && dock.id == widget.shownDockId,
-              child: Column(
-                children: [
-                  _DockHeader(dock: dock, workspace: widget.workspace),
-                  if (dock.isRunner && runners.length > 1)
-                    _RunnerPicker(
-                      runners: runners,
-                      workspace: widget.workspace,
-                      selected: dock.id,
-                      onSelect: widget.onSelectDock,
+          if (tabs.length > 1) _PanelTabs(tabs: tabs, front: front, onSelect: panels.show),
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                for (final e in entries)
+                  if (e.keep || e.id == front)
+                    Kept(
+                      key: e.bodyKey,
+                      visible: e.id == front,
+                      child: PanelActions(
+                        onClose: () => panels.close(e.id),
+                        child: Builder(builder: e.builder),
+                      ),
                     ),
-                  Expanded(child: Builder(builder: (context) => dock.body(context, widget.workspace))),
-                ],
-              ),
+              ],
             ),
-          if (_remoteBuilt)
-            Kept(
-              key: const ValueKey('panel.remote'),
-              visible: widget.view == PanelView.remote,
-              child: Builder(builder: widget.remote),
-            ),
-          if (widget.view == PanelView.notices) Builder(key: const ValueKey('panel.notices'), builder: widget.notices),
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// 같은 쪽에 켠 패널들의 탭. 폭을 똑같이 나누고, 좁으면 이름을 줄인다.
+class _PanelTabs extends StatelessWidget {
+  const _PanelTabs({required this.tabs, required this.front, required this.onSelect});
+
+  final List<PanelEntry> tabs;
+  final PanelId? front;
+  final ValueChanged<PanelId> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Container(
+      height: 34,
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: theme.dividerColor))),
+      child: Row(
+        children: [
+          for (final t in tabs)
+            Expanded(
+              child: Semantics(
+                selected: t.id == front,
+                button: true,
+                child: Tooltip(
+                  message: t.label,
+                  child: InkWell(
+                    key: ValueKey('panelTab.${t.id.name}'),
+                    onTap: () => onSelect(t.id),
+                    child: Container(
+                      height: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                      decoration: t.id == front
+                          ? BoxDecoration(border: Border(bottom: BorderSide(color: scheme.primary, width: 2)))
+                          : null,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(t.icon, size: 15, color: t.id == front ? scheme.primary : scheme.onSurfaceVariant),
+                          const SizedBox(width: AppSpacing.xs),
+                          Flexible(
+                            child: Text(
+                              t.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: t.id == front ? scheme.primary : scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Git 이나 Runner 패널. 실행기가 둘 이상이면 머리줄 아래에서 고르고, 안 고른 것도 살아 있다.
+class DockGroup extends StatelessWidget {
+  const DockGroup({
+    super.key,
+    required this.docks,
+    required this.workspace,
+    required this.shownId,
+    required this.onSelect,
+  });
+
+  final List<DockModule> docks;
+  final Workspace workspace;
+  final String? shownId;
+  final ValueChanged<String> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final runners = [for (final d in docks) if (d.isRunner) d];
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        for (final dock in docks)
+          Kept(
+            key: ValueKey('panel.${dock.id}'),
+            visible: dock.id == shownId,
+            child: Column(
+              children: [
+                _DockHeader(dock: dock, workspace: workspace),
+                if (dock.isRunner && runners.length > 1)
+                  _RunnerPicker(runners: runners, workspace: workspace, selected: dock.id, onSelect: onSelect),
+                Expanded(child: Builder(builder: (context) => dock.body(context, workspace))),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

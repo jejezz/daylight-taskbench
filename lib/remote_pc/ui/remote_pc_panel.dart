@@ -34,7 +34,6 @@ class RemotePcPanel extends StatefulWidget {
     required this.controller,
     required this.active,
     required this.onOpenCover,
-    this.onClose,
     this.embedWeb,
     this.openUrl = launchUrl,
   });
@@ -46,9 +45,6 @@ class RemotePcPanel extends StatefulWidget {
 
   /// 창 전체를 덮는 화면을 연다.
   final void Function(WidgetBuilder builder) onOpenCover;
-
-  /// 머리줄의 닫기. 돌아갈 패널이 없는 시작 화면에서만 넘긴다.
-  final VoidCallback? onClose;
 
   /// 웹 화면을 창 안에 띄울지. 기본은 지원하는 OS(macOS)에서만이고, 아니면 [openUrl]로 브라우저에서 연다.
   final bool? embedWeb;
@@ -229,7 +225,6 @@ class _RemotePcPanelState extends State<RemotePcPanel> {
                 icon: const Icon(Icons.tune_rounded),
                 onPressed: _edit,
               ),
-            if (widget.onClose case final close?) PanelCloseButton(onPressed: close),
           ],
         ),
         if (role == null)

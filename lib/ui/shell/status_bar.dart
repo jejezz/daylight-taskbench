@@ -109,7 +109,7 @@ class StatusBar extends StatelessWidget {
 
   List<Widget> _items(BuildContext context, {required bool labels}) {
     final l10n = AppLocalizations.of(context);
-    final tab = panels.center == CenterView.editor ? editor.activeTab : null;
+    final tab = panels.editorShown ? editor.activeTab : null;
     final unsaved = editor.tabs.where((t) => t.dirty).length;
     final errors = problems.errorCount, warnings = problems.warningCount;
     final shells = terminals.sessions.length;
@@ -132,7 +132,7 @@ class StatusBar extends StatelessWidget {
           label: labels ? l10n.statusUnsaved(unsaved) : '$unsaved',
           tooltip: l10n.statusUnsaved(unsaved),
           tone: Tone.warning,
-          onTap: () => _showCenter(CenterView.editor),
+          onTap: () => panels.setEditor(true),
         ),
       if (tab != null)
         // 커서가 움직일 때마다 이 글자만 다시 그린다.
@@ -154,7 +154,7 @@ class StatusBar extends StatelessWidget {
           icon: Icons.terminal_rounded,
           label: labels ? l10n.statusTerminals(shells) : '$shells',
           tooltip: l10n.statusTerminals(shells),
-          onTap: () => _showCenter(CenterView.terminal),
+          onTap: () => panels.show(PanelId.terminal),
         ),
     ];
   }
@@ -181,11 +181,6 @@ class StatusBar extends StatelessWidget {
       color: context.style.moodColor(mood),
       onTap: () => onSelectDock(dock.id),
     );
-  }
-
-  void _showCenter(CenterView view) {
-    view == CenterView.editor ? panels.setEditor(true) : panels.setTerminal(true);
-    panels.showCenter(view);
   }
 }
 

@@ -1,4 +1,4 @@
-// 패널과 가운데 자리의 위쪽 머리줄 (칸 이름 · 탐색기 제목 · 에디터/터미널 전환). 높이가 같아 나란한 카드의 구분선이 이어진다.
+// 패널과 에디터의 위쪽 머리줄 (아이콘 · 이름 · 단추 · 닫기). 높이가 같아 나란한 카드의 구분선이 이어진다.
 
 import 'package:flutter/material.dart';
 
@@ -32,6 +32,18 @@ class PanelCloseButton extends StatelessWidget {
   }
 }
 
+/// 이 아래의 [PanelHeader]가 오른쪽 끝에 보일 닫기 단추의 동작. 패널마다 따로 넘기지 않아도 모든 머리줄이 같아진다.
+class PanelActions extends InheritedWidget {
+  const PanelActions({super.key, required this.onClose, required super.child});
+
+  final VoidCallback onClose;
+
+  static PanelActions? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<PanelActions>();
+
+  @override
+  bool updateShouldNotify(PanelActions old) => onClose != old.onClose;
+}
+
 /// 아래에 선이 있는 [panelHeaderHeight] 높이의 줄.
 class PanelHeader extends StatelessWidget {
   const PanelHeader({super.key, required this.children});
@@ -48,7 +60,12 @@ class PanelHeader extends StatelessWidget {
           bottom: BorderSide(color: Theme.of(context).dividerColor),
         ),
       ),
-      child: Row(children: children),
+      child: Row(
+        children: [
+          ...children,
+          if (PanelActions.maybeOf(context) case final actions?) PanelCloseButton(onPressed: actions.onClose),
+        ],
+      ),
     );
   }
 }

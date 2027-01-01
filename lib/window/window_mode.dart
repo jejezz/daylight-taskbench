@@ -20,8 +20,8 @@ import 'package:window_manager/window_manager.dart';
 
 import 'window_placement.dart';
 
-/// 창 크기 모드. 가운데(에디터·터미널)를 켜면 넓은 창이다.
-enum WindowMode { dock, expanded }
+/// 창 크기 모드. 패널이 한쪽에만 있으면 [dock], 양쪽에 있으면 [pair], 에디터를 켜면 [expanded]다.
+enum WindowMode { dock, pair, expanded }
 
 class WindowModeSpec {
   const WindowModeSpec({
@@ -47,6 +47,13 @@ const dockSpec = WindowModeSpec(
   minimum: Size(428, 560),
   widthKey: 'window_width_dock',
 );
+
+/// 양쪽에 패널: 사이드바 48 + 탐색기 260 (최소 180) + 패널 440 (최소 380) + 여백 8.
+const pairSpec = WindowModeSpec(
+  size: Size(756, 960),
+  minimum: Size(620, 560),
+  widthKey: 'window_width_pair',
+);
 const expandedSpec = WindowModeSpec(
   size: Size(1240, 820),
   minimum: Size(890, 560),
@@ -55,6 +62,7 @@ const expandedSpec = WindowModeSpec(
 
 WindowModeSpec specOf(WindowMode mode) => switch (mode) {
   WindowMode.dock => dockSpec,
+  WindowMode.pair => pairSpec,
   WindowMode.expanded => expandedSpec,
 };
 
@@ -79,7 +87,7 @@ abstract final class WindowModeMath {
     );
   }
 
-  /// 좁은 창으로 돌아갈 때 고정할 가장자리의 x. 넓힐 때 화면 끝에 걸려 [from]에서 [to]로 밀렸고 그 뒤 창이 그대로면 [from],
+  /// 모드를 바꿀 때 고정할 가장자리의 x. 넓힐 때 화면 끝에 걸려 [from]에서 [to]로 밀렸고 그 뒤 창이 그대로면 [from],
   /// 사용자가 옮겼으면(또는 밀리지 않았으면) 지금 자리 [current].
   static double returnEdge(double current, ({double from, double to})? pushed) =>
       pushed != null && (current - pushed.to).abs() <= 2 ? pushed.from : current;
@@ -322,7 +330,12 @@ class WindowModeController with WindowListener {
   // ── 모드 전환 ────────────────────────────────────────────────────────────
 
   /// 모드가 바뀌었을 때 창의 **너비만** 그 모드의 것으로 바꾼다 (높이는 그대로). 같은 모드면 아무것도 하지 않는다.
-  Future<void> switchTo(WindowMode next) async {
+  /// 잇따라 부르면 차례로 한다 — 겹치면 앞의 것이 나중에 끝나 엉뚱한 크기로 남는다.
+  Future<void> switchTo(WindowMode next) => _switching = _switching.then((_) => _switch(next));
+
+  Future<void> _switching = Future.value();
+
+  Future<void> _switch(WindowMode next) async {
     if (next == _mode) return;
     final prev = _mode;
     final from = specOf(prev);
@@ -347,11 +360,11 @@ class WindowModeController with WindowListener {
         currentHeight: current.height,
         spec: to,
       );
-      final widening = next == WindowMode.expanded;
-      final pushed = widening ? null : _pushed;
-      final start = current.translate(WindowModeMath.returnEdge(current.right, pushed) - current.right, 0);
+      // 밀리기 전 자리에서 다시 잰다 — 좁은 창 → 중간 → 넓은 창 → 좁은 창으로 돌아와도 처음 자리다.
+      final edge = WindowModeMath.returnEdge(current.right, _pushed);
+      final start = current.translate(edge - current.right, 0);
       final bounds = WindowModeMath.anchored(start, target, work: await _workAreaOf(current));
-      _pushed = widening && bounds.right != current.right ? (from: current.right, to: bounds.right) : null;
+      _pushed = bounds.right != edge ? (from: edge, to: bounds.right) : null;
       await windowManager.setBounds(bounds);
       await windowManager.setMinimumSize(to.minimum);
     } catch (e) {

@@ -484,7 +484,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      panels.setExplorer(true);
+      panels.show(PanelId.explorer);
       for (var i = 0; i < 12; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
         await tester.pump(const Duration(milliseconds: 50));
@@ -509,7 +509,7 @@ void main() {
       expect(r.panels.editor, isTrue); // 꺼져 있던 에디터 패널이 켜졌다
       expect(r.editor.tabs.map((t) => t.name), ['main.dart']);
       expect(r.started, isEmpty); // 외부 편집기는 쓰지 않았다
-      expect(r.panels.center, CenterView.editor);
+      expect(r.panels.editorShown, isTrue);
       expect(tester.takeException(), isNull);
     });
 
@@ -538,7 +538,7 @@ void main() {
 
     testWidgets('오류 위치(requestOpenLocation)는 작업대에서 내장 에디터의 그 줄로 연다', (tester) async {
       final r = await pumpShell(tester);
-      r.panels.setExplorer(true);
+      r.panels.show(PanelId.explorer);
       final path = '${repo.path}/lib/main.dart';
       await tester.runAsync(() => r.ws.requestOpenLocation(path, 1, 6));
       await tester.pump(const Duration(milliseconds: 100));

@@ -8255,11 +8255,17 @@ abstract class AppLocalizations {
   /// **'이 알림 지우기'**
   String get noticeRemove;
 
-  /// No description provided for @sidebarCenter.
+  /// No description provided for @sidebarEmpty.
   ///
   /// In ko, this message translates to:
-  /// **'편집기 / 터미널'**
-  String get sidebarCenter;
+  /// **'사이드바에서 볼 패널을 고르세요'**
+  String get sidebarEmpty;
+
+  /// No description provided for @panelGit.
+  ///
+  /// In ko, this message translates to:
+  /// **'Git'**
+  String get panelGit;
 
   /// No description provided for @panelExplorer.
   ///

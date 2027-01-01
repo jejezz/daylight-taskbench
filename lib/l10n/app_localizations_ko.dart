@@ -4846,7 +4846,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get noticeRemove => '이 알림 지우기';
 
   @override
-  String get sidebarCenter => '편집기 / 터미널';
+  String get sidebarEmpty => '사이드바에서 볼 패널을 고르세요';
+
+  @override
+  String get panelGit => 'Git';
 
   @override
   String get panelExplorer => '탐색기';

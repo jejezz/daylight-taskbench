@@ -152,7 +152,7 @@ void main() {
     await tester.pump();
     expect(find.text('저장 안 함 1'), findsOneWidget);
     await tester.tap(_at('unsaved'));
-    expect(panels.center, CenterView.editor);
+    expect(panels.editorShown, isTrue);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 2));
   });
@@ -169,7 +169,7 @@ void main() {
     await tester.tap(_at('problems'));
     expect(pressed, ['problems']);
     await tester.tap(_at('terminal'));
-    expect(panels.center, CenterView.terminal);
+    expect(panels.isShown(PanelId.terminal), isTrue);
   });
 
   testWidgets('모두 나와도 최소 창과 큰 글자에서 넘치지 않는다', (tester) async {

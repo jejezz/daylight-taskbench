@@ -19,6 +19,7 @@ class SidebarItem {
     required this.label,
     required this.selected,
     required this.onPressed,
+    this.behind = false,
     this.shortcut,
     this.alert,
     this.badge = 0,
@@ -29,8 +30,11 @@ class SidebarItem {
   final IconData icon;
   final String label;
 
-  /// 지금 보이는 패널이거나, 켜져 있는 에디터 / 터미널.
+  /// 지금 보인다.
   final bool selected;
+
+  /// 켜져 있지만 같은 쪽의 다른 탭에 가려져 있다. 테두리로 보인다.
+  final bool behind;
   final VoidCallback onPressed;
 
   /// 툴팁 둘째 줄의 단축키.
@@ -220,7 +224,10 @@ class _SidebarButton extends StatelessWidget {
         fixedSize: const Size.square(38),
         minimumSize: const Size.square(38),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: item.behind ? BorderSide(color: scheme.primary.withValues(alpha: flat ? 1 : 0.5)) : BorderSide.none,
+        ),
         foregroundColor: item.selected ? (flat ? scheme.onPrimary : scheme.primary) : scheme.onSurfaceVariant,
         backgroundColor: item.selected ? (flat ? scheme.primary : scheme.primary.withValues(alpha: 0.18)) : null,
       ),

@@ -100,9 +100,9 @@ void main() {
         SharedPreferences.setMockInitialValues({});
         final settings = await AppSettings.load();
         final panels = PanelLayout(await SharedPreferences.getInstance())
-          ..setExplorer(true)
+          ..show(PanelId.explorer)
           ..setEditor(true)
-          ..setTerminal(true);
+          ..show(PanelId.terminal);
         final ws = await makeWorkspace();
         ws.attachForTest(FakeGitStateSource(const GitState(root: '/Users/me/dev/my_app', branch: 'feature/login', sha: 'abc1234', upstream: 'origin/feature/login', ahead: 2, changedCount: 3)));
         final key = GlobalKey();

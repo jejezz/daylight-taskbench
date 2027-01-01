@@ -296,7 +296,7 @@ void main() {
       testWidgets('브랜치가 바뀌면 열린 파일을 바로 정리하고 한 번 알린다', (tester) async {
         final panels = await pumpShell(tester);
         panels
-          ..setExplorer(true)
+          ..show(PanelId.explorer)
           ..setEditor(true);
         final keep = write('keep.txt', 'main');
         final gone = write('gone.txt', 'g');
@@ -327,7 +327,7 @@ void main() {
         await settle(tester);
         expect(editor.message?.kind, EditorMessageKind.headChanged); // 아직 보이지 않았다
         panels
-          ..setExplorer(true)
+          ..show(PanelId.explorer)
           ..setEditor(true);
         await settle(tester);
         expect(find.textContaining('다시 읽음 1개'), findsOneWidget);
