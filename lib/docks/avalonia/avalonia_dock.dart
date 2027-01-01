@@ -17,10 +17,12 @@ import '../../workspace/git_state.dart';
 import '../../workspace/project_detector.dart';
 import '../../workspace/workspace.dart';
 import '../dock_module.dart';
+import '../started_view.dart';
 import 'detect/avalonia_detector.dart';
 import 'detect/avalonia_project.dart';
 import 'run/avalonia_controller.dart';
 import 'ui/avalonia_dock_body.dart';
+import 'ui/avalonia_run_tab.dart';
 import 'ui/avalonia_labels.dart';
 import '../../lsp/known_servers.dart';
 import '../../lsp/language_server_spec.dart';
@@ -243,4 +245,15 @@ class AvaloniaDock extends DockModule {
 
   @override
   Widget body(BuildContext context, Workspace w) => AvaloniaDockBody(dock: this, workspace: w);
+
+  @override
+  Widget makeView(BuildContext context, Workspace w, MakeKind kind) {
+    final c = _controller;
+    if (c == null) return const SizedBox.shrink();
+    return StartedView(
+      start: ensureStarted,
+      listenable: Listenable.merge([this, c]),
+      builder: (_) => AvaloniaRunTab(controller: c, log: w.runner.log),
+    );
+  }
 }

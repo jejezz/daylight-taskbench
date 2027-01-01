@@ -1,0 +1,216 @@
+// 만들기 위저드 (docs/RELEASE_WIZARD.md §2): 브랜치와 종류를 고르고, 실행기 화면으로 넘어가고, 막히면 이유를 보인다.
+
+import 'dart:io';
+
+import 'package:daylight_taskbench/core/run_session.dart';
+import 'package:daylight_taskbench/docks/dock_module.dart';
+import 'package:daylight_taskbench/l10n/app_localizations.dart';
+import 'package:daylight_taskbench/theme/app_theme.dart';
+import 'package:daylight_taskbench/ui/shell/make/make_flow.dart';
+import 'package:daylight_taskbench/ui/shell/make/make_panel.dart';
+import 'package:daylight_taskbench/workspace/workspace.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'os_screen.dart';
+import 'test_support.dart';
+
+class _Dock extends DockModule {
+  _Dock(this.id, {this.beta = true});
+  @override
+  final String id;
+  final bool beta;
+  bool working = false;
+
+  void setWorking(bool value) {
+    working = value;
+    notifyListeners();
+  }
+
+  @override
+  IconData get icon => Icons.science_outlined;
+  @override
+  bool get isRunner => true;
+  @override
+  String title(AppLocalizations l10n) => '$id runner';
+  @override
+  bool busy(Workspace w) => working;
+  @override
+  Widget summary(BuildContext context, Workspace w) => const SizedBox.shrink();
+  @override
+  Widget body(BuildContext context, Workspace w) => const SizedBox.shrink();
+  @override
+  String? makeBlocked(AppLocalizations l10n, Workspace w, MakeKind kind) =>
+      beta ? null : super.makeBlocked(l10n, w, kind);
+  @override
+  Widget makeView(BuildContext context, Workspace w, MakeKind kind) => Text('$id makes ${kind.name}');
+}
+
+void main() {
+  late Directory dir;
+  late Workspace ws;
+  late MakeFlow flow;
+  var releases = 0;
+  final shownRunners = <String>[];
+
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 12; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> pump(WidgetTester tester, List<_Dock> docks, {double width = 380}) async {
+    tester.view.physicalSize = Size(width, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    releases = 0;
+    shownRunners.clear();
+    await tester.runAsync(() async {
+      dir = await makeRepo('make');
+      await git(dir.path, ['branch', 'feature']);
+      ws = await makeWorkspace();
+      await ws.open(dir.path);
+    });
+    flow = MakeFlow(ws);
+    var picked = docks.firstOrNull?.id;
+    addTearDown(() => tester.runAsync(() async {
+      await tester.pumpWidget(const SizedBox());
+      flow.dispose();
+      ws.dispose();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      deleteTemp(dir);
+    }));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        locale: const Locale('ko'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => MakePanel(
+              flow: flow,
+              workspace: ws,
+              runners: docks,
+              runnerId: picked,
+              onRunner: (id) => setState(() => picked = id),
+              onShowRunner: shownRunners.add,
+              onOpenRelease: () => releases++,
+            ),
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+  }
+
+  final next = find.byKey(const ValueKey('make.next'));
+  Finder kind(MakeKind k) => find.byKey(ValueKey('make.${k.name}'));
+  bool enabled(WidgetTester tester) => tester.widget<FilledButton>(next).onPressed != null;
+
+  testWidgets('처음은 로컬이고, 고른 종류로 넘어가며 저장소마다 기억한다', (tester) async {
+    await pump(tester, [_Dock('a')]);
+    expect(find.text('main (지금 브랜치)'), findsOneWidget);
+    expect(find.textContaining('마지막 커밋: init'), findsOneWidget);
+    expect(flow.kind, MakeKind.local);
+    await tester.tap(kind(MakeKind.beta));
+    await tester.pump();
+    await tester.tap(next);
+    await settle(tester);
+    expect(find.text('a makes beta'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('make.back')));
+    await tester.pump();
+    expect(next, findsOneWidget);
+
+    final again = MakeFlow(ws);
+    expect(again.kind, MakeKind.beta);
+    again.dispose();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('다른 브랜치를 고르면 전환하고 넘어간다. 커밋하지 않은 변경은 따라간다', (tester) async {
+    await pump(tester, [_Dock('a')]);
+    await tester.runAsync(() async {
+      File('${dir.path}/a.txt').writeAsStringSync('changed');
+      await ws.repo!.refresh();
+    });
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('make.branch')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('feature').last);
+    await tester.pumpAndSettle();
+    expect(find.text('[다음]을 누르면 feature 브랜치로 전환합니다.'), findsOneWidget);
+    expect(find.textContaining('그대로 가져갑니다'), findsOneWidget);
+    await tester.runAsync(() => tester.tap(next));
+    await settle(tester);
+    expect(find.text('a makes local'), findsOneWidget);
+    expect(ws.repo!.status.head, 'feature');
+    expect(File('${dir.path}/a.txt').readAsStringSync(), 'changed');
+  });
+
+  testWidgets('만들 수 없는 종류는 이유를 보이고 골라지지 않는다. 정식은 릴리스 탭으로 간다', (tester) async {
+    await pump(tester, [_Dock('a', beta: false), _Dock('b')]);
+    expect(find.text('베타는 아직 Flutter 프로젝트만 됩니다.'), findsOneWidget);
+    await tester.tap(kind(MakeKind.beta));
+    await tester.pump();
+    expect(flow.kind, MakeKind.local);
+
+    await tester.tap(find.text('a runner'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('b runner').last);
+    await tester.pumpAndSettle();
+    expect(find.text('베타는 아직 Flutter 프로젝트만 됩니다.'), findsNothing);
+
+    await tester.tap(kind(MakeKind.release));
+    await tester.pump();
+    await tester.tap(next);
+    expect(releases, 1);
+    expect(flow.step, MakeStep.choose);
+  });
+
+  testWidgets('빌드할 프로젝트가 없으면 정식만 고를 수 있다', (tester) async {
+    await pump(tester, []);
+    expect(find.text('이 폴더에서 빌드할 프로젝트를 찾지 못했습니다.'), findsNWidgets(2));
+    expect(find.text('릴리스 탭 열기'), findsOneWidget);
+  });
+
+  testWidgets('만드는 중에는 잠그고 돌아갈 길을 보이며, 끝나면 다음 일을 권한다', (tester) async {
+    final a = _Dock('a');
+    await pump(tester, [a]);
+    await tester.tap(next);
+    await settle(tester);
+    a.setWorking(true);
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('make.back')));
+    await tester.pump();
+    expect(enabled(tester), isFalse);
+    await tester.tap(find.text('진행 보기'));
+    await tester.pump();
+    expect(find.text('a makes local'), findsOneWidget);
+
+    a.working = false;
+    flow.ended('a', const RunEnd(ok: true, what: 'x'));
+    await tester.pump();
+    await tester.tap(find.text('이어서 베타 만들기'));
+    await tester.pump();
+    expect(find.text('a makes beta'), findsOneWidget);
+    flow.ended('a', const RunEnd(ok: false, what: 'x'));
+    await tester.pump();
+    expect(find.text('이어서 정식 릴리스'), findsNothing);
+    flow.ended('a', const RunEnd(ok: true, what: 'x'));
+    await tester.pump();
+    await tester.tap(find.text('이어서 정식 릴리스'));
+    expect(releases, 1);
+  });
+
+  testWidgets('다른 실행기가 도는 중이면 그 칸을 보여 준다', (tester) async {
+    final b = _Dock('b');
+    await pump(tester, [_Dock('a'), b], width: 320);
+    b.setWorking(true);
+    await tester.pump();
+    await tester.tap(find.text('진행 보기'));
+    expect(shownRunners, ['b']);
+    expect(tester.takeException(), isNull);
+  });
+}

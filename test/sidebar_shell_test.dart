@@ -246,17 +246,17 @@ void main() {
       }
       expect(bar.left, 0);
       expect(bar.width, PanelWidths.sidebar);
-      expect(bar.height, lessThan(380));
+      expect(bar.height, lessThan(420));
       expect(tester.getRect(cards.last).right, size.width - PanelWidths.pad);
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('메뉴 순서: Git, Runner, 탐색기, 에디터, 터미널, 원격, 알림', (tester) async {
+  testWidgets('메뉴 순서: 만들기, Git, Runner, 탐색기, 에디터, 터미널, 원격, 알림', (tester) async {
     await _pump(tester, docks: [BranchDock()]);
-    final y = [for (final id in ['branch', 'runner', 'explorer', 'editor', 'terminal', 'remote', 'notices']) tester.getRect(_item(id)).top];
+    final y = [for (final id in ['make', 'branch', 'runner', 'explorer', 'editor', 'terminal', 'remote', 'notices']) tester.getRect(_item(id)).top];
     expect(y, [...y]..sort());
-    expect(y.toSet(), hasLength(7));
+    expect(y.toSet(), hasLength(8));
   });
 
   testWidgets('모든 메뉴는 누르면 보이고 다시 누르면 꺼진다. 다른 패널과 칸의 State 는 그대로다', (tester) async {

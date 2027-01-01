@@ -9,6 +9,7 @@ import '../../../core/ui/command_text.dart';
 import '../../../core/ui/output_section.dart';
 import '../../../core/ui/section_widgets.dart';
 import '../../../core/ui/step_status_icon.dart';
+import '../../../core/ui/synced_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
 import '../detect/avalonia_project.dart';
@@ -45,9 +46,9 @@ class AvaloniaRunTab extends StatefulWidget {
 }
 
 class _AvaloniaRunTabState extends State<AvaloniaRunTab> {
-  late final _extra = TextEditingController(text: widget.controller.options.extraArgs);
-  late final _rid = TextEditingController(text: widget.controller.options.rid);
-  late final _aotDir = TextEditingController(text: widget.controller.options.aotDir);
+  late final _extra = SyncedText(widget.controller, () => widget.controller.options.extraArgs);
+  late final _rid = SyncedText(widget.controller, () => widget.controller.options.rid);
+  late final _aotDir = SyncedText(widget.controller, () => widget.controller.options.aotDir);
 
   @override
   void dispose() {
@@ -173,21 +174,24 @@ class _AvaloniaRunTabState extends State<AvaloniaRunTab> {
           onChanged: c.running ? null : (v) => c.setOptions(o.copyWith(debug: v)),
         ),
         TextField(
-          controller: _rid,
+          controller: _rid.text,
+          focusNode: _rid.focus,
           decoration: InputDecoration(labelText: l10n.avRidField, isDense: true),
           style: AppFonts.mono,
           onChanged: (v) => c.setOptions(c.options.copyWith(rid: v)),
         ),
         const SizedBox(height: AppSpacing.sm),
         TextField(
-          controller: _aotDir,
+          controller: _aotDir.text,
+          focusNode: _aotDir.focus,
           decoration: InputDecoration(labelText: l10n.avAotDirField, isDense: true),
           style: AppFonts.mono,
           onChanged: (v) => c.setOptions(c.options.copyWith(aotDir: v.trim().isEmpty ? AvaloniaOptions.defaultAotDir : v)),
         ),
         const SizedBox(height: AppSpacing.sm),
         TextField(
-          controller: _extra,
+          controller: _extra.text,
+          focusNode: _extra.focus,
           decoration: InputDecoration(labelText: l10n.avExtraArgs, isDense: true),
           style: AppFonts.mono,
           onChanged: (v) => c.setOptions(c.options.copyWith(extraArgs: v)),

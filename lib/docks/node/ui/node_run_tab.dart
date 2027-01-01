@@ -13,6 +13,7 @@ import '../../../core/ui/command_text.dart';
 import '../../../core/ui/output_section.dart';
 import '../../../core/ui/section_widgets.dart';
 import '../../../core/ui/step_status_icon.dart';
+import '../../../core/ui/synced_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
 import '../detect/node_project.dart';
@@ -56,7 +57,7 @@ class NodeRunTab extends StatefulWidget {
 }
 
 class _NodeRunTabState extends State<NodeRunTab> {
-  late final _extra = TextEditingController(text: widget.controller.options.extraArgs);
+  late final _extra = SyncedText(widget.controller, () => widget.controller.options.extraArgs);
   final _search = TextEditingController();
 
   @override
@@ -281,7 +282,8 @@ class _NodeRunTabState extends State<NodeRunTab> {
         ),
         const SizedBox(height: AppSpacing.sm),
         TextField(
-          controller: _extra,
+          controller: _extra.text,
+          focusNode: _extra.focus,
           decoration: InputDecoration(labelText: l10n.ndExtraArgs, isDense: true),
           style: AppFonts.mono,
           onChanged: (v) => c.setOptions(c.options.copyWith(extraArgs: v)),

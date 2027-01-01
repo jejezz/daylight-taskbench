@@ -77,7 +77,7 @@ class _FluttyDockBodyState extends State<FluttyDockBody> with SingleTickerProvid
         children: [
           FluttyProjectHeader(dock: widget.dock, workspace: widget.workspace),
           if (widget.dock.operationInProgress(widget.workspace)) NoticeBanner(text: l10n.fdOperationInProgress),
-          if (widget.dock.branchChangedWhileRunning != null) _BranchChangedBanner(dock: widget.dock),
+          if (widget.dock.branchChangedWhileRunning != null) BranchChangedBanner(dock: widget.dock),
           NextStepBanner(controller: c),
           TabBar(
             controller: _tabs,
@@ -183,8 +183,8 @@ class FluttyProjectHeader extends StatelessWidget {
   }
 }
 
-class _BranchChangedBanner extends StatelessWidget {
-  const _BranchChangedBanner({required this.dock});
+class BranchChangedBanner extends StatelessWidget {
+  const BranchChangedBanner({super.key, required this.dock});
 
   final FluttyDock dock;
 

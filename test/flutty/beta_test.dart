@@ -324,7 +324,7 @@ void main() {
       });
       final c = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false);
       final f = (await c.readFacts(_mac))!;
-      expect(f.version.full, '1.3.1-beta+abc1234.dirty');
+      expect(f.version.full, '1.3.1-beta.1+abc1234.dirty');
       expect(f.displayName, 'Daylight Taskbench');
       expect(f.signIdentity, 'Developer ID Application: Me (T)');
       expect(runner.ran, anyElement(equals(['git', 'tag', '--list', 'v1.3.0'])));
@@ -345,7 +345,7 @@ void main() {
       );
       final runner = _Runner({'git rev-parse --short': const CommandResult(0, 'abc1234\n', '')});
       final c = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false);
-      expect((await c.readFacts(project))!.version.full, '2.0.0-beta+abc1234');
+      expect((await c.readFacts(project))!.version.full, '2.0.0-beta.1+abc1234');
       expect(runner.ran, anyElement(equals(['git', 'tag', '--list', 'v2.0.0'])));
     });
 
@@ -373,7 +373,7 @@ void main() {
         expect(c.facts?.version.full, version);
       }
 
-      await until('1.4.0-beta');
+      await until('1.4.0-beta.1');
       // 편집기처럼 다른 파일에 쓰고 바꿔치기한다.
       File('${dir.path}/pubspec.tmp')
         ..writeAsStringSync('name: app\nversion: 1.5.0-beta.2+32\n')
@@ -423,10 +423,10 @@ void main() {
       final c = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false, watchPubspec: false, onRunEnded: ends.add)
         ..update(project, const BuildOptions());
       await c.start();
-      expect([ends.single!.ok, ends.single!.what, ends.single!.folder], [true, 'app-0.2.0-beta+abc1234-android.apk', dir.path]);
+      expect([ends.single!.ok, ends.single!.what, ends.single!.folder], [true, 'app-0.2.0-beta.1+abc1234-android.apk', dir.path]);
       expect(c.facts!.androidDebugSigned, isTrue);
       expect(runner.ran.where((a) => a.first == 'security'), isEmpty);
-      expect(c.output, '${dir.path}/build/beta/app-0.2.0-beta+abc1234-android.apk');
+      expect(c.output, '${dir.path}/build/beta/app-0.2.0-beta.1+abc1234-android.apk');
       expect(File(c.output!).readAsStringSync(), 'apk');
       expect(apk.existsSync(), isTrue);
     });
@@ -463,7 +463,7 @@ void main() {
         ..update(project, const BuildOptions());
       await c.start();
       expect(c.statuses, everyElement(StepStatus.done));
-      expect(c.output, '${dir.path}/build/beta/App-0.2.0-beta+abc1234-macos.dmg');
+      expect(c.output, '${dir.path}/build/beta/App-0.2.0-beta.1+abc1234-macos.dmg');
       expect(Link('${dir.path}/build/beta/dmg/Applications').targetSync(), '/Applications');
       expect(runner.ran.where((a) => a.first == 'hdiutil'), hasLength(1));
     }, skip: macOnly);
@@ -579,7 +579,7 @@ void main() {
       await c.refresh();
       expect(c.plan, isNull);
       await c.acceptFallbackVersion();
-      expect(c.facts!.version.full, '0.0.0-beta+abc1234');
+      expect(c.facts!.version.full, '0.0.0-beta.1+abc1234');
       expect(c.plan!.runnable, isTrue);
       // 다른 프로젝트까지 따라가지 않는다.
       c.update(_mac, const BuildOptions());
@@ -615,7 +615,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     });
     await tester.pump();
-    expect(find.text('Version 1.3.1-beta+abc1234'), findsOneWidget);
+    expect(find.text('Version 1.3.1-beta.1+abc1234'), findsOneWidget);
     expect(find.text('Signed with Developer ID Application: Me (TEAM123456)'), findsOneWidget);
     expect(find.textContaining('Notarize'), findsWidgets);
     expect(find.text('6. Staple the ticket'), findsOneWidget);
@@ -807,14 +807,14 @@ void main() {
       ),
     );
     await settle();
-    expect(find.text('Version 1.4.0-beta'), findsOneWidget);
+    expect(find.text('Version 1.4.0-beta.1'), findsOneWidget);
 
     await tester.runAsync(() async {
       File('${dir.path}/pubspec.yaml').writeAsStringSync('name: app\nversion: 1.5.0-beta.2+32\n');
     });
     await settle();
     // 감시가 꺼져 있으니 단추를 누르기 전에는 그대로다.
-    expect(find.text('Version 1.4.0-beta'), findsOneWidget);
+    expect(find.text('Version 1.4.0-beta.1'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Read again'));
     await settle();

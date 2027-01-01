@@ -16,6 +16,7 @@ const _commonKeys = {
   'window_size_dock', 'window_pos_dock', 'window_width_dock', 'window_width_pair', 'window_width_pair_wide', 'window_width_expanded', 'window_width_expanded_wide', 'window_sidebar', // 모드별 창 크기 · 사이드바만큼 넓혔음
   'editor_embedded', 'sidebar_side', 'panel_left', // 왼쪽에 둔 패널 · 내장 에디터 설정 · 사이드바 위치
   'terminal_font_size', 'terminal_scrollback', 'terminal_color_scheme', // 터미널 설정 (§1.13)
+  'make_kind', // 만들기 위저드: 저장소마다 마지막에 고른 종류
   'panel_width_dock', // 패널 너비
   'panel_width_explorer', 'panel_width_left', // 탐색기 너비
   'ui_font_family', 'editor_font_family', 'editor_color_scheme', // 화면 글꼴 · 편집기 글꼴 · 편집기 색상 구성표

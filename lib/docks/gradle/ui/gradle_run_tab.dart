@@ -13,6 +13,7 @@ import '../../../core/ui/command_text.dart';
 import '../../../core/ui/output_section.dart';
 import '../../../core/ui/section_widgets.dart';
 import '../../../core/ui/step_status_icon.dart';
+import '../../../core/ui/synced_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
 import '../detect/gradle_project.dart';
@@ -44,7 +45,10 @@ String _failureText(AppLocalizations l10n, GradleFailure f, String? detail) => s
     };
 
 class GradleRunTab extends StatefulWidget {
-  const GradleRunTab({super.key, required this.controller, required this.log, this.onOpenDoctor});
+  const GradleRunTab({super.key, required this.controller, required this.log, this.onOpenDoctor, this.leading = const []});
+
+  /// 맨 위에 더 보일 것 (만들기 위저드의 기기 목록).
+  final List<Widget> leading;
 
   final GradleController controller;
   final CommandLog log;
@@ -57,8 +61,8 @@ class GradleRunTab extends StatefulWidget {
 }
 
 class _GradleRunTabState extends State<GradleRunTab> {
-  late final _extra = TextEditingController(text: widget.controller.options.extraArgs);
-  late final _task = TextEditingController(text: widget.controller.customTask);
+  late final _extra = SyncedText(widget.controller, () => widget.controller.options.extraArgs);
+  late final _task = SyncedText(widget.controller, () => widget.controller.customTask);
   final _search = TextEditingController();
 
   @override
@@ -81,6 +85,7 @@ class _GradleRunTabState extends State<GradleRunTab> {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
+        ...widget.leading,
         if (c.runnableModules.length > 1) ...[
           _Labeled(
             l10n.grModuleLabel,
@@ -250,7 +255,8 @@ class _GradleRunTabState extends State<GradleRunTab> {
     return [
       const SizedBox(height: AppSpacing.sm),
       TextField(
-        controller: _task,
+        controller: _task.text,
+        focusNode: _task.focus,
         decoration: InputDecoration(labelText: l10n.grTaskField, isDense: true),
         style: AppFonts.mono,
         onChanged: c.setCustomTask,
@@ -277,7 +283,7 @@ class _GradleRunTabState extends State<GradleRunTab> {
             title: Text(t.name, style: AppFonts.mono.copyWith(fontSize: 12.5)),
             subtitle: t.description.isEmpty ? null : Text(t.description, maxLines: 1, overflow: TextOverflow.ellipsis),
             onTap: () {
-              _task.text = t.name;
+              _task.text.text = t.name;
               c.setCustomTask(t.name);
             },
           ),
@@ -304,7 +310,8 @@ class _GradleRunTabState extends State<GradleRunTab> {
         sw(l10n.grOptNoDaemon, o.noDaemon, (v) => o.copyWith(noDaemon: v)),
         sw(l10n.grOptContinue, o.keepGoing, (v) => o.copyWith(keepGoing: v)),
         TextField(
-          controller: _extra,
+          controller: _extra.text,
+          focusNode: _extra.focus,
           decoration: InputDecoration(labelText: l10n.grExtraArgs, isDense: true),
           style: AppFonts.mono,
           onChanged: (v) => c.setOptions(c.options.copyWith(extraArgs: v)),

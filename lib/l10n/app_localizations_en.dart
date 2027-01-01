@@ -7963,4 +7963,167 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bdCiFailUntranslated =>
       'Some messages are not translated. Add the translations, commit, and release again as a new version. Re-running gives the same result.';
+
+  @override
+  String fdBetaNumberLast(int number, int count) {
+    return 'Last was beta.$number, $count commits ago';
+  }
+
+  @override
+  String fdBetaNumberSame(int number) {
+    return 'Same commit as last time, so the number stays (beta.$number)';
+  }
+
+  @override
+  String fdBetaNumberLastOnly(int number) {
+    return 'Last was beta.$number';
+  }
+
+  @override
+  String get fdBetaNumberEdit => 'Change the beta number';
+
+  @override
+  String get fdBetaNumberHelp =>
+      'Use this to match betas made on another computer. The next beta continues from this number.';
+
+  @override
+  String get fdBetaNumberInvalid => 'Enter a number of 1 or more.';
+
+  @override
+  String get fdBetaDirty =>
+      'Uncommitted changes are included. The version ends with .dirty.';
+
+  @override
+  String get fdBetaPresetQuick => 'Quick';
+
+  @override
+  String get fdBetaPresetShare => 'To share';
+
+  @override
+  String get fdBetaReuse =>
+      'Reuse the last build (same commit and options, so building is skipped)';
+
+  @override
+  String fdBuildOptionsUsed(String options) {
+    return 'Build options: $options';
+  }
+
+  @override
+  String get makeTitle => 'Make';
+
+  @override
+  String get makeStepWhat => 'What';
+
+  @override
+  String get makeStepTarget => 'Target';
+
+  @override
+  String get makeStepCheck => 'Review';
+
+  @override
+  String get makeStepRun => 'Run';
+
+  @override
+  String get makeStepMake => 'Make';
+
+  @override
+  String get makeStepRelease => 'Release tab';
+
+  @override
+  String get makeProject => 'Project';
+
+  @override
+  String get makeBranch => 'Branch';
+
+  @override
+  String makeBranchCurrent(String branch) {
+    return '$branch (current)';
+  }
+
+  @override
+  String makeBranchDetached(String sha) {
+    return 'No branch ($sha)';
+  }
+
+  @override
+  String makeLastCommit(String subject, String when) {
+    return 'Last commit: $subject · $when';
+  }
+
+  @override
+  String makeChanges(int count) {
+    return '$count uncommitted changes';
+  }
+
+  @override
+  String makeWillSwitch(String branch) {
+    return 'Next switches to $branch.';
+  }
+
+  @override
+  String makeCarryChanges(int count) {
+    return 'Your $count uncommitted changes come along. If they get in the way, you are asked whether to stash them.';
+  }
+
+  @override
+  String get makeKind => 'Kind';
+
+  @override
+  String get makeLocal => 'Local';
+
+  @override
+  String get makeLocalHelp =>
+      'Runs on this computer or a connected device. Nothing is uploaded.';
+
+  @override
+  String get makeBeta => 'Beta';
+
+  @override
+  String get makeBetaHelp =>
+      'Makes a file to hand to testers. No version bump, tag or upload.';
+
+  @override
+  String get makeRelease => 'Release';
+
+  @override
+  String makeReleaseHelp(String branch) {
+    return 'Bumps the version, tags it and publishes. Made only from $branch.';
+  }
+
+  @override
+  String get makeReleaseInTab =>
+      'Releases continue in the Release tab of Git & GitHub. Its check step looks at the branch.';
+
+  @override
+  String get makeBetaFlutterOnly =>
+      'Betas are only available for Flutter projects so far.';
+
+  @override
+  String get makeNoProject => 'No project to build was found in this folder.';
+
+  @override
+  String makeBusy(String dock) {
+    return '$dock is working, so the branch and kind cannot change.';
+  }
+
+  @override
+  String get makeShowProgress => 'Show progress';
+
+  @override
+  String get makeNextTarget => 'Next: target';
+
+  @override
+  String get makeNextCheck => 'Next: review';
+
+  @override
+  String get makeOpenRelease => 'Open the Release tab';
+
+  @override
+  String get makeBack => 'Start over';
+
+  @override
+  String get makeThenBeta => 'Make a beta next';
+
+  @override
+  String get makeThenRelease => 'Release next';
 }

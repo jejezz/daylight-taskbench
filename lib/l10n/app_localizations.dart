@@ -12898,6 +12898,270 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'번역이 빠진 문구가 있어 멈췄습니다. 번역을 채워 커밋한 뒤 새 버전으로 다시 릴리스하세요. 다시 실행해도 같은 결과입니다.'**
   String get bdCiFailUntranslated;
+
+  /// No description provided for @fdBetaNumberLast.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난번 beta.{number}, 그 뒤 커밋 {count}개'**
+  String fdBetaNumberLast(int number, int count);
+
+  /// No description provided for @fdBetaNumberSame.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난번과 같은 커밋이라 번호가 그대로입니다 (beta.{number})'**
+  String fdBetaNumberSame(int number);
+
+  /// No description provided for @fdBetaNumberLastOnly.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난번 beta.{number}'**
+  String fdBetaNumberLastOnly(int number);
+
+  /// No description provided for @fdBetaNumberEdit.
+  ///
+  /// In ko, this message translates to:
+  /// **'베타 번호 고치기'**
+  String get fdBetaNumberEdit;
+
+  /// No description provided for @fdBetaNumberHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'다른 컴퓨터에서 만든 베타와 번호를 맞출 때 씁니다. 다음 베타는 이 번호부터 이어집니다.'**
+  String get fdBetaNumberHelp;
+
+  /// No description provided for @fdBetaNumberInvalid.
+  ///
+  /// In ko, this message translates to:
+  /// **'1 이상의 숫자를 적으세요.'**
+  String get fdBetaNumberInvalid;
+
+  /// No description provided for @fdBetaDirty.
+  ///
+  /// In ko, this message translates to:
+  /// **'커밋하지 않은 변경도 들어갑니다. 버전 끝에 .dirty가 붙습니다.'**
+  String get fdBetaDirty;
+
+  /// No description provided for @fdBetaPresetQuick.
+  ///
+  /// In ko, this message translates to:
+  /// **'빠르게'**
+  String get fdBetaPresetQuick;
+
+  /// No description provided for @fdBetaPresetShare.
+  ///
+  /// In ko, this message translates to:
+  /// **'다른 사람에게'**
+  String get fdBetaPresetShare;
+
+  /// No description provided for @fdBetaReuse.
+  ///
+  /// In ko, this message translates to:
+  /// **'지난 빌드 다시 쓰기 (같은 커밋·같은 옵션이라 빌드를 건너뜀)'**
+  String get fdBetaReuse;
+
+  /// No description provided for @fdBuildOptionsUsed.
+  ///
+  /// In ko, this message translates to:
+  /// **'빌드 옵션: {options}'**
+  String fdBuildOptionsUsed(String options);
+
+  /// No description provided for @makeTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'만들기'**
+  String get makeTitle;
+
+  /// No description provided for @makeStepWhat.
+  ///
+  /// In ko, this message translates to:
+  /// **'무엇을'**
+  String get makeStepWhat;
+
+  /// No description provided for @makeStepTarget.
+  ///
+  /// In ko, this message translates to:
+  /// **'대상'**
+  String get makeStepTarget;
+
+  /// No description provided for @makeStepCheck.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인'**
+  String get makeStepCheck;
+
+  /// No description provided for @makeStepRun.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행'**
+  String get makeStepRun;
+
+  /// No description provided for @makeStepMake.
+  ///
+  /// In ko, this message translates to:
+  /// **'만들기'**
+  String get makeStepMake;
+
+  /// No description provided for @makeStepRelease.
+  ///
+  /// In ko, this message translates to:
+  /// **'릴리스 탭'**
+  String get makeStepRelease;
+
+  /// No description provided for @makeProject.
+  ///
+  /// In ko, this message translates to:
+  /// **'프로젝트'**
+  String get makeProject;
+
+  /// No description provided for @makeBranch.
+  ///
+  /// In ko, this message translates to:
+  /// **'브랜치'**
+  String get makeBranch;
+
+  /// No description provided for @makeBranchCurrent.
+  ///
+  /// In ko, this message translates to:
+  /// **'{branch} (지금 브랜치)'**
+  String makeBranchCurrent(String branch);
+
+  /// No description provided for @makeBranchDetached.
+  ///
+  /// In ko, this message translates to:
+  /// **'브랜치 없음 ({sha})'**
+  String makeBranchDetached(String sha);
+
+  /// No description provided for @makeLastCommit.
+  ///
+  /// In ko, this message translates to:
+  /// **'마지막 커밋: {subject} · {when}'**
+  String makeLastCommit(String subject, String when);
+
+  /// No description provided for @makeChanges.
+  ///
+  /// In ko, this message translates to:
+  /// **'커밋하지 않은 변경 {count}개'**
+  String makeChanges(int count);
+
+  /// No description provided for @makeWillSwitch.
+  ///
+  /// In ko, this message translates to:
+  /// **'[다음]을 누르면 {branch} 브랜치로 전환합니다.'**
+  String makeWillSwitch(String branch);
+
+  /// No description provided for @makeCarryChanges.
+  ///
+  /// In ko, this message translates to:
+  /// **'커밋하지 않은 변경 {count}개는 그대로 가져갑니다. 겹쳐서 전환할 수 없으면 보관(stash)할지 묻습니다.'**
+  String makeCarryChanges(int count);
+
+  /// No description provided for @makeKind.
+  ///
+  /// In ko, this message translates to:
+  /// **'종류'**
+  String get makeKind;
+
+  /// No description provided for @makeLocal.
+  ///
+  /// In ko, this message translates to:
+  /// **'로컬'**
+  String get makeLocal;
+
+  /// No description provided for @makeLocalHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 컴퓨터나 연결한 기기에서 실행합니다. 아무것도 올라가지 않습니다.'**
+  String get makeLocalHelp;
+
+  /// No description provided for @makeBeta.
+  ///
+  /// In ko, this message translates to:
+  /// **'베타'**
+  String get makeBeta;
+
+  /// No description provided for @makeBetaHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'테스터에게 건넬 파일을 만듭니다. 버전 올림·태그·업로드가 없습니다.'**
+  String get makeBetaHelp;
+
+  /// No description provided for @makeRelease.
+  ///
+  /// In ko, this message translates to:
+  /// **'정식'**
+  String get makeRelease;
+
+  /// No description provided for @makeReleaseHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'버전을 올리고 태그를 달아 공개합니다. {branch}에서만 만듭니다.'**
+  String makeReleaseHelp(String branch);
+
+  /// No description provided for @makeReleaseInTab.
+  ///
+  /// In ko, this message translates to:
+  /// **'정식은 Git & GitHub의 릴리스 탭에서 이어집니다. 브랜치는 그 점검 단계에서 확인합니다.'**
+  String get makeReleaseInTab;
+
+  /// No description provided for @makeBetaFlutterOnly.
+  ///
+  /// In ko, this message translates to:
+  /// **'베타는 아직 Flutter 프로젝트만 됩니다.'**
+  String get makeBetaFlutterOnly;
+
+  /// No description provided for @makeNoProject.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 폴더에서 빌드할 프로젝트를 찾지 못했습니다.'**
+  String get makeNoProject;
+
+  /// No description provided for @makeBusy.
+  ///
+  /// In ko, this message translates to:
+  /// **'{dock}에서 만드는 중이라 브랜치와 종류를 바꿀 수 없습니다.'**
+  String makeBusy(String dock);
+
+  /// No description provided for @makeShowProgress.
+  ///
+  /// In ko, this message translates to:
+  /// **'진행 보기'**
+  String get makeShowProgress;
+
+  /// No description provided for @makeNextTarget.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음: 대상'**
+  String get makeNextTarget;
+
+  /// No description provided for @makeNextCheck.
+  ///
+  /// In ko, this message translates to:
+  /// **'다음: 확인'**
+  String get makeNextCheck;
+
+  /// No description provided for @makeOpenRelease.
+  ///
+  /// In ko, this message translates to:
+  /// **'릴리스 탭 열기'**
+  String get makeOpenRelease;
+
+  /// No description provided for @makeBack.
+  ///
+  /// In ko, this message translates to:
+  /// **'처음으로'**
+  String get makeBack;
+
+  /// No description provided for @makeThenBeta.
+  ///
+  /// In ko, this message translates to:
+  /// **'이어서 베타 만들기'**
+  String get makeThenBeta;
+
+  /// No description provided for @makeThenRelease.
+  ///
+  /// In ko, this message translates to:
+  /// **'이어서 정식 릴리스'**
+  String get makeThenRelease;
 }
 
 class _AppLocalizationsDelegate

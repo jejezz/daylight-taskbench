@@ -7614,4 +7614,162 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get bdCiFailUntranslated =>
       '번역이 빠진 문구가 있어 멈췄습니다. 번역을 채워 커밋한 뒤 새 버전으로 다시 릴리스하세요. 다시 실행해도 같은 결과입니다.';
+
+  @override
+  String fdBetaNumberLast(int number, int count) {
+    return '지난번 beta.$number, 그 뒤 커밋 $count개';
+  }
+
+  @override
+  String fdBetaNumberSame(int number) {
+    return '지난번과 같은 커밋이라 번호가 그대로입니다 (beta.$number)';
+  }
+
+  @override
+  String fdBetaNumberLastOnly(int number) {
+    return '지난번 beta.$number';
+  }
+
+  @override
+  String get fdBetaNumberEdit => '베타 번호 고치기';
+
+  @override
+  String get fdBetaNumberHelp =>
+      '다른 컴퓨터에서 만든 베타와 번호를 맞출 때 씁니다. 다음 베타는 이 번호부터 이어집니다.';
+
+  @override
+  String get fdBetaNumberInvalid => '1 이상의 숫자를 적으세요.';
+
+  @override
+  String get fdBetaDirty => '커밋하지 않은 변경도 들어갑니다. 버전 끝에 .dirty가 붙습니다.';
+
+  @override
+  String get fdBetaPresetQuick => '빠르게';
+
+  @override
+  String get fdBetaPresetShare => '다른 사람에게';
+
+  @override
+  String get fdBetaReuse => '지난 빌드 다시 쓰기 (같은 커밋·같은 옵션이라 빌드를 건너뜀)';
+
+  @override
+  String fdBuildOptionsUsed(String options) {
+    return '빌드 옵션: $options';
+  }
+
+  @override
+  String get makeTitle => '만들기';
+
+  @override
+  String get makeStepWhat => '무엇을';
+
+  @override
+  String get makeStepTarget => '대상';
+
+  @override
+  String get makeStepCheck => '확인';
+
+  @override
+  String get makeStepRun => '실행';
+
+  @override
+  String get makeStepMake => '만들기';
+
+  @override
+  String get makeStepRelease => '릴리스 탭';
+
+  @override
+  String get makeProject => '프로젝트';
+
+  @override
+  String get makeBranch => '브랜치';
+
+  @override
+  String makeBranchCurrent(String branch) {
+    return '$branch (지금 브랜치)';
+  }
+
+  @override
+  String makeBranchDetached(String sha) {
+    return '브랜치 없음 ($sha)';
+  }
+
+  @override
+  String makeLastCommit(String subject, String when) {
+    return '마지막 커밋: $subject · $when';
+  }
+
+  @override
+  String makeChanges(int count) {
+    return '커밋하지 않은 변경 $count개';
+  }
+
+  @override
+  String makeWillSwitch(String branch) {
+    return '[다음]을 누르면 $branch 브랜치로 전환합니다.';
+  }
+
+  @override
+  String makeCarryChanges(int count) {
+    return '커밋하지 않은 변경 $count개는 그대로 가져갑니다. 겹쳐서 전환할 수 없으면 보관(stash)할지 묻습니다.';
+  }
+
+  @override
+  String get makeKind => '종류';
+
+  @override
+  String get makeLocal => '로컬';
+
+  @override
+  String get makeLocalHelp => '이 컴퓨터나 연결한 기기에서 실행합니다. 아무것도 올라가지 않습니다.';
+
+  @override
+  String get makeBeta => '베타';
+
+  @override
+  String get makeBetaHelp => '테스터에게 건넬 파일을 만듭니다. 버전 올림·태그·업로드가 없습니다.';
+
+  @override
+  String get makeRelease => '정식';
+
+  @override
+  String makeReleaseHelp(String branch) {
+    return '버전을 올리고 태그를 달아 공개합니다. $branch에서만 만듭니다.';
+  }
+
+  @override
+  String get makeReleaseInTab =>
+      '정식은 Git & GitHub의 릴리스 탭에서 이어집니다. 브랜치는 그 점검 단계에서 확인합니다.';
+
+  @override
+  String get makeBetaFlutterOnly => '베타는 아직 Flutter 프로젝트만 됩니다.';
+
+  @override
+  String get makeNoProject => '이 폴더에서 빌드할 프로젝트를 찾지 못했습니다.';
+
+  @override
+  String makeBusy(String dock) {
+    return '$dock에서 만드는 중이라 브랜치와 종류를 바꿀 수 없습니다.';
+  }
+
+  @override
+  String get makeShowProgress => '진행 보기';
+
+  @override
+  String get makeNextTarget => '다음: 대상';
+
+  @override
+  String get makeNextCheck => '다음: 확인';
+
+  @override
+  String get makeOpenRelease => '릴리스 탭 열기';
+
+  @override
+  String get makeBack => '처음으로';
+
+  @override
+  String get makeThenBeta => '이어서 베타 만들기';
+
+  @override
+  String get makeThenRelease => '이어서 정식 릴리스';
 }

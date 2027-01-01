@@ -212,6 +212,8 @@ class _BranchDockBodyState extends State<BranchDockBody> with TickerProviderStat
         PaletteItem(title: l10n.bdPushOptionsTitle, icon: Icons.tune_rounded, group: actions, onRun: () => showPushOptionsSheet(context, repo), keywords: 'push force tags'),
         PaletteItem(title: l10n.bdBranchesNew, icon: Icons.add_rounded, group: actions, shortcut: shortcutLabel('B'), onRun: () => showCreateBranchSheet(context, repo), enabled: !repo.status.unborn, keywords: 'branch create'),
         PaletteItem(title: l10n.bdTagsNew, icon: Icons.sell_outlined, group: actions, shortcut: shortcutLabel('T'), onRun: () => showCreateTagSheet(context, repo, onOpenReleaseWizard: _openReleaseWizard), enabled: !repo.status.unborn, keywords: 'tag create'),
+        if (ws.makeHandler case final make?)
+          PaletteItem(title: l10n.makeTitle, icon: Icons.inventory_2_outlined, group: actions, onRun: make, keywords: 'make build wizard local beta release 로컬 베타 정식 빌드 위저드'),
         PaletteItem(title: l10n.bdReleaseStart, icon: Icons.rocket_launch_outlined, group: actions, shortcut: shortcutLabel('R', shift: true), onRun: _openReleaseWizard, keywords: 'release'),
         PaletteItem(title: l10n.bdStashSave, icon: Icons.inventory_2_outlined, group: actions, onRun: () => showStashSheet(context, repo), enabled: !repo.status.clean, keywords: 'stash'),
         PaletteItem(title: l10n.bdRecoveryTitle, icon: Icons.restore_rounded, group: actions, onRun: () => showRecoverySheet(context, repo), enabled: !repo.status.unborn, keywords: 'undo reset reflog recover mistake'),

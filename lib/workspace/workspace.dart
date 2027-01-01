@@ -156,6 +156,9 @@ class Workspace extends ChangeNotifier {
 
   Future<void> requestPickFolder() async => pickFolderHandler?.call();
 
+  /// 셸이 등록한다: 만들기 위저드를 보인다.
+  VoidCallback? makeHandler;
+
   /// 셸이 등록하는 파일 열기 처리 — 내장 에디터가 켜져 있으면 거기로, 아니면 외부 편집기로 (§1.13).
   /// 칸·출력 뷰어는 이것을 통해 파일(과 줄·칸)을 연다. 등록된 곳이 없으면 false.
   Future<void> Function(String path)? openFileHandler;

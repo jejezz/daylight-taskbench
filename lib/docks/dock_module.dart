@@ -13,6 +13,18 @@ import '../theme/taskbench_style.dart';
 import '../workspace/git_state.dart';
 import '../workspace/workspace.dart';
 
+/// 만들기 위저드의 종류 (docs/RELEASE_WIZARD.md §2).
+enum MakeKind {
+  /// 이 컴퓨터나 기기에서 실행한다.
+  local,
+
+  /// 테스터에게 건넬 파일을 만든다.
+  beta,
+
+  /// 태그를 달아 공개한다. 저장소의 일이라 Git 칸이 맡는다.
+  release,
+}
+
 abstract class DockModule extends ChangeNotifier {
   /// 'branch', 'flutty', 나중에 'rust', 'electron'. 설정 키 접두어와 저장된 펼침 상태에도 쓴다.
   String get id;
@@ -56,6 +68,14 @@ abstract class DockModule extends ChangeNotifier {
   /// 사용자가 새로 고침을 눌렀다. **접혀 있어도** 불린다. 프로젝트를 다시 찾고, 이미 읽은 기기·점검도 다시 읽는다.
   /// git 상태·원격은 Workspace 가 읽으므로 여기서 하지 않는다.
   void onRefresh(Workspace w) {}
+
+  /// 위저드에서 이 칸으로 [kind]를 만들 수 없는 이유. 만들 수 있으면 null.
+  String? makeBlocked(AppLocalizations l10n, Workspace w, MakeKind kind) =>
+      kind == MakeKind.beta ? l10n.makeBetaFlutterOnly : null;
+
+  /// 위저드의 두 번째 화면: 대상을 고르고 만드는 내용. 이 칸의 화면과 **같은 상태**를 쓴다 — 어느 쪽에서 시작해도 이어진다.
+  /// 일이 끝나면 [onRunEnded]로 알린다.
+  Widget makeView(BuildContext context, Workspace w, MakeKind kind) => const SizedBox.shrink();
 
   /// 이 칸이 맡는 언어의 서버 (PLAN.md 단계 21, 결정 28). [appliesTo]가 참일 때만 셸이 모아 에디터에 쓴다.
   /// 에디터를 몰라도 된다 — 명령과 확장자만 알려 준다.

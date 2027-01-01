@@ -21,6 +21,7 @@ import 'doctor/diagnostics.dart';
 import 'flutter/flutter_project.dart';
 import 'install/flutty_controller.dart';
 import 'ui/flutty_dock_body.dart';
+import 'ui/flutty_make_view.dart';
 import '../../lsp/known_servers.dart';
 import '../../lsp/language_server_spec.dart';
 
@@ -258,4 +259,15 @@ class FluttyDock extends DockModule {
 
   @override
   Widget body(BuildContext context, Workspace w) => FluttyDockBody(dock: this, workspace: w);
+
+  @override
+  String? makeBlocked(AppLocalizations l10n, Workspace w, MakeKind kind) {
+    final c = _controller;
+    if (kind != MakeKind.beta || c == null || c.project == null || c.beta.available) return null;
+    return c.hostIsWindows ? l10n.fdBetaUnsupportedWindows : l10n.fdBetaUnsupportedMac;
+  }
+
+  @override
+  Widget makeView(BuildContext context, Workspace w, MakeKind kind) =>
+      FluttyMakeView(dock: this, workspace: w, beta: kind == MakeKind.beta);
 }

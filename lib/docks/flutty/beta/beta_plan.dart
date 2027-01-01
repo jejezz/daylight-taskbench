@@ -7,16 +7,21 @@ import '../../../core/command_log.dart';
 import '../../../core/run_session.dart' show RunStep;
 import '../flutter/flutter_project.dart';
 import '../install/build_options.dart';
+import 'beta_build_cache.dart';
+import 'beta_number.dart';
 
 /// 공증에 쓰는 키체인 프로필. 규약 `desktop/scripts/package.sh`와 같은 이름이다.
 const betaNotaryProfile = 'daylight-notary';
 
 /// 베타 버전 문자열.
 class BetaVersion {
-  const BetaVersion(this.full, this.numeric);
+  const BetaVersion(this.full, this.numeric, {this.series});
 
-  /// 앱 안(`APP_VERSION`)과 파일 이름에 쓰는 값. 예: `1.3.1-beta+92d709e`.
+  /// 앱 안(`APP_VERSION`)과 파일 이름에 쓰는 값. 예: `1.3.1-beta.2+92d709e`.
   final String full;
+
+  /// 번호를 세는 단위. 예: `1.3.1-beta`. 번호를 붙이지 않는 버전이면 null.
+  final String? series;
 
   /// 숫자만: `--build-name`과 Windows 파일 버전에 쓴다. 예: `1.3.1`.
   final String numeric;
@@ -26,8 +31,15 @@ class BetaVersion {
 ///
 /// - 그 버전에 이미 태그가 있으면(출시됨) 다음 patch의 베타다 — 업데이트 확인이 베타를 출시판보다 낮게 보지 않게.
 /// - 프리릴리스 버전(`1.4.0-rc.1`)은 그 뒤에 `.beta`를 붙인다(태그가 있을 때만) — 순서상 rc.1보다 높고 1.4.0보다 낮다.
+/// - [numberOf]가 그 버전의 몇 번째 베타인지 정한다 (`beta.2`). 태그하지 않은 프리릴리스는 사용자가 이미 이름을 정한 것이라 붙이지 않는다.
 /// - `+` 뒤에는 커밋을 적는다. 커밋하지 않은 변경이 있으면 `.dirty`.
-BetaVersion? betaVersionFor(String? pubspecVersion, {required bool tagged, String? sha, bool dirty = false}) {
+BetaVersion? betaVersionFor(
+  String? pubspecVersion, {
+  required bool tagged,
+  String? sha,
+  bool dirty = false,
+  int Function(String series)? numberOf,
+}) {
   final m = RegExp(r'^\s*(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+\S*)?\s*$').firstMatch(pubspecVersion ?? '');
   if (m == null) return null;
   final major = int.parse(m[1]!), minor = int.parse(m[2]!);
@@ -42,12 +54,18 @@ BetaVersion? betaVersionFor(String? pubspecVersion, {required bool tagged, Strin
   }
   final numeric = '$major.$minor.$patch';
   final meta = [if (sha != null && RegExp(r'^[0-9a-f]+$').hasMatch(sha)) sha, if (dirty) 'dirty'].join('.');
-  return BetaVersion('$numeric-$label${meta.isEmpty ? '' : '+$meta'}', numeric);
+  final series = pre == null || tagged ? '$numeric-$label' : null;
+  final number = series == null ? null : numberOf?.call(series);
+  return BetaVersion(
+    '$numeric-$label${number == null ? '' : '.$number'}${meta.isEmpty ? '' : '+$meta'}',
+    numeric,
+    series: series,
+  );
 }
 
 /// 버전을 읽을 수 없을 때 사용자가 고르면 쓰는 버전. 어떤 출시판보다도 낮다.
-BetaVersion fallbackBetaVersion({String? sha, bool dirty = false}) =>
-    betaVersionFor('0.0.0', tagged: false, sha: sha, dirty: dirty)!;
+BetaVersion fallbackBetaVersion({String? sha, bool dirty = false, int Function(String series)? numberOf}) =>
+    betaVersionFor('0.0.0', tagged: false, sha: sha, dirty: dirty, numberOf: numberOf)!;
 
 /// 파일 이름에 쓰는 앱 이름: 표시 이름에서 글자·숫자만 (`Daylight Taskbench` → `DaylightTaskbench`).
 String betaFileName(String displayName) {
@@ -77,9 +95,39 @@ class BetaFacts {
     this.innoScript,
     this.iscc,
     this.androidDebugSigned = false,
+    this.commit,
+    this.dirty = false,
+    this.pristine = false,
+    this.number,
+    this.last,
+    this.commitsSinceLast,
+    this.numbersKey,
+    this.builds = const [],
   });
 
   final BetaVersion version;
+
+  /// 지금 커밋 (짧은 이름).
+  final String? commit;
+
+  /// 커밋하지 않은 변경이 있다 (새로 만든 파일은 빼고).
+  final bool dirty;
+
+  /// 커밋한 그대로다 — 새 파일도 없다. 이때만 지난 빌드를 다시 쓴다.
+  final bool pristine;
+
+  /// 이번 베타의 번호. 번호를 붙이지 않는 버전이면 null.
+  final int? number;
+
+  /// 이 버전에서 지난번에 만든 베타와 그 뒤로 생긴 커밋 수 (모르면 null).
+  final BetaMark? last;
+  final int? commitsSinceLast;
+
+  /// 번호를 기억하는 자리 (저장소와 프로젝트).
+  final String? numbersKey;
+
+  /// 이 커밋으로 만들어 그대로 남아 있는 빌드들.
+  final List<BetaBuild> builds;
 
   /// 앱 표시 이름 (DMG 볼륨·설치 프로그램 이름).
   final String displayName;
@@ -119,7 +167,23 @@ class BetaStep implements RunStep {
 enum BetaBlocker { noAppName, noInnoSetup }
 
 class BetaPlan {
-  const BetaPlan(this.steps, this.blockers, {this.output, this.stageDir, this.copyFrom});
+  const BetaPlan(
+    this.steps,
+    this.blockers, {
+    this.output,
+    this.stageDir,
+    this.copyFrom,
+    this.buildArgs = const [],
+    this.artifact,
+    this.reused = false,
+  });
+
+  /// 빌드 명령 (건너뛰어도 있다)과 그 결과가 생기는 자리.
+  final List<String> buildArgs;
+  final String? artifact;
+
+  /// 지난 빌드를 다시 써서 빌드 단계가 없다.
+  final bool reused;
 
   final List<BetaStep> steps;
   final List<BetaBlocker> blockers;
@@ -159,7 +223,13 @@ BetaPlan? buildBetaPlan({
   bool zip = false,
   String windowsArch = 'x64',
   BetaTarget target = BetaTarget.desktop,
+  bool reuse = false,
 }) {
+  /// 같은 명령으로 만든 빌드가 그대로 남아 있는가. 서명된 채 남은 앱은 서명하지 않는 베타에 쓰지 않는다.
+  bool reusable(List<String> args, String artifact, {required bool signing}) =>
+      reuse &&
+      facts.builds.any((b) => b.artifact == artifact && formatCommandLine(b.args) == formatCommandLine(args) && (signing || !b.signed));
+
   final dir = project.path;
   final v = facts.version;
   final file = betaFileName(facts.displayName);
@@ -169,18 +239,18 @@ BetaPlan? buildBetaPlan({
     if (!project.hasAndroid) return null;
     // flavor가 있으면 APK 이름에 들어간다: app-<flavor>-release.apk. Dart 파일 API는 Windows에서도 `/`를 받는다.
     final apk = '$dir/build/app/outputs/flutter-apk/${flavor.isEmpty ? 'app-release' : 'app-$flavor-release'}.apk';
+    final args = [
+      'flutter',
+      'build',
+      'apk',
+      '--release',
+      '--build-name=${v.numeric}',
+      '--dart-define=APP_VERSION=${v.full}',
+      ...options.flutterArgs(flavorSupported: true),
+    ];
+    // 명령이 빌드 하나뿐이라 다시 쓰면 할 일이 복사만 남는다 — 그대로 빌드한다 (바뀐 것이 없으면 Gradle 이 금방 끝낸다).
     return BetaPlan(
-      [
-        BetaStep(BetaStepKind.build, [
-          'flutter',
-          'build',
-          'apk',
-          '--release',
-          '--build-name=${v.numeric}',
-          '--dart-define=APP_VERSION=${v.full}',
-          ...options.flutterArgs(flavorSupported: true),
-        ], workingDirectory: dir),
-      ],
+      [BetaStep(BetaStepKind.build, args, workingDirectory: dir)],
       const [],
       output: '$dir/build/beta/$file-${v.full}-android.apk',
       copyFrom: apk,
@@ -206,9 +276,10 @@ BetaPlan? buildBetaPlan({
     final app = '$dir/build/macos/Build/Products/$config/$appName.app';
     final dmg = '$out/$file-${v.full}-macos.dmg';
     final identity = sign ? facts.signIdentity : null;
+    final reused = reusable(build, app, signing: identity != null);
     return BetaPlan(
       [
-        BetaStep(BetaStepKind.build, build, workingDirectory: dir),
+        if (!reused) BetaStep(BetaStepKind.build, build, workingDirectory: dir),
         if (identity != null)
           BetaStep(BetaStepKind.sign, [
             'codesign',
@@ -252,6 +323,9 @@ BetaPlan? buildBetaPlan({
       const [],
       output: dmg,
       stageDir: stage,
+      buildArgs: build,
+      artifact: app,
+      reused: reused,
     );
   }
 
@@ -263,25 +337,29 @@ BetaPlan? buildBetaPlan({
     final release = flavor.isEmpty
         ? '$dir\\build\\windows\\$windowsArch\\runner\\Release'
         : '$dir\\build\\windows\\$windowsArch\\$flavor\\runner\\Release';
+    final reused = reusable(build, release, signing: false);
     final buildStep = BetaStep(BetaStepKind.build, build, workingDirectory: dir);
     final iss = facts.innoScript;
     if (iss == null || zip) {
       final archive = '$out\\$file-${v.full}-windows-$windowsArch.zip';
       return BetaPlan(
         [
-          buildStep,
+          if (!reused) buildStep,
           // Windows 10부터 들어 있는 tar(bsdtar)는 `-a`로 확장자를 보고 zip을 만든다.
           BetaStep(BetaStepKind.zip, ['tar', '-a', '-c', '-f', archive, '-C', release, '.'], workingDirectory: dir),
         ],
         const [],
         output: archive,
+        buildArgs: build,
+        artifact: release,
+        reused: reused,
       );
     }
     final base = '$file-${v.full}-windows-$windowsArch-setup';
     final iscc = facts.iscc;
     return BetaPlan(
       [
-        buildStep,
+        if (!reused) buildStep,
         BetaStep(BetaStepKind.installer, [
           iscc ?? 'ISCC.exe',
           '/DMyAppName=${facts.displayName}',
@@ -296,6 +374,9 @@ BetaPlan? buildBetaPlan({
       ],
       [if (iscc == null) BetaBlocker.noInnoSetup],
       output: '$out\\$base.exe',
+      buildArgs: build,
+      artifact: release,
+      reused: reused,
     );
   }
   return null;
