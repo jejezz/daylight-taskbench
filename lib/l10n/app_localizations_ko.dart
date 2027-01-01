@@ -4754,10 +4754,10 @@ class AppLocalizationsKo extends AppLocalizations {
       '병합·리베이스 등이 진행 중입니다. 충돌 중에는 빌드 결과를 믿을 수 없습니다.';
 
   @override
-  String get panelsExpandTooltip => '확장';
+  String get sidebarRunner => 'Runner';
 
   @override
-  String get panelsCollapseTooltip => '도킹으로 접기';
+  String get sidebarCenter => '편집기 / 터미널';
 
   @override
   String get panelExplorer => '탐색기';

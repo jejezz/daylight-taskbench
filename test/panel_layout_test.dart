@@ -1,4 +1,4 @@
-// 확장 패널 상태와 거기서 파생되는 모드 (PLAN.md §1.13).
+// 패널·가운데 상태와 거기서 파생되는 창 모드 (docs/SIDEBAR_LAYOUT.md).
 
 import 'package:daylight_taskbench/ui/shell/panels/panel_layout.dart';
 import 'package:daylight_taskbench/window/window_mode.dart';
@@ -11,35 +11,70 @@ Future<PanelLayout> _layout([Map<String, Object> initial = const {}]) async {
 }
 
 void main() {
-  test('패널이 하나도 없으면 도킹 모드다', () async {
+  test('처음에는 탐색기도 가운데도 없는 좁은 창이다', () async {
     final p = await _layout();
-    expect(p.expanded, isFalse);
+    expect(p.explorer, isFalse);
     expect(p.center, isNull);
-    expect(p.hasCenter, isFalse);
+    expect(p.windowMode, WindowMode.dock);
   });
 
-  test('탐색기·에디터·터미널 중 하나라도 켜면 확장 모드다', () async {
-    for (final turnOn in <void Function(PanelLayout)>[
-      (p) => p.setExplorer(true),
-      (p) => p.setEditor(true),
-      (p) => p.setTerminal(true),
-    ]) {
+  test('에디터·터미널 중 하나라도 켜면 넓은 창, 탐색기는 창 크기를 바꾸지 않는다', () async {
+    for (final turnOn in <void Function(PanelLayout)>[(p) => p.setEditor(true), (p) => p.setTerminal(true)]) {
       final p = await _layout();
       turnOn(p);
-      expect(p.expanded, isTrue);
+      expect(p.windowMode, WindowMode.expanded);
     }
+    final p = await _layout();
+    p.setExplorer(true);
+    expect(p.windowMode, WindowMode.dock);
   });
 
-  test('모두 끄면 도킹 모드로 돌아간다', () async {
+  test('가운데를 끄면 좁은 창으로 돌아간다 (탐색기를 보던 중이어도)', () async {
     final p = await _layout();
     p
       ..setExplorer(true)
       ..setTerminal(true);
-    expect(p.expanded, isTrue);
+    expect(p.windowMode, WindowMode.expanded);
+    p.setTerminal(false);
+    expect(p.explorer, isTrue);
+    expect(p.windowMode, WindowMode.dock);
+  });
+
+  test('사이드바의 에디터 / 터미널: 둘 다 켜고 둘 다 끈다. 알림은 한 번씩만', () async {
+    final p = await _layout({'panel_center': 'terminal'});
+    var n = 0;
+    p.addListener(() => n++);
+    p.toggleCenter();
+    expect(p.canSwitchCenter, isTrue);
+    expect(p.center, CenterView.terminal); // 마지막에 본 쪽
+    expect(n, 1);
+    p.toggleCenter();
+    expect(p.hasCenter, isFalse);
+    expect(n, 2);
+    // 하나만 켜져 있어도 끈다.
+    p.setEditor(true);
+    p.toggleCenter();
+    expect(p.hasCenter, isFalse);
+  });
+
+  test('내장 에디터를 껐으면 에디터 / 터미널은 터미널만 켠다', () async {
+    final p = await _layout({'editor_embedded': false});
+    p.toggleCenter();
+    expect(p.editor, isFalse);
+    expect(p.center, CenterView.terminal);
+  });
+
+  test('내장 에디터로 여는 때: 탐색기나 에디터 자리를 쓰는 중, 내장 에디터를 켰을 때만', () async {
+    final p = await _layout();
+    expect(p.opensInEditor, isFalse); // 좁은 창에서 Git·Runner 만 — 옆에 둔 외부 편집기로
+    p.setExplorer(true);
+    expect(p.opensInEditor, isTrue);
     p
       ..setExplorer(false)
-      ..setTerminal(false);
-    expect(p.expanded, isFalse);
+      ..setTerminal(true);
+    expect(p.opensInEditor, isTrue);
+    p.setEmbeddedEditor(false);
+    expect(p.opensInEditor, isFalse);
   });
 
   test('에디터만 끄면 터미널만, 둘 다 끄면 가운데가 없다 (탐색기는 그대로)', () async {
@@ -55,7 +90,7 @@ void main() {
     p.setTerminal(false);
     expect(p.center, isNull);
     expect(p.explorer, isTrue);
-    expect(p.expanded, isTrue); // 탐색기만 남아도 확장
+    expect(p.windowMode, WindowMode.dock); // 가운데가 없으면 좁은 창
   });
 
   test('탐색기 없이 터미널만 켜는 조합을 허용한다', () async {
@@ -63,7 +98,7 @@ void main() {
     p.setTerminal(true);
     expect(p.explorer, isFalse);
     expect(p.center, CenterView.terminal);
-    expect(p.expanded, isTrue);
+    expect(p.hasCenter, isTrue);
   });
 
   test('에디터와 터미널은 전환형이다: 마지막으로 켠·고른 쪽이 보인다', () async {
@@ -86,18 +121,18 @@ void main() {
   test('내장 에디터를 끄면 에디터 패널이 보이지 않는다 (켜 둔 값은 남는다)', () async {
     final p = await _layout();
     p.setEditor(true);
-    expect(p.expanded, isTrue);
+    expect(p.hasCenter, isTrue);
     p.setEmbeddedEditor(false);
     expect(p.editor, isTrue);
     expect(p.editorShown, isFalse);
-    expect(p.expanded, isFalse);
+    expect(p.hasCenter, isFalse);
     p.setTerminal(true);
     expect(p.center, CenterView.terminal);
     p.setEmbeddedEditor(true);
     expect(p.canSwitchCenter, isTrue);
   });
 
-  test('패널 켜짐은 저장하지 않는다 — 다시 시작하면 항상 도킹 모드다', () async {
+  test('패널 켜짐은 저장하지 않는다 — 다시 시작하면 항상 좁은 창이다', () async {
     final p = await _layout();
     p
       ..setExplorer(true)
@@ -105,7 +140,6 @@ void main() {
       ..setTerminal(true);
     final again = PanelLayout(await SharedPreferences.getInstance());
     expect(again.explorer || again.editor || again.terminal, isFalse);
-    expect(again.expanded, isFalse);
     expect(again.windowMode, WindowMode.dock);
   });
 
@@ -135,22 +169,6 @@ void main() {
     p.setTerminal(false);
     p.setTerminal(true);
     expect(p.center, CenterView.terminal); // 켠 쪽이 보인다 — 저장값이 이상해도 깨지지 않는다
-  });
-
-  test('창 크기 모드: 도킹 / 탐색기만(가운데 자리 없음) / 가운데가 있는 전체', () async {
-    final p = await _layout();
-    expect(p.windowMode, WindowMode.dock);
-    p.setExplorer(true);
-    expect(p.windowMode, WindowMode.explorer); // 탐색기만 — 창도 그만큼만
-    p.setTerminal(true);
-    expect(p.windowMode, WindowMode.expanded);
-    p.setTerminal(false);
-    expect(p.windowMode, WindowMode.explorer);
-    p.setExplorer(false);
-    p.setEditor(true);
-    expect(p.windowMode, WindowMode.expanded); // 탐색기 없이 에디터만이어도 가운데가 있다
-    p.setEmbeddedEditor(false); // 내장 에디터를 끄면 가운데가 사라진다
-    expect(p.windowMode, WindowMode.dock);
   });
 
   test('바뀔 때만 알린다', () async {

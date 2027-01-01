@@ -8093,17 +8093,17 @@ abstract class AppLocalizations {
   /// **'병합·리베이스 등이 진행 중입니다. 충돌 중에는 빌드 결과를 믿을 수 없습니다.'**
   String get fdOperationInProgress;
 
-  /// No description provided for @panelsExpandTooltip.
+  /// No description provided for @sidebarRunner.
   ///
   /// In ko, this message translates to:
-  /// **'확장'**
-  String get panelsExpandTooltip;
+  /// **'Runner'**
+  String get sidebarRunner;
 
-  /// No description provided for @panelsCollapseTooltip.
+  /// No description provided for @sidebarCenter.
   ///
   /// In ko, this message translates to:
-  /// **'도킹으로 접기'**
-  String get panelsCollapseTooltip;
+  /// **'편집기 / 터미널'**
+  String get sidebarCenter;
 
   /// No description provided for @panelExplorer.
   ///

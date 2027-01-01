@@ -21,7 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_support.dart';
 
-Future<(Workspace, FakeGitStateSource, List<DockModule>)> _pump(WidgetTester tester, {Size size = const Size(440, 960), bool open = true, String? dir}) async {
+Future<(Workspace, FakeGitStateSource, List<DockModule>)> _pump(WidgetTester tester, {Size size = const Size(488, 960), bool open = true, String? dir}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -48,7 +48,7 @@ Future<(Workspace, FakeGitStateSource, List<DockModule>)> _pump(WidgetTester tes
 void main() {
   flutterDockTests();
   githubAdminShellTests();
-  testWidgets('저장소가 안 열렸으면 시작 화면만 보이고 아코디언·브랜치 줄은 없다 (§1.0)', (tester) async {
+  testWidgets('저장소가 안 열렸으면 시작 화면만 보이고 사이드바·브랜치 줄은 없다 (§1.0)', (tester) async {
     await _pump(tester, open: false);
     expect(find.text('저장소를 열어 시작하세요'), findsOneWidget);
     expect(find.text('Git & GitHub'), findsNothing);
@@ -67,11 +67,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('프로젝트가 없으면 Flutty 자리에 Run 안내 칸이 서고, 제목을 누르면 펼쳐진다', (tester) async {
+  testWidgets('프로젝트가 없으면 사이드바의 Runner 가 안내를 보인다', (tester) async {
     await _pump(tester);
     expect(find.text('Flutter Runner'), findsNothing);
-    expect(find.text('Run'), findsOneWidget);
-    await tester.tap(find.text('Run'));
+    await tester.tap(find.byKey(const ValueKey('sidebar.runner')));
     await tester.pumpAndSettle();
     expect(find.text('실행할 프로젝트 없음'), findsWidgets);
   });
@@ -102,32 +101,30 @@ void main() {
     expect(find.textContaining('되돌리는 중'), findsWidgets);
   });
 
-  testWidgets('380×560(최소 창)에서 오버플로 없이 제목과 공유 영역이 모두 보인다 (§1.7)', (tester) async {
-    await _pump(tester, size: const Size(380, 560));
+  testWidgets('428×560(최소 창)에서 오버플로 없이 제목과 공유 영역이 모두 보인다 (§1.7)', (tester) async {
+    await _pump(tester, size: const Size(428, 560));
     expect(tester.takeException(), isNull);
     expect(find.text('R'), findsWidgets);
-    expect(find.text('Run'), findsOneWidget);
   });
 
   testWidgets('긴 브랜치 이름에도 디렉터리 바와 브랜치 줄이 넘치지 않는다', (tester) async {
-    final (_, source, _) = await _pump(tester, size: const Size(380, 560));
+    final (_, source, _) = await _pump(tester, size: const Size(428, 560));
     source.set(GitState(root: '/r', branch: 'feature/${'very-long-branch-name-' * 5}', sha: 'c'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(tester.getRect(find.byIcon(Icons.arrow_drop_down_rounded)).right, lessThanOrEqualTo(380));
+    expect(tester.getRect(find.byIcon(Icons.arrow_drop_down_rounded)).right, lessThanOrEqualTo(428));
   });
 
-  testWidgets('최소 창(380)에서도 폴더 이름이 먼저 읽힌다: 아이콘 단추에 밀려 "andr…"로 잘리지 않는다', (tester) async {
-    await _pump(tester, size: const Size(380, 560), dir: '/work/android_project_with_a_long_name');
+  testWidgets('최소 창(428)에서도 폴더 이름이 먼저 읽힌다: 아이콘 단추에 밀려 "andr…"로 잘리지 않는다', (tester) async {
+    await _pump(tester, size: const Size(428, 560), dir: '/work/android_project_with_a_long_name');
     expect(tester.takeException(), isNull);
     final name = find.textContaining('ANDROID_PROJECT', findRichText: true);
     expect(name, findsOneWidget);
     // 이름이 차지하는 폭. 전에는 남는 폭을 Spacer 와 반씩 나눠 약 60px 만 받았다.
-    // 확장 단추(32px)가 좁은 막대에도 보이게 되면서 이름 몫이 128px 로 줄었다 — 약 60px 이던 때보다는 충분히 크다.
     expect(tester.getSize(name).width, greaterThan(120));
   });
 
-  for (final (width, stacked) in const [(380.0, true), (440.0, true), (1200.0, false)]) {
+  for (final (width, stacked) in const [(428.0, true), (488.0, true), (1200.0, false)]) {
     testWidgets('앱 바에는 앱 이름, 그 아래 같은 크기의 대문자 폴더 이름 — 넓으면 브랜치와 한 줄, 좁으면 두 줄 (폭 $width)', (tester) async {
       await _pump(tester, size: Size(width, 700), dir: '/work/taskbench');
       final app = tester.getRect(find.text(AppIdentity.displayName));
@@ -170,7 +167,7 @@ void main() {
     final ws = await makeWorkspace();
     final source = FakeGitStateSource(const GitState(root: '/work/long_project_name', branch: 'feature/long-branch', sha: 'a', upstream: 'o', ahead: 12, behind: 3, changedCount: 45));
     ws.attachForTest(source);
-    for (final width in const [380.0, 440.0, 640.0]) {
+    for (final width in const [428.0, 488.0, 640.0]) {
       tester.view
         ..devicePixelRatio = 1
         ..physicalSize = Size(width, 300);
@@ -253,7 +250,7 @@ void main() {
     expect(find.text('언어 서버'), findsOneWidget);
   });
 
-  for (final width in const [380.0, 900.0]) {
+  for (final width in const [428.0, 900.0]) {
     testWidgets('GitHub 관리는 단추 줄이 아니라 폴더 메뉴에 있다 (폭 $width)', (tester) async {
       await _pump(tester, size: Size(width, 700));
       expect(find.byTooltip('GitHub 관리'), findsNothing);

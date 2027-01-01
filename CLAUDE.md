@@ -23,7 +23,7 @@ https://github.com/jejezz/application-release-templates/tree/main/conventions
 - **릴리스는 CI 방식이다**: `vX.Y.Z` 태그를 push하면 `release.yml`이 검사·빌드·게시한다. 공개 저장소라서
   Actions가 무료·무제한이기 때문이다 (규약 `workflow.md`: 공개 → CI, 비공개 → 로컬. PLAN.md "CI로 되돌림").
 - macOS 샌드박스는 꺼져 있다 (`app-sandbox=false`) — git/gh/flutter를 호출하고 임의 폴더를 연다.
-- 기본 상태는 도킹형 세로 창(440×960, 최소 380×560)이다. 탐색기·에디터·터미널 중 하나라도 켜면 확장 모드가 되어 도킹이 풀리고, 도크 열(아코디언)은 두 모드에서 같다 (PLAN.md §1.13). 크기·위치는 모드별로 기억한다.
+- 화면은 **사이드바 하나 + 패널 하나**다 (아코디언을 대신함, PLAN.md 결정 35, [docs/SIDEBAR_LAYOUT.md](docs/SIDEBAR_LAYOUT.md)). 기본은 세로 창(488×960, 최소 428×560)이고, 에디터·터미널을 켜면 넓은 창이 된다. 탐색기는 패널이라 창 크기를 바꾸지 않는다. 크기·위치는 모드별로 기억한다.
 - 작업은 브랜치 → 커밋 → 사용자 확인 후 `main` 병합. push는 요청받을 때만.
 
 ## 테마 규칙

@@ -58,13 +58,15 @@ import '../repo_choice.dart';
 import '../start_screen.dart';
 import '../../window/window_mode.dart';
 import '../style/aurora_background.dart';
-import 'dock_accordion.dart';
-import 'panels/expanded_area.dart';
+import 'panel_host.dart';
+import 'panels/center_area.dart';
+import 'panels/panel_card.dart';
 import 'panels/panel_divider.dart';
 import 'shell_shortcuts.dart';
 import 'panels/panel_layout.dart';
 import 'panels/panel_widths.dart';
 import 'shared_bar.dart';
+import 'sidebar.dart';
 
 /// 종료 확인 창의 선택.
 enum _QuitChoice { cancel, discard, save }
@@ -90,7 +92,7 @@ class TaskbenchShell extends StatefulWidget {
   final List<DockModule> docks;
   final VoidCallback onAbout;
 
-  /// 확장 패널 켜짐 상태 — 모드(도킹/확장)는 여기서 파생된다 (§1.13).
+  /// 탐색기·에디터·터미널 상태 — 창 모드(좁은 창/넓은 창)는 여기서 파생된다.
   final PanelLayout panels;
 
   /// 모드가 바뀔 때 창 크기를 맞추는 쪽. 테스트에서는 null.
@@ -109,7 +111,7 @@ class TaskbenchShell extends StatefulWidget {
   /// 편집기 설정(들여쓰기 선·저장 시 정렬). 테스트에서 바꾼다.
   final EditorSettings? editorSettings;
 
-  /// 탐색기·도크 열 너비(끌어서 조절, 저장). 테스트에서 바꾼다.
+  /// 패널 너비(끌어서 조절, 저장). 테스트에서 바꾼다.
   final PanelWidths? panelWidths;
 
   /// 폴더 고르기 창. 테스트에서 바꾼다.
@@ -313,6 +315,12 @@ class _TaskbenchShellState extends State<TaskbenchShell>
       ));
   StreamSubscription<HeadChange>? _heads;
   String? _expandedId;
+
+  /// 마지막으로 본 실행기 — 사이드바의 Runner 를 누르면 여기로 돌아온다.
+  String? _runnerId;
+
+  /// 셸 단축키가 듣는 자리. 포커스를 쥔 패널이 숨으면 여기로 돌려준다.
+  final _shellFocus = FocusNode(debugLabel: 'shell');
   bool _dragging = false;
   bool _coverOpen = false;
 
@@ -323,9 +331,9 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   /// 원격 PC — 화면을 닫아도 켜지기를 계속 기다린다.
   RemotePcController? _remotePc;
 
-  /// 도크 열은 도킹↔확장 전환에서 같은 State 를 유지한다 (펼친 칸·스크롤·실행 중 빌드가 그대로).
+  /// 패널은 창 모드가 바뀌어도 같은 State 를 유지한다 (고른 탭·스크롤·실행 중 빌드가 그대로).
   final _topKey = GlobalKey(debugLabel: 'top');
-  final _dockColumnKey = GlobalKey(debugLabel: 'dockColumn');
+  final _panelKey = GlobalKey(debugLabel: 'panel');
   WindowMode? _lastWindowMode;
 
   Workspace get ws => widget.workspace;
@@ -376,6 +384,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
 
   /// 패널이 켜지거나 꺼져 모드가 바뀌면 창 크기를 그 모드의 크기로 바꾼다 (모드별로 기억).
   void _syncWindowMode() {
+    _keepShellFocus();
     final mode = widget.panels.windowMode;
     if (mode == _lastWindowMode) return;
     _lastWindowMode = mode;
@@ -436,6 +445,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     ws.unregisterBusyCheck(_anyBusy);
     _heads?.cancel();
     _refreshRequests?.cancel();
+    _shellFocus.dispose();
     for (final d in widget.docks) {
       d.detach(ws);
     }
@@ -680,8 +690,8 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   }
 
   /// 탐색기·빠른 열기에서 고른 파일을 연다 (PLAN.md §1.13).
-  /// 확장 모드(작업대)이고 "내장 에디터 사용"이 켜져 있으면 내장 에디터로 열고(에디터 패널이 꺼져 있으면 켠다),
-  /// 도킹 모드이거나 내장 에디터를 껐으면 외부 편집기(설정의 편집기 명령, 없으면 VS Code)로 연다.
+  /// 탐색기나 에디터 자리를 쓰는 중이면 내장 에디터로 열고(꺼져 있으면 켠다), 좁은 창에서 Git·Runner 만 보는 중이거나
+  /// 내장 에디터를 껐으면 외부 편집기(설정의 편집기 명령, 없으면 VS Code)로 연다 ([PanelLayout.opensInEditor]).
   Future<void> _openFile(String path) => _openIn(
     path,
     embedded: () => _editor.openFile(path),
@@ -701,7 +711,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     required Future<OpenFileResult> Function() external,
   }) async {
     final panels = widget.panels;
-    if (panels.embeddedEditor && panels.expanded) {
+    if (panels.opensInEditor) {
       panels.setEditor(true);
       await embedded();
       return;
@@ -769,10 +779,87 @@ class _TaskbenchShellState extends State<TaskbenchShell>
 
   // ── 칸 ──────────────────────────────────────────────────────────────────
 
+  /// 칸을 패널에 보인다. 탐색기를 보던 중이면 그 자리를 대신한다.
   void _select(String id) {
     setState(() => _expandedId = id);
     ws.prefs.setString(_expandedKey, id);
+    widget.panels.setExplorer(false);
+    _keepShellFocus();
   }
+
+  /// 숨은 패널이 포커스를 쥐고 있었으면 셸로 돌려준다 — 안 그러면 단축키가 듣지 않는다.
+  void _keepShellFocus() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _shellFocus.hasFocus || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+      _shellFocus.requestFocus();
+    });
+  }
+
+  /// 사이드바의 메뉴. 칸은 등록 순서대로, 실행기는 몇 개든 "Runner" 하나로 묶는다 (고르기는 패널 머리줄에서).
+  List<SidebarItem> _sidebarItems(List<DockModule> shown, String? current) {
+    final l10n = AppLocalizations.of(context);
+    final panels = widget.panels;
+    bool isRun(DockModule d) => d.isRunner || d is RunEmptyDock;
+    final runs = [for (final d in shown) if (isRun(d)) d];
+    final runner = runs.where((d) => d.id == _runnerId).firstOrNull ?? runs.firstOrNull;
+    String? keyOf(DockModule d) {
+      final i = shown.indexOf(d);
+      return i < _dockShortcuts.length ? shortcutLabel(_dockShortcuts[i]) : null;
+    }
+
+    return [
+      for (final d in shown)
+        if (!isRun(d))
+          SidebarItem(
+            id: d.id,
+            icon: d.icon,
+            label: d.title(l10n),
+            selected: !panels.explorer && d.id == current,
+            shortcut: keyOf(d),
+            onPressed: () => _select(d.id),
+          ),
+      if (runner != null)
+        SidebarItem(
+          id: 'runner',
+          icon: Icons.play_arrow_rounded,
+          label: l10n.sidebarRunner,
+          selected: !panels.explorer && runs.any((d) => d.id == current),
+          shortcut: keyOf(runner),
+          onPressed: () => _select(runner.id),
+        ),
+      SidebarItem(
+        id: 'explorer',
+        icon: Icons.folder_outlined,
+        label: l10n.panelExplorer,
+        selected: panels.explorer,
+        shortcut: shortcutLabel(ShellShortcut.explorer),
+        onPressed: () => panels.setExplorer(true),
+      ),
+      SidebarItem(
+        id: 'center',
+        icon: Icons.code_rounded,
+        label: l10n.sidebarCenter,
+        selected: panels.hasCenter,
+        shortcut: '${l10n.panelEditor} ${shortcutLabel(ShellShortcut.editor)} · '
+            '${l10n.panelTerminal} ${shortcutLabel(ShellShortcut.terminal)}',
+        onPressed: panels.toggleCenter,
+      ),
+      SidebarItem(
+        id: 'remote',
+        icon: Icons.desktop_windows_outlined,
+        label: l10n.pcTitle,
+        selected: false,
+        onPressed: _openRemotePc,
+      ),
+    ];
+  }
+
+  static const _dockShortcuts = [
+    ShellShortcut.dock1,
+    ShellShortcut.dock2,
+    ShellShortcut.dock3,
+    ShellShortcut.dock4,
+  ];
 
   TaskbenchMood _mood(List<DockModule> shown) {
     if (shown.any((d) => d.mood(ws) == TaskbenchMood.failed)) {
@@ -788,82 +875,86 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     workspace: ws,
     onSettings: _openSettings,
     onAbout: widget.onAbout,
-    onRemotePc: _openRemotePc,
-    panels: widget.panels,
+    // 저장소를 열면 사이드바에 있다.
+    onRemotePc: ws.isOpen ? null : _openRemotePc,
   );
 
-  /// 제목 줄·브랜치 줄([top])은 두 모드 모두 창 전체 폭으로 맨 위에 있고, 그 아래가 [accordion]이다.
-  /// 도킹 모드면 아코디언이 창 전체 폭을 쓰고, 확장 모드면 왼쪽에 확장 영역(카드)이 붙고 아코디언은 고정 폭 열이 된다 (§1.13).
-  /// 제목 줄과 아코디언은 [GlobalKey]를 달아 두 모드 사이를 오가도 State 가 유지된다.
-  Widget _body(Widget top, Widget accordion) {
+  Widget _explorer(BuildContext context) => ExplorerPanel(
+    workspace: ws,
+    onOpenFile: _openFile,
+    onQuickOpen: _quickOpen,
+    quickOpenShortcut: _quickOpenShortcut,
+    editor: _editor,
+    onNewUntitled: widget.panels.embeddedEditor ? _newUntitled : null,
+    view: _explorerView,
+    search: _search,
+    searchShortcut: shortcutLabel(ShellShortcut.projectSearch),
+    problems: _problems,
+    problemsShortcut: shortcutLabel(ShellShortcut.problems),
+    onOpenAt: _openLocation,
+  );
+
+  /// 제목 줄·브랜치 줄([top])은 창 전체 폭으로 맨 위에 있고, 그 아래가 [sidebar] · [panel] · 가운데(에디터|터미널)다.
+  /// 사이드바와 카드의 윗변은 같은 높이다. 가운데가 없으면 패널이 남는 폭을 다 쓴다 (docs/SIDEBAR_LAYOUT.md §2).
+  Widget _body(Widget top, Widget sidebar, Widget panel) {
     final panels = widget.panels;
-    if (!panels.expanded) {
-      return Column(
-        children: [
-          top,
-          Expanded(child: accordion),
-        ],
-      );
-    }
-    final l10n = AppLocalizations.of(context);
     final widths = _panelWidths;
-    // 도크 열 폭은 원하는 폭(저장한 값)이되, 왼쪽 영역이 최소 폭을 지킬 수 있게 창이 좁아진 순간에는 줄여서 보인다.
-    // 모드 전환으로 창 크기를 바꾸는 중에도 넘치지 않는다.
     return Column(
       children: [
         top,
         Expanded(
-          child: LayoutBuilder(
-            builder: (context, c) {
-              final dock = PanelWidths.dockFit(
-                total: c.maxWidth,
-                areaMin: PanelWidths.areaMin(
-                  hasExplorer: panels.explorer,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: PanelWidths.pad),
+            child: LayoutBuilder(
+              builder: (context, c) {
+                // 패널 열의 폭 (카드 + 양옆 틈). 창 크기를 바꾸는 중에도 넘치지 않는다.
+                final column = PanelWidths.dockFit(
+                  area: c.maxWidth - PanelWidths.sidebar,
                   hasCenter: panels.hasCenter,
-                ),
-                preferred: widths.dock,
-              );
-              return Row(
-                children: [
-                  Expanded(
-                    child: ExpandedArea(
-                      panels: panels,
-                      workspace: ws,
-                      onOpenFile: _openFile,
-                      terminals: _terminals,
-                      terminalSettings: _terminalSettings,
-                      editor: _editor,
-                      widths: widths,
-                      onQuickOpen: _quickOpen,
-                      quickOpenShortcut: _quickOpenShortcut,
-                      view: _explorerView,
-                      search: _search,
-                      searchShortcut: shortcutLabel(ShellShortcut.projectSearch),
-                      problems: _problems,
-                      problemsShortcut: shortcutLabel(ShellShortcut.problems),
-                      onOpenAt: _openLocation,
-                      onNewUntitled: panels.embeddedEditor ? _newUntitled : null,
+                  preferred: widths.dock,
+                );
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    sidebar,
+                    const SizedBox(width: PanelWidths.pad),
+                    SizedBox(
+                      width: column - PanelWidths.pad - PanelWidths.handle,
+                      height: c.maxHeight,
+                      // 칸들은 창이 아니라 **패널의 크기**를 화면 크기로 본다. 그렇지 않으면 창이 넓다는 이유로 Git 칸이
+                      // "넓은 창 배치"(왼쪽 레일)로 바뀌고 단추 라벨 힌트가 좁은 패널에 넘친다.
+                      child: MediaQuery(
+                        data: MediaQuery.of(context).copyWith(size: Size(column, c.maxHeight)),
+                        child: panel,
+                      ),
                     ),
-                  ),
-                  PanelDivider(
-                    semanticLabel: l10n.panelResizeHandle,
-                    // 왼쪽으로 끌면 도크 열이 넓어진다 (지금 보이는 폭에서 시작한다).
-                    onDelta: (dx) => widths.setDock(dock - dx),
-                    onReset: widths.resetDock,
-                  ),
-                  SizedBox(
-                    width: dock,
-                    // 아코디언 안의 칸들은 창이 아니라 **자기 열의 크기**를 화면 크기로 본다. 그렇지 않으면 창이 넓다는
-                    // 이유로 Git 칸이 "넓은 창 배치"(왼쪽 레일)로 바뀌고 단추 라벨 힌트가 좁은 열에 넘친다 (§1.13).
-                    child: MediaQuery(
-                      data: MediaQuery.of(context)
-                          .copyWith(size: Size(dock, c.maxHeight)),
-                      child: accordion,
-                    ),
-                  ),
-                ],
-              );
-            },
+                    if (panels.hasCenter) ...[
+                      PanelDivider(
+                        semanticLabel: AppLocalizations.of(context).panelResizeHandle,
+                        // 오른쪽으로 끌면 패널이 넓어진다 (지금 보이는 폭에서 시작한다).
+                        onDelta: (dx) => widths.setDock(column + dx),
+                        onReset: widths.resetDock,
+                      ),
+                      Expanded(
+                        child: SizedBox(
+                          height: c.maxHeight,
+                          child: PanelCard(
+                            child: CenterArea(
+                              panels: panels,
+                              workspace: ws,
+                              terminals: _terminals,
+                              terminalSettings: _terminalSettings,
+                              editor: _editor,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(width: PanelWidths.pad),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ],
@@ -896,12 +987,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
       activatorOf(ShellShortcut.terminal): () {
         if (ws.isOpen) widget.panels.toggleTerminal();
       },
-      for (final (i, s) in [
-        ShellShortcut.dock1,
-        ShellShortcut.dock2,
-        ShellShortcut.dock3,
-        ShellShortcut.dock4,
-      ].indexed)
+      for (final (i, s) in _dockShortcuts.indexed)
         activatorOf(s): () {
           final shown = visibleDocks(widget.docks, _empty, ws);
           if (i < shown.length) _select(shown[i].id);
@@ -922,6 +1008,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     return CallbackShortcuts(
       bindings: shortcuts,
       child: Focus(
+        focusNode: _shellFocus,
         autofocus: true,
         child: DropTarget(
           // 덮은 화면이 있는 동안에는 폴더 끌어놓기를 받지 않는다.
@@ -953,9 +1040,10 @@ class _TaskbenchShellState extends State<TaskbenchShell>
               final shown = open
                   ? visibleDocks(widget.docks, _empty, ws)
                   : const <DockModule>[];
-              final expanded = shown.any((d) => d.id == _expandedId)
+              final current = shown.any((d) => d.id == _expandedId)
                   ? _expandedId
                   : shown.firstOrNull?.id;
+              if (shown.any((d) => d.isRunner && d.id == current)) _runnerId = current;
               return AuroraBackground(
                 mood: _mood(shown),
                 moodEnabled: settings.stateTint,
@@ -965,7 +1053,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                     child: Stack(
                       children: [
                         if (open)
-                          // 제목 줄·브랜치 줄은 두 모드 모두 창 전체 폭으로 맨 위에 두고, 그 아래에 카드들이 놓인다 (§1.13).
+                          // 제목 줄·브랜치 줄은 창 전체 폭으로 맨 위에 두고, 그 아래에 사이드바와 카드들이 놓인다.
                           _body(
                             KeyedSubtree(
                               key: _topKey,
@@ -989,16 +1077,19 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                                 ],
                               ),
                             ),
+                            Sidebar(items: _sidebarItems(shown, current)),
                             KeyedSubtree(
-                              key: _dockColumnKey,
+                              key: _panelKey,
                               child: GithubAdminScope(
                                 store: _usageStore,
                                 open: _openGithubAdmin,
-                                child: DockAccordion(
+                                child: PanelHost(
                                   docks: shown,
                                   workspace: ws,
-                                  expandedId: expanded,
-                                  onSelect: _select,
+                                  shownDockId: current,
+                                  explorerShown: widget.panels.explorer,
+                                  explorer: _explorer,
+                                  onSelectDock: _select,
                                 ),
                               ),
                             ),

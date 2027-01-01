@@ -1,5 +1,5 @@
-// 확장 패널(탐색기·에디터·터미널)의 켜짐 상태와 거기서 **파생되는 모드** (PLAN.md §1.13).
-// 도킹 모드는 설정값이 아니다 — 패널이 하나라도 보이면 확장, 하나도 없으면 도킹이다.
+// 패널 자리에 탐색기를 보이는지, 가운데(에디터·터미널)를 켰는지, 거기서 **파생되는 창 모드** (docs/SIDEBAR_LAYOUT.md).
+// 창 모드는 설정값이 아니다 — 가운데가 보이면 넓은 창, 아니면 좁은 창이다. 패널에 무엇을 보이든 창 크기는 그대로다.
 // 상태는 여기 하나에만 두고 셸·창 크기 조절·설정 창이 읽는다.
 
 import 'package:flutter/widgets.dart';
@@ -30,6 +30,7 @@ class PanelLayout extends ChangeNotifier {
   bool _embeddedEditor;
   CenterView _preferred;
 
+  /// 패널 자리에 탐색기를 보이는 중. 아니면 마지막으로 고른 칸(Git·Runner)이 보인다.
   bool get explorer => _explorer;
 
   /// 에디터 패널을 켜 두었는지. 내장 에디터를 끄면 켜 둔 값이 있어도 보이지 않는다.
@@ -54,14 +55,12 @@ class PanelLayout extends ChangeNotifier {
   /// 에디터와 터미널이 둘 다 켜져 있어 전환 단추가 필요한 상태.
   bool get canSwitchCenter => editorShown && terminalShown;
 
-  /// 확장 모드 = 보이는 패널이 하나라도 있음. 아니면 도킹 모드다.
-  bool get expanded => _explorer || hasCenter;
+  /// 창 크기 모드. 가운데가 있으면 넓은 창, 없으면 좁은 창.
+  WindowMode get windowMode => hasCenter ? WindowMode.expanded : WindowMode.dock;
 
-  /// 창 크기 모드. 도킹 / 탐색기만(가운데 자리 없음) / 가운데가 있는 전체.
-  WindowMode get windowMode {
-    if (!expanded) return WindowMode.dock;
-    return hasCenter ? WindowMode.expanded : WindowMode.explorer;
-  }
+  /// 파일을 내장 에디터로 열 상황인가. 탐색기나 에디터 자리를 쓰는 중이면 그렇고, 좁은 창에서 Git·Runner 만 보는 중이면
+  /// 옆에 둔 외부 편집기로 연다.
+  bool get opensInEditor => _embeddedEditor && (_explorer || hasCenter);
 
   void setExplorer(bool on) {
     if (on == _explorer) return;
@@ -91,23 +90,16 @@ class PanelLayout extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 확장 단추: 보이는 패널이 하나라도 있으면 모두 끄고(도킹으로), 하나도 없으면 모두 켠다.
-  /// 내장 에디터를 껐으면 에디터는 켜지 않는다. 창 크기가 세 번 바뀌지 않도록 알림은 한 번만 보낸다.
-  /// 각 패널의 개별 닫기는 패널 머리줄의 x 가 맡는다.
-  void toggleAll() {
-    if (expanded) {
-      _explorer = false;
-      _editor = false;
-      _terminal = false;
-    } else {
-      _explorer = true;
-      _editor = _embeddedEditor;
-      _terminal = true;
-    }
+  /// 사이드바의 "에디터 / 터미널": 보이면 둘 다 끄고, 없으면 둘 다 켠다 (보이는 쪽은 마지막에 고른 쪽).
+  /// 내장 에디터를 껐으면 터미널만 켠다. 창 크기가 두 번 바뀌지 않도록 알림은 한 번만 보낸다.
+  void toggleCenter() {
+    final on = !hasCenter;
+    _editor = on && _embeddedEditor;
+    _terminal = on;
     notifyListeners();
   }
 
-  /// 단축키: 탐색기를 켜고 끈다.
+  /// 단축키: 탐색기를 보이거나, 보던 칸으로 돌아간다.
   void toggleExplorer() => setExplorer(!_explorer);
 
   /// 단축키: 에디터를 보이거나 끈다. 지금 보이는 중이면 끄고, 켜져 있지만 터미널 뒤에 있으면 앞으로 가져오고, 꺼져 있으면

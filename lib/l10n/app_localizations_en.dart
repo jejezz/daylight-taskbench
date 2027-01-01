@@ -5025,10 +5025,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'A merge or rebase is in progress. Build results are unreliable while conflicts exist.';
 
   @override
-  String get panelsExpandTooltip => 'Expand';
+  String get sidebarRunner => 'Runner';
 
   @override
-  String get panelsCollapseTooltip => 'Back to dock';
+  String get sidebarCenter => 'Editor / Terminal';
 
   @override
   String get panelExplorer => 'Explorer';

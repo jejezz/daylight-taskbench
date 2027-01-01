@@ -1,7 +1,9 @@
 // 모드별 창 크기 계산 (PLAN.md §1.13). 화면에 아무것도 하지 않는 순수 함수만 본다.
 
+import 'dart:convert';
 import 'dart:ui';
 
+import 'package:daylight_taskbench/ui/shell/panels/panel_widths.dart';
 import 'package:daylight_taskbench/window/window_mode.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,60 +11,30 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const work = Rect.fromLTWH(0, 25, 1600, 875);
 
-  group('anchoredRight — 도크 열이 있는 오른쪽 가장자리를 고정하고 왼쪽으로 늘어난다', () {
-    test('확장: 오른쪽 가장자리가 그대로다', () {
-      const current = Rect.fromLTWH(1100, 50, 440, 960);
-      final r = WindowModeMath.anchoredRight(
-        current,
-        const Size(1240, 820),
-        work: work,
-      );
-      expect(r.right, current.right.clamp(work.left + 1240, work.right));
-      expect(r.width, 1240);
+  group('anchoredLeft — 사이드바가 있는 왼쪽 가장자리를 고정하고 오른쪽으로 늘어난다', () {
+    const wide = Size(1240, 820);
+
+    test('자리가 있으면 왼쪽과 위쪽이 그대로다', () {
+      const current = Rect.fromLTWH(100, 50, 488, 820);
+      expect(WindowModeMath.anchoredLeft(current, wide, work: work), const Rect.fromLTWH(100, 50, 1240, 820));
+      expect(WindowModeMath.anchoredLeft(current, wide), const Rect.fromLTWH(100, 50, 1240, 820)); // 모니터 정보가 없어도
     });
 
-    test('왼쪽이 화면 밖으로 나가면 화면 안으로 민다', () {
-      const current = Rect.fromLTWH(300, 50, 440, 700);
-      final r = WindowModeMath.anchoredRight(
-        current,
-        const Size(1240, 600),
-        work: work,
-      );
-      expect(r.left, greaterThanOrEqualTo(work.left));
-      expect(r.right, lessThanOrEqualTo(work.right));
-      expect(r.width, 1240);
+    test('오른쪽이 화면 밖으로 나가면 화면 안으로 민다', () {
+      final r = WindowModeMath.anchoredLeft(const Rect.fromLTWH(1112, 50, 488, 820), wide, work: work);
+      expect(r, const Rect.fromLTWH(360, 50, 1240, 820));
     });
 
     test('작업 영역보다 크면 줄인다', () {
-      const current = Rect.fromLTWH(0, 25, 440, 960);
-      final r = WindowModeMath.anchoredRight(
-        current,
-        const Size(2400, 1200),
-        work: work,
-      );
-      expect(r.width, work.width);
-      expect(r.height, work.height);
-      expect(r.left, work.left);
+      expect(WindowModeMath.anchoredLeft(const Rect.fromLTWH(0, 25, 488, 960), const Size(2400, 1200), work: work), work);
     });
 
-    test('도킹으로 돌아오면 오른쪽 가장자리를 유지한 채 줄어든다', () {
-      const current = Rect.fromLTWH(360, 80, 1240, 820);
-      final r = WindowModeMath.anchoredRight(
-        current,
-        const Size(440, 960),
-        work: work,
-      );
-      expect(r.right, current.right);
-      expect(r.width, 440);
-    });
-
-    test('모니터 정보가 없어도 계산한다', () {
-      final r = WindowModeMath.anchoredRight(
-        const Rect.fromLTWH(100, 100, 440, 900),
-        const Size(1240, 820),
-      );
-      expect(r.right, 540);
-      expect(r.width, 1240);
+    test('밀렸던 창은 좁아질 때 밀리기 전 자리로, 그 사이 옮겼으면 옮긴 자리에 남는다', () {
+      const pushed = (from: 1112.0, to: 360.0);
+      expect(WindowModeMath.returnLeft(360, pushed), 1112);
+      expect(WindowModeMath.returnLeft(361, pushed), 1112); // 배율 반올림
+      expect(WindowModeMath.returnLeft(200, pushed), 200);
+      expect(WindowModeMath.returnLeft(360, null), 360);
     });
   });
 
@@ -135,7 +107,7 @@ void main() {
       );
     });
 
-    test('탐색기만 → 전체: 높이가 바뀌지 않는다 (기본 높이로 되돌아가지 않는다)', () {
+    test('높이가 바뀌지 않는다 (기본 높이로 되돌아가지 않는다)', () {
       final t = WindowModeMath.target(
         savedWidth: null,
         currentHeight: 640,
@@ -153,14 +125,37 @@ void main() {
     expect(WindowModeMath.parseSize(null), isNull);
   });
 
-  test('탐색기만 켠 창은 탐색기 240 + 도크 열 440 이상이다', () {
-    expect(explorerSpec.minimum.width, greaterThanOrEqualTo(240 + 440));
-    expect(explorerSpec.size.width, lessThan(expandedSpec.size.width));
+  test('사이드바와 패널이 들어가는 최소 폭', () {
+    expect(dockSpec.minimum.width, PanelWidths.sidebar + PanelWidths.minDock);
+    expect(dockSpec.size.width, PanelWidths.sidebar + PanelWidths.defaultDock);
+    expect(
+      expandedSpec.minimum.width,
+      greaterThanOrEqualTo(PanelWidths.sidebar + PanelWidths.minDock + PanelWidths.minCenter + PanelWidths.pad),
+    );
   });
 
-  test('도크 열 440 + 확장 영역이 들어가도록 확장 최소 폭을 정했다', () {
-    expect(expandedSpec.minimum.width, greaterThanOrEqualTo(440 + 240 + 270));
-    expect(dockSpec.minimum, const Size(380, 560)); // PLAN §1.5 그대로
+  group('사이드바가 없던 판에서 저장한 좁은 창', () {
+    test('한 번만 48 넓힌다', () async {
+      SharedPreferences.setMockInitialValues({
+        'window_size_dock': '440.0,900.0',
+        'window_width_dock': 440.0,
+        'window_width_expanded': 1300.0,
+        'window_placement': '{"x":10,"y":20,"w":880,"h":1800,"scale":2,"max":false}',
+      });
+      final prefs = await SharedPreferences.getInstance();
+      expect(WindowModeController(prefs).initialSize, const Size(488, 900));
+      expect(prefs.getDouble('window_width_dock'), 488);
+      expect(prefs.getDouble('window_width_expanded'), 1300); // 넓은 창은 그대로
+      expect(jsonDecode(prefs.getString('window_placement')!), containsPair('w', 976)); // 물리 픽셀: 48 × 배율 2
+      expect(WindowModeController(prefs).initialSize, const Size(488, 900)); // 다음 실행에는 그대로
+    });
+
+    test('저장한 것이 없으면 새 기본 크기로 열고, 이상한 값에도 멈추지 않는다', () async {
+      SharedPreferences.setMockInitialValues({});
+      expect(WindowModeController(await SharedPreferences.getInstance()).initialSize, dockSpec.size);
+      SharedPreferences.setMockInitialValues({'window_placement': '{', 'window_size_dock': 'x'});
+      expect(WindowModeController(await SharedPreferences.getInstance()).initialSize, dockSpec.size);
+    });
   });
 
   group('도킹 창 위치 기억 (macOS)', () {

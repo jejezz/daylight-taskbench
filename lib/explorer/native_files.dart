@@ -36,6 +36,10 @@ class ExplorerDropZone {
   static bool contains(Offset global) {
     final box = _box();
     if (box == null || !box.attached || !box.hasSize) return false;
+    // 다른 패널을 보는 동안 탐색기는 살아 있지만 보이지 않는다 — 그 자리에 놓은 것은 탐색기 것이 아니다.
+    for (RenderObject? o = box; o != null; o = o.parent) {
+      if (o is RenderOffstage && o.offstage) return false;
+    }
     return (box.localToGlobal(Offset.zero) & box.size).contains(global);
   }
 }

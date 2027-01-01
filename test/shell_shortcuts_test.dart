@@ -98,7 +98,7 @@ void main() {
       final p = await _layout({'editor_embedded': false});
       p.toggleEditor();
       expect(p.editor, isFalse);
-      expect(p.expanded, isFalse);
+      expect(p.hasCenter, isFalse);
     });
 
     test('터미널: 꺼짐→켬, 보이는 중→끔, 에디터 뒤→앞으로', () async {

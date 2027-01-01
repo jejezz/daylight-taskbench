@@ -13,8 +13,6 @@ import '../../theme/app_theme.dart';
 import '../../workspace/git_state.dart';
 import '../../workspace/workspace.dart';
 import '../style/app_mark.dart';
-import 'panels/panel_layout.dart';
-import 'panels/expand_button.dart';
 import '../style/status_pill.dart';
 
 const double sharedBarHeight = 44;
@@ -25,10 +23,6 @@ const double branchBarHeight = 44;
 /// 두 줄 배치에서 폴더 이름 줄의 높이 (누르는 자리).
 const double _folderRowHeight = 28;
 
-/// 이 폭보다 좁으면 아이콘 단추를 좁혀 앱 이름에 자리를 준다.
-const double _narrowBelow = 420;
-const double _narrowIconWidth = 32;
-
 /// 브랜치·상태 몫이 이보다 좁으면 상태 pill 을 하나만 보인다 (글자 크기 배율 1 기준).
 const double _compactPillsBelow = 240;
 
@@ -37,6 +31,12 @@ const double _branchRoom = 320;
 
 /// 두 줄 배치에서 브랜치 줄의 왼쪽 여백. 칩 안쪽 여백만큼 줄여 아이콘이 폴더 이름과 같은 선에서 시작한다.
 const double _branchInset = AppSpacing.md - 8;
+
+/// 프로젝트 이름 앞 새로 고침 단추의 폭. 아이콘(18)이 가운데라 안쪽에 5씩 빈다.
+const double _refreshWidth = 28;
+
+/// 새로 고침 아이콘이 앱 아이콘·브랜치 아이콘과 같은 선에서 시작하도록 왼쪽 여백에서 빼는 폭.
+const double _refreshInset = 5;
 
 /// 폴더 이름 옆 펼침 화살표의 크기.
 const double _folderArrow = 24;
@@ -52,14 +52,11 @@ class WorkspaceBar extends StatelessWidget {
     required this.onSettings,
     required this.onAbout,
     this.onRemotePc,
-    this.panels,
   });
 
-  /// 원격 PC 화면을 연다. null이면 단추를 보이지 않는다.
+  /// 원격 PC 화면을 연다. 저장소를 열면 사이드바에 있으므로, 사이드바가 없는 시작 화면에서만 넘긴다.
   final VoidCallback? onRemotePc;
 
-  /// 확장 패널 상태. null이면 패널 단추를 보이지 않는다.
-  final PanelLayout? panels;
   final Workspace workspace;
   final VoidCallback onSettings;
   final VoidCallback onAbout;
@@ -68,9 +65,6 @@ class WorkspaceBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final root = workspace.root;
-    return LayoutBuilder(builder: (context, constraints) {
-    final narrow = constraints.maxWidth < _narrowBelow;
     return Container(
       height: sharedBarHeight,
       decoration: ShapeDecoration(
@@ -95,45 +89,18 @@ class WorkspaceBar extends StatelessWidget {
               ),
             ]),
           ),
-          if (root != null)
-            IconButton(
-              padding: narrow ? EdgeInsets.zero : null,
-              style: narrow ? IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
-              constraints: narrow ? const BoxConstraints.tightFor(width: _narrowIconWidth, height: sharedBarHeight) : null,
-              tooltip: l10n.refreshTooltip,
-              icon: workspace.refreshing
-                  ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.refresh_rounded),
-              onPressed: workspace.refreshing ? null : workspace.requestRefresh,
-            ),
-          // 확장(탐색기·에디터·터미널 모두 켜기/끄기) — 도킹 모드에서도 보여야 해서 앱 바에 둔다 (§1.13).
-          // 좁아도 가리지 않는다 — 가장 자주 쓰는 단추다.
-          if (panels != null && root != null)
-            ListenableBuilder(
-              listenable: panels!,
-              builder: (_, _) => ExpandButton(panels: panels!, compact: narrow),
-            ),
           if (onRemotePc != null)
             IconButton(
-              padding: narrow ? EdgeInsets.zero : null,
-              style: narrow ? IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
-              constraints: narrow ? const BoxConstraints.tightFor(width: _narrowIconWidth, height: sharedBarHeight) : null,
               tooltip: l10n.pcTitle,
               icon: const Icon(Icons.desktop_windows_outlined),
               onPressed: onRemotePc,
             ),
           IconButton(
-            padding: narrow ? EdgeInsets.zero : null,
-            style: narrow ? IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
-            constraints: narrow ? const BoxConstraints.tightFor(width: _narrowIconWidth, height: sharedBarHeight) : null,
             tooltip: l10n.settingsTooltip,
             icon: const Icon(Icons.settings_outlined),
             onPressed: onSettings,
           ),
           IconButton(
-            padding: narrow ? EdgeInsets.zero : null,
-            style: narrow ? IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap) : null,
-            constraints: narrow ? const BoxConstraints.tightFor(width: _narrowIconWidth, height: sharedBarHeight) : null,
             tooltip: l10n.aboutTooltip,
             icon: const Icon(Icons.info_outline_rounded),
             onPressed: onAbout,
@@ -142,7 +109,6 @@ class WorkspaceBar extends StatelessWidget {
         ],
       ),
     );
-    });
   }
 }
 
@@ -165,6 +131,26 @@ TextSpan? _folderText(BuildContext context, Workspace workspace) {
           style: theme.textTheme.bodySmall,
         ),
     ],
+  );
+}
+
+/// 새로 고침. 이 프로젝트만 다시 읽으므로 프로젝트 이름 앞에 있다.
+class _RefreshButton extends StatelessWidget {
+  const _RefreshButton({required this.workspace});
+
+  final Workspace workspace;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: AppLocalizations.of(context).refreshTooltip,
+    iconSize: 18,
+    padding: EdgeInsets.zero,
+    style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+    constraints: const BoxConstraints.tightFor(width: _refreshWidth, height: _folderRowHeight),
+    icon: workspace.refreshing
+        ? const SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2))
+        : const Icon(Icons.refresh_rounded),
+    onPressed: workspace.refreshing ? null : workspace.requestRefresh,
   );
 }
 
@@ -284,15 +270,24 @@ class WorkspaceInfoBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final g = workspace.git;
     final scaler = MediaQuery.textScalerOf(context);
-    final folder = _FolderButton(
-      workspace: workspace,
-      onOpenFolder: onOpenFolder,
-      onOpenRecent: onOpenRecent,
-      onGithubAdmin: onGithubAdmin,
+    final folder = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _RefreshButton(workspace: workspace),
+        const SizedBox(width: AppSpacing.xs),
+        Flexible(
+          child: _FolderButton(
+            workspace: workspace,
+            onOpenFolder: onOpenFolder,
+            onOpenRecent: onOpenRecent,
+            onGithubAdmin: onGithubAdmin,
+          ),
+        ),
+      ],
     );
     return LayoutBuilder(
       builder: (context, c) {
-        final inner = c.maxWidth - AppSpacing.md - AppSpacing.sm;
+        final inner = c.maxWidth - AppSpacing.md - AppSpacing.sm + _refreshInset;
         final nameWidth = _folderWidth(context);
         // 이름을 다 보이고도 브랜치·상태 자리가 남으면 한 줄, 아니면 두 줄로 나눈다 (결정 31).
         // 브랜치·상태의 실제 길이는 보지 않는다 — 브랜치를 바꿀 때마다 줄 수가 바뀌면 화면이 출렁인다.
@@ -301,7 +296,7 @@ class WorkspaceInfoBar extends StatelessWidget {
           final right = inner - nameWidth - AppSpacing.sm;
           return Container(
             height: math.max(branchBarHeight, scaler.scale(branchBarHeight - 16) + 16),
-            padding: const EdgeInsets.only(left: AppSpacing.md, right: AppSpacing.sm),
+            padding: const EdgeInsets.only(left: AppSpacing.md - _refreshInset, right: AppSpacing.sm),
             child: Row(
               children: [
                 Expanded(child: Align(alignment: Alignment.centerLeft, child: folder)),
@@ -324,7 +319,7 @@ class WorkspaceInfoBar extends StatelessWidget {
             children: [
               Container(
                 height: scaler.scale(_folderRowHeight),
-                padding: const EdgeInsets.only(left: AppSpacing.md - _branchInset),
+                padding: const EdgeInsets.only(left: AppSpacing.md - _refreshInset - _branchInset),
                 child: folder,
               ),
               if (g != null) SizedBox(height: 32, child: _branch(context, g, inner, stacked: true)),
@@ -335,7 +330,7 @@ class WorkspaceInfoBar extends StatelessWidget {
     );
   }
 
-  /// 폴더 단추가 잘리지 않고 다 보이는 데 필요한 폭 (이름 + 하위 폴더 + 화살표).
+  /// 새로 고침과 폴더 단추가 잘리지 않고 다 보이는 데 필요한 폭 (단추 + 이름 + 하위 폴더 + 화살표).
   double _folderWidth(BuildContext context) {
     final span = _folderText(context, workspace);
     if (span == null) return 0;
@@ -345,7 +340,7 @@ class WorkspaceInfoBar extends StatelessWidget {
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
     )..layout();
-    final width = painter.width.ceilToDouble() + _folderArrow + 1;
+    final width = painter.width.ceilToDouble() + _refreshWidth + AppSpacing.xs + _folderArrow + 1;
     painter.dispose();
     return width;
   }
