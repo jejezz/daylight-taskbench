@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:daylight_taskbench/core/command_log.dart';
 import 'package:daylight_taskbench/core/command_runner.dart';
+import 'package:daylight_taskbench/core/run_session.dart' show RunEnd;
 import 'package:daylight_taskbench/docks/flutty/devices/device_service.dart';
 import 'package:daylight_taskbench/docks/flutty/devices/mobile_device.dart';
 import 'package:daylight_taskbench/docks/flutty/flutter/flutter_project.dart';
@@ -276,8 +277,11 @@ ZZZ                    unauthorized usb:1 transport_id:5
 
     test('stops at the first failure, explains it and leaves the rest pending', () async {
       final r = _FakeRunner([const CommandResult(0, '', ''), const CommandResult(1, '', 'Connection reset by peer')]);
-      final c = make(r);
+      final ends = <RunEnd>[];
+      final c = make(r)..onRunEnded = ends.add;
       await c.start();
+      expect([ends.single.ok, ends.single.output], [false, 'Connection reset by peer']);
+      expect(ends.single.what, startsWith('adb '));
       expect(c.statuses, [StepStatus.done, StepStatus.failed, StepStatus.pending]);
       expect(c.hint, FailureHint.useUsb);
       expect(r.ran, hasLength(2));
@@ -303,8 +307,10 @@ ZZZ                    unauthorized usb:1 transport_id:5
 
     test('clean stops at the first failure and skips pub get', () async {
       final r = _FakeRunner([const CommandResult(1, '', 'boom')]);
-      final c = make(r);
+      final ends = <RunEnd>[];
+      final c = make(r)..onRunEnded = ends.add;
       expect(await c.cleanProject(), isFalse);
+      expect([ends.single.ok, ends.single.output], [false, 'boom']);
       expect(r.ran, hasLength(1));
       expect(c.cleanResult, isFalse);
     });

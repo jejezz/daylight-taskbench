@@ -420,7 +420,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       panels.setEmbeddedEditor(false); // 내장 에디터를 끄면 외부 편집기로 연다
-      panels.setExplorer(true);
+      panels.show(PanelId.explorer);
       await tester.pumpAndSettle();
       await _settle(tester);
       expect(find.byType(ExplorerPanel), findsOneWidget);

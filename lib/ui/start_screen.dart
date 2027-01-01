@@ -25,6 +25,7 @@ class StartScreen extends StatelessWidget {
     required this.onCheckEnvironment,
     this.onClone,
     this.onGithubAdmin,
+    this.onRemotePc,
     this.onLogin,
     this.onSetToolPath,
     this.dragging = false,
@@ -41,6 +42,9 @@ class StartScreen extends StatelessWidget {
 
   /// GitHub 관리 열기. 로그인 전에도 보인다 (그 화면이 로그인을 안내한다).
   final VoidCallback? onGithubAdmin;
+
+  /// 원격 연결 열기. 저장소가 없어도 쓸 수 있다.
+  final VoidCallback? onRemotePc;
   final ValueChanged<String>? onSetToolPath;
   final bool dragging;
 
@@ -101,29 +105,41 @@ class StartScreen extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(l10n.startOpening),
                   ])
-                : Column(mainAxisSize: MainAxisSize.min, children: [
-                    FilledButton.icon(
-                      onPressed: env.checked && !env.hasGit ? null : onOpenFolder,
-                      icon: const Icon(Icons.folder_open_rounded, size: 16),
-                      label: LabelWithShortcut(l10n.homeEmptyAction, _shortcut('O')),
-                    ),
-                    if (onClone != null && env.ghReady) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      TextButton.icon(
-                        onPressed: onClone,
-                        icon: const Icon(Icons.download_rounded, size: 16),
-                        label: Text(l10n.bdCloneTitle),
-                      ),
+                : _ActionGrid(
+                    rows: [
+                      [
+                        FilledButton.icon(
+                          style: _ActionGrid.buttonStyle,
+                          onPressed: env.checked && !env.hasGit ? null : onOpenFolder,
+                          icon: const Icon(Icons.folder_open_rounded, size: 16),
+                          label: LabelWithShortcut(l10n.homeEmptyAction, _shortcut('O')),
+                        ),
+                        if (onClone != null && env.ghReady)
+                          TextButton.icon(
+                            style: _ActionGrid.buttonStyle,
+                            onPressed: onClone,
+                            icon: const Icon(Icons.download_rounded, size: 16),
+                            label: Text(l10n.bdCloneTitle),
+                          ),
+                      ],
+                      [
+                        if (onGithubAdmin != null)
+                          TextButton.icon(
+                            style: _ActionGrid.buttonStyle,
+                            onPressed: onGithubAdmin,
+                            icon: const Icon(Icons.data_usage_rounded, size: 16),
+                            label: Text(l10n.ghAdminTitle),
+                          ),
+                        if (onRemotePc != null)
+                          TextButton.icon(
+                            style: _ActionGrid.buttonStyle,
+                            onPressed: onRemotePc,
+                            icon: const Icon(Icons.desktop_windows_outlined, size: 16),
+                            label: Text(l10n.pcTitle),
+                          ),
+                      ],
                     ],
-                    if (onGithubAdmin != null) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      TextButton.icon(
-                        onPressed: onGithubAdmin,
-                        icon: const Icon(Icons.data_usage_rounded, size: 16),
-                        label: Text(l10n.ghAdminTitle),
-                      ),
-                    ],
-                  ]),
+                  ),
           ),
           if (workspace.recent.isNotEmpty) ...[
             Padding(
@@ -159,6 +175,45 @@ class StartScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 단추를 두 개씩 한 줄에, 같은 폭으로 놓는다. 글을 왼쪽에 맞춰 위아래 아이콘이 한 선에 선다.
+/// 한 줄에 하나뿐이면 가운데에 놓고, 글자가 커서 자리가 모자라면 전체를 줄인다.
+class _ActionGrid extends StatelessWidget {
+  const _ActionGrid({required this.rows});
+
+  /// 채운 단추와 글자 단추의 안쪽 여백이 달라 아이콘이 어긋나지 않게 맞춘다.
+  static const buttonStyle = ButtonStyle(
+    alignment: Alignment.centerLeft,
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: AppSpacing.lg)),
+  );
+
+  final List<List<Widget>> rows;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: IntrinsicWidth(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (i, row) in rows.where((r) => r.isNotEmpty).indexed) ...[
+            if (i > 0) const SizedBox(height: AppSpacing.sm),
+            if (row.length == 1)
+              row.single
+            else
+              Row(
+                children: [
+                  Expanded(child: row.first),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(child: row.last),
+                ],
+              ),
+          ],
+        ],
+      ),
+    ),
+  );
 }
 
 String _failureMessage(AppLocalizations l10n, OpenFailure failure, String failed, NotRepoInfo? info) {

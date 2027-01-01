@@ -174,6 +174,9 @@
   "dropOverlayTitle": "Drop to open the repository",
   "dropMultiple": "Only the first of several folders was opened",
   "dropFilesOnly": "Please drop a folder",
+  "homeTooltip": "Back to start screen",
+  "homeBusyBody": "Going back to the start screen stops the work in progress.",
+  "homeStopAndGo": "Stop and go back",
   "dropBusyTitle": "Work is in progress",
   "dropBusyBody": "Opening another repository stops the work in progress.",
   "dropStopAndOpen": "Stop and open",
@@ -3377,8 +3380,75 @@
   },
   "fdDoctorStale": "The branch changed. These results are from the previous branch — run the check again.",
   "fdOperationInProgress": "A merge or rebase is in progress. Build results are unreliable while conflicts exist.",
-  "panelsExpandTooltip": "Expand",
-  "panelsCollapseTooltip": "Back to dock",
+  "statusRunning": "Running",
+  "statusFailed": "Failed",
+  "statusDone": "Done",
+  "statusAttention": "Needs attention",
+  "statusUnsaved": "Unsaved {count}",
+  "@statusUnsaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusLineColumn": "Ln {line}, Col {column}",
+  "@statusLineColumn": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "statusTerminals": "Terminals {count}",
+  "@statusTerminals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sidebarRunner": "Runner",
+  "sidebarMoveRight": "Move sidebar to the right",
+  "sidebarMoveLeft": "Move sidebar to the left",
+  "panelMoveLeft": "Move this panel to the left",
+  "panelMoveRight": "Move this panel to the right",
+  "settingsPanelPlaces": "Panel positions",
+  "settingsPanelPlacesHelp": "Drag a panel header or tab, or press its arrow, to move it left or right. The editor and terminal always stay in the center.",
+  "settingsPanelPlacesReset": "Restore default positions",
+  "settingsSidebarSide": "Sidebar position",
+  "settingsSidebarLeft": "Left",
+  "settingsSidebarRight": "Right",
+  "noticesTitle": "Notifications",
+  "noticesClear": "Clear all",
+  "noticesEmpty": "No notifications yet.\nFailures, warnings and completed tasks collect here until you quit the app.",
+  "noticesUnread": "Unread: {count}",
+  "@noticesUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeFailure": "Failed",
+  "noticeWarning": "Warning",
+  "noticeDone": "Done",
+  "noticeCount": "{count} times",
+  "@noticeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeShowDetail": "Show output",
+  "noticeHideDetail": "Hide output",
+  "noticeRemove": "Remove this notification",
+  "sidebarEmpty": "Choose a panel in the sidebar",
+  "panelGit": "Git",
   "panelExplorer": "Explorer",
   "panelEditor": "Editor",
   "panelTerminal": "Terminal",
@@ -4426,7 +4496,6 @@
   "pcPlainHttp": "Not encrypted",
   "pcPlainHttpWarning": "This outside address isn't encrypted, so your password could be exposed on the way. Use a VPN or https if you can.",
   "pcOpenInBrowser": "Open in browser",
-  "pcBrowserOnly": "Open it in your browser on this system",
   "pcPageFailed": "Couldn't open the page",
   "pcBack": "Back",
   "pcReload": "Reload",

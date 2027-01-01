@@ -559,6 +559,8 @@ class _FileTreeState extends State<FileTree> {
     );
     if (actions != null) {
       tree = DropTarget(
+        // 숨은 패널로 살아 있는 동안에는 받지 않는다 (놓은 자리만 보고 받아 버린다).
+        enable: TickerMode.valuesOf(context).enabled,
         onDragEntered: _hoverDrop,
         onDragUpdated: _hoverDrop,
         onDragExited: (_) => setState(() => _dropDir = null),

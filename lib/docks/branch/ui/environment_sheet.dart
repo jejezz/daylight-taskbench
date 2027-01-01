@@ -34,7 +34,7 @@ class EnvironmentCard extends StatelessWidget {
       // 테스트처럼 플랫폼 정보가 없으면 버전 없이 복사한다.
     }
     await Clipboard.setData(ClipboardData(text: environment.diagnostics(appVersion: version)));
-    if (context.mounted) showDone(context, l10n.bdEnvDiagnosticsCopied);
+    if (context.mounted) showDone(context, l10n.bdEnvDiagnosticsCopied, record: false);
   }
 
   @override

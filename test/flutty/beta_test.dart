@@ -403,9 +403,11 @@ void main() {
         ..writeAsStringSync('apk');
       final project = FlutterProject(path: dir.path, name: 'app', version: '0.2.0+3', hasIos: false, hasAndroid: true);
       final runner = _Runner({'git rev-parse --short': const CommandResult(0, 'abc1234\n', '')});
-      final c = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false, watchPubspec: false)
+      final ends = <RunEnd?>[];
+      final c = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false, watchPubspec: false, onRunEnded: ends.add)
         ..update(project, const BuildOptions());
       await c.start();
+      expect([ends.single!.ok, ends.single!.what, ends.single!.folder], [true, 'app-0.2.0-beta+abc1234-android.apk', dir.path]);
       expect(c.facts!.androidDebugSigned, isTrue);
       expect(runner.ran.where((a) => a.first == 'security'), isEmpty);
       expect(c.output, '${dir.path}/build/beta/app-0.2.0-beta+abc1234-android.apk');

@@ -291,6 +291,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dropFilesOnly => 'Please drop a folder';
 
   @override
+  String get homeTooltip => 'Back to start screen';
+
+  @override
+  String get homeBusyBody =>
+      'Going back to the start screen stops the work in progress.';
+
+  @override
+  String get homeStopAndGo => 'Stop and go back';
+
+  @override
   String get dropBusyTitle => 'Work is in progress';
 
   @override
@@ -5025,10 +5035,109 @@ class AppLocalizationsEn extends AppLocalizations {
       'A merge or rebase is in progress. Build results are unreliable while conflicts exist.';
 
   @override
-  String get panelsExpandTooltip => 'Expand';
+  String get statusRunning => 'Running';
 
   @override
-  String get panelsCollapseTooltip => 'Back to dock';
+  String get statusFailed => 'Failed';
+
+  @override
+  String get statusDone => 'Done';
+
+  @override
+  String get statusAttention => 'Needs attention';
+
+  @override
+  String statusUnsaved(int count) {
+    return 'Unsaved $count';
+  }
+
+  @override
+  String statusLineColumn(int line, int column) {
+    return 'Ln $line, Col $column';
+  }
+
+  @override
+  String statusTerminals(int count) {
+    return 'Terminals $count';
+  }
+
+  @override
+  String get sidebarRunner => 'Runner';
+
+  @override
+  String get sidebarMoveRight => 'Move sidebar to the right';
+
+  @override
+  String get sidebarMoveLeft => 'Move sidebar to the left';
+
+  @override
+  String get panelMoveLeft => 'Move this panel to the left';
+
+  @override
+  String get panelMoveRight => 'Move this panel to the right';
+
+  @override
+  String get settingsPanelPlaces => 'Panel positions';
+
+  @override
+  String get settingsPanelPlacesHelp =>
+      'Drag a panel header or tab, or press its arrow, to move it left or right. The editor and terminal always stay in the center.';
+
+  @override
+  String get settingsPanelPlacesReset => 'Restore default positions';
+
+  @override
+  String get settingsSidebarSide => 'Sidebar position';
+
+  @override
+  String get settingsSidebarLeft => 'Left';
+
+  @override
+  String get settingsSidebarRight => 'Right';
+
+  @override
+  String get noticesTitle => 'Notifications';
+
+  @override
+  String get noticesClear => 'Clear all';
+
+  @override
+  String get noticesEmpty =>
+      'No notifications yet.\nFailures, warnings and completed tasks collect here until you quit the app.';
+
+  @override
+  String noticesUnread(int count) {
+    return 'Unread: $count';
+  }
+
+  @override
+  String get noticeFailure => 'Failed';
+
+  @override
+  String get noticeWarning => 'Warning';
+
+  @override
+  String get noticeDone => 'Done';
+
+  @override
+  String noticeCount(int count) {
+    return '$count times';
+  }
+
+  @override
+  String get noticeShowDetail => 'Show output';
+
+  @override
+  String get noticeHideDetail => 'Hide output';
+
+  @override
+  String get noticeRemove => 'Remove this notification';
+
+  @override
+  String get sidebarEmpty => 'Choose a panel in the sidebar';
+
+  @override
+  String get panelGit => 'Git';
 
   @override
   String get panelExplorer => 'Explorer';
@@ -7680,9 +7789,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcOpenInBrowser => 'Open in browser';
-
-  @override
-  String get pcBrowserOnly => 'Open it in your browser on this system';
 
   @override
   String get pcPageFailed => 'Couldn\'t open the page';

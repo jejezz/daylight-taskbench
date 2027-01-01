@@ -1,49 +1,67 @@
 // "원격 연결": 이 컴퓨터의 역할(원격 PC · 접속하는 PC)을 고르면, 그 역할의 점검 → 연결만 보인다.
-// GitHub 관리처럼 셸 위에 덮는 화면이라 아래의 칸·터미널·실행 중인 빌드는 그대로 살아 있다.
+// 사이드바의 패널이다. 공유기와 PC 화면 같은 웹 화면은 패널에 좁으므로 창 전체를 덮어 연다 (remote_web_screen.dart).
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter/services.dart';
 
 import '../../core/ui/command_text.dart';
-import '../../core/ui/cover_back_button.dart';
 import '../../core/ui/notice_banner.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
+import '../../ui/shell/panels/panel_header.dart';
 import '../../ui/style/status_pill.dart';
 import '../pc_checkup.dart';
 import '../pin_pairing.dart';
 import '../remote_pc_controller.dart';
 import '../remote_pc_settings.dart';
+import 'pairing_bar.dart';
 import 'pc_checkup_view.dart';
 import 'remote_pc_dialog.dart';
+import 'remote_web_screen.dart';
 import 'web_pane.dart';
 
 enum _Step { check, connect }
 
-/// 연결 단계 아래쪽에 보이는 웹 화면.
+/// 연결 단계에서 여는 웹 화면.
 enum _Page { routerLan, routerWan, screen }
 
-class RemotePcScreen extends StatefulWidget {
-  const RemotePcScreen({super.key, required this.controller, this.embedWeb});
+class RemotePcPanel extends StatefulWidget {
+  const RemotePcPanel({
+    super.key,
+    required this.controller,
+    required this.active,
+    required this.onOpenCover,
+    this.embedWeb,
+    this.openUrl = launchUrl,
+  });
 
   final RemotePcController controller;
 
-  /// 웹 화면을 창 안에 띄울지. 기본은 지원하는 OS(macOS)에서만.
+  /// 지금 보이는 패널인가. 숨어 있다가 다시 보이면 켜졌는지 새로 확인한다.
+  final bool active;
+
+  /// 창 전체를 덮는 화면을 연다.
+  final void Function(WidgetBuilder builder) onOpenCover;
+
+  /// 웹 화면을 창 안에 띄울지. 기본은 지원하는 OS(macOS)에서만이고, 아니면 [openUrl]로 브라우저에서 연다.
   final bool? embedWeb;
+  final Future<bool> Function(Uri uri) openUrl;
 
   @override
-  State<RemotePcScreen> createState() => _RemotePcScreenState();
+  State<RemotePcPanel> createState() => _RemotePcPanelState();
 }
 
-class _RemotePcScreenState extends State<RemotePcScreen> {
+class _RemotePcPanelState extends State<RemotePcPanel> {
   _Step _step = _Step.check;
-  _Page? _page;
 
-  /// 사용자가 직접 단계나 화면을 골랐으면 자동으로 바꾸지 않는다.
-  bool _stepPicked = false, _pagePicked = false;
+  /// 지금 있는 곳에서 열리는 공유기 주소. 그 단추를 도드라지게 보인다.
+  _Page? _router;
+
+  /// 사용자가 직접 단계를 골랐으면 자동으로 바꾸지 않는다.
+  bool _stepPicked = false;
 
   /// 역할을 다시 고르는 중.
   bool _choosing = false;
@@ -60,14 +78,24 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
     }
   }
 
+  @override
+  void didUpdateWidget(RemotePcPanel old) {
+    super.didUpdateWidget(old);
+    if (widget.active && !old.active && _pc.role != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_pc.check());
+      });
+    }
+  }
+
   void _choose(PcRole role) {
     final same = role == _pc.role;
     setState(() {
       _choosing = false;
       if (same) return;
       _step = _Step.check;
-      _page = null;
-      _stepPicked = _pagePicked = false;
+      _router = null;
+      _stepPicked = false;
     });
     if (!same) _start(role);
   }
@@ -86,10 +114,10 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
 
   void _go(_Step step) {
     setState(() => _step = step);
-    if (step == _Step.connect && _pc.role == PcRole.client && !_pagePicked) _pickRouter();
+    if (step == _Step.connect && _pc.role == PcRole.client) _pickRouter();
   }
 
-  /// 집 안 주소의 공유기가 답하면 그쪽, 아니면 밖에서 쓰는 주소로 연다.
+  /// 집 안 주소의 공유기가 답하면 그쪽, 아니면 밖에서 쓰는 주소를 권한다.
   Future<void> _pickRouter() async {
     final s = _pc.settings;
     final hasLan = s.routerLan.isNotEmpty, hasWan = s.routerWan.isNotEmpty;
@@ -99,7 +127,7 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
       (false, true) => _Page.routerWan,
       _ => null,
     };
-    if (mounted && !_pagePicked) setState(() => _page = page);
+    if (mounted) setState(() => _router = page);
   }
 
   Uri? _uriOf(_Page page) => switch (page) {
@@ -108,10 +136,50 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
     _Page.screen => _pc.settings.host.isEmpty ? null : browserStreamUri(_pc.settings.host),
   };
 
+  String _label(AppLocalizations l10n, _Page page) => switch (page) {
+    _Page.routerLan => l10n.pcPageRouterLan,
+    _Page.routerWan => l10n.pcPageRouterWan,
+    _Page.screen => l10n.pcPageScreen,
+  };
+
+  /// 인터넷을 암호화 없이 지나는 주소인가.
+  bool _exposed(_Page page, Uri uri) => page == _Page.routerWan && uri.isScheme('http') && !isPrivateIPv4(uri.host);
+
+  void _openPage(_Page page, Uri uri) {
+    if (!_embed) {
+      unawaited(widget.openUrl(uri));
+      return;
+    }
+    final title = _label(AppLocalizations.of(context), page);
+    widget.onOpenCover(
+      (_) => RemoteWebScreen(title: title, page: WebPane(uri: uri, store: _pc.store, exposed: _exposed(page, uri))),
+    );
+  }
+
+  /// PIN 입력 화면을 연다. 창 안에 띄우면 번호가 저절로 채워진다.
+  void _openPairing() {
+    final pin = _pc.pairingPin;
+    if (!mounted || pin == null) return;
+    final uri = pinPage(_pc.settings.host);
+    if (!_embed) {
+      unawaited(widget.openUrl(uri));
+      return;
+    }
+    final title = AppLocalizations.of(context).pcCkPairOpenPin;
+    widget.onOpenCover(
+      (_) => RemotePairingScreen(
+        pc: _pc,
+        title: title,
+        page: WebPane(uri: uri, store: _pc.store, script: fillPinScript(pin, thisComputerName())),
+      ),
+    );
+  }
+
   Future<void> _edit() async {
     final next = await showRemotePcDialog(context, _pc.settings, findPcs: _pc.findPcs);
     if (next == null) return;
     await _pc.save(next);
+    if (mounted && _step == _Step.connect) await _pickRouter();
   }
 
   String _noticeText(AppLocalizations l10n, PcNotice notice) => switch (notice) {
@@ -129,19 +197,8 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
   };
 
   @override
-  Widget build(BuildContext context) {
-    return CallbackShortcuts(
-      bindings: {const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.pop(context)},
-      child: Focus(
-        autofocus: true,
-        child: Scaffold(
-          body: SafeArea(
-            child: ListenableBuilder(listenable: _pc, builder: (context, _) => _content(context)),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: _pc, builder: (context, _) => _content(context));
 
   Widget _content(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -155,21 +212,21 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // 제목 표시줄과 이어지는 윗줄이라 앱 바와 같은 색이다 (title-bar.md §1).
-        Container(
-          color: theme.appBarTheme.backgroundColor,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-          child: Row(
-            children: [
-              const CoverBackButton(),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(child: Text(title, style: theme.textTheme.titleMedium, overflow: TextOverflow.ellipsis)),
-              if (role != null)
-                IconButton(tooltip: l10n.pcSettingsTitle, icon: const Icon(Icons.tune_rounded), onPressed: _edit),
-            ],
-          ),
+        PanelHeader(
+          children: [
+            Icon(Icons.desktop_windows_outlined, size: 18, color: theme.colorScheme.primary),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall)),
+            if (role != null)
+              IconButton(
+                tooltip: l10n.pcSettingsTitle,
+                style: panelHeaderButtonStyle,
+                iconSize: 18,
+                icon: const Icon(Icons.tune_rounded),
+                onPressed: _edit,
+              ),
+          ],
         ),
-        const Divider(height: 1),
         if (role == null)
           Expanded(child: _RolePicker(current: _pc.role, onPick: _choose))
         else ...[
@@ -217,7 +274,7 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
     );
   }
 
-  /// 점검 단계. 페어링하는 동안에는 그 자리에 PIN 입력 화면을 보인다.
+  /// 점검 단계. 페어링하는 동안에는 그 자리에 PIN 과 할 일을 보인다.
   Widget _check(PcRole role) {
     final pin = _pc.pairingPin;
     if (role == PcRole.host || pin == null) {
@@ -226,80 +283,73 @@ class _RemotePcScreenState extends State<RemotePcScreen> {
         onEdit: _edit,
         onPair: () {
           _stepPicked = true;
-          _pc.startPairing();
+          // 창 안에 띄울 수 없으면 안내를 먼저 읽고 단추로 연다.
+          unawaited(_pc.startPairing(onStarted: _embed ? _openPairing : null));
         },
         onConnect: () => _pickStep(_Step.connect),
         isMac: Platform.isMacOS,
       );
     }
-    final uri = pinPage(_pc.settings.host);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _PairingBar(pin: pin, onCancel: _pc.cancelPairing, page: _embed ? null : uri),
-        Expanded(child: _web(uri, script: fillPinScript(pin, thisComputerName()))),
-      ],
-    );
+    return SingleChildScrollView(child: PairingBar(pin: pin, onCancel: _pc.cancelPairing, onOpenPage: _openPairing));
   }
 
-  Widget _web(Uri uri, {bool exposed = false, String? script}) =>
-      WebPane(key: ValueKey(uri), uri: uri, store: _pc.store, embed: _embed, exposed: exposed, script: script);
-
-  /// 접속하는 PC 의 연결 단계: 켜기·접속과 공유기·PC 화면.
+  /// 접속하는 PC 의 연결 단계: 켜기·접속과, 공유기·PC 화면을 여는 단추.
   Widget _connect(AppLocalizations l10n) {
     if (_pc.settings.isEmpty) return _NotRegistered(onEdit: _edit);
-    final page = _page;
-    final uri = page == null ? null : _uriOf(page);
     final pages = [
-      for (final (p, label) in [
-        (_Page.routerLan, l10n.pcPageRouterLan),
-        (_Page.routerWan, l10n.pcPageRouterWan),
-        (_Page.screen, l10n.pcPageScreen),
-      ])
-        if (_uriOf(p) != null)
-          ChoiceChip(
-            selected: p == page,
-            showCheckmark: false,
-            label: Text(label),
-            onSelected: (_) => setState(() {
-              _pagePicked = true;
-              _page = p;
-            }),
-          ),
+      for (final page in _Page.values)
+        if (_uriOf(page) case final uri?) (page: page, uri: uri),
     ];
-    return LayoutBuilder(
-      builder: (context, box) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // 좁고 낮은 창에서는 단추 줄이 스크롤되고, 아래 화면의 자리를 남긴다.
-          ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: box.maxHeight * 0.6),
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _Controls(pc: _pc),
-                  if (pages.isNotEmpty) ...[
-                    const Divider(height: 1),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-                      child: Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.xs, children: pages),
-                    ),
-                  ],
-                ],
-              ),
+    Widget button(_Page page, Uri uri) {
+      const icon = Icon(Icons.open_in_new_rounded, size: 16);
+      final label = Text(_label(l10n, page));
+      void open() => _openPage(page, uri);
+      return page == _router
+          ? FilledButton.tonalIcon(onPressed: open, icon: icon, label: label)
+          : OutlinedButton.icon(onPressed: open, icon: icon, label: label);
+    }
+
+    return ListView(
+      children: [
+        _Controls(pc: _pc),
+        if (pages.isNotEmpty) ...[
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                for (final p in pages)
+                  if (_exposed(p.page, p.uri))
+                    // 브라우저로 바로 열기도 하므로 열기 전에 알린다. 줄이 바뀌어도 어느 단추의 경고인지 보이게 묶는다.
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        button(p.page, p.uri),
+                        StatusPill(
+                          label: l10n.pcPlainHttp,
+                          tone: Tone.warning,
+                          icon: Icons.lock_open_rounded,
+                          tooltip: l10n.pcPlainHttpWarning,
+                        ),
+                      ],
+                    )
+                  else
+                    button(p.page, p.uri),
+              ],
             ),
           ),
-          Expanded(
-            child: uri == null
-                ? SingleChildScrollView(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Text(l10n.pcConnectHelp, style: Theme.of(context).textTheme.bodySmall),
-                  )
-                : _web(uri, exposed: page == _Page.routerWan && uri.isScheme('http') && !isPrivateIPv4(uri.host)),
-          ),
         ],
-      ),
+        const Divider(height: 1),
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Text(l10n.pcConnectHelp, style: Theme.of(context).textTheme.bodySmall),
+        ),
+      ],
     );
   }
 }
@@ -426,46 +476,6 @@ class _HostConnect extends StatelessWidget {
             Text(l10n.pcHostReady, style: theme.textTheme.bodyMedium),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// 페어링하는 동안 위에 남는 줄: PIN 과 지금 할 일.
-class _PairingBar extends StatelessWidget {
-  const _PairingBar({required this.pin, required this.onCancel, required this.page});
-
-  final String pin;
-  final VoidCallback onCancel;
-
-  /// 창 안에 띄울 수 없어 브라우저로 열 PIN 화면. 창 안에 떠 있으면 null.
-  final Uri? page;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Row(
-        children: [
-          Column(
-            children: [
-              Text('PIN', style: theme.textTheme.bodySmall),
-              SelectableText(pin, style: theme.textTheme.headlineSmall),
-            ],
-          ),
-          const SizedBox(width: AppSpacing.lg),
-          Expanded(
-            child: Text(page == null ? l10n.pcPairingNow : l10n.pcPairingManual, style: theme.textTheme.bodyMedium),
-          ),
-          if (page case final page?) ...[
-            const SizedBox(width: AppSpacing.sm),
-            FilledButton(onPressed: () => launchUrl(page), child: Text(l10n.pcCkPairOpenPin)),
-          ],
-          const SizedBox(width: AppSpacing.sm),
-          OutlinedButton(onPressed: onCancel, child: Text(l10n.commonCancel)),
-        ],
       ),
     );
   }

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:daylight_taskbench/core/notice_center.dart';
+import 'package:daylight_taskbench/workspace/workspace_scope.dart';
+
 import 'package:daylight_taskbench/core/command_log.dart';
 import 'package:daylight_taskbench/core/command_runner.dart';
 import '../git/error_hints.dart';
@@ -155,14 +158,15 @@ class HelpButton extends StatelessWidget {
   }
 }
 
-/// 완료 알림: 4초 후 닫힘 (ui-ux.md §6).
-void showDone(BuildContext context, String message) {
+/// 완료 알림: 4초 후 닫힘 (ui-ux.md §6). 알림 패널에도 남긴다 — 복사처럼 남길 것이 없는 확인은 [record]를 끈다.
+void showDone(BuildContext context, String message, {bool record = true}) {
+  if (record) recordNotice(context, NoticeKind.done, message);
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message), duration: const Duration(seconds: 4)));
 }
 
-/// 오류 알림: 쉬운 설명 + 원문 복사 + (있으면) 해결 버튼 (UI_UX.md §3 F).
+/// 오류 알림(알림 패널에도 남는다): 쉬운 설명 + 원문 복사 + (있으면) 해결 버튼 (UI_UX.md §3 F).
 void showCommandError(
   BuildContext context,
   CommandResult result, {
@@ -173,6 +177,7 @@ void showCommandError(
   final hint = classifyError(result.combined, exitCode: result.exitCode);
   final raw = result.combined.trim();
   final explanation = hint == null ? null : errorHintText(l10n, hint, output: result.combined);
+  recordNotice(context, NoticeKind.failure, explanation ?? l10n.bdErrorGeneric, detail: raw);
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(

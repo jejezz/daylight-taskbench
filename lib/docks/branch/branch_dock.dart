@@ -48,6 +48,9 @@ class BranchDock extends DockModule {
   bool busy(Workspace w) => w.repo?.busy ?? false;
 
   @override
+  void stop(Workspace w) => w.repo?.cancel();
+
+  @override
   void onHeadChange(Workspace w, HeadChange change) {
     received.insert(0, change);
     if (change.kind == HeadChangeKind.branch) epoch++;

@@ -132,6 +132,8 @@ void main() {
   test('mood·busy: 일하는 중 → 성공 → 실패, 그리고 경고(점검 실패·오래된 점검·진행 중인 git 작업)', () async {
     final (dock, c, ws, source) = await setup();
     await c.init();
+    final ends = <bool>[];
+    dock.onRunEnded = (e) => ends.add(e.ok);
     expect(dock.mood(ws), TaskbenchMood.idle);
     expect(dock.busy(ws), isFalse);
     await script('sleep 1');
@@ -146,10 +148,30 @@ void main() {
     await script('exit 1');
     await c.start();
     expect(dock.mood(ws), TaskbenchMood.failed);
+    expect(ends, [true, false]); // 셸이 알림에 남긴다
     // 실패 표시를 지우려면 성공한 실행이 필요하다 — 아래 경고들은 새 칸에서 본다.
     source.set(GitState(root: dir.path, branch: 'main', sha: '1', operation: RepoOperation.merging, conflictCount: 1));
     await Future<void>.delayed(const Duration(milliseconds: 100));
     expect(dock.operationInProgress(ws), isTrue);
+    dispose(dock, ws);
+  }, skip: skip);
+
+  test('중지: 도는 중에 프로젝트가 바뀌어도 실행이 멈추고, 다음 실행을 할 수 있다', () async {
+    final (dock, c, ws, _) = await setup();
+    await c.init();
+    final ends = <bool>[];
+    dock.onRunEnded = (e) => ends.add(e.ok);
+    await script('sleep 20');
+    c.selectAction(GradleAction.assemble);
+    final run = c.start();
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(dock.busy(ws), isTrue);
+    dock.stop(ws);
+    ws.close();
+    c.setProject(null);
+    await run.timeout(const Duration(seconds: 5));
+    expect(dock.busy(ws), isFalse);
+    expect(ends, isEmpty); // 사용자가 멈춘 것은 알리지 않는다
     dispose(dock, ws);
   }, skip: skip);
 

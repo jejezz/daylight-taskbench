@@ -484,7 +484,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      panels.setExplorer(true);
+      panels.show(PanelId.explorer);
       for (var i = 0; i < 12; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
         await tester.pump(const Duration(milliseconds: 50));
@@ -504,12 +504,12 @@ void main() {
 
     testWidgets('작업대에서 파일을 두 번 누르면 에디터 패널이 켜지고 내장 에디터 탭으로 열린다', (tester) async {
       final r = await pumpShell(tester);
-      expect(r.panels.editor, isFalse);
+      expect(r.panels.isOpen(PanelId.editor), isFalse);
       await doubleTap(tester, find.text('main.dart'));
-      expect(r.panels.editor, isTrue); // 꺼져 있던 에디터 패널이 켜졌다
+      expect(r.panels.isOpen(PanelId.editor), isTrue); // 꺼져 있던 에디터 패널이 켜졌다
       expect(r.editor.tabs.map((t) => t.name), ['main.dart']);
       expect(r.started, isEmpty); // 외부 편집기는 쓰지 않았다
-      expect(r.panels.center, CenterView.editor);
+      expect(r.panels.isShown(PanelId.editor), isTrue);
       expect(tester.takeException(), isNull);
     });
 
@@ -520,16 +520,16 @@ void main() {
         ['myeditor', paths.join(repo.path, 'lib', 'main.dart')],
       ]);
       expect(r.editor.tabs, isEmpty);
-      expect(r.panels.editorShown, isFalse);
+      expect(r.panels.isShown(PanelId.editor), isFalse);
     });
 
     testWidgets('에디터 패널을 껐다 켜도 열린 탭과 고치던 글이 남아 있다', (tester) async {
       final r = await pumpShell(tester);
       await doubleTap(tester, find.text('main.dart'));
       r.editor.activeTab!.controller.text = '// 고치던 글';
-      r.panels.setEditor(false);
+      r.panels.close(PanelId.editor);
       await tester.pump(const Duration(milliseconds: 100));
-      r.panels.setEditor(true);
+      r.panels.show(PanelId.editor);
       await tester.pump(const Duration(milliseconds: 100));
       expect(r.editor.tabs, hasLength(1));
       expect(r.editor.activeTab!.controller.text, '// 고치던 글');
@@ -538,11 +538,11 @@ void main() {
 
     testWidgets('오류 위치(requestOpenLocation)는 작업대에서 내장 에디터의 그 줄로 연다', (tester) async {
       final r = await pumpShell(tester);
-      r.panels.setExplorer(true);
+      r.panels.show(PanelId.explorer);
       final path = '${repo.path}/lib/main.dart';
       await tester.runAsync(() => r.ws.requestOpenLocation(path, 1, 6));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(r.panels.editor, isTrue);
+      expect(r.panels.isOpen(PanelId.editor), isTrue);
       expect(r.editor.activeTab!.name, 'main.dart');
       final sel = r.editor.activeTab!.controller.selection;
       expect((sel.baseIndex, sel.baseOffset), (0, 5));

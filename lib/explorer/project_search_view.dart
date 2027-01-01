@@ -2,6 +2,8 @@
 // 결과를 누르면 [onOpenAt]으로 그 줄·칸을 연다 (내장 에디터 또는 외부 편집기 — 셸이 정한다).
 
 import 'package:flutter/material.dart';
+import '../core/notice_center.dart';
+import '../workspace/workspace_scope.dart';
 import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
@@ -57,16 +59,12 @@ class _ProjectSearchViewState extends State<ProjectSearchView> {
     final messenger = ScaffoldMessenger.maybeOf(context);
     final outcome = await _c.replaceAll();
     if (!mounted) return;
-    messenger?.showSnackBar(
-      SnackBar(
-        content: Text(
-          outcome.skipped.isEmpty
-              ? l10n.searchReplaceDone(outcome.count, outcome.files)
-              : '${l10n.searchReplaceDone(outcome.count, outcome.files)} · '
-                    '${l10n.searchReplaceSkipped(outcome.skipped.length, outcome.skipped.join(', '))}',
-        ),
-      ),
-    );
+    final text = outcome.skipped.isEmpty
+        ? l10n.searchReplaceDone(outcome.count, outcome.files)
+        : '${l10n.searchReplaceDone(outcome.count, outcome.files)} · '
+              '${l10n.searchReplaceSkipped(outcome.skipped.length, outcome.skipped.join(', '))}';
+    recordNotice(context, outcome.skipped.isEmpty ? NoticeKind.done : NoticeKind.warning, text);
+    messenger?.showSnackBar(SnackBar(content: Text(text)));
   }
 
   @override

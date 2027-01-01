@@ -101,7 +101,9 @@ class FluttyDock extends DockModule {
         diagnosticsService: ProcessDiagnosticsService(w.runner),
       );
     }
-    _controller!.addListener(_onController);
+    _controller!
+      ..addListener(_onController)
+      ..onRunEnded = (e) => onRunEnded?.call(e);
     _registerTools();
     w.addListener(_onWorkspace);
     _saved = w.savedFiles.listen((e) {
@@ -235,6 +237,12 @@ class FluttyDock extends DockModule {
 
   @override
   bool busy(Workspace w) => _controller?.busy ?? false;
+
+  @override
+  void stop(Workspace w) {
+    _controller?.cancel();
+    _controller?.beta.cancel();
+  }
 
   @override
   Widget summary(BuildContext context, Workspace w) {

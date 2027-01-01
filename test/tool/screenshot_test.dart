@@ -1,6 +1,6 @@
 // 화면 확인용 스크린샷을 만든다 (PLAN.md §1.7). 평소 테스트 실행에서는 건너뛰고,
 //   SHOTS_DIR=/경로 flutter test test/tool/screenshot_test.dart
-// 로 실행하면 폭 380/440, 라이트/다크 PNG 를 쓴다.
+// 로 실행하면 폭 428/488, 라이트/다크 PNG 를 쓴다.
 
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -43,7 +43,7 @@ void main() {
   }
 
   for (final dark in [false, true]) {
-    for (final size in const [Size(440, 960), Size(380, 560)]) {
+    for (final size in const [Size(488, 960), Size(428, 560)]) {
       testWidgets('shot ${dark ? 'dark' : 'light'} ${size.width.toInt()}', skip: out == null, (tester) async {
         await tester.runAsync(_loadFonts);
         tester.view.physicalSize = size;
@@ -77,7 +77,7 @@ void main() {
         final tag = '${dark ? 'dark' : 'light'}_${size.width.toInt()}';
         await pump(TaskbenchShell(workspace: ws, docks: [BranchDock(), FluttyDock()], onAbout: () {}, panels: PanelLayout(await SharedPreferences.getInstance())));
         await shot(tester, key, 'open_$tag');
-        await tester.tap(find.text('Run'));
+        await tester.tap(find.byKey(const ValueKey('sidebar.runner')));
         await tester.pumpAndSettle();
         await shot(tester, key, 'run_$tag');
         ws.close();
@@ -89,9 +89,9 @@ void main() {
     }
   }
 
-  // 확장 모드 (PLAN.md §1.13): 탐색기 + [에디터|터미널] + 도크 열.
+  // 넓은 창: 사이드바 + 탐색기 패널 + [에디터|터미널].
   for (final dark in [false, true]) {
-    for (final size in const [Size(1240, 820), Size(960, 560)]) {
+    for (final size in const [Size(1240, 820), Size(760, 560)]) {
       testWidgets('shot expanded ${dark ? 'dark' : 'light'} ${size.width.toInt()}', skip: out == null, (tester) async {
         await tester.runAsync(_loadFonts);
         tester.view.physicalSize = size;
@@ -100,9 +100,9 @@ void main() {
         SharedPreferences.setMockInitialValues({});
         final settings = await AppSettings.load();
         final panels = PanelLayout(await SharedPreferences.getInstance())
-          ..setExplorer(true)
-          ..setEditor(true)
-          ..setTerminal(true);
+          ..show(PanelId.explorer)
+          ..show(PanelId.editor)
+          ..show(PanelId.terminal);
         final ws = await makeWorkspace();
         ws.attachForTest(FakeGitStateSource(const GitState(root: '/Users/me/dev/my_app', branch: 'feature/login', sha: 'abc1234', upstream: 'origin/feature/login', ahead: 2, changedCount: 3)));
         final key = GlobalKey();

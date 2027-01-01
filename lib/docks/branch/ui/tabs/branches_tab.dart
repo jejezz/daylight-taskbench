@@ -916,7 +916,7 @@ Future<void> showCleanupSheetWith(
 ) {
   final l10n = AppLocalizations.of(context);
   if (candidates.isEmpty) {
-    showDone(context, l10n.bdCleanupNothing(repo.defaultBranch ?? 'main'));
+    showDone(context, l10n.bdCleanupNothing(repo.defaultBranch ?? 'main'), record: false);
     return Future.value();
   }
   // 다른 worktree가 쥔 브랜치는 그 worktree를 먼저 지운다 (PLAN.md 3.4a).

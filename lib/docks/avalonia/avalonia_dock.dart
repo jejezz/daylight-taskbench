@@ -90,7 +90,9 @@ class AvaloniaDock extends DockModule {
   void attach(Workspace w) {
     _workspace = w;
     _controller ??= AvaloniaController(runner: w.runner, prefs: w.prefs);
-    _controller!.addListener(_onController);
+    _controller!
+      ..addListener(_onController)
+      ..onRunEnded = (e) => onRunEnded?.call(e);
     _registerTools();
     w.addListener(_onWorkspace);
     _onWorkspace();
@@ -214,6 +216,9 @@ class AvaloniaDock extends DockModule {
 
   @override
   bool busy(Workspace w) => _controller?.busy ?? false;
+
+  @override
+  void stop(Workspace w) => _controller?.cancel();
 
   @override
   Widget summary(BuildContext context, Workspace w) {

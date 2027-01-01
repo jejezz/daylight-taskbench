@@ -234,7 +234,7 @@ class _CommitRow extends StatelessWidget {
         }
       case _CommitMenu.copy:
         await Clipboard.setData(ClipboardData(text: entry.hash));
-        if (context.mounted) showDone(context, l10n.bdCommonCopied);
+        if (context.mounted) showDone(context, l10n.bdCommonCopied, record: false);
       case _CommitMenu.branch:
         await showCreateBranchSheet(context, repo, base: entry.shortHash);
       case _CommitMenu.tag:

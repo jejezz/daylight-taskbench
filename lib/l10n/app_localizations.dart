@@ -575,6 +575,24 @@ abstract class AppLocalizations {
   /// **'폴더를 놓아 주세요'**
   String get dropFilesOnly;
 
+  /// No description provided for @homeTooltip.
+  ///
+  /// In ko, this message translates to:
+  /// **'메인 화면으로'**
+  String get homeTooltip;
+
+  /// No description provided for @homeBusyBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'메인 화면으로 돌아가면 실행 중인 작업이 중지됩니다.'**
+  String get homeBusyBody;
+
+  /// No description provided for @homeStopAndGo.
+  ///
+  /// In ko, this message translates to:
+  /// **'중지하고 돌아가기'**
+  String get homeStopAndGo;
+
   /// No description provided for @dropBusyTitle.
   ///
   /// In ko, this message translates to:
@@ -8093,17 +8111,191 @@ abstract class AppLocalizations {
   /// **'병합·리베이스 등이 진행 중입니다. 충돌 중에는 빌드 결과를 믿을 수 없습니다.'**
   String get fdOperationInProgress;
 
-  /// No description provided for @panelsExpandTooltip.
+  /// No description provided for @statusRunning.
   ///
   /// In ko, this message translates to:
-  /// **'확장'**
-  String get panelsExpandTooltip;
+  /// **'실행 중'**
+  String get statusRunning;
 
-  /// No description provided for @panelsCollapseTooltip.
+  /// No description provided for @statusFailed.
   ///
   /// In ko, this message translates to:
-  /// **'도킹으로 접기'**
-  String get panelsCollapseTooltip;
+  /// **'실패'**
+  String get statusFailed;
+
+  /// No description provided for @statusDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'완료'**
+  String get statusDone;
+
+  /// No description provided for @statusAttention.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인 필요'**
+  String get statusAttention;
+
+  /// No description provided for @statusUnsaved.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장 안 함 {count}'**
+  String statusUnsaved(int count);
+
+  /// No description provided for @statusLineColumn.
+  ///
+  /// In ko, this message translates to:
+  /// **'줄 {line}, 칸 {column}'**
+  String statusLineColumn(int line, int column);
+
+  /// No description provided for @statusTerminals.
+  ///
+  /// In ko, this message translates to:
+  /// **'터미널 {count}'**
+  String statusTerminals(int count);
+
+  /// No description provided for @sidebarRunner.
+  ///
+  /// In ko, this message translates to:
+  /// **'Runner'**
+  String get sidebarRunner;
+
+  /// No description provided for @sidebarMoveRight.
+  ///
+  /// In ko, this message translates to:
+  /// **'사이드바를 오른쪽으로 옮기기'**
+  String get sidebarMoveRight;
+
+  /// No description provided for @sidebarMoveLeft.
+  ///
+  /// In ko, this message translates to:
+  /// **'사이드바를 왼쪽으로 옮기기'**
+  String get sidebarMoveLeft;
+
+  /// No description provided for @panelMoveLeft.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 패널을 왼쪽으로 옮기기'**
+  String get panelMoveLeft;
+
+  /// No description provided for @panelMoveRight.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 패널을 오른쪽으로 옮기기'**
+  String get panelMoveRight;
+
+  /// No description provided for @settingsPanelPlaces.
+  ///
+  /// In ko, this message translates to:
+  /// **'패널 위치'**
+  String get settingsPanelPlaces;
+
+  /// No description provided for @settingsPanelPlacesHelp.
+  ///
+  /// In ko, this message translates to:
+  /// **'패널 머리줄이나 탭을 끌거나 화살표를 눌러 왼쪽과 오른쪽으로 옮깁니다. 편집기와 터미널은 늘 가운데입니다.'**
+  String get settingsPanelPlacesHelp;
+
+  /// No description provided for @settingsPanelPlacesReset.
+  ///
+  /// In ko, this message translates to:
+  /// **'기본 배치로 되돌리기'**
+  String get settingsPanelPlacesReset;
+
+  /// No description provided for @settingsSidebarSide.
+  ///
+  /// In ko, this message translates to:
+  /// **'사이드바 위치'**
+  String get settingsSidebarSide;
+
+  /// No description provided for @settingsSidebarLeft.
+  ///
+  /// In ko, this message translates to:
+  /// **'왼쪽'**
+  String get settingsSidebarLeft;
+
+  /// No description provided for @settingsSidebarRight.
+  ///
+  /// In ko, this message translates to:
+  /// **'오른쪽'**
+  String get settingsSidebarRight;
+
+  /// No description provided for @noticesTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'알림'**
+  String get noticesTitle;
+
+  /// No description provided for @noticesClear.
+  ///
+  /// In ko, this message translates to:
+  /// **'모두 지우기'**
+  String get noticesClear;
+
+  /// No description provided for @noticesEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 알림이 없습니다.\n실패·경고·완료 메시지가 여기에 쌓이고, 앱을 끄면 지워집니다.'**
+  String get noticesEmpty;
+
+  /// No description provided for @noticesUnread.
+  ///
+  /// In ko, this message translates to:
+  /// **'안 읽은 알림 {count}'**
+  String noticesUnread(int count);
+
+  /// No description provided for @noticeFailure.
+  ///
+  /// In ko, this message translates to:
+  /// **'실패'**
+  String get noticeFailure;
+
+  /// No description provided for @noticeWarning.
+  ///
+  /// In ko, this message translates to:
+  /// **'경고'**
+  String get noticeWarning;
+
+  /// No description provided for @noticeDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'완료'**
+  String get noticeDone;
+
+  /// No description provided for @noticeCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}번'**
+  String noticeCount(int count);
+
+  /// No description provided for @noticeShowDetail.
+  ///
+  /// In ko, this message translates to:
+  /// **'원문 보기'**
+  String get noticeShowDetail;
+
+  /// No description provided for @noticeHideDetail.
+  ///
+  /// In ko, this message translates to:
+  /// **'원문 접기'**
+  String get noticeHideDetail;
+
+  /// No description provided for @noticeRemove.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 알림 지우기'**
+  String get noticeRemove;
+
+  /// No description provided for @sidebarEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'사이드바에서 볼 패널을 고르세요'**
+  String get sidebarEmpty;
+
+  /// No description provided for @panelGit.
+  ///
+  /// In ko, this message translates to:
+  /// **'Git'**
+  String get panelGit;
 
   /// No description provided for @panelExplorer.
   ///
@@ -12424,12 +12616,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'브라우저로 열기'**
   String get pcOpenInBrowser;
-
-  /// No description provided for @pcBrowserOnly.
-  ///
-  /// In ko, this message translates to:
-  /// **'이 OS에서는 브라우저로 여세요'**
-  String get pcBrowserOnly;
 
   /// No description provided for @pcPageFailed.
   ///

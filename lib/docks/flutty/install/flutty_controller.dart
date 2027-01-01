@@ -42,6 +42,7 @@ class FluttyController extends ChangeNotifier {
       hostIsWindows: this.hostIsWindows,
       windowsArch: _windowsArch,
       isBusyElsewhere: () => running || cleaning,
+      onRunEnded: _ended,
     )..addListener(notifyListeners);
   }
 
@@ -120,6 +121,13 @@ class FluttyController extends ChangeNotifier {
   /// 실행 파일을 찾지 못해 실패했을 때 그 이름 (`flutter`, `adb` …).
   String? missingCommand;
   late final RunSession _session = RunSession(runner);
+
+  /// 실행이 끝났다 (사용자가 멈춘 것은 빼고).
+  void Function(RunEnd end)? onRunEnded;
+
+  void _ended(RunEnd? end) {
+    if (end != null) onRunEnded?.call(end);
+  }
 
   /// 화면에 보이는 대상: 연결된 실기기 + (프로젝트가 이 OS의 데스크톱을 이미 지원하면) 이 컴퓨터.
   List<MobileDevice> get visibleDevices {
@@ -378,6 +386,7 @@ class FluttyController extends ChangeNotifier {
     final indices = p.indicesOf(phase);
     if (indices.isEmpty) return;
     running = true;
+    final folder = project?.path ?? '';
     hint = null;
     missingCommand = null;
     if (phase == RunPhase.all || statuses.length != p.steps.length) {
@@ -390,7 +399,8 @@ class FluttyController extends ChangeNotifier {
     }
     notifyListeners();
     final out = await _session.run(p.steps, indices, onStatus: (i, status) {
-      statuses[i] = status;
+      // 도는 중에 프로젝트가 바뀌었으면 단계 목록이 비어 있다.
+      if (i < statuses.length) statuses[i] = status;
       if (p.steps[i].interactive) {
         _liveRunDir = status == StepStatus.running ? project?.path : null;
       }
@@ -405,6 +415,7 @@ class FluttyController extends ChangeNotifier {
     }
     running = false;
     notifyListeners();
+    _ended(RunEnd.of(out, p.steps, folder: folder));
   }
 
   /// 빌드 없이 실행할 수 있는지: release 결과물이 이미 있다.
@@ -426,6 +437,7 @@ class FluttyController extends ChangeNotifier {
     statuses = const [];
     notifyListeners();
     var ok = true;
+    var output = '';
     for (final args in const [
       ['flutter', 'clean'],
       ['flutter', 'pub', 'get'],
@@ -433,6 +445,7 @@ class FluttyController extends ChangeNotifier {
       final r = await runner.run(args, workingDirectory: p.path);
       if (!r.ok) {
         ok = false;
+        output = r.combined;
         if (r.exitCode == 127) missingCommand = args.first;
         break;
       }
@@ -440,6 +453,7 @@ class FluttyController extends ChangeNotifier {
     cleaning = false;
     cleanResult = ok;
     notifyListeners();
+    _ended(RunEnd(ok: ok, what: 'flutter clean', output: output, folder: p.path));
     return ok;
   }
 

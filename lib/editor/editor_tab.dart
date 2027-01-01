@@ -67,6 +67,10 @@ class EditorTab {
   late String savedText;
   final CodeLineEditingController controller;
 
+  /// 커서가 있는 줄과 칸 (0부터). 상태 막대처럼 편집기 밖에서 보이는 곳은 [controller] 대신 이것을 듣는다 —
+  /// [controller]는 편집기가 화면에 올라오는(그리는) 도중에도 알려서, 그때 다시 그리려 하면 화면이 깨진다.
+  final ValueNotifier<(int, int)> cursor = ValueNotifier((0, 0));
+
   /// 디스크에서 마지막으로 확인한 상태. 파일이 없으면 null.
   FileStamp? stamp;
 
@@ -146,6 +150,7 @@ class EditorTab {
   void dispose() {
     _diffTimer?.cancel();
     changes.dispose();
+    cursor.dispose();
     find.dispose();
     focusNode.dispose();
     controller.dispose();

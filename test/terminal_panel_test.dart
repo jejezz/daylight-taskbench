@@ -193,16 +193,18 @@ void main() {
       return (panels, c);
     }
 
-    testWidgets('터미널을 켜면 셸이 저장소 루트에서 뜨고, 에디터와 전환해도 세션이 그대로다', (tester) async {
+    testWidgets('터미널을 켜면 셸이 저장소 루트에서 뜨고, 다른 탭을 봐도 세션이 그대로다', (tester) async {
       final (panels, c) = await pumpShell(tester);
       expect(ptys.made, isEmpty); // 켜기 전에는 셸을 띄우지 않는다
-      panels.setTerminal(true);
+      panels.show(PanelId.terminal);
       await _flush(tester);
       expect(ptys.made, hasLength(1));
       expect(ptys.calls.single.cwd, '/repo');
-      panels.setEditor(true); // 에디터가 켜지며 보이는 쪽이 에디터로 바뀐다
+      panels.show(PanelId.editor); // 같은 자리라 터미널은 탭 뒤로 간다
       await _flush(tester);
-      panels.showCenter(CenterView.terminal);
+      expect([panels.isShown(PanelId.terminal), panels.isOpen(PanelId.terminal)], [false, true]);
+      await _flush(tester);
+      panels.show(PanelId.terminal);
       await _flush(tester);
       expect(ptys.made, hasLength(1)); // 새로 띄우지 않았다 — 같은 세션
       expect(c.sessions, hasLength(1));
@@ -211,13 +213,13 @@ void main() {
 
     testWidgets('터미널 패널을 껐다 켜도 세션이 살아 있고 새로 띄우지 않는다', (tester) async {
       final (panels, c) = await pumpShell(tester);
-      panels.setTerminal(true);
+      panels.show(PanelId.terminal);
       await _flush(tester);
       ptys.last.emit('hello\r\n');
-      panels.setTerminal(false);
+      panels.close(PanelId.terminal);
       await _flush(tester);
       expect(ptys.last.killed, isFalse); // 패널을 껐다고 셸을 끝내지 않는다
-      panels.setTerminal(true);
+      panels.show(PanelId.terminal);
       await _flush(tester);
       expect(ptys.made, hasLength(1));
       expect(c.sessions, hasLength(1));

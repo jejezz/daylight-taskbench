@@ -1,5 +1,5 @@
 // 창 안의 웹 화면: 공유기 관리 화면과 Vibepollo 의 브라우저 원격 화면.
-// webview_flutter 는 macOS 만 지원한다 — 그 밖(Windows)에서는 기본 브라우저로 여는 단추만 보인다.
+// webview_flutter 는 macOS 만 지원한다 — 그 밖(Windows)에서는 이 위젯을 쓰지 않고 기본 브라우저로 연다.
 
 import 'dart:async';
 import 'dart:convert';
@@ -16,13 +16,10 @@ import '../../ui/style/status_pill.dart';
 import '../remote_pc_store.dart';
 
 class WebPane extends StatefulWidget {
-  const WebPane({super.key, required this.uri, required this.store, required this.embed, this.exposed = false, this.script});
+  const WebPane({super.key, required this.uri, required this.store, this.exposed = false, this.script});
 
   final Uri uri;
   final RemotePcStore store;
-
-  /// 창 안에 띄울 수 있는가. 아니면 브라우저로 여는 단추.
-  final bool embed;
 
   /// 인터넷을 암호화 없이 지나는 주소인가 — 비밀번호를 넣기 전에 알린다.
   final bool exposed;
@@ -35,7 +32,7 @@ class WebPane extends StatefulWidget {
 }
 
 class _WebPaneState extends State<WebPane> {
-  WebViewController? _web;
+  late final WebViewController _web;
   int _progress = 0;
   String? _error;
 
@@ -48,7 +45,7 @@ class _WebPaneState extends State<WebPane> {
   @override
   void initState() {
     super.initState();
-    if (widget.embed) _create();
+    _create();
   }
 
   void _create() {
@@ -80,7 +77,7 @@ class _WebPaneState extends State<WebPane> {
     final script = widget.script;
     // 다른 곳으로 넘어갔으면 넣지 않는다 — PIN 이 새어 나가면 안 된다.
     if (script == null || Uri.tryParse(url)?.origin != widget.uri.origin) return;
-    unawaited(_web?.runJavaScript(script).catchError((Object _) {}));
+    unawaited(_web.runJavaScript(script).catchError((Object _) {}));
   }
 
   void _update(VoidCallback change) {
@@ -90,8 +87,7 @@ class _WebPaneState extends State<WebPane> {
   @override
   void dispose() {
     // 원격 화면의 연결을 바로 끊는다 — 웹 화면이 정리될 때까지 기다리면 세션이 남는다.
-    final web = _web;
-    if (web != null) unawaited(web.loadRequest(Uri.parse('about:blank')).catchError((Object _) {}));
+    unawaited(_web.loadRequest(Uri.parse('about:blank')).catchError((Object _) {}));
     super.dispose();
   }
 
@@ -179,7 +175,6 @@ class _WebPaneState extends State<WebPane> {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
           child: Row(
             children: [
-              if (web != null) ...[
                 IconButton(
                   tooltip: l10n.pcBack,
                   icon: const Icon(Icons.arrow_back_rounded, size: 18),
@@ -193,7 +188,6 @@ class _WebPaneState extends State<WebPane> {
                   // 처음부터 읽지 못했으면 다시 읽을 화면이 없다 — 주소부터 연다.
                   onPressed: () => _error == null ? web.reload() : web.loadRequest(widget.uri),
                 ),
-              ],
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
@@ -216,12 +210,10 @@ class _WebPaneState extends State<WebPane> {
         ),
         SizedBox(
           height: 2,
-          child: web != null && _progress < 100 && _error == null ? LinearProgressIndicator(value: _progress / 100) : null,
+          child: _progress < 100 && _error == null ? LinearProgressIndicator(value: _progress / 100) : null,
         ),
         Expanded(
-          child: web == null
-              ? _Message(icon: Icons.open_in_new_rounded, title: l10n.pcBrowserOnly)
-              : _error != null
+          child: _error != null
               ? _Message(icon: Icons.cloud_off_rounded, title: l10n.pcPageFailed, message: _error)
               : WebViewWidget(controller: web),
         ),

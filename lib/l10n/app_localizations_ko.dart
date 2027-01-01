@@ -282,6 +282,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dropFilesOnly => '폴더를 놓아 주세요';
 
   @override
+  String get homeTooltip => '메인 화면으로';
+
+  @override
+  String get homeBusyBody => '메인 화면으로 돌아가면 실행 중인 작업이 중지됩니다.';
+
+  @override
+  String get homeStopAndGo => '중지하고 돌아가기';
+
+  @override
   String get dropBusyTitle => '실행 중인 작업이 있습니다';
 
   @override
@@ -4754,10 +4763,109 @@ class AppLocalizationsKo extends AppLocalizations {
       '병합·리베이스 등이 진행 중입니다. 충돌 중에는 빌드 결과를 믿을 수 없습니다.';
 
   @override
-  String get panelsExpandTooltip => '확장';
+  String get statusRunning => '실행 중';
 
   @override
-  String get panelsCollapseTooltip => '도킹으로 접기';
+  String get statusFailed => '실패';
+
+  @override
+  String get statusDone => '완료';
+
+  @override
+  String get statusAttention => '확인 필요';
+
+  @override
+  String statusUnsaved(int count) {
+    return '저장 안 함 $count';
+  }
+
+  @override
+  String statusLineColumn(int line, int column) {
+    return '줄 $line, 칸 $column';
+  }
+
+  @override
+  String statusTerminals(int count) {
+    return '터미널 $count';
+  }
+
+  @override
+  String get sidebarRunner => 'Runner';
+
+  @override
+  String get sidebarMoveRight => '사이드바를 오른쪽으로 옮기기';
+
+  @override
+  String get sidebarMoveLeft => '사이드바를 왼쪽으로 옮기기';
+
+  @override
+  String get panelMoveLeft => '이 패널을 왼쪽으로 옮기기';
+
+  @override
+  String get panelMoveRight => '이 패널을 오른쪽으로 옮기기';
+
+  @override
+  String get settingsPanelPlaces => '패널 위치';
+
+  @override
+  String get settingsPanelPlacesHelp =>
+      '패널 머리줄이나 탭을 끌거나 화살표를 눌러 왼쪽과 오른쪽으로 옮깁니다. 편집기와 터미널은 늘 가운데입니다.';
+
+  @override
+  String get settingsPanelPlacesReset => '기본 배치로 되돌리기';
+
+  @override
+  String get settingsSidebarSide => '사이드바 위치';
+
+  @override
+  String get settingsSidebarLeft => '왼쪽';
+
+  @override
+  String get settingsSidebarRight => '오른쪽';
+
+  @override
+  String get noticesTitle => '알림';
+
+  @override
+  String get noticesClear => '모두 지우기';
+
+  @override
+  String get noticesEmpty =>
+      '아직 알림이 없습니다.\n실패·경고·완료 메시지가 여기에 쌓이고, 앱을 끄면 지워집니다.';
+
+  @override
+  String noticesUnread(int count) {
+    return '안 읽은 알림 $count';
+  }
+
+  @override
+  String get noticeFailure => '실패';
+
+  @override
+  String get noticeWarning => '경고';
+
+  @override
+  String get noticeDone => '완료';
+
+  @override
+  String noticeCount(int count) {
+    return '$count번';
+  }
+
+  @override
+  String get noticeShowDetail => '원문 보기';
+
+  @override
+  String get noticeHideDetail => '원문 접기';
+
+  @override
+  String get noticeRemove => '이 알림 지우기';
+
+  @override
+  String get sidebarEmpty => '사이드바에서 볼 패널을 고르세요';
+
+  @override
+  String get panelGit => 'Git';
 
   @override
   String get panelExplorer => '탐색기';
@@ -7336,9 +7444,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pcOpenInBrowser => '브라우저로 열기';
-
-  @override
-  String get pcBrowserOnly => '이 OS에서는 브라우저로 여세요';
 
   @override
   String get pcPageFailed => '화면을 열지 못했습니다';

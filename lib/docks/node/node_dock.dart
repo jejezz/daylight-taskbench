@@ -90,7 +90,9 @@ class NodeDock extends DockModule {
   void attach(Workspace w) {
     _workspace = w;
     _controller ??= NodeController(runner: w.runner, prefs: w.prefs);
-    _controller!.addListener(_onController);
+    _controller!
+      ..addListener(_onController)
+      ..onRunEnded = (e) => onRunEnded?.call(e);
     _controller!.onRunFinished = () {
       // 설치·빌드가 끝나면 `node_modules` 상태가 달라졌을 수 있다.
       final ws = _workspace;
@@ -222,6 +224,9 @@ class NodeDock extends DockModule {
 
   @override
   bool busy(Workspace w) => _controller?.busy ?? false;
+
+  @override
+  void stop(Workspace w) => _controller?.cancel();
 
   @override
   Widget summary(BuildContext context, Workspace w) {

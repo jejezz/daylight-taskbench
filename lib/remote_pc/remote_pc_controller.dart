@@ -335,7 +335,8 @@ class RemotePcController extends ChangeNotifier {
   String? get pairingPin => _pairingPin;
 
   /// 같은 PIN 을 Moonlight 에 넘기고, 사용자가 Vibepollo 에서 보내 페어링이 끝날 때까지 지켜본다.
-  Future<void> startPairing() async {
+  /// Moonlight 가 PIN 을 받아 기다리기 시작하면 [onStarted]를 부른다.
+  Future<void> startPairing({VoidCallback? onStarted}) async {
     final host = _settings.host;
     if (_pairingPin != null || host.isEmpty) return;
     final pin = _pairingPin = newPin();
@@ -348,6 +349,8 @@ class RemotePcController extends ChangeNotifier {
       noticeDetail = RemoteApp.moonlight.label;
       return _endPairing(pin, PcNotice.appMissing);
     }
+    if (_disposed || _pairingPin != pin) return;
+    onStarted?.call();
     final waited = Stopwatch()..start();
     var closed = 0;
     while (!_disposed && _pairingPin == pin) {

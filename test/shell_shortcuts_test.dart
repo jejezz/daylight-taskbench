@@ -70,51 +70,31 @@ void main() {
   }
 
   group('PanelLayout 토글', () {
-    test('탐색기는 켜고 끈다', () async {
+    test('모든 패널: 꺼짐→켬, 보이는 중→끔, 탭 뒤→앞으로. 다른 것은 그대로다', () async {
+      for (final id in PanelId.values.where((id) => id != PanelId.git)) {
+        final sameSide = (await _layout()).sideOf(id) == PanelSide.right;
+        final p = await _layout();
+        p.toggle(id);
+        expect([p.isShown(id), p.isOpen(PanelId.git), p.isShown(PanelId.git)], [true, true, !sameSide], reason: '$id');
+        p.toggle(id);
+        expect([p.isOpen(id), p.isShown(PanelId.git)], [false, true], reason: '$id');
+      }
       final p = await _layout();
-      p.toggleExplorer();
-      expect(p.explorer, isTrue);
-      p.toggleExplorer();
-      expect(p.explorer, isFalse);
-    });
-
-    test('에디터: 꺼짐→켬, 보이는 중→끔, 터미널 뒤→앞으로', () async {
-      final p = await _layout();
-      p.toggleEditor();
-      expect(p.editorShown, isTrue);
-      p.toggleEditor();
-      expect(p.editor, isFalse);
-
       p
-        ..setEditor(true)
-        ..setTerminal(true)
-        ..showCenter(CenterView.terminal);
-      p.toggleEditor();
-      expect(p.editor, isTrue);
-      expect(p.center, CenterView.editor);
+        ..show(PanelId.remote)
+        ..toggle(PanelId.git);
+      expect([p.isShown(PanelId.git), p.isOpen(PanelId.remote)], [true, true]);
     });
 
-    test('내장 에디터를 껐으면 에디터 토글은 아무 일도 하지 않는다', () async {
-      final p = await _layout({'editor_embedded': false});
-      p.toggleEditor();
-      expect(p.editor, isFalse);
-      expect(p.expanded, isFalse);
-    });
-
-    test('터미널: 꺼짐→켬, 보이는 중→끔, 에디터 뒤→앞으로', () async {
+    test('에디터는 켜고 끈다. 내장 에디터를 껐으면 아무 일도 하지 않는다', () async {
       final p = await _layout();
-      p.toggleTerminal();
-      expect(p.terminalShown, isTrue);
-      p.toggleTerminal();
-      expect(p.terminal, isFalse);
-
-      p
-        ..setTerminal(true)
-        ..setEditor(true)
-        ..showCenter(CenterView.editor);
-      p.toggleTerminal();
-      expect(p.terminal, isTrue);
-      expect(p.center, CenterView.terminal);
+      p.toggle(PanelId.editor);
+      expect(p.isShown(PanelId.editor), isTrue);
+      p.toggle(PanelId.editor);
+      expect(p.isOpen(PanelId.editor), isFalse);
+      final off = await _layout({'editor_embedded': false});
+      off.toggle(PanelId.editor);
+      expect(off.isOpen(PanelId.editor), isFalse);
     });
   });
 

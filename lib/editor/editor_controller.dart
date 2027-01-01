@@ -318,7 +318,15 @@ class EditorController extends ChangeNotifier {
   void _watch(EditorTab tab) {
     var wasDirty = false;
     var lines = tab.controller.codeLines;
+    void moveCursor() {
+      final at = tab.controller.selection;
+      tab.cursor.value = (at.extentIndex, at.extentOffset);
+    }
+
     tab.controller.addListener(() {
+      _afterBuild(() {
+        if (tabs.contains(tab)) moveCursor();
+      });
       tab.scheduleChanges();
       if (!identical(lines, tab.controller.codeLines)) {
         lines = tab.controller.codeLines;
@@ -332,14 +340,16 @@ class EditorController extends ChangeNotifier {
   }
 
   /// 편집기가 그려지는 도중(초기화·선택 영역 정리)에 값이 바뀌면 그 프레임이 끝난 뒤에 알린다.
-  void _notifySafely() {
+  void _notifySafely() => _afterBuild(notifyListeners);
+
+  void _afterBuild(VoidCallback run) {
     if (SchedulerBinding.instance.schedulerPhase ==
         SchedulerPhase.persistentCallbacks) {
       SchedulerBinding.instance.addPostFrameCallback((_) {
-        if (!_disposed) notifyListeners();
+        if (!_disposed) run();
       });
     } else {
-      notifyListeners();
+      run();
     }
   }
 

@@ -322,6 +322,28 @@ class _AppearanceSection extends StatelessWidget {
         const UiFontPicker(),
         _Heading(l10n.settingsTextScale),
         const TextScaleSlider(),
+        if (PanelLayoutScope.maybeOf(context) case final panels?) ...[
+          _Heading(l10n.settingsSidebarSide),
+          SegmentedButton<SidebarSide>(
+            segments: [
+              ButtonSegment(value: SidebarSide.left, label: Text(l10n.settingsSidebarLeft)),
+              ButtonSegment(value: SidebarSide.right, label: Text(l10n.settingsSidebarRight)),
+            ],
+            selected: {panels.sidebarSide},
+            onSelectionChanged: (s) => panels.setSidebarSide(s.first),
+          ),
+          _Heading(l10n.settingsPanelPlaces),
+          Text(l10n.settingsPanelPlacesHelp, style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.restart_alt_rounded, size: 18),
+              label: Text(l10n.settingsPanelPlacesReset),
+              onPressed: panels.isDefaultPlaces ? null : panels.resetPlaces,
+            ),
+          ),
+        ],
         const SizedBox(height: 8),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,

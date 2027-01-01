@@ -85,7 +85,9 @@ class GradleDock extends DockModule {
   void attach(Workspace w) {
     _workspace = w;
     _controller ??= GradleController(runner: w.runner, prefs: w.prefs);
-    _controller!.addListener(_onController);
+    _controller!
+      ..addListener(_onController)
+      ..onRunEnded = (e) => onRunEnded?.call(e);
     _registerTools();
     w.addListener(_onWorkspace);
     _onWorkspace();
@@ -209,6 +211,9 @@ class GradleDock extends DockModule {
 
   @override
   bool busy(Workspace w) => _controller?.busy ?? false;
+
+  @override
+  void stop(Workspace w) => _controller?.cancel();
 
   @override
   Widget summary(BuildContext context, Workspace w) {

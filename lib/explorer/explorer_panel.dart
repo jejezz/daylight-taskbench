@@ -5,6 +5,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../core/notice_center.dart';
+import '../workspace/workspace_scope.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
@@ -30,7 +32,6 @@ class ExplorerPanel extends StatefulWidget {
     required this.workspace,
     required this.onOpenFile,
     this.onQuickOpen,
-    this.onClose,
     this.quickOpenShortcut = '',
     this.editor,
     this.onNewUntitled,
@@ -73,9 +74,6 @@ class ExplorerPanel extends StatefulWidget {
 
   /// 머리줄의 "파일 이름으로 열기" 단추. null 이면 단추를 보이지 않는다.
   final VoidCallback? onQuickOpen;
-
-  /// 머리줄 오른쪽 끝의 닫기(x) 단추. null 이면 단추를 보이지 않는다.
-  final VoidCallback? onClose;
 
   /// 툴팁에 보일 단축키 (예: `⌘⇧O`).
   final String quickOpenShortcut;
@@ -136,6 +134,12 @@ class _ExplorerPanelState extends State<ExplorerPanel> implements FileTreeAction
       _revision++;
       _selectPath = select;
     });
+  }
+
+  /// 하지 못한 일은 알림에도 남긴다.
+  void _failed(String text) {
+    if (mounted) recordNotice(context, NoticeKind.failure, text);
+    _snack(text);
   }
 
   void _snack(String text) => ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(text)));
@@ -265,7 +269,7 @@ class _ExplorerPanelState extends State<ExplorerPanel> implements FileTreeAction
     }
     if (!mounted) return;
     if (error != null) {
-      _snack(error);
+      _failed(error);
       return;
     }
     widget.editor?.pathRemoved(path);
@@ -339,7 +343,7 @@ class _ExplorerPanelState extends State<ExplorerPanel> implements FileTreeAction
         case FileOpStatus.missing:
           _snack(l10n.explorerSourceMissing);
         case FileOpStatus.failed:
-          _snack(l10n.explorerOpFailed(r.error ?? ''));
+          _failed(l10n.explorerOpFailed(r.error ?? ''));
         case _:
           break;
       }
@@ -404,6 +408,8 @@ class _ExplorerPanelState extends State<ExplorerPanel> implements FileTreeAction
       children: [
         PanelHeader(
           children: [
+            Icon(Icons.folder_outlined, size: 18, color: theme.colorScheme.primary),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 l10n.panelExplorer,
@@ -440,7 +446,6 @@ class _ExplorerPanelState extends State<ExplorerPanel> implements FileTreeAction
                       if (shown == ExplorerView.search) search?.rerun();
                     },
             ),
-            if (widget.onClose != null) PanelCloseButton(onPressed: widget.onClose!),
           ],
         ),
         if (showTabs)

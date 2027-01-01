@@ -25,29 +25,34 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/demo.gif" width="720" alt="Daylight Taskbench demo: open a repository, switch between the Git & GitHub and Flutter Runner cards">
+  <img src="docs/screenshots/demo.gif" width="720" alt="Daylight Taskbench demo: explorer, editor and Git & GitHub side by side, then Git moved to the left with Flutter Runner on the right, then the sidebar moved to the right">
 </p>
 
 ## Features
 
-- **One folder, many docks** — pick or drop a Git folder once; the shared bar shows the folder and the current branch, and every dock follows. Switch the branch (in the app or in a terminal) and all docks refresh together.
+- **One folder, every tool** — pick or drop a Git folder once and every panel works on it. Switch the branch (in the app or in a terminal) and they all refresh together. The home button goes back to the start screen to open another repository.
+- **One sidebar, panels you switch on and off** — icons for Git & GitHub, Runner, Explorer, Editor, Terminal, Remote connection and Notices. Each icon shows or hides its own panel and leaves the others alone. Panels in the same place become tabs, and hidden ones keep running. Drag a panel header or press its arrow to move it to the other side; the app remembers where you put it. Put the sidebar on the left or the right. A red exclamation mark appears only when something needs you: a merge conflict or a failed run.
+- **Status bar** — branch, commits to push and pull, changes, running builds, problems, unsaved files and terminals, always at the bottom. Click one to go there.
 - **Git & GitHub** — changes and commit box, branches, tags, remotes, a guided release flow, pull requests, CI runs and a history graph, with conflict and stash recovery. Everything runs the real `git` and `gh`; each command is shown.
 - **Flutter Runner: build and install on real devices** — finds the Flutter project in the folder (or one level below), then builds and installs to a USB iPhone, an Android phone or this computer, with hot reload while running. A doctor tab checks Flutter, Xcode, adb, signing certificates and profiles. A **beta installer** button packs the current code into a DMG (macOS, signed and optionally notarized when a Developer ID certificate is present) or a setup.exe / zip (Windows), or an Android APK, in `build/beta/`, without bumping the version or tagging.
 - **Node Runner: `package.json` projects** — finds a Node project in the folder (or one level below), works out whether it is Electron, a web front end, a server or plain Node, and groups its `scripts` into Run, Build, Package (Electron), Test, Check and Install. Any script can also be picked from a searchable list. It follows your lock file (npm, pnpm, yarn or bun), shows the exact command before running it, stops the dev server together with its child processes, and offers a link to the local address the server prints. A doctor tab checks Node, the package manager, `engines`, `node_modules` and the Electron binary.
 - **Gradle Runner: Android apps and JVM projects** — finds a Gradle project in the folder (or one level below; the `android/` folder of a Flutter project stays with Flutter Runner). For an Android app it builds an APK or bundle, installs to a USB device or running emulator and opens the app; for any other Gradle project it offers build, test, run and a searchable task list. A doctor tab checks the JDK, Android SDK, licences, adb and release signing, and passes the JDK and SDK it found to Gradle as `JAVA_HOME` and `ANDROID_HOME`.
-- **Made to dock** — a 440×960 window (380×560 minimum) that stands beside your editor and remembers its place. Adding more runner docks (Rust, Electron) is one line in a registry.
-- **Expands into a workbench** — the **Expand** button (top bar) opens a **file explorer**, a **code editor** and a **terminal** to the left of the same dock column; the window widens, the dock column stays as it was. Press it again to close them all and go back to the docked window; each panel also has its own close button and a draggable width, and the editor and terminal share the centre (switch with a toggle). The app always starts docked.
+- **Avalonia Runner: .NET desktop apps** — finds an Avalonia app project and builds, tests and runs it with `dotnet`, or publishes it with NativeAOT and runs the result.
+- **Made to dock** — a 488×960 window (428×560 minimum) that stands beside your editor and remembers its place.
+- **Widens into a workbench** — turn on the **explorer**, **editor** or **terminal** and the window grows, with the editor and terminal as tabs in the center and the other panels on either side. The panel you were looking at stays where it is on screen. Turn them off and the narrow window comes back. Widths are draggable, and the app always starts narrow.
 - **Built-in editor is optional** — syntax highlighting, tabs, find, format (Dart, JSON), Markdown preview, indent guides and format-on-save. Turn off *Use built-in editor* in Settings to keep opening files in VS Code (or your editor command) instead. Unsaved edits are protected on quit and across branch switches.
 - **Build errors jump to the code** — file locations in a command's full output (`lib/main.dart:12:5`, `package:…`) are links that open the file at that line.
-- **Shortcuts** — `⌘/Ctrl+Shift+E` explorer, `⌘/Ctrl+Shift+D` editor, `Ctrl+\`` terminal, `⌘/Ctrl+Shift+O` open by file name; the menu shows them.
+- **Notices** — failed commands, warnings and finished work are kept in a list, so a message that disappeared can be read again. The list is cleared when you quit and never written to disk.
+- **Remote connection** — wake another PC on your network, check that it is ready, and connect with Moonlight or Parsec. Works without opening a repository.
+- **Shortcuts** — `⌘/Ctrl+Shift+E` explorer, `⌘/Ctrl+Shift+D` editor, ``Ctrl+` `` terminal, `⌘/Ctrl+Shift+O` open by file name, `⌘/Ctrl+Alt+1` Git & GitHub, `⌘/Ctrl+Alt+2` runner.
 - **Light & dark, English & 한국어** — follows the system, or pick one in Settings (colour palette, text size, high contrast).
 
-> Daylight Taskbench replaces the standalone **Branch Dock** and **Flutty Dock** apps, and also **Daylight Workbench** (its explorer, editor and terminal now live here as optional panels; its pre-merge verification gate was not carried over). Those apps are no longer developed.
+> Daylight Taskbench replaces the standalone **Branch Dock** and **Flutty Dock** apps, and also **Daylight Workbench** (its explorer, editor and terminal now live here as optional parts of the window; its pre-merge verification gate was not carried over). Those apps are no longer developed.
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="360" alt="The Git & GitHub card under the shared bar, light and dark">
-  <img src="docs/screenshots/detail.png" width="360" alt="Flutter Runner: build and run options for a Flutter project">
-  <img src="docs/screenshots/gradle.png" width="360" alt="Gradle Runner: variant, action and the exact commands for an Android app, light and dark">
+  <img src="docs/screenshots/home.png" width="360" alt="The Git & GitHub panel beside the sidebar, light and dark">
+  <img src="docs/screenshots/detail.png" width="360" alt="Flutter Runner: build and run options and the beta installer">
+  <img src="docs/screenshots/gradle.png" width="360" alt="Gradle Runner: variant, action and the exact command for an Android app, light and dark">
 </p>
 
 ## Install
@@ -63,7 +68,7 @@ Download from [**Releases**](https://github.com/jejezz/daylight-taskbench/releas
 
 ## How it works
 
-Daylight Taskbench does not reimplement Git or the Flutter tools — it runs your installed `git`, `gh`, `flutter`, `gradle` (or the project's wrapper) and `adb` and shows what they print. One workspace object watches the repository's HEAD and tells every dock when the branch, a commit or a merge state changes, even while a dock is collapsed. A build that is already running is never stopped by a branch switch; you just get a notice.
+Daylight Taskbench does not reimplement Git or the Flutter tools — it runs your installed `git`, `gh`, `flutter`, `gradle` (or the project's wrapper) and `adb` and shows what they print. One workspace object watches the repository's HEAD and tells every panel when the branch, a commit or a merge state changes, even while another panel is showing. A build that is already running is never stopped by a branch switch; you just get a notice.
 
 ## Development
 
@@ -72,7 +77,7 @@ flutter pub get
 flutter run -d macos
 ```
 
-Needs Flutter (stable) and, for the docks, `git`, and optionally `gh`, `flutter` and `adb` on your PATH (paths can be set in Settings → Tools). macOS and Windows only. Design and decisions: [PLAN.md](PLAN.md).
+Needs Flutter (stable) and `git`, and optionally `gh`, `flutter` and `adb` on your PATH (paths can be set in Settings → Tools). macOS and Windows only. Design and decisions: [PLAN.md](PLAN.md).
 
 Releasing: `scripts/bump-version.sh patch`, merge, then tag `vX.Y.Z` — CI builds and publishes every platform. Rules: [application-release-templates/conventions](https://github.com/jejezz/application-release-templates/tree/main/conventions).
 
