@@ -29,6 +29,7 @@ import 'package:daylight_taskbench/ui/shell/sidebar.dart';
 import 'package:daylight_taskbench/ui/shell/status_bar.dart';
 import 'package:daylight_taskbench/ui/shell/panels/panel_card.dart';
 import 'package:daylight_taskbench/ui/shell/taskbench_shell.dart';
+import 'package:daylight_taskbench/window/window_mode.dart';
 import 'package:daylight_taskbench/workspace/git_state.dart';
 import 'package:daylight_taskbench/workspace/workspace.dart';
 import 'package:daylight_taskbench/ui/shell/shared_bar.dart';
@@ -120,6 +121,7 @@ Future<PanelLayout> _pump(
   List<DockModule>? docks,
   bool open = true,
   RemotePcController? remotePc,
+  WindowModeController? window,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -145,6 +147,7 @@ Future<PanelLayout> _pump(
             onAbout: () {},
             panels: panels,
             remotePc: remotePc,
+            windowMode: window,
             terminals: fakeTerminals(FakePtyFactory()),
           ),
         ),
@@ -166,6 +169,9 @@ class _RunnerDock extends _ProbeDock {
   _RunnerDock(this.runnerId);
   final String runnerId;
   TaskbenchMood now = TaskbenchMood.idle;
+  int stops = 0;
+  @override
+  void stop(Workspace w) => stops++;
   void show(TaskbenchMood m) {
     now = m;
     notifyListeners();
@@ -183,6 +189,14 @@ class _RunnerDock extends _ProbeDock {
   String title(AppLocalizations l10n) => '$runnerId Runner';
   @override
   Widget body(BuildContext context, Workspace w) => Text('body $runnerId');
+}
+
+/// 창 대신 바뀐 모드만 적는다.
+class _FakeWindow extends WindowModeController {
+  _FakeWindow(super.prefs);
+  final modes = <WindowMode>[];
+  @override
+  Future<void> switchTo(WindowMode mode, {bool anchorRight = false}) async => modes.add(mode);
 }
 
 /// 글자를 치는 칸 — 숨은 패널이 키보드를 쥐고 있지 않은지 본다.
@@ -424,57 +438,97 @@ void main() {
     expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '2 연결')).selected, isTrue);
   });
 
-  group('시작 화면', () {
-    bool enabled(WidgetTester tester, String id) =>
-        tester.widget<IconButton>(find.descendant(of: _item(id), matching: find.byType(IconButton))).onPressed != null;
-
-    testWidgets('같은 사이드바가 있고, 폴더가 있어야 하는 메뉴는 흐리다', (tester) async {
-      await _pump(tester, size: const Size(428, 560), docks: [BranchDock()], open: false);
-      final ids = ['branch', 'runner', 'explorer', 'center', 'remote', 'notices'];
-      final y = [for (final id in ids) tester.getRect(_item(id)).top];
-      expect(y, [...y]..sort());
-      expect([for (final id in ids) enabled(tester, id)], [false, false, false, false, true, true]);
-      final tip = tester.widget<IconButton>(find.descendant(of: _item('runner'), matching: find.byType(IconButton))).tooltip;
-      expect(tip, 'Runner\n폴더를 열면 쓸 수 있습니다');
-      expect(find.byType(StartScreen), findsOneWidget);
+  group('메인 화면', () {
+    testWidgets('사이드바 없이 시작하고, GitHub 관리 아래의 단추로 원격 연결을 열었다가 닫는다', (tester) async {
+      final panels = await _pump(tester, size: const Size(428, 560), docks: [BranchDock()], open: false, remotePc: _remotePc());
+      expect(find.byType(Sidebar), findsNothing);
       expect(find.byType(StatusBar), findsNothing);
-      expect(tester.takeException(), isNull);
-      await tester.tap(_item('side'));
+      expect(find.byTooltip('메인 화면으로'), findsNothing);
+      expect(tester.getRect(find.text('원격 연결')).top, greaterThan(tester.getRect(find.text('GitHub 관리')).bottom));
+
+      await tester.tap(find.text('원격 연결'));
       await tester.pumpAndSettle();
-      expect(tester.getRect(find.byType(Sidebar)).right, 428);
+      expect(find.byType(StartScreen), findsNothing);
+      expect(find.byType(Sidebar), findsNothing);
+      // 사이드바가 없으니 패널이 창 폭을 다 쓴다.
+      final card = tester.getRect(find.byType(PanelCard));
+      expect([card.left, card.right], [PanelWidths.pad, 428 - PanelWidths.pad]);
+      await tester.tap(find.byTooltip('패널 닫기'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StartScreen), findsOneWidget);
+      expect(panels.view, PanelView.dock);
+      expect(tester.takeException(), isNull);
     });
 
-    testWidgets('원격 연결과 알림을 열고, 머리줄의 닫기로 돌아온다', (tester) async {
-      final panels = await _pump(tester, size: const Size(428, 560), open: false, remotePc: _remotePc());
-      for (final (id, type) in [('remote', RemotePcPanel), ('notices', NoticePanel)]) {
+    testWidgets('원격 연결을 보다가 저장소를 열면 그 저장소가 보인다', (tester) async {
+      await _pump(tester, size: const Size(488, 960), open: false, remotePc: _remotePc());
+      await tester.tap(find.text('원격 연결'));
+      await tester.pumpAndSettle();
+      _openRepo(_workspaceOf(tester));
+      await tester.pumpAndSettle();
+      expect(find.text('count 0'), findsOneWidget);
+      expect(_selected(tester, 'probe'), isTrue);
+    });
+  });
+
+  group('홈 단추', () {
+    testWidgets('어느 패널에서든 메인 화면으로 돌아가고, 다시 열면 칸부터 보인다', (tester) async {
+      final panels = await _pump(tester, size: const Size(428, 560), remotePc: _remotePc());
+      final ws = _workspaceOf(tester);
+      final home = find.byTooltip('메인 화면으로');
+      expect(tester.getRect(home).right, lessThanOrEqualTo(tester.getRect(find.byTooltip('새로 고침').first).left));
+      for (final id in ['probe', 'explorer', 'remote', 'notices']) {
         await tester.tap(_item(id));
         await tester.pumpAndSettle();
-        expect(find.byType(type), findsOneWidget);
-        expect(find.byType(StartScreen), findsNothing);
-        expect(_selected(tester, id), isTrue);
-        await tester.tap(find.byTooltip('패널 닫기'));
+        await tester.tap(home);
         await tester.pumpAndSettle();
-        expect(find.byType(StartScreen), findsOneWidget);
-        expect(panels.view, PanelView.dock);
+        expect(ws.isOpen, isFalse, reason: id);
+        expect(find.byType(StartScreen), findsOneWidget, reason: id);
+        _openRepo(ws);
+        await tester.pumpAndSettle();
+        expect(panels.view, PanelView.dock, reason: id);
+        expect(find.text('count 0'), findsOneWidget, reason: id);
       }
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('원격 연결을 보다가 저장소를 열면 그 저장소가, 닫으면 시작 화면이 보인다', (tester) async {
-      await _pump(tester, size: const Size(488, 960), open: false, remotePc: _remotePc());
+    testWidgets('실행 중이면 묻고, 그러라고 해야 중지하고 돌아간다', (tester) async {
+      final a = _RunnerDock('A');
+      await _pump(tester, size: const Size(488, 960), docks: [_ProbeDock(), a]);
       final ws = _workspaceOf(tester);
-      await tester.tap(_item('remote'));
+      // 실행 중에는 점이 계속 깜빡여 pumpAndSettle 이 끝나지 않는다.
+      Future<void> settle() async {
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      a.show(TaskbenchMood.working);
+      await tester.tap(find.byTooltip('메인 화면으로'));
+      await settle();
+      await tester.tap(find.text('취소'));
+      await settle();
+      expect([ws.isOpen, a.stops], [true, 0]);
+      await tester.tap(find.byTooltip('메인 화면으로'));
+      await settle();
+      await tester.tap(find.text('중지하고 돌아가기'));
+      await settle();
+      expect([ws.isOpen, a.stops], [false, 1]);
+    });
+
+    testWidgets('편집기와 터미널을 켠 채 돌아가면 좁은 창이 되고, 다시 열면 넓어진다', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final window = _FakeWindow(await SharedPreferences.getInstance());
+      final panels = await _pump(tester, window: window);
+      await tester.tap(_item('center'));
       await tester.pumpAndSettle();
-      _openRepo(ws);
+      await tester.tap(find.byTooltip('메인 화면으로'));
       await tester.pumpAndSettle();
-      expect(find.text('count 0'), findsOneWidget);
-      expect(_selected(tester, 'probe'), isTrue);
-      await tester.tap(_item('remote'));
+      expect(find.byType(CenterArea), findsNothing);
+      expect(panels.hasCenter, isTrue);
+      _openRepo(_workspaceOf(tester));
       await tester.pumpAndSettle();
-      ws.close();
-      await tester.pumpAndSettle();
-      expect(find.byType(StartScreen), findsOneWidget);
-      expect(tester.takeException(), isNull);
+      expect(find.byType(CenterArea), findsOneWidget);
+      expect(window.modes, [WindowMode.expanded, WindowMode.dock, WindowMode.expanded]);
     });
   });
 

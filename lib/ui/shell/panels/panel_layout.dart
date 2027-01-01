@@ -47,8 +47,6 @@ class PanelLayout extends ChangeNotifier {
   PanelView get view => _view;
   bool get explorer => _view == PanelView.explorer;
 
-  /// 저장소를 열지 않아도 볼 수 있는 패널을 보는 중.
-  bool get worksWithoutRepo => _view == PanelView.remote || _view == PanelView.notices;
 
   /// 에디터 패널을 켜 두었는지. 내장 에디터를 끄면 켜 둔 값이 있어도 보이지 않는다.
   bool get editor => _editor;

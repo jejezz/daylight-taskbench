@@ -291,6 +291,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dropFilesOnly => 'Please drop a folder';
 
   @override
+  String get homeTooltip => 'Back to start screen';
+
+  @override
+  String get homeBusyBody =>
+      'Going back to the start screen stops the work in progress.';
+
+  @override
+  String get homeStopAndGo => 'Stop and go back';
+
+  @override
   String get dropBusyTitle => 'Work is in progress';
 
   @override
@@ -5106,9 +5116,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noticeRemove => 'Remove this notification';
-
-  @override
-  String get sidebarNeedsFolder => 'Open a folder to use this';
 
   @override
   String get sidebarCenter => 'Editor / Terminal';

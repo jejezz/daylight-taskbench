@@ -291,7 +291,8 @@ class GradleController extends ChangeNotifier {
     statuses = List.filled(p.steps.length, StepStatus.pending);
     notifyListeners();
     final out = await _session.run(p.steps, List.generate(p.steps.length, (i) => i), onStatus: (i, s) {
-      statuses[i] = s;
+      // 도는 중에 프로젝트가 바뀌었으면 단계 목록이 비어 있다.
+      if (i < statuses.length) statuses[i] = s;
       notifyListeners();
     });
     final failed = out.failedIndex;

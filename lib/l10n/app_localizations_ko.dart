@@ -282,6 +282,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dropFilesOnly => '폴더를 놓아 주세요';
 
   @override
+  String get homeTooltip => '메인 화면으로';
+
+  @override
+  String get homeBusyBody => '메인 화면으로 돌아가면 실행 중인 작업이 중지됩니다.';
+
+  @override
+  String get homeStopAndGo => '중지하고 돌아가기';
+
+  @override
   String get dropBusyTitle => '실행 중인 작업이 있습니다';
 
   @override
@@ -4835,9 +4844,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get noticeRemove => '이 알림 지우기';
-
-  @override
-  String get sidebarNeedsFolder => '폴더를 열면 쓸 수 있습니다';
 
   @override
   String get sidebarCenter => '편집기 / 터미널';

@@ -25,6 +25,7 @@ class StartScreen extends StatelessWidget {
     required this.onCheckEnvironment,
     this.onClone,
     this.onGithubAdmin,
+    this.onRemotePc,
     this.onLogin,
     this.onSetToolPath,
     this.dragging = false,
@@ -41,6 +42,9 @@ class StartScreen extends StatelessWidget {
 
   /// GitHub 관리 열기. 로그인 전에도 보인다 (그 화면이 로그인을 안내한다).
   final VoidCallback? onGithubAdmin;
+
+  /// 원격 연결 열기. 저장소가 없어도 쓸 수 있다.
+  final VoidCallback? onRemotePc;
   final ValueChanged<String>? onSetToolPath;
   final bool dragging;
 
@@ -121,6 +125,14 @@ class StartScreen extends StatelessWidget {
                         onPressed: onGithubAdmin,
                         icon: const Icon(Icons.data_usage_rounded, size: 16),
                         label: Text(l10n.ghAdminTitle),
+                      ),
+                    ],
+                    if (onRemotePc != null) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      TextButton.icon(
+                        onPressed: onRemotePc,
+                        icon: const Icon(Icons.desktop_windows_outlined, size: 16),
+                        label: Text(l10n.pcTitle),
                       ),
                     ],
                   ]),

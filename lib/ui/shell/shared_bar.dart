@@ -16,11 +16,11 @@ const double sharedBarHeight = 44;
 /// 프로젝트 줄의 높이.
 const double projectBarHeight = 36;
 
-/// 프로젝트 이름 앞 새로 고침 단추의 폭. 아이콘(18)이 가운데라 안쪽에 5씩 빈다.
-const double _refreshSize = 28;
+/// 프로젝트 이름 앞 홈·새로 고침 단추의 폭. 아이콘(18)이 가운데라 안쪽에 5씩 빈다.
+const double _leadingSize = 28;
 
-/// 새로 고침 아이콘이 앱 아이콘과 같은 선에서 시작하도록 왼쪽 여백에서 빼는 폭.
-const double _refreshInset = 5;
+/// 홈 아이콘이 앱 아이콘과 같은 선에서 시작하도록 왼쪽 여백에서 빼는 폭.
+const double _leadingInset = 5;
 
 /// 폴더 이름 옆 펼침 화살표의 크기.
 const double _folderArrow = 24;
@@ -115,12 +115,8 @@ class _RefreshButton extends StatelessWidget {
   final Workspace workspace;
 
   @override
-  Widget build(BuildContext context) => IconButton(
+  Widget build(BuildContext context) => _LeadingButton(
     tooltip: AppLocalizations.of(context).refreshTooltip,
-    iconSize: 18,
-    padding: EdgeInsets.zero,
-    style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-    constraints: const BoxConstraints.tightFor(width: _refreshSize, height: _refreshSize),
     icon: workspace.refreshing
         ? const SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2))
         : const Icon(Icons.refresh_rounded),
@@ -128,16 +124,38 @@ class _RefreshButton extends StatelessWidget {
   );
 }
 
+/// 프로젝트 이름 앞의 작은 아이콘 단추.
+class _LeadingButton extends StatelessWidget {
+  const _LeadingButton({required this.tooltip, required this.icon, required this.onPressed});
+
+  final String tooltip;
+  final Widget icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: tooltip,
+    iconSize: 18,
+    padding: EdgeInsets.zero,
+    style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+    constraints: const BoxConstraints.tightFor(width: _leadingSize, height: _leadingSize),
+    icon: icon,
+    onPressed: onPressed,
+  );
+}
+
 /// 폴더 이름. 누르면 최근 저장소 · 폴더 열기 · 닫기 · GitHub 관리 메뉴가 열린다.
 class _FolderButton extends StatelessWidget {
   const _FolderButton({
     required this.workspace,
+    required this.onHome,
     required this.onOpenFolder,
     required this.onOpenRecent,
     this.onGithubAdmin,
   });
 
   final Workspace workspace;
+  final VoidCallback onHome;
   final VoidCallback onOpenFolder;
   final ValueChanged<String> onOpenRecent;
   final VoidCallback? onGithubAdmin;
@@ -157,7 +175,7 @@ class _FolderButton extends StatelessWidget {
           case '\u0000open':
             onOpenFolder();
           case '\u0000close':
-            workspace.close();
+            onHome();
           case '\u0000github':
             onGithubAdmin?.call();
           default:
@@ -219,17 +237,20 @@ class _FolderButton extends StatelessWidget {
   }
 }
 
-/// ② 프로젝트 줄: 새로 고침과 대문자로 보이는 폴더 이름(열기 메뉴). 브랜치와 상태는 창 아래 상태 막대에 있다 (결정 36).
+/// ② 프로젝트 줄: 홈, 새로 고침과 대문자로 보이는 폴더 이름(열기 메뉴). 브랜치와 상태는 창 아래 상태 막대에 있다 (결정 36).
 class WorkspaceInfoBar extends StatelessWidget {
   const WorkspaceInfoBar({
     super.key,
     required this.workspace,
+    required this.onHome,
     required this.onOpenFolder,
     required this.onOpenRecent,
     this.onGithubAdmin,
   });
 
   final Workspace workspace;
+  /// 저장소를 닫고 메인 화면으로 돌아간다.
+  final VoidCallback onHome;
   final VoidCallback onOpenFolder;
   final ValueChanged<String> onOpenRecent;
 
@@ -240,14 +261,16 @@ class WorkspaceInfoBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     height: math.max(projectBarHeight, MediaQuery.textScalerOf(context).scale(20) + 12),
-    padding: const EdgeInsets.only(left: AppSpacing.md - _refreshInset, right: AppSpacing.sm),
+    padding: const EdgeInsets.only(left: AppSpacing.md - _leadingInset, right: AppSpacing.sm),
     child: Row(
       children: [
+        _LeadingButton(tooltip: AppLocalizations.of(context).homeTooltip, icon: const Icon(Icons.home_outlined), onPressed: onHome),
         _RefreshButton(workspace: workspace),
         const SizedBox(width: AppSpacing.xs),
         Flexible(
           child: _FolderButton(
             workspace: workspace,
+            onHome: onHome,
             onOpenFolder: onOpenFolder,
             onOpenRecent: onOpenRecent,
             onGithubAdmin: onGithubAdmin,

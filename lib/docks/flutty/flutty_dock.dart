@@ -239,6 +239,12 @@ class FluttyDock extends DockModule {
   bool busy(Workspace w) => _controller?.busy ?? false;
 
   @override
+  void stop(Workspace w) {
+    _controller?.cancel();
+    _controller?.beta.cancel();
+  }
+
+  @override
   Widget summary(BuildContext context, Workspace w) {
     final p = selected(w);
     if (p == null) return const SizedBox.shrink();

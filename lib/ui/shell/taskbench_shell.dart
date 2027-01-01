@@ -1,4 +1,4 @@
-// 앱의 한 화면: 공유 영역 아래에 사이드바와 패널을 둔다. 저장소를 열지 않았으면 패널 자리에 시작 화면을 보인다 (docs/SIDEBAR_LAYOUT.md).
+// 앱의 한 화면: 공유 영역 아래에 사이드바와 패널을 둔다. 저장소를 열지 않았으면 사이드바 없이 시작 화면을 보인다 (docs/SIDEBAR_LAYOUT.md).
 // 폴더 끌어다 놓기는 창 전체가 받고 공유 영역이 반응한다 (§1.11). Dock 은 자기 DropTarget 을 두지 않는다.
 
 import 'dart:async';
@@ -397,17 +397,20 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     ws.addListener(_syncLsp);
     _editorSettings.addListener(_syncLsp);
     widget.panels.addListener(_syncWindowMode);
-    _lastWindowMode = widget.panels.windowMode;
+    _lastWindowMode = _windowMode;
   }
 
   /// 패널이 켜지거나 꺼져 모드가 바뀌면 창 크기를 그 모드의 크기로 바꾼다 (모드별로 기억).
   void _syncWindowMode() {
     _keepShellFocus();
-    final mode = widget.panels.windowMode;
+    final mode = _windowMode;
     if (mode == _lastWindowMode) return;
     _lastWindowMode = mode;
     _resizeWindow(mode);
   }
+
+  /// 시작 화면은 늘 좁은 창이다. 편집기를 켜 둔 채 돌아왔으면 저장소를 다시 열 때 넓어진다.
+  WindowMode get _windowMode => ws.isOpen ? widget.panels.windowMode : WindowMode.dock;
 
   /// 사이드바가 있는 쪽 가장자리를 고정하고 창을 넓히거나 좁힌다.
   void _resizeWindow(WindowMode mode) =>
@@ -438,7 +441,38 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   void _syncOpen() {
     if (ws.isOpen == _wasOpen) return;
     _wasOpen = ws.isOpen;
-    if (widget.panels.worksWithoutRepo) widget.panels.show(PanelView.dock);
+    widget.panels.show(PanelView.dock);
+    _syncWindowMode();
+  }
+
+  /// 메인(시작) 화면으로 돌아간다. 실행 중인 일이 있으면 묻고 중지한다. 열어 둔 파일과 터미널은 남는다.
+  Future<void> _goHome() async {
+    if (ws.hasRunningWork) {
+      final l10n = AppLocalizations.of(context);
+      if (!await _confirmStop(l10n.homeBusyBody, l10n.homeStopAndGo) || !mounted) return;
+    }
+    ws.close();
+  }
+
+  /// 실행 중인 일을 중지해도 되는지 묻고, 그러라고 하면 중지한다.
+  Future<bool> _confirmStop(String body, String action) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l10n.dropBusyTitle),
+        content: Text(body),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l10n.commonCancel)),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(action)),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return false;
+    for (final d in widget.docks) {
+      d.stop(ws);
+    }
+    return true;
   }
 
   /// 빌드·실행이 끝난 것을 알림에 남긴다. 잠깐 뜨는 메시지는 없다 — 상태 막대와 칸에 보인다.
@@ -597,24 +631,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     if (r.outcome == OpenOutcome.needsConfirm) {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(
-          title: Text(l10n.dropBusyTitle),
-          content: Text(l10n.dropBusyBody),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: Text(l10n.commonCancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: Text(l10n.dropStopAndOpen),
-            ),
-          ],
-        ),
-      );
-      if (ok != true || !mounted) return;
+      if (!await _confirmStop(l10n.dropBusyBody, l10n.dropStopAndOpen) || !mounted) return;
       r = await ws.openDropped([r.path ?? path ?? ''], force: true);
       if (!mounted) return;
     }
@@ -709,7 +726,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     } finally {
       if (mounted) {
         setState(() => _coverOpen = false);
-        _resizeWindow(widget.panels.windowMode);
+        _resizeWindow(_windowMode);
       }
     }
   }
@@ -861,8 +878,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     bool isRun(DockModule d) => d.isRunner || d is RunEmptyDock;
     final runs = [for (final d in shown) if (isRun(d)) d];
     final runner = runs.where((d) => d.id == _runnerId).firstOrNull ?? runs.firstOrNull;
-    final open = ws.isOpen;
-    final onDock = open && panels.view == PanelView.dock;
+    final onDock = panels.view == PanelView.dock;
     // 아이콘의 느낌표는 충돌과 실패에만 단다. 나머지 상태는 상태 막대에 있다 (§2.5).
     final git = ws.git;
     final conflict = git != null && git.conflictCount > 0 ? operationLabel(l10n, git) : null;
@@ -871,9 +887,6 @@ class _TaskbenchShellState extends State<TaskbenchShell>
       final i = shown.indexOf(d);
       return i < _dockShortcuts.length ? shortcutLabel(_dockShortcuts[i]) : null;
     }
-
-    SidebarItem locked(String id, IconData icon, String label) =>
-        SidebarItem(id: id, icon: icon, label: label, selected: false, onPressed: null, shortcut: l10n.sidebarNeedsFolder);
 
     return [
       for (final d in shown)
@@ -887,11 +900,6 @@ class _TaskbenchShellState extends State<TaskbenchShell>
             alert: d is BranchDock ? conflict : null,
             onPressed: () => _select(d.id),
           ),
-      // 저장소를 열지 않았으면 쓸 수 없는 메뉴도 흐리게 보여 무엇이 있는지 알게 한다.
-      if (!open) ...[
-        for (final d in widget.docks.whereType<BranchDock>()) locked(d.id, d.icon, d.title(l10n)),
-        locked('runner', Icons.play_arrow_rounded, l10n.sidebarRunner),
-      ],
       if (runner != null)
         SidebarItem(
           id: 'runner',
@@ -902,28 +910,23 @@ class _TaskbenchShellState extends State<TaskbenchShell>
           alert: failed == null ? null : '${failed.title(l10n)}: ${l10n.statusFailed}',
           onPressed: () => _select(runner.id),
         ),
-      if (!open) ...[
-        locked('explorer', Icons.folder_outlined, l10n.panelExplorer),
-        locked('center', Icons.code_rounded, l10n.sidebarCenter),
-      ] else ...[
-        SidebarItem(
-          id: 'explorer',
-          icon: Icons.folder_outlined,
-          label: l10n.panelExplorer,
-          selected: panels.explorer,
-          shortcut: shortcutLabel(ShellShortcut.explorer),
-          onPressed: () => panels.setExplorer(true),
-        ),
-        SidebarItem(
-          id: 'center',
-          icon: Icons.code_rounded,
-          label: l10n.sidebarCenter,
-          selected: panels.hasCenter,
-          shortcut: '${l10n.panelEditor} ${shortcutLabel(ShellShortcut.editor)} · '
-              '${l10n.panelTerminal} ${shortcutLabel(ShellShortcut.terminal)}',
-          onPressed: panels.toggleCenter,
-        ),
-      ],
+      SidebarItem(
+        id: 'explorer',
+        icon: Icons.folder_outlined,
+        label: l10n.panelExplorer,
+        selected: panels.explorer,
+        shortcut: shortcutLabel(ShellShortcut.explorer),
+        onPressed: () => panels.setExplorer(true),
+      ),
+      SidebarItem(
+        id: 'center',
+        icon: Icons.code_rounded,
+        label: l10n.sidebarCenter,
+        selected: panels.hasCenter,
+        shortcut: '${l10n.panelEditor} ${shortcutLabel(ShellShortcut.editor)} · '
+            '${l10n.panelTerminal} ${shortcutLabel(ShellShortcut.terminal)}',
+        onPressed: panels.toggleCenter,
+      ),
       SidebarItem(
         id: 'remote',
         icon: Icons.desktop_windows_outlined,
@@ -960,14 +963,12 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     return TaskbenchMood.idle;
   }
 
-  /// 시작 화면에는 돌아갈 메뉴가 없으므로 머리줄에 닫기를 둔다.
-  VoidCallback? get _closePanel => ws.isOpen ? null : () => widget.panels.show(PanelView.dock);
-
   Widget _remotePcPanel(BuildContext context) => RemotePcPanel(
     controller: _remotePc,
     active: widget.panels.view == PanelView.remote,
     onOpenCover: _openCover,
-    onClose: _closePanel,
+    // 시작 화면에서 열었으면 사이드바가 없으므로 머리줄의 닫기로 돌아간다.
+    onClose: ws.isOpen ? null : () => widget.panels.show(PanelView.dock),
   );
 
   Widget _startScreen() => StartScreen(
@@ -977,6 +978,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     onCheckEnvironment: ws.checkEnvironment,
     onClone: _clone,
     onGithubAdmin: _openGithubAdmin,
+    onRemotePc: () => widget.panels.show(PanelView.remote),
     onLogin: _login,
     onSetToolPath: (_) => _openSettings(SettingsSection.tools),
     dragging: _dragging,
@@ -1006,7 +1008,8 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   /// 제목 줄·프로젝트 줄([top])은 창 전체 폭으로 맨 위에 있고, 그 아래가 [sidebar] · [panel] · 가운데(에디터|터미널)다.
   /// 사이드바가 오른쪽이면 좌우를 뒤집는다 (가운데 · 패널 · 사이드바).
   /// 사이드바와 카드의 윗변은 같은 높이다. 가운데가 없으면 패널이 남는 폭을 다 쓴다 (docs/SIDEBAR_LAYOUT.md §2).
-  Widget _body(Widget top, Widget sidebar, Widget panel) {
+  /// 시작 화면과 거기서 연 원격 연결에는 [sidebar]가 없다.
+  Widget _body(Widget top, Widget? sidebar, Widget panel) {
     final panels = widget.panels;
     // 시작 화면에는 편집기와 터미널이 없다.
     final hasCenter = ws.isOpen && panels.hasCenter;
@@ -1022,13 +1025,13 @@ class _TaskbenchShellState extends State<TaskbenchShell>
               builder: (context, c) {
                 // 패널 열의 폭 (카드 + 양옆 틈). 창 크기를 바꾸는 중에도 넘치지 않는다.
                 final column = PanelWidths.dockFit(
-                  area: c.maxWidth - PanelWidths.sidebar,
+                  area: c.maxWidth - (sidebar == null ? 0 : PanelWidths.sidebar),
                   hasCenter: hasCenter,
                   preferred: widths.dock,
                 );
                 // 키가 있어야 좌우를 뒤집어도 편집기·터미널의 State 가 남는다.
                 final parts = [
-                  sidebar,
+                  ?sidebar,
                   const SizedBox(width: PanelWidths.pad),
                   SizedBox(
                     key: const ValueKey('body.panel'),
@@ -1166,7 +1169,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
             ]),
             builder: (context, _) {
               final open = ws.isOpen;
-              final onStart = !open && !widget.panels.worksWithoutRepo;
+              final onStart = !open && widget.panels.view != PanelView.remote;
               final shown = open
                   ? visibleDocks(widget.docks, _empty, ws)
                   : const <DockModule>[];
@@ -1208,20 +1211,23 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                                     workspace: ws,
                                     onOpenFolder: _pickAndOpen,
                                     onOpenRecent: _openPath,
+                                    onHome: _goHome,
                                     onGithubAdmin: () => _openGithubAdmin(),
                                   ),
                               ],
                             ),
                           ),
-                          Sidebar(
-                            key: _sidebarKey,
-                            items: _sidebarItems(shown, current),
-                            side: widget.panels.sidebarSide,
-                            onSide: widget.panels.setSidebarSide,
-                            onDrag: (side) => _sidebarDrop.value = side == null
-                                ? null
-                                : (side: side, height: _sidebarKey.currentContext?.size?.height ?? 0),
-                          ),
+                          !open
+                              ? null
+                              : Sidebar(
+                                  key: _sidebarKey,
+                                  items: _sidebarItems(shown, current),
+                                  side: widget.panels.sidebarSide,
+                                  onSide: widget.panels.setSidebarSide,
+                                  onDrag: (side) => _sidebarDrop.value = side == null
+                                      ? null
+                                      : (side: side, height: _sidebarKey.currentContext?.size?.height ?? 0),
+                                ),
                           onStart
                               ? _startScreen()
                               : KeyedSubtree(
@@ -1236,7 +1242,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                                       view: widget.panels.view,
                                       explorer: _explorer,
                                       remote: _remotePcPanel,
-                                      notices: (_) => NoticePanel(notices: ws.notices, onClose: _closePanel),
+                                      notices: (_) => NoticePanel(notices: ws.notices),
                                       onSelectDock: _select,
                                     ),
                                   ),

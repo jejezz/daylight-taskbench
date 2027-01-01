@@ -39,6 +39,9 @@ abstract class DockModule extends ChangeNotifier {
   /// 일이 진행 중인가 (점이 깜빡이고, 다른 저장소를 열 때 확인을 받는다).
   bool busy(Workspace w) => false;
 
+  /// 진행 중인 일을 중지한다. 저장소를 닫거나 바꿔도 된다고 사용자가 확인했을 때 셸이 부른다.
+  void stop(Workspace w) {}
+
   /// 셸이 등록한다. 실행기 칸은 빌드·실행이 끝나면(멈춘 것은 빼고) 부른다 — 알림에 남는다.
   void Function(RunEnd end)? onRunEnded;
 

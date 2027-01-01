@@ -311,7 +311,8 @@ class BetaController extends ChangeNotifier {
       p.steps,
       [for (var i = 0; i < p.steps.length; i++) i],
       onStatus: (i, s) {
-        statuses[i] = s;
+        // 도는 중에 프로젝트가 바뀌었으면 단계 목록이 비어 있다.
+        if (i < statuses.length) statuses[i] = s;
         notifyListeners();
       },
     );

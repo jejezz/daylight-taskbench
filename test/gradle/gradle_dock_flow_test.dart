@@ -156,6 +156,25 @@ void main() {
     dispose(dock, ws);
   }, skip: skip);
 
+  test('중지: 도는 중에 프로젝트가 바뀌어도 실행이 멈추고, 다음 실행을 할 수 있다', () async {
+    final (dock, c, ws, _) = await setup();
+    await c.init();
+    final ends = <bool>[];
+    dock.onRunEnded = (e) => ends.add(e.ok);
+    await script('sleep 20');
+    c.selectAction(GradleAction.assemble);
+    final run = c.start();
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(dock.busy(ws), isTrue);
+    dock.stop(ws);
+    ws.close();
+    c.setProject(null);
+    await run.timeout(const Duration(seconds: 5));
+    expect(dock.busy(ws), isFalse);
+    expect(ends, isEmpty); // 사용자가 멈춘 것은 알리지 않는다
+    dispose(dock, ws);
+  }, skip: skip);
+
   test('mood: 환경 점검에서 실패한 항목이 있으면 경고, 브랜치가 바뀌면 오래된 점검도 경고', () async {
     final (dock, c, ws, source) = await setup(healthy: false);
     await c.init();

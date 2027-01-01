@@ -213,6 +213,9 @@ class GradleDock extends DockModule {
   bool busy(Workspace w) => _controller?.busy ?? false;
 
   @override
+  void stop(Workspace w) => _controller?.cancel();
+
+  @override
   Widget summary(BuildContext context, Workspace w) {
     final l10n = AppLocalizations.of(context);
     final p = selected(w);

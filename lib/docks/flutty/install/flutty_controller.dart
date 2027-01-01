@@ -399,7 +399,8 @@ class FluttyController extends ChangeNotifier {
     }
     notifyListeners();
     final out = await _session.run(p.steps, indices, onStatus: (i, status) {
-      statuses[i] = status;
+      // 도는 중에 프로젝트가 바뀌었으면 단계 목록이 비어 있다.
+      if (i < statuses.length) statuses[i] = status;
       if (p.steps[i].interactive) {
         _liveRunDir = status == StepStatus.running ? project?.path : null;
       }

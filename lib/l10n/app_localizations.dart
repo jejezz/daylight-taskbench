@@ -575,6 +575,24 @@ abstract class AppLocalizations {
   /// **'폴더를 놓아 주세요'**
   String get dropFilesOnly;
 
+  /// No description provided for @homeTooltip.
+  ///
+  /// In ko, this message translates to:
+  /// **'메인 화면으로'**
+  String get homeTooltip;
+
+  /// No description provided for @homeBusyBody.
+  ///
+  /// In ko, this message translates to:
+  /// **'메인 화면으로 돌아가면 실행 중인 작업이 중지됩니다.'**
+  String get homeBusyBody;
+
+  /// No description provided for @homeStopAndGo.
+  ///
+  /// In ko, this message translates to:
+  /// **'중지하고 돌아가기'**
+  String get homeStopAndGo;
+
   /// No description provided for @dropBusyTitle.
   ///
   /// In ko, this message translates to:
@@ -8236,12 +8254,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'이 알림 지우기'**
   String get noticeRemove;
-
-  /// No description provided for @sidebarNeedsFolder.
-  ///
-  /// In ko, this message translates to:
-  /// **'폴더를 열면 쓸 수 있습니다'**
-  String get sidebarNeedsFolder;
 
   /// No description provided for @sidebarCenter.
   ///
