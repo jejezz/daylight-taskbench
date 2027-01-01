@@ -8171,6 +8171,72 @@ abstract class AppLocalizations {
   /// **'오른쪽'**
   String get settingsSidebarRight;
 
+  /// No description provided for @noticesTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'알림'**
+  String get noticesTitle;
+
+  /// No description provided for @noticesClear.
+  ///
+  /// In ko, this message translates to:
+  /// **'모두 지우기'**
+  String get noticesClear;
+
+  /// No description provided for @noticesEmpty.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 알림이 없습니다.\n실패·경고·완료 메시지가 여기에 쌓이고, 앱을 끄면 지워집니다.'**
+  String get noticesEmpty;
+
+  /// No description provided for @noticesUnread.
+  ///
+  /// In ko, this message translates to:
+  /// **'안 읽은 알림 {count}'**
+  String noticesUnread(int count);
+
+  /// No description provided for @noticeFailure.
+  ///
+  /// In ko, this message translates to:
+  /// **'실패'**
+  String get noticeFailure;
+
+  /// No description provided for @noticeWarning.
+  ///
+  /// In ko, this message translates to:
+  /// **'경고'**
+  String get noticeWarning;
+
+  /// No description provided for @noticeDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'완료'**
+  String get noticeDone;
+
+  /// No description provided for @noticeCount.
+  ///
+  /// In ko, this message translates to:
+  /// **'{count}번'**
+  String noticeCount(int count);
+
+  /// No description provided for @noticeShowDetail.
+  ///
+  /// In ko, this message translates to:
+  /// **'원문 보기'**
+  String get noticeShowDetail;
+
+  /// No description provided for @noticeHideDetail.
+  ///
+  /// In ko, this message translates to:
+  /// **'원문 접기'**
+  String get noticeHideDetail;
+
+  /// No description provided for @noticeRemove.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 알림 지우기'**
+  String get noticeRemove;
+
   /// No description provided for @sidebarCenter.
   ///
   /// In ko, this message translates to:

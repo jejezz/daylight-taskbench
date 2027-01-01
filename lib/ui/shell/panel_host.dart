@@ -23,6 +23,8 @@ class PanelHost extends StatefulWidget {
     required this.shownDockId,
     required this.explorerShown,
     required this.explorer,
+    required this.noticesShown,
+    required this.notices,
     required this.onSelectDock,
   });
 
@@ -36,6 +38,10 @@ class PanelHost extends StatefulWidget {
   /// 칸 대신 탐색기를 보이는 중.
   final bool explorerShown;
   final WidgetBuilder explorer;
+
+  /// 칸 대신 알림을 보이는 중. 보일 때만 만든다 — 있는 동안은 모두 읽은 것이 된다.
+  final bool noticesShown;
+  final WidgetBuilder notices;
 
   /// 실행기가 둘 이상일 때 머리줄 아래에서 다른 실행기를 골랐다.
   final ValueChanged<String> onSelectDock;
@@ -68,7 +74,7 @@ class _PanelHostState extends State<PanelHost> {
                 for (final dock in widget.docks)
                   _Kept(
                     key: ValueKey('panel.${dock.id}'),
-                    visible: !widget.explorerShown && dock.id == widget.shownDockId,
+                    visible: !widget.explorerShown && !widget.noticesShown && dock.id == widget.shownDockId,
                     child: Column(
                       children: [
                         _DockHeader(dock: dock, workspace: widget.workspace),
@@ -89,6 +95,7 @@ class _PanelHostState extends State<PanelHost> {
                     visible: widget.explorerShown,
                     child: Builder(builder: widget.explorer),
                   ),
+                if (widget.noticesShown) Builder(key: const ValueKey('panel.notices'), builder: widget.notices),
               ],
             ),
           ),

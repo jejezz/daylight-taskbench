@@ -4,6 +4,7 @@
 // 이 파일은 "무슨 단계를 만들지"(InstallPlan, Gradle 명령 조립)나 "실패를 어떻게 설명할지"(처방)를 모른다.
 // 그건 각 칸의 몫이고, 여기서는 단계를 실행하고 상태를 알리는 일만 한다.
 
+import 'command_log.dart' show formatCommandLine;
 import 'command_runner.dart';
 
 enum StepStatus { pending, running, done, failed, cancelled }
@@ -34,6 +35,34 @@ class RunSessionResult {
   final bool cancelled;
 
   bool get ok => failedIndex == null && !cancelled;
+}
+
+/// 실행기 칸의 일 하나가 끝났다 (사용자가 멈춘 것은 알리지 않는다). 셸이 알림으로 남긴다.
+class RunEnd {
+  const RunEnd({required this.ok, required this.what, this.output = '', this.folder = ''});
+
+  /// [result]가 멈춘 것이면 null. 실패면 실패한 명령을, 성공이면 [done](없으면 첫 명령)을 [what]으로 한다.
+  static RunEnd? of(RunSessionResult result, List<RunStep> steps, {String folder = '', String? done}) {
+    if (result.cancelled || steps.isEmpty) return null;
+    final failed = result.failedIndex;
+    return failed == null
+        ? RunEnd(ok: true, what: done ?? formatCommandLine(steps.first.args), folder: folder)
+        : RunEnd(
+            ok: false,
+            what: formatCommandLine(steps[failed].args),
+            output: result.failedResult?.combined ?? '',
+            folder: folder,
+          );
+  }
+
+  final bool ok;
+
+  /// 무엇을 했는가: 명령이나 만든 파일 이름.
+  final String what;
+  final String output;
+
+  /// 프로젝트 폴더.
+  final String folder;
 }
 
 class RunSession {

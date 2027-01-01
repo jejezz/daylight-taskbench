@@ -56,8 +56,11 @@ import '../../docks/branch/ui/onboarding.dart';
 import '../../docks/branch/ui/widgets.dart' show showCommandError, showDone;
 import '../repo_choice.dart';
 import '../start_screen.dart';
+import '../../core/notice_center.dart';
+import '../../core/run_session.dart' show RunEnd;
 import '../../window/window_mode.dart';
 import '../style/aurora_background.dart';
+import 'notice_panel.dart';
 import 'panel_host.dart';
 import 'panels/center_area.dart';
 import 'panels/panel_card.dart';
@@ -351,7 +354,9 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     WidgetsBinding.instance.addObserver(this);
     _expandedId = ws.prefs.getString(_expandedKey);
     for (final d in widget.docks) {
-      d.attach(ws);
+      d
+        ..onRunEnded = ((e) => _runEnded(d, e))
+        ..attach(ws);
     }
     // 접힌 칸에도 같은 신호가 간다 (§1.10).
     _heads = ws.headChanges.listen((c) {
@@ -419,6 +424,18 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     windowManager.setTitle(title).catchError((Object _) {});
   }
 
+  /// 빌드·실행이 끝난 것을 알림에 남긴다. 잠깐 뜨는 메시지는 없다 — 상태 막대와 칸에 보인다.
+  void _runEnded(DockModule dock, RunEnd end) {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    ws.notices.add(
+      end.ok ? NoticeKind.done : NoticeKind.failure,
+      '${dock.title(l10n)}: ${end.ok ? l10n.statusDone : l10n.statusFailed}${end.what.isEmpty ? '' : ' · ${end.what}'}',
+      detail: end.output,
+      project: folderName(end.folder),
+    );
+  }
+
   StreamSubscription<void>? _refreshRequests;
 
   /// 새로 고침 단추·단축키·명령 팔레트. 달라진 것이 없어도 읽었다는 것을 알린다.
@@ -428,9 +445,9 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     if (!mounted || !ws.isOpen) return;
     final l10n = AppLocalizations.of(context);
     if (fetched == null) {
-      showDone(context, l10n.refreshDone);
+      showDone(context, l10n.refreshDone, record: false);
     } else if (fetched.ok) {
-      showDone(context, l10n.refreshDoneRemote);
+      showDone(context, l10n.refreshDoneRemote, record: false);
     } else {
       showCommandError(context, fetched);
     }
@@ -520,6 +537,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
           return AppExitResponse.exit;
         case _QuitChoice.save:
           if (await editor.saveAll()) return AppExitResponse.exit;
+          ws.addNotice(NoticeKind.failure, l10n.quitSaveFailed);
           messenger?.showSnackBar(SnackBar(content: Text(l10n.quitSaveFailed)));
           return AppExitResponse.cancel;
         case _QuitChoice.cancel || null:
@@ -738,6 +756,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
           SnackBar(content: Text(l10n.editorOpenNoEditor)),
         );
       case OpenFileResult.failed:
+        ws.addNotice(NoticeKind.failure, l10n.editorOpenFailed);
         messenger.showSnackBar(SnackBar(content: Text(l10n.editorOpenFailed)));
     }
   }
@@ -808,7 +827,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   void _select(String id) {
     setState(() => _expandedId = id);
     ws.prefs.setString(_expandedKey, id);
-    widget.panels.setExplorer(false);
+    widget.panels.showDock();
     _keepShellFocus();
   }
 
@@ -827,6 +846,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     bool isRun(DockModule d) => d.isRunner || d is RunEmptyDock;
     final runs = [for (final d in shown) if (isRun(d)) d];
     final runner = runs.where((d) => d.id == _runnerId).firstOrNull ?? runs.firstOrNull;
+    final onDock = !panels.explorer && !panels.notices;
     // 아이콘의 느낌표는 충돌과 실패에만 단다. 나머지 상태는 상태 막대에 있다 (§2.5).
     final git = ws.git;
     final conflict = git != null && git.conflictCount > 0 ? operationLabel(l10n, git) : null;
@@ -843,7 +863,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
             id: d.id,
             icon: d.icon,
             label: d.title(l10n),
-            selected: !panels.explorer && d.id == current,
+            selected: onDock && d.id == current,
             shortcut: keyOf(d),
             alert: d is BranchDock ? conflict : null,
             onPressed: () => _select(d.id),
@@ -853,7 +873,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
           id: 'runner',
           icon: Icons.play_arrow_rounded,
           label: l10n.sidebarRunner,
-          selected: !panels.explorer && runs.any((d) => d.id == current),
+          selected: onDock && runs.any((d) => d.id == current),
           shortcut: keyOf(runner),
           alert: failed == null ? null : '${failed.title(l10n)}: ${l10n.statusFailed}',
           onPressed: () => _select(runner.id),
@@ -881,6 +901,15 @@ class _TaskbenchShellState extends State<TaskbenchShell>
         label: l10n.pcTitle,
         selected: false,
         onPressed: _openRemotePc,
+      ),
+      SidebarItem(
+        id: 'notices',
+        icon: Icons.notifications_outlined,
+        label: l10n.noticesTitle,
+        selected: panels.notices,
+        badge: ws.notices.unread,
+        badgeLabel: l10n.noticesUnread(ws.notices.unread),
+        onPressed: panels.showNotices,
       ),
     ];
   }
@@ -1077,6 +1106,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
           child: ListenableBuilder(
             listenable: Listenable.merge([
               ws,
+              ws.notices,
               ...widget.docks,
               settings,
               widget.panels,
@@ -1150,6 +1180,8 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                                   shownDockId: current,
                                   explorerShown: widget.panels.explorer,
                                   explorer: _explorer,
+                                  noticesShown: widget.panels.notices,
+                                  notices: (_) => NoticePanel(notices: ws.notices),
                                   onSelectDock: _select,
                                 ),
                               ),

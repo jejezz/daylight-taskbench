@@ -6,6 +6,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../core/run_session.dart' show RunEnd;
 import '../l10n/app_localizations.dart';
 import '../lsp/language_server_spec.dart';
 import '../theme/taskbench_style.dart';
@@ -37,6 +38,9 @@ abstract class DockModule extends ChangeNotifier {
 
   /// 일이 진행 중인가 (점이 깜빡이고, 다른 저장소를 열 때 확인을 받는다).
   bool busy(Workspace w) => false;
+
+  /// 셸이 등록한다. 실행기 칸은 빌드·실행이 끝나면(멈춘 것은 빼고) 부른다 — 알림에 남는다.
+  void Function(RunEnd end)? onRunEnded;
 
   /// 저장소가 열렸거나 바뀐 뒤 한 번 불린다. 구독이 필요하면 여기서 한다.
   void attach(Workspace w) {}

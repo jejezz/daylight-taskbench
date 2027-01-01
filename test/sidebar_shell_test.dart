@@ -15,6 +15,8 @@ import 'package:daylight_taskbench/problems/problems_view.dart';
 import 'package:daylight_taskbench/editor/problem_marks.dart';
 import 'package:daylight_taskbench/ui/shell/panels/center_area.dart';
 import 'package:daylight_taskbench/settings/system_fonts.dart';
+import 'package:daylight_taskbench/core/run_session.dart';
+import 'package:daylight_taskbench/ui/shell/notice_panel.dart';
 import 'package:daylight_taskbench/ui/shell/panel_host.dart';
 import 'package:daylight_taskbench/ui/shell/panels/panel_divider.dart';
 import 'package:daylight_taskbench/ui/shell/panels/panel_layout.dart';
@@ -197,7 +199,7 @@ void main() {
       }
       expect(bar.left, 0);
       expect(bar.width, PanelWidths.sidebar);
-      expect(bar.height, lessThan(300));
+      expect(bar.height, lessThan(340));
       expect(tester.getRect(cards.last).right, size.width - PanelWidths.pad);
       expect(tester.takeException(), isNull);
     });
@@ -338,6 +340,41 @@ void main() {
     panels.setExplorer(false);
     await tester.pumpAndSettle();
     expect(ExplorerDropZone.contains(center), isFalse);
+  });
+
+  testWidgets('알림: 실행 결과가 쌓이고 안 읽은 수가 보이며, 열면 사라진다. 다른 메뉴로 돌아올 수 있다', (tester) async {
+    final a = _RunnerDock('A');
+    final panels = await _pump(tester, size: const Size(488, 960), docks: [_ProbeDock(), a]);
+    final ws = (tester.state(find.byType(TaskbenchShell)).widget as TaskbenchShell).workspace;
+    Finder badge() => find.descendant(of: _item('notices'), matching: find.byType(Badge));
+    expect(badge(), findsNothing);
+    a.onRunEnded!(const RunEnd(ok: false, what: 'flutter build macos', output: 'boom', folder: '/w/my_app'));
+    a.onRunEnded!(const RunEnd(ok: true, what: 'flutter build macos', folder: '/w/my_app'));
+    await tester.pump();
+    expect(find.descendant(of: badge(), matching: find.text('2')), findsOneWidget);
+    expect(ws.notices.items.last.text, 'A Runner: 실패 · flutter build macos');
+    expect(ws.notices.items.last.project, 'my_app');
+
+    await tester.tap(_item('notices'));
+    await tester.pumpAndSettle();
+    expect(panels.notices, isTrue);
+    expect([_selected(tester, 'probe'), _selected(tester, 'notices')], [false, true]);
+    expect(find.byType(NoticePanel), findsOneWidget);
+    expect(badge(), findsNothing);
+    expect(find.text('count 0'), findsNothing);
+
+    await tester.tap(_item('explorer'));
+    await tester.pumpAndSettle();
+    expect([panels.notices, panels.explorer], [false, true]);
+    expect(find.byType(NoticePanel), findsNothing);
+    await tester.tap(_item('notices'));
+    await tester.pumpAndSettle();
+    expect(panels.explorer, isFalse);
+    await tester.tap(_item('probe'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NoticePanel), findsNothing);
+    expect(find.text('count 0'), findsOneWidget);
+    expect(ws.notices.items, hasLength(2)); // 읽어도 지워지지 않는다
   });
 
   group('사이드바 위치', () {

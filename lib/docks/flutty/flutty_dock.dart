@@ -101,7 +101,9 @@ class FluttyDock extends DockModule {
         diagnosticsService: ProcessDiagnosticsService(w.runner),
       );
     }
-    _controller!.addListener(_onController);
+    _controller!
+      ..addListener(_onController)
+      ..onRunEnded = (e) => onRunEnded?.call(e);
     _registerTools();
     w.addListener(_onWorkspace);
     _saved = w.savedFiles.listen((e) {

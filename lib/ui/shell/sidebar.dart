@@ -21,6 +21,8 @@ class SidebarItem {
     required this.onPressed,
     this.shortcut,
     this.alert,
+    this.badge = 0,
+    this.badgeLabel,
   });
 
   final String id;
@@ -36,6 +38,10 @@ class SidebarItem {
 
   /// 확인이 필요한 일(충돌·실패). 있으면 아이콘에 빨간 느낌표를 달고 툴팁에 이 글을 보인다 (§2.5).
   final String? alert;
+
+  /// 아이콘 위의 빨간 숫자(안 읽은 알림). 0이면 없다. [badgeLabel]은 툴팁에 보일 글.
+  final int badge;
+  final String? badgeLabel;
 }
 
 class Sidebar extends StatelessWidget {
@@ -206,7 +212,7 @@ class _SidebarButton extends StatelessWidget {
     // 고대비에서는 옅은 배경이 보이지 않으므로 주색으로 꽉 채운다.
     final flat = !context.style.enabled;
     return IconButton(
-      tooltip: [item.label, ?item.alert, ?item.shortcut].join('\n'),
+      tooltip: [item.label, ?item.alert, if (item.badge > 0) ?item.badgeLabel, ?item.shortcut].join('\n'),
       isSelected: item.selected,
       iconSize: 22,
       padding: EdgeInsets.zero,
@@ -218,7 +224,14 @@ class _SidebarButton extends StatelessWidget {
         foregroundColor: item.selected ? (flat ? scheme.onPrimary : scheme.primary) : scheme.onSurfaceVariant,
         backgroundColor: item.selected ? (flat ? scheme.primary : scheme.primary.withValues(alpha: 0.18)) : null,
       ),
-      icon: item.alert == null
+      icon: item.badge > 0
+          ? Badge(
+              label: Text(item.badge > 99 ? '99+' : '${item.badge}', textScaler: TextScaler.noScaling),
+              backgroundColor: scheme.error,
+              textColor: scheme.onError,
+              child: Icon(item.icon),
+            )
+          : item.alert == null
           ? Icon(item.icon)
           : Stack(
               clipBehavior: Clip.none,

@@ -30,7 +30,7 @@ Future<void> showMergeSheet(BuildContext context, RepoController repo, Branch so
 Future<void> showMergeSheetWith(BuildContext context, RepoController repo, Branch source, MergePreview preview) async {
   final l10n = AppLocalizations.of(context);
   if (preview.commits.isEmpty) {
-    showDone(context, l10n.bdMergeNothing(source.name, repo.status.head ?? 'HEAD'));
+    showDone(context, l10n.bdMergeNothing(source.name, repo.status.head ?? 'HEAD'), record: false);
     return;
   }
   await showActionSheet<void>(

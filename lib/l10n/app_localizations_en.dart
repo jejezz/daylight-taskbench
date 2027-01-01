@@ -5070,6 +5070,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSidebarRight => 'Right';
 
   @override
+  String get noticesTitle => 'Notifications';
+
+  @override
+  String get noticesClear => 'Clear all';
+
+  @override
+  String get noticesEmpty =>
+      'No notifications yet.\nFailures, warnings and completed tasks collect here until you quit the app.';
+
+  @override
+  String noticesUnread(int count) {
+    return 'Unread: $count';
+  }
+
+  @override
+  String get noticeFailure => 'Failed';
+
+  @override
+  String get noticeWarning => 'Warning';
+
+  @override
+  String get noticeDone => 'Done';
+
+  @override
+  String noticeCount(int count) {
+    return '$count times';
+  }
+
+  @override
+  String get noticeShowDetail => 'Show output';
+
+  @override
+  String get noticeHideDetail => 'Hide output';
+
+  @override
+  String get noticeRemove => 'Remove this notification';
+
+  @override
   String get sidebarCenter => 'Editor / Terminal';
 
   @override

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:daylight_taskbench/workspace/workspace_scope.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../git/commands.dart';
@@ -73,8 +74,10 @@ class _ActionsTabState extends State<ActionsTab> {
 
   void _notify(WorkflowRun run) {
     final l10n = AppLocalizations.of(context);
+    final title = l10n.bdNotifyRunTitle(run.name, runStateLabel(l10n, run.state));
+    recordNotice(context, runNoticeKind(run.state), title, detail: run.title);
     ServicesScope.of(context).notifyIfAway(
-      l10n.bdNotifyRunTitle(run.name, runStateLabel(l10n, run.state)),
+      title,
       run.title.isEmpty ? run.headBranch : run.title,
     );
   }

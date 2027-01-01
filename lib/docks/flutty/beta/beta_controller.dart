@@ -24,6 +24,7 @@ class BetaController extends ChangeNotifier {
     required this.hostIsWindows,
     this.windowsArch = 'x64',
     this.isBusyElsewhere,
+    this.onRunEnded,
     this.watchPubspec = true,
   });
 
@@ -40,6 +41,9 @@ class BetaController extends ChangeNotifier {
 
   /// 같은 칸의 다른 일(빌드·실행·정리)이 도는 중이면 true — 그동안은 시작하지 않는다.
   final bool Function()? isBusyElsewhere;
+
+  /// 만들기가 끝났다 (사용자가 멈춘 것은 빼고).
+  final void Function(RunEnd? end)? onRunEnded;
 
   late final RunSession _session = RunSession(runner);
 
@@ -280,6 +284,7 @@ class BetaController extends ChangeNotifier {
   Future<void> start() async {
     if (running || (isBusyElsewhere?.call() ?? false) || project == null) return;
     running = true;
+    final folder = project!.path;
     output = null;
     failure = null;
     hint = null;
@@ -331,6 +336,13 @@ class BetaController extends ChangeNotifier {
     }
     running = false;
     notifyListeners();
+    final file = output?.split(RegExp(r'[\\/]')).last;
+    // 명령은 다 됐는데 파일을 옮기지 못한 것도 실패다.
+    onRunEnded?.call(
+      result.ok && failure != null
+          ? RunEnd(ok: false, what: p.output?.split(RegExp(r'[\\/]')).last ?? '', folder: folder)
+          : RunEnd.of(result, p.steps, folder: folder, done: file),
+    );
   }
 
   /// 결과 폴더를 만들고, macOS면 DMG에 담을 폴더를 비운 뒤 `/Applications` 바로가기를 넣는다.

@@ -90,7 +90,9 @@ class AvaloniaDock extends DockModule {
   void attach(Workspace w) {
     _workspace = w;
     _controller ??= AvaloniaController(runner: w.runner, prefs: w.prefs);
-    _controller!.addListener(_onController);
+    _controller!
+      ..addListener(_onController)
+      ..onRunEnded = (e) => onRunEnded?.call(e);
     _registerTools();
     w.addListener(_onWorkspace);
     _onWorkspace();

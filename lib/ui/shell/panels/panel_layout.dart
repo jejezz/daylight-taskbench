@@ -36,6 +36,7 @@ class PanelLayout extends ChangeNotifier {
   final SharedPreferences _prefs;
   SidebarSide _sidebarSide;
   bool _explorer = false;
+  bool _notices = false;
   bool _editor = false;
   bool _terminal = false;
   bool _embeddedEditor;
@@ -43,6 +44,9 @@ class PanelLayout extends ChangeNotifier {
 
   /// 패널 자리에 탐색기를 보이는 중. 아니면 마지막으로 고른 칸(Git·Runner)이 보인다.
   bool get explorer => _explorer;
+
+  /// 패널 자리에 알림을 보이는 중. 탐색기와 함께 켜지지 않는다.
+  bool get notices => _notices;
 
   /// 에디터 패널을 켜 두었는지. 내장 에디터를 끄면 켜 둔 값이 있어도 보이지 않는다.
   bool get editor => _editor;
@@ -86,6 +90,21 @@ class PanelLayout extends ChangeNotifier {
   void setExplorer(bool on) {
     if (on == _explorer) return;
     _explorer = on;
+    if (on) _notices = false;
+    notifyListeners();
+  }
+
+  void showNotices() {
+    if (_notices) return;
+    _notices = true;
+    _explorer = false;
+    notifyListeners();
+  }
+
+  /// 탐색기나 알림을 보던 중이면 칸(Git·Runner)으로 돌아간다.
+  void showDock() {
+    if (!_explorer && !_notices) return;
+    _explorer = _notices = false;
     notifyListeners();
   }
 

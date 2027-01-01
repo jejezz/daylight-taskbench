@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/command_runner.dart';
+import '../core/notice_center.dart';
 import '../core/vscode.dart';
 import '../docks/branch/git/commands.dart';
 import '../docks/branch/repo/environment.dart';
@@ -71,6 +72,13 @@ class Workspace extends ChangeNotifier {
   static const maxRecent = 10;
 
   final CommandRunner runner;
+  /// 지나간 실패·경고·완료 메시지. 저장소를 닫거나 바꿔도 남고, 앱을 끄면 사라진다.
+  final NoticeCenter notices = NoticeCenter();
+
+  /// 지금 폴더의 이름을 붙여 [notices]에 남긴다.
+  void addNotice(NoticeKind kind, String text, {String detail = ''}) =>
+      notices.add(kind, text, detail: detail, project: folderName(_selectedDir ?? root ?? ''));
+
   final SharedPreferences _prefs;
   final FolderScanner _scanner;
 
@@ -381,9 +389,13 @@ class Workspace extends ChangeNotifier {
     _headChanges.close();
     _refreshRequests.close();
     _savedFiles.close();
+    notices.dispose();
     super.dispose();
   }
 }
+
+/// 경로의 마지막 이름.
+String folderName(String path) => path.split(RegExp(r'[\\/]')).where((s) => s.isNotEmpty).lastOrNull ?? '';
 
 /// [Workspace.savedFiles]의 알림 하나. [hotReload]는 설정 "저장하면 hot reload"가 켜져 있는지다.
 class FileSaved {

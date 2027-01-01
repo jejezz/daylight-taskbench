@@ -1,5 +1,6 @@
 import 'package:daylight_taskbench/core/ui/label_with_shortcut.dart';
 import 'package:flutter/material.dart';
+import 'package:daylight_taskbench/core/notice_center.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:daylight_taskbench/core/command_runner.dart';
@@ -1083,6 +1084,13 @@ class _FailedLog extends StatelessWidget {
     );
   }
 }
+
+/// 끝난 CI 실행을 알림에 남길 종류. 취소·건너뜀은 되지 않은 일이라 경고다.
+NoticeKind runNoticeKind(RunState s) => switch (s) {
+  RunState.success => NoticeKind.done,
+  RunState.failure => NoticeKind.failure,
+  _ => NoticeKind.warning,
+};
 
 String runStateLabel(AppLocalizations l10n, RunState s) => switch (s) {
       RunState.queued => l10n.bdRunQueued,

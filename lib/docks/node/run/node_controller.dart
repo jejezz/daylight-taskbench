@@ -106,6 +106,13 @@ class NodeController extends ChangeNotifier {
 
   late final RunSession _session = RunSession(runner);
 
+  /// 실행이 끝났다 (사용자가 멈춘 것은 빼고).
+  void Function(RunEnd end)? onRunEnded;
+
+  void _ended(RunEnd? end) {
+    if (end != null) onRunEnded?.call(end);
+  }
+
   bool get busy => running || diagnosing;
 
   PmChoice get pmChoice => project?.detectedManager(userChoice: options.pm) ?? const PmChoice(PackageManager.npm, PmSource.fallback);
@@ -269,6 +276,7 @@ class NodeController extends ChangeNotifier {
     final p = plan;
     if (running || !p.runnable) return;
     running = true;
+    final folder = project?.path ?? '';
     hint = null;
     missingCommand = null;
     lastTarget = target;
@@ -287,6 +295,7 @@ class NodeController extends ChangeNotifier {
     }
     running = false;
     notifyListeners();
+    _ended(RunEnd.of(out, p.steps, folder: folder));
     onRunFinished?.call();
   }
 

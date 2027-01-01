@@ -4799,6 +4799,44 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSidebarRight => '오른쪽';
 
   @override
+  String get noticesTitle => '알림';
+
+  @override
+  String get noticesClear => '모두 지우기';
+
+  @override
+  String get noticesEmpty =>
+      '아직 알림이 없습니다.\n실패·경고·완료 메시지가 여기에 쌓이고, 앱을 끄면 지워집니다.';
+
+  @override
+  String noticesUnread(int count) {
+    return '안 읽은 알림 $count';
+  }
+
+  @override
+  String get noticeFailure => '실패';
+
+  @override
+  String get noticeWarning => '경고';
+
+  @override
+  String get noticeDone => '완료';
+
+  @override
+  String noticeCount(int count) {
+    return '$count번';
+  }
+
+  @override
+  String get noticeShowDetail => '원문 보기';
+
+  @override
+  String get noticeHideDetail => '원문 접기';
+
+  @override
+  String get noticeRemove => '이 알림 지우기';
+
+  @override
   String get sidebarCenter => '편집기 / 터미널';
 
   @override

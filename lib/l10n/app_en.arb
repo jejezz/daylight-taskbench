@@ -3414,6 +3414,31 @@
   "settingsSidebarSide": "Sidebar position",
   "settingsSidebarLeft": "Left",
   "settingsSidebarRight": "Right",
+  "noticesTitle": "Notifications",
+  "noticesClear": "Clear all",
+  "noticesEmpty": "No notifications yet.\nFailures, warnings and completed tasks collect here until you quit the app.",
+  "noticesUnread": "Unread: {count}",
+  "@noticesUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeFailure": "Failed",
+  "noticeWarning": "Warning",
+  "noticeDone": "Done",
+  "noticeCount": "{count} times",
+  "@noticeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeShowDetail": "Show output",
+  "noticeHideDetail": "Hide output",
+  "noticeRemove": "Remove this notification",
   "sidebarCenter": "Editor / Terminal",
   "panelExplorer": "Explorer",
   "panelEditor": "Editor",

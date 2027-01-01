@@ -4,6 +4,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../core/notice_center.dart';
+import '../workspace/workspace_scope.dart';
 import '../l10n/app_localizations.dart';
 import 'editor_controller.dart';
 import 'editor_pane.dart';
@@ -38,6 +40,19 @@ String editorMessageText(AppLocalizations l10n, EditorMessage m) =>
       EditorMessageKind.renameUnavailable => l10n.messageRenameUnavailable,
       EditorMessageKind.renameFailed => l10n.messageRenameFailed(m.arg),
     };
+
+/// 알림 패널에 남길 종류. "찾지 못했습니다"처럼 방금 누른 것의 답이거나 그 자리에서 고칠 것은 남기지 않는다 (null).
+NoticeKind? editorNoticeKind(EditorMessageKind kind) => switch (kind) {
+  EditorMessageKind.readFailed ||
+  EditorMessageKind.saveFailed ||
+  EditorMessageKind.formatTempWriteFailed ||
+  EditorMessageKind.formatFailed ||
+  EditorMessageKind.formatFailedDetail ||
+  EditorMessageKind.renameFailed => NoticeKind.failure,
+  EditorMessageKind.diskChangedSaveBlocked || EditorMessageKind.changedNotUtf8 => NoticeKind.warning,
+  EditorMessageKind.headChanged || EditorMessageKind.renamed => NoticeKind.done,
+  _ => null,
+};
 
 /// "브랜치가 바뀌어 열린 파일을 정리했습니다: 다시 읽음 2개 · 이 브랜치에 없어 닫은 탭 1개" 처럼 0 이 아닌 것만 잇는다.
 String _headChangedText(AppLocalizations l10n, List<int> counts) {
@@ -86,11 +101,10 @@ class _EditorHostState extends State<EditorHost> {
     if (m == null || !mounted) return;
     widget.controller.clearMessage();
     final messenger = ScaffoldMessenger.maybeOf(context);
-    messenger?.showSnackBar(
-      SnackBar(
-        content: Text(editorMessageText(AppLocalizations.of(context), m)),
-      ),
-    );
+    final text = editorMessageText(AppLocalizations.of(context), m);
+    final kind = editorNoticeKind(m.kind);
+    if (kind != null) recordNotice(context, kind, text);
+    messenger?.showSnackBar(SnackBar(content: Text(text)));
   }
 
   @override

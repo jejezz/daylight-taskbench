@@ -5,6 +5,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../core/notice_center.dart';
+import '../workspace/workspace_scope.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
@@ -134,6 +136,12 @@ class _ExplorerPanelState extends State<ExplorerPanel> implements FileTreeAction
     });
   }
 
+  /// 하지 못한 일은 알림에도 남긴다.
+  void _failed(String text) {
+    if (mounted) recordNotice(context, NoticeKind.failure, text);
+    _snack(text);
+  }
+
   void _snack(String text) => ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(text)));
 
   String? get _root => widget.workspace.root;
@@ -261,7 +269,7 @@ class _ExplorerPanelState extends State<ExplorerPanel> implements FileTreeAction
     }
     if (!mounted) return;
     if (error != null) {
-      _snack(error);
+      _failed(error);
       return;
     }
     widget.editor?.pathRemoved(path);
@@ -335,7 +343,7 @@ class _ExplorerPanelState extends State<ExplorerPanel> implements FileTreeAction
         case FileOpStatus.missing:
           _snack(l10n.explorerSourceMissing);
         case FileOpStatus.failed:
-          _snack(l10n.explorerOpFailed(r.error ?? ''));
+          _failed(l10n.explorerOpFailed(r.error ?? ''));
         case _:
           break;
       }

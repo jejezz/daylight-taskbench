@@ -168,8 +168,10 @@ class _BranchDockBodyState extends State<BranchDockBody> with TickerProviderStat
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     final state = runStateLabel(l10n, run.state);
+    final title = manualBuild ? l10n.bdNotifyManualBuild(state) : l10n.bdNotifyReleaseRun(_flow?.tag ?? '', state);
+    ws.addNotice(runNoticeKind(run.state), title);
     _services.notifyIfAway(
-      manualBuild ? l10n.bdNotifyManualBuild(state) : l10n.bdNotifyReleaseRun(_flow?.tag ?? '', state),
+      title,
       _repo?.name ?? '',
     );
   }

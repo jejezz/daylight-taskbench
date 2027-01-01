@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:daylight_taskbench/core/notice_center.dart';
+import 'package:daylight_taskbench/workspace/workspace_scope.dart';
 
 import '../git/commands.dart';
 import '../git/conflicts.dart';
@@ -94,6 +96,7 @@ class _ConflictSheetState extends State<_ConflictSheet> {
         await File(widget.path).writeAsString(resolved);
       } on FileSystemException catch (e) {
         if (!context.mounted) return;
+        recordNotice(context, NoticeKind.failure, e.message, detail: '$e');
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
         return;
       }

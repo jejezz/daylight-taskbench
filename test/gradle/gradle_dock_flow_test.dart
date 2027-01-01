@@ -132,6 +132,8 @@ void main() {
   test('mood·busy: 일하는 중 → 성공 → 실패, 그리고 경고(점검 실패·오래된 점검·진행 중인 git 작업)', () async {
     final (dock, c, ws, source) = await setup();
     await c.init();
+    final ends = <bool>[];
+    dock.onRunEnded = (e) => ends.add(e.ok);
     expect(dock.mood(ws), TaskbenchMood.idle);
     expect(dock.busy(ws), isFalse);
     await script('sleep 1');
@@ -146,6 +148,7 @@ void main() {
     await script('exit 1');
     await c.start();
     expect(dock.mood(ws), TaskbenchMood.failed);
+    expect(ends, [true, false]); // 셸이 알림에 남긴다
     // 실패 표시를 지우려면 성공한 실행이 필요하다 — 아래 경고들은 새 칸에서 본다.
     source.set(GitState(root: dir.path, branch: 'main', sha: '1', operation: RepoOperation.merging, conflictCount: 1));
     await Future<void>.delayed(const Duration(milliseconds: 100));
