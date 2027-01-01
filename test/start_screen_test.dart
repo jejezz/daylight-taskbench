@@ -29,6 +29,8 @@ Future<void> _pump(WidgetTester tester, Workspace ws, {VoidCallback? onClone, Vo
           onOpenPath: (_) {},
           onCheckEnvironment: () {},
           onClone: onClone,
+          onGithubAdmin: () {},
+          onRemotePc: () {},
         ),
       ),
     ),
@@ -47,6 +49,22 @@ void main() {
     await tester.tap(find.text('GitHub에서 복제'));
     expect(cloned, 1);
     expect(tester.takeException(), isNull);
+    ws.dispose();
+  });
+
+  testWidgets('단추는 두 개씩 두 줄이고 위아래 아이콘이 한 선에 선다. 좁은 창에서도 넘치지 않는다', (tester) async {
+    final ws = await makeWorkspace();
+    ws.environment = _ready;
+    for (final width in [360.0, 428.0, 900.0]) {
+      await _pump(tester, ws, onClone: () {}, size: Size(width, 900));
+      Rect icon(IconData i) => tester.getRect(find.byIcon(i));
+      final open = icon(Icons.folder_open_rounded), clone = icon(Icons.download_rounded);
+      final admin = icon(Icons.data_usage_rounded), remote = icon(Icons.desktop_windows_outlined);
+      expect([open.center.dy, admin.center.dy], [moreOrLessEquals(clone.center.dy), moreOrLessEquals(remote.center.dy)]);
+      expect([open.left, clone.left], [moreOrLessEquals(admin.left), moreOrLessEquals(remote.left)]);
+      expect(admin.top, greaterThan(open.bottom));
+      expect(tester.takeException(), isNull);
+    }
     ws.dispose();
   });
 

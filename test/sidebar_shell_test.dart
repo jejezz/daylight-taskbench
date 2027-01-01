@@ -439,12 +439,15 @@ void main() {
   });
 
   group('메인 화면', () {
-    testWidgets('사이드바 없이 시작하고, GitHub 관리 아래의 단추로 원격 연결을 열었다가 닫는다', (tester) async {
+    testWidgets('사이드바 없이 시작하고, GitHub 관리 옆의 단추로 원격 연결을 열었다가 닫는다', (tester) async {
       final panels = await _pump(tester, size: const Size(428, 560), docks: [BranchDock()], open: false, remotePc: _remotePc());
       expect(find.byType(Sidebar), findsNothing);
       expect(find.byType(StatusBar), findsNothing);
       expect(find.byTooltip('메인 화면으로'), findsNothing);
-      expect(tester.getRect(find.text('원격 연결')).top, greaterThan(tester.getRect(find.text('GitHub 관리')).bottom));
+      final admin = tester.getRect(find.text('GitHub 관리'));
+      final remote = tester.getRect(find.text('원격 연결'));
+      expect(remote.top, admin.top); // 한 줄
+      expect(remote.left, greaterThan(admin.right));
 
       await tester.tap(find.text('원격 연결'));
       await tester.pumpAndSettle();
