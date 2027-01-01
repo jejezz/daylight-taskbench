@@ -3,8 +3,11 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../core/command_log.dart' show formatCommandLine;
+import '../../../core/ui/blocked_note.dart';
 import '../../../core/ui/command_text.dart';
 import '../../../core/ui/step_status_icon.dart';
+import '../../../core/ui/synced_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/style/status_pill.dart';
@@ -19,16 +22,19 @@ import 'widgets.dart';
 export '../../../core/ui/output_section.dart';
 
 class BuildSection extends StatefulWidget {
-  const BuildSection({super.key, required this.controller});
+  const BuildSection({super.key, required this.controller, this.compact = false});
 
   final FluttyController controller;
+
+  /// 만들기 위저드에서: 빌드 옵션은 글로만 보이고 정리 단추를 뺀다. 고치는 것은 Runner 에서 한다.
+  final bool compact;
 
   @override
   State<BuildSection> createState() => BuildSectionState();
 }
 
 class BuildSectionState extends State<BuildSection> {
-  late final _team = TextEditingController(text: widget.controller.teamId ?? '');
+  late final _team = SyncedText(widget.controller, () => widget.controller.teamId ?? '');
 
   @override
   void dispose() {
@@ -52,7 +58,7 @@ class BuildSectionState extends State<BuildSection> {
         Tooltip(
           message: l10n.fdHomeCleanHelp,
           child: OutlinedButton.icon(
-            onPressed: c.running || c.cleaning ? null : c.cleanProject,
+            onPressed: c.busy ? null : c.cleanProject,
             icon: c.cleaning
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.cleaning_services_rounded, size: 18),
@@ -72,7 +78,7 @@ class BuildSectionState extends State<BuildSection> {
   }
 
   Widget _runOnlyButton(FluttyController c, AppLocalizations l10n, InstallPlan plan) {
-    final ready = plan.runnable && c.artifactReady;
+    final ready = plan.runnable && c.artifactReady && !c.cleaning && !c.beta.running;
     final button = OutlinedButton(
       onPressed: ready ? () => c.start(phase: RunPhase.run) : null,
       child: Text((c.device?.isDesktop ?? false) ? l10n.fdHomeActionRunOnly : l10n.fdHomeActionInstallOnly),
@@ -89,6 +95,8 @@ class BuildSectionState extends State<BuildSection> {
     final plan = c.plan;
     final isIos = c.device?.platform == DevicePlatform.ios;
     final interactive = plan.steps.isNotEmpty && plan.steps.first.interactive;
+    // 정리·베타가 도는 동안에는 시작할 수 없다 — 단추를 끄고 아래에 이유를 적는다.
+    final ready = plan.runnable && !c.cleaning && !c.beta.running;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -101,7 +109,12 @@ class BuildSectionState extends State<BuildSection> {
           selected: {c.mode},
           onSelectionChanged: c.running ? null : (s) => c.setMode(s.first),
         ),
-        if (c.project != null) ...[
+        if (widget.compact) ...[
+          if (c.options.flutterArgs(flavorSupported: true) case final args when args.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(l10n.fdBuildOptionsUsed(formatCommandLine(args)), style: theme.textTheme.bodySmall),
+          ],
+        ] else if (c.project != null) ...[
           const SizedBox(height: AppSpacing.xs),
           // 프로젝트마다 입력 칸을 새로 만든다 (저장된 옵션이 그 프로젝트 것으로 채워지게).
           BuildOptionsSection(key: ValueKey(c.project!.path), controller: c),
@@ -109,7 +122,8 @@ class BuildSectionState extends State<BuildSection> {
         if (isIos) ...[
           const SizedBox(height: AppSpacing.md),
           TextField(
-            controller: _team,
+            controller: _team.text,
+            focusNode: _team.focus,
             enabled: !c.running,
             decoration: InputDecoration(
               labelText: l10n.fdHomeTeamLabel,
@@ -131,8 +145,7 @@ class BuildSectionState extends State<BuildSection> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // 빌드 전에 하는 일이라 목록 맨 위에 둔다. 누르면 바로 실행하고, 안 눌러도 빌드는 된다.
-                  _cleanButton(c, l10n, theme),
-                  const Divider(height: AppSpacing.xl),
+                  if (!widget.compact) ...[_cleanButton(c, l10n, theme), const Divider(height: AppSpacing.xl)],
                   for (var i = 0; i < plan.steps.length; i++)
                     Padding(
                       padding: EdgeInsets.only(bottom: i == plan.steps.length - 1 ? 0 : AppSpacing.md),
@@ -174,7 +187,7 @@ class BuildSectionState extends State<BuildSection> {
                       child: Text(interactive ? l10n.fdHomeActionStop : l10n.fdHomeActionCancel),
                     )
                   : FilledButton(
-                      onPressed: plan.runnable ? c.start : null,
+                      onPressed: ready ? c.start : null,
                       // 데스크톱(이 컴퓨터)은 바로 실행하고, 폰은 설치한다.
                       child: Text(
                         interactive
@@ -200,6 +213,13 @@ class BuildSectionState extends State<BuildSection> {
             ],
           ],
         ),
+        if (!c.running && (c.cleaning || c.beta.running)) ...[
+          const SizedBox(height: AppSpacing.sm),
+          BlockedNote(
+            c.cleaning ? l10n.fdBusyCleaning : l10n.fdBusyBeta,
+            actions: [BlockedAction(l10n.fdHomeActionStop, c.cleaning ? c.cancel : c.beta.cancel)],
+          ),
+        ],
         // release: 빌드와 실행을 따로 할 수 있다. 실행만은 이미 만든 결과물이 있을 때 쓴다.
         if (plan.splittable && !c.running) ...[
           const SizedBox(height: AppSpacing.sm),
@@ -207,7 +227,7 @@ class BuildSectionState extends State<BuildSection> {
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed: plan.runnable ? () => c.start(phase: RunPhase.build) : null,
+                  onPressed: ready ? () => c.start(phase: RunPhase.build) : null,
                   child: Text(l10n.fdHomeActionBuildOnly),
                 ),
               ),
@@ -217,7 +237,7 @@ class BuildSectionState extends State<BuildSection> {
           ),
         ],
         // 실행할 명령이 없을 때(기기를 아직 못 골랐을 때 등)는 카드가 없으므로 정리 단추만 따로 둔다.
-        if (c.project != null && plan.steps.isEmpty) ...[
+        if (!widget.compact && c.project != null && plan.steps.isEmpty) ...[
           const SizedBox(height: AppSpacing.sm),
           _cleanButton(c, l10n, theme),
         ],

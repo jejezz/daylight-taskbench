@@ -42,6 +42,7 @@ class FluttyController extends ChangeNotifier {
       hostIsWindows: this.hostIsWindows,
       windowsArch: _windowsArch,
       isBusyElsewhere: () => running || cleaning,
+      stopElsewhere: cancel,
       onRunEnded: _ended,
     )..addListener(notifyListeners);
   }
@@ -111,6 +112,10 @@ class FluttyController extends ChangeNotifier {
   bool tabLoaded = false;
 
   bool running = false;
+
+  /// 도는 중인 일 (위저드가 어느 커밋을 실행했는지 적는 데 쓴다).
+  LocalRun? localRun;
+
 
   /// `flutter clean` + `flutter pub get`을 실행 중인지, 마지막 결과(null이면 아직 안 함).
   bool cleaning = false;
@@ -382,11 +387,17 @@ class FluttyController extends ChangeNotifier {
   /// 다른 단계의 이전 결과(체크 표시)는 그대로 둔다.
   Future<void> start({RunPhase phase = RunPhase.all}) async {
     final p = plan;
-    if (running || beta.running || !p.runnable) return;
+    if (busy || !p.runnable) return;
     final indices = p.indicesOf(phase);
     if (indices.isEmpty) return;
     running = true;
     final folder = project?.path ?? '';
+    localRun = LocalRun(
+      folder: folder,
+      target: device?.name ?? '',
+      builds: phase != RunPhase.run,
+      launches: indices.any((i) => p.steps[i].phase == RunPhase.run),
+    );
     hint = null;
     missingCommand = null;
     if (phase == RunPhase.all || statuses.length != p.steps.length) {
@@ -413,9 +424,11 @@ class FluttyController extends ChangeNotifier {
       if (r.exitCode == 127) missingCommand = p.steps[failed].args.first;
       hint = explainFailure(r.combined);
     }
+    final run = localRun;
+    localRun = null;
     running = false;
     notifyListeners();
-    _ended(RunEnd.of(out, p.steps, folder: folder));
+    _ended(RunEnd.of(out, p.steps, folder: folder, run: run));
   }
 
   /// 빌드 없이 실행할 수 있는지: release 결과물이 이미 있다.
@@ -431,6 +444,7 @@ class FluttyController extends ChangeNotifier {
     final p = project;
     if (p == null || running || cleaning || beta.running) return false;
     cleaning = true;
+    final handle = _cleanHandle = RunHandle();
     cleanResult = null;
     missingCommand = null;
     hint = null;
@@ -442,7 +456,8 @@ class FluttyController extends ChangeNotifier {
       ['flutter', 'clean'],
       ['flutter', 'pub', 'get'],
     ]) {
-      final r = await runner.run(args, workingDirectory: p.path);
+      final r = await runner.run(args, workingDirectory: p.path, handle: handle);
+      if (handle.cancelled) break;
       if (!r.ok) {
         ok = false;
         output = r.combined;
@@ -451,13 +466,25 @@ class FluttyController extends ChangeNotifier {
       }
     }
     cleaning = false;
+    _cleanHandle = null;
+    // 사용자가 멈춘 것은 성공도 실패도 아니다.
+    if (handle.cancelled) {
+      notifyListeners();
+      return false;
+    }
     cleanResult = ok;
     notifyListeners();
     _ended(RunEnd(ok: ok, what: 'flutter clean', output: output, folder: p.path));
     return ok;
   }
 
-  void cancel() => _session.cancel();
+  RunHandle? _cleanHandle;
+
+  /// 도는 빌드·실행이나 정리를 멈춘다.
+  void cancel() {
+    _session.cancel();
+    _cleanHandle?.cancel();
+  }
 
   @override
   void dispose() {

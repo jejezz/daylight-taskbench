@@ -2246,9 +2246,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bdBumpFinal => 'Final';
 
   @override
-  String get bdBumpPrerelease => 'Pre-release';
-
-  @override
   String bdDoneReleaseCommit(String tag) {
     return 'Committed the $tag version bump';
   }
@@ -7219,7 +7216,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fdBetaNotaryFailed =>
-      'Notarization failed. If there\'s no notary profile, store one once in Terminal: xcrun notarytool store-credentials daylight-notary --apple-id <Apple ID> --team-id <Team ID>';
+      'Notarization failed. The installer itself was made. If there\'s no notary profile, store one once in Terminal: xcrun notarytool store-credentials daylight-notary --apple-id <Apple ID> --team-id <Team ID>';
 
   @override
   String get fdBetaStepBuild => 'Release build';
@@ -7825,4 +7822,442 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcCertificateTrust => 'It\'s my device';
+
+  @override
+  String get fdBetaSign => 'Sign with Developer ID';
+
+  @override
+  String get fdBetaSignSkipped =>
+      'Signing and notarizing are skipped. On other Macs the first launch needs \"Open Anyway\" in System Settings → Privacy & Security.';
+
+  @override
+  String get fdBetaNotNotarized =>
+      'Not notarized. On other Macs the first launch needs \"Open Anyway\" in System Settings → Privacy & Security.';
+
+  @override
+  String get fdBetaNotarizeOnly => 'Notarize only';
+
+  @override
+  String get fdBetaSkipNotarize => 'Skip notarizing';
+
+  @override
+  String get fdBetaZipInstead =>
+      'Zip instead of an installer (no Inno Setup needed)';
+
+  @override
+  String get fdBetaUseZip => 'Make a zip';
+
+  @override
+  String get fdBetaOpenPubspec => 'Open pubspec.yaml';
+
+  @override
+  String get fdBetaUseFallbackVersion => 'Use 0.0.0-beta';
+
+  @override
+  String get fdBetaUnsupportedMac =>
+      'This project has no macos/ or android/ folder, so there is no beta installer this Mac can make. For iPhone, choose the device above and install directly.';
+
+  @override
+  String get fdBetaUnsupportedWindows =>
+      'This project has no windows/ or android/ folder, so there is no beta installer this PC can make.';
+
+  @override
+  String get fdBusyBuild => 'Another build, run or clean is in progress.';
+
+  @override
+  String get fdBusyBeta => 'A beta installer is being made.';
+
+  @override
+  String get fdBusyCleaning => 'The project is being cleaned.';
+
+  @override
+  String fdStepsPlatformMissing(String platform) {
+    return '1. Run in the project folder: flutter create --platforms=$platform .\n2. Review and commit the new folder\n3. Or choose another device this project supports';
+  }
+
+  @override
+  String get bdReleaseGhWhy =>
+      'Releasing through a pull request needs gh. Starting now commits straight to the default branch without one.';
+
+  @override
+  String get bdReleaseGhLogin => 'Sign in to GitHub';
+
+  @override
+  String get bdReleaseStartDirect => 'Start without a PR';
+
+  @override
+  String get bdCheckGitBashWhy =>
+      'Used to run the version and packaging scripts. Install it, then check again.';
+
+  @override
+  String get bdCheckGitBashGet => 'Get Git for Windows';
+
+  @override
+  String bdCheckNoChanges(String branch) {
+    return 'The remote $branch has no new commits, and no unmerged branch was found.';
+  }
+
+  @override
+  String bdCheckWaiting(String name, int count, String base) {
+    return '$count commits on $name are not in $base yet. Releases are made from $base, so merge them first, then check again.';
+  }
+
+  @override
+  String bdCheckWaitingPr(String name, int count, String base, int number) {
+    return '$count commits on $name are not in $base yet. Merge PR #$number, then check again.';
+  }
+
+  @override
+  String get bdMergeShowPrTab => 'Show in the PR tab';
+
+  @override
+  String get bdTagTakenRemote =>
+      'This tag is already on the remote. Do not reuse a published tag; make the next version.';
+
+  @override
+  String get bdTagTakenLocal =>
+      'This tag already exists on this computer, perhaps from an earlier attempt.';
+
+  @override
+  String get bdTagNextVersion => 'Use the next version';
+
+  @override
+  String get bdTagDeleteLocal => 'Delete the local tag';
+
+  @override
+  String bdTagDeleteLocalTitle(String tag) {
+    return 'Delete tag $tag?';
+  }
+
+  @override
+  String get bdTagDeleteLocalMessage =>
+      'Only the tag on this computer is deleted. Commits and the remote stay as they are.';
+
+  @override
+  String bdTagDeleteLocalDone(String tag) {
+    return 'Deleted tag $tag';
+  }
+
+  @override
+  String bdCiNotStarted(String file) {
+    return 'The workflow has not started after 2 minutes. Actions may be turned off, the tagged commit may not contain $file, or GitHub may be slow.';
+  }
+
+  @override
+  String get bdCiOpenActions => 'Open Actions';
+
+  @override
+  String get bdCiOpenSecrets => 'Open secrets settings';
+
+  @override
+  String get bdCiFailNotary =>
+      'This looks like a notarization failure. Check the APPLE_ID, APPLE_ID_PASSWORD (app-specific password) and APPLE_TEAM_ID secrets, then re-run.';
+
+  @override
+  String get bdCiFailSigning =>
+      'The macOS signing certificate could not be used. Check the MACOS_CERTIFICATE_P12_BASE64 and MACOS_CERTIFICATE_PASSWORD secrets, then re-run.';
+
+  @override
+  String get bdCiFailUntranslated =>
+      'Some messages are not translated. Add the translations, commit, and release again as a new version. Re-running gives the same result.';
+
+  @override
+  String fdBetaNumberLast(int number, int count) {
+    return 'Last was beta.$number, $count commits ago';
+  }
+
+  @override
+  String fdBetaNumberSame(int number) {
+    return 'Same commit as last time, so the number stays (beta.$number)';
+  }
+
+  @override
+  String fdBetaNumberLastOnly(int number) {
+    return 'Last was beta.$number';
+  }
+
+  @override
+  String get fdBetaNumberEdit => 'Change the beta number';
+
+  @override
+  String get fdBetaNumberHelp =>
+      'Use this to match betas made on another computer. The next beta continues from this number.';
+
+  @override
+  String get fdBetaNumberInvalid => 'Enter a number of 1 or more.';
+
+  @override
+  String get fdBetaDirty =>
+      'Uncommitted changes are included. The version ends with .dirty.';
+
+  @override
+  String get fdBetaPresetQuick => 'Quick';
+
+  @override
+  String get fdBetaPresetShare => 'To share';
+
+  @override
+  String get fdBetaReuse =>
+      'Reuse the last build (same commit and options, so building is skipped)';
+
+  @override
+  String fdBuildOptionsUsed(String options) {
+    return 'Build options: $options';
+  }
+
+  @override
+  String get makeTitle => 'Make';
+
+  @override
+  String get makeStepWhat => 'What';
+
+  @override
+  String get makeStepTarget => 'Target';
+
+  @override
+  String get makeStepCheck => 'Review';
+
+  @override
+  String get makeStepRun => 'Run';
+
+  @override
+  String get makeStepMake => 'Make';
+
+  @override
+  String get makeProject => 'Project';
+
+  @override
+  String get makeBranch => 'Branch';
+
+  @override
+  String makeBranchCurrent(String branch) {
+    return '$branch (current)';
+  }
+
+  @override
+  String makeBranchDetached(String sha) {
+    return 'No branch ($sha)';
+  }
+
+  @override
+  String makeLastCommit(String subject, String when) {
+    return 'Last commit: $subject · $when';
+  }
+
+  @override
+  String makeChanges(int count) {
+    return '$count uncommitted changes';
+  }
+
+  @override
+  String makeWillSwitch(String branch) {
+    return 'Next switches to $branch.';
+  }
+
+  @override
+  String makeCarryChanges(int count) {
+    return 'Your $count uncommitted changes come along. If they get in the way, you are asked whether to stash them.';
+  }
+
+  @override
+  String get makeKind => 'Kind';
+
+  @override
+  String get makeLocal => 'Local';
+
+  @override
+  String get makeLocalHelp =>
+      'Runs on this computer or a connected device. Nothing is uploaded.';
+
+  @override
+  String get makeBeta => 'Beta';
+
+  @override
+  String get makeBetaHelp =>
+      'Makes a file to hand to testers. No version bump, tag or upload.';
+
+  @override
+  String get makeRelease => 'Release';
+
+  @override
+  String makeReleaseHelp(String branch) {
+    return 'Bumps the version, tags it and publishes, also as a pre-release. Made only from $branch.';
+  }
+
+  @override
+  String get makeBetaFlutterOnly =>
+      'Betas are only available for Flutter projects so far.';
+
+  @override
+  String get makeNoProject => 'No project to build was found in this folder.';
+
+  @override
+  String makeBusy(String dock) {
+    return '$dock is working, so the branch and kind cannot change.';
+  }
+
+  @override
+  String get makeShowProgress => 'Show progress';
+
+  @override
+  String get makeNextTarget => 'Next: target';
+
+  @override
+  String get makeNextCheck => 'Next: review';
+
+  @override
+  String get makeBack => 'Start over';
+
+  @override
+  String get makeThenBeta => 'Make a beta next';
+
+  @override
+  String get makeThenRelease => 'Release next';
+
+  @override
+  String get bdBumpNext => 'Next number';
+
+  @override
+  String get bdChannelStable => 'Final';
+
+  @override
+  String get bdChannelBeta => 'Beta';
+
+  @override
+  String get bdChannelPreWhy =>
+      'Published on GitHub as a pre-release. It is not shown as the latest release, and can be made final later.';
+
+  @override
+  String get bdChannelPromoteOnly =>
+      'There are no new commits since the last pre-release, so it can only be made final.';
+
+  @override
+  String bdCheckPromote(String tag) {
+    return 'No new commits, but $tag can be made final.';
+  }
+
+  @override
+  String bdVersionLower(String version) {
+    return 'This is lower than the current version $version.';
+  }
+
+  @override
+  String bdTagConfirmPreMessage(String tag, String branch) {
+    return 'Tags the merge commit on $branch with $tag. Pushing publishes a pre-release, and published tags are not moved or deleted.';
+  }
+
+  @override
+  String get bdPublishedAsStable =>
+      'This pre-release version was published as a final release, so everyone sees it as the latest.';
+
+  @override
+  String get makeStepPrepare => 'Check · version · tag';
+
+  @override
+  String get makeNextRelease => 'Next: checks';
+
+  @override
+  String makeReleaseOn(String base) {
+    return 'Releases are made from $base. Next switches to $base.';
+  }
+
+  @override
+  String makeReleaseGap(String branch, int count, String base) {
+    return '$count commits on $branch are not in $base yet. Next releases only what is in $base now.';
+  }
+
+  @override
+  String makeReleaseGapNone(String branch, String base) {
+    return 'All commits on $branch are in $base.';
+  }
+
+  @override
+  String makeReleaseGapPr(String branch, String base) {
+    return 'Create PR $branch → $base';
+  }
+
+  @override
+  String get makeReleaseGapMerge => 'Merge this PR first.';
+
+  @override
+  String makeReleaseGapNoGh(String base) {
+    return 'Merge into $base first. This is not a GitHub repository or gh is not ready, so a PR cannot be created here.';
+  }
+
+  @override
+  String makeReleaseUnpushed(int count) {
+    return '$count commits on this branch are not pushed, so they are not in the PR.';
+  }
+
+  @override
+  String get makeReleaseAsBeta => 'Make a beta instead';
+
+  @override
+  String makeReleaseDirty(int count, String base) {
+    return 'There are $count uncommitted changes, so this does not switch to $base. Commit or stash them first.';
+  }
+
+  @override
+  String makeReleaseResume(String tag) {
+    return 'Release $tag is in progress.';
+  }
+
+  @override
+  String get makeReleaseResumeAction => 'Continue';
+
+  @override
+  String get makeHistoryTried => 'Run checked';
+
+  @override
+  String get makeHistoryBeta => 'Beta';
+
+  @override
+  String get makeHistoryRelease => 'Release';
+
+  @override
+  String get makeHistoryNotYet => 'Not yet';
+
+  @override
+  String makeHistoryBehind(int count, String label) {
+    return '$count commits ago ($label)';
+  }
+
+  @override
+  String makeHistoryElsewhere(String label) {
+    return 'Another commit ($label)';
+  }
+
+  @override
+  String makeHistoryDirty(String label) {
+    return 'With uncommitted changes ($label)';
+  }
+
+  @override
+  String makeHistoryReleased(String tag) {
+    return 'Included in $tag';
+  }
+
+  @override
+  String makeHistorySinceTag(String tag, int count) {
+    return '$count commits since $tag';
+  }
+
+  @override
+  String get makeHistoryNoTag => 'None yet';
+
+  @override
+  String get makeConfirm => 'It works';
+
+  @override
+  String get makeConfirmAsk => 'If the app works, mark this commit as checked.';
+
+  @override
+  String get makeConfirmAskDirty =>
+      'If the app works, mark it as checked. It is recorded as run with uncommitted changes.';
+
+  @override
+  String get makeConfirmed => 'Marked as checked.';
+
+  @override
+  String get makeNextPill => 'Next';
 }

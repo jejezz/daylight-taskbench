@@ -1,4 +1,7 @@
+import 'package:daylight_taskbench/core/ui/blocked_note.dart';
 import 'package:daylight_taskbench/core/ui/label_with_shortcut.dart';
+import 'package:daylight_taskbench/settings/settings_dialog.dart';
+import 'package:daylight_taskbench/workspace/workspace_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:daylight_taskbench/core/notice_center.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -20,6 +23,8 @@ import '../widgets.dart';
 import '../action_sheet.dart';
 import '../services.dart';
 import '../markdown_editor.dart';
+import '../onboarding.dart' show showLoginSheet;
+import '../worktree_actions.dart';
 import 'pr_tab.dart';
 import 'os_package_ui.dart';
 import 'release_list.dart';
@@ -28,10 +33,16 @@ import 'tags_tab.dart' show deleteRemoteTag;
 
 /// 릴리스 탭과 마법사 (UI_UX.md §4.5, PLAN.md 3.8). PR 경유가 기본.
 class ReleaseTab extends StatefulWidget {
-  const ReleaseTab({super.key, required this.flow, required this.onShowChanges});
+  const ReleaseTab({super.key, required this.flow, required this.onShowChanges, this.onShowPrs, this.onLeave});
+
+  /// 만들기 위저드 안에서: 그만두거나 마치면 부른다. 있으면 지난 릴리스 목록은 보이지 않는다.
+  final VoidCallback? onLeave;
 
   final ReleaseFlow flow;
   final VoidCallback onShowChanges;
+
+  /// PR 탭으로 간다 (충돌을 풀 때).
+  final VoidCallback? onShowPrs;
 
   @override
   State<ReleaseTab> createState() => _ReleaseTabState();
@@ -51,15 +62,17 @@ class _ReleaseTabState extends State<ReleaseTab> {
     return ListenableBuilder(
       listenable: flow,
       builder: (context, _) => flow.step == ReleaseStep.check && flow.checks.isEmpty && !flow.loading
-          ? _Overview(flow: flow)
-          : _Wizard(flow: flow, onShowChanges: widget.onShowChanges),
+          ? _Overview(flow: flow, inWizard: widget.onLeave != null)
+          : _Wizard(flow: flow, onShowChanges: widget.onShowChanges, onShowPrs: widget.onShowPrs, onLeave: widget.onLeave),
     );
   }
 }
 
 /// 새 릴리스를 시작하기 전: 마지막 태그와 시작 버튼.
 class _Overview extends StatelessWidget {
-  const _Overview({required this.flow});
+  const _Overview({required this.flow, this.inWizard = false});
+
+  final bool inWizard;
 
   final ReleaseFlow flow;
 
@@ -74,6 +87,7 @@ class _Overview extends StatelessWidget {
     final note = repo.githubRemote == null
         ? l10n.bdReleaseDirectOnlyNotGitHub
         : (!env.ghReady ? '${ghUnavailableText(l10n, env)} ${l10n.bdReleaseDirectOnly}' : null);
+    final workspace = WorkspaceScope.maybeOf(context);
     final missing = missingReleaseFiles(repo.root);
     final reason = repo.remotes.isEmpty
         ? l10n.bdReleaseNeedsRemote
@@ -82,7 +96,7 @@ class _Overview extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
       children: [
-        SectionHeader(title: l10n.bdReleaseTitle),
+        if (!inWizard) SectionHeader(title: l10n.bdReleaseTitle),
         // 두 번째 OS부터: 새 버전 없이 이미 있는 릴리스에 이 컴퓨터의 패키지를 더한다.
         if (github && (hasPackageScript(repo.root) || detectReleaseWorkflows(repo.root).isNotEmpty))
           AddOsPackageCard(repo: repo, latestTag: latest?.name),
@@ -99,21 +113,51 @@ class _Overview extends StatelessWidget {
                     flow.runChecks();
                   },
             icon: const Icon(Icons.rocket_launch_rounded, size: 16),
-            label: LabelWithShortcut(l10n.bdReleaseStart, shortcutLabel('R', shift: true)),
+            label: github || repo.githubRemote == null
+                ? LabelWithShortcut(l10n.bdReleaseStart, shortcutLabel('R', shift: true))
+                : Text(l10n.bdReleaseStartDirect),
           ),
         ),
+        // gh만 없으면 먼저 풀 길을 보인다. 그대로 시작하면 PR 없이 기본 브랜치에 바로 커밋한다.
+        if (repo.githubRemote != null && !env.ghReady)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: BlockedNote(
+              l10n.bdReleaseGhWhy,
+              actions: [
+                if (!env.hasGh)
+                  BlockedAction(l10n.fdToolPathsOpen, () async {
+                    await showSettingsDialog(context, initial: SettingsSection.tools);
+                    await workspace?.checkEnvironment();
+                  })
+                else
+                  BlockedAction(
+                    l10n.bdReleaseGhLogin,
+                    () => showLoginSheet(
+                      context,
+                      env,
+                      runner: repo.runner,
+                      onChanged: () => workspace?.checkEnvironment(),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         // 릴리스 관리 (PLAN.md 3.8.6)
-        if (github) ReleaseList(key: ValueKey(repo.remoteViewEpoch), repo: repo),
+        if (github && !inWizard) ReleaseList(key: ValueKey(repo.remoteViewEpoch), repo: repo),
       ],
     );
   }
 }
 
 class _Wizard extends StatelessWidget {
-  const _Wizard({required this.flow, required this.onShowChanges});
+  const _Wizard({required this.flow, required this.onShowChanges, this.onShowPrs, this.onLeave});
+
+  final VoidCallback? onLeave;
 
   final ReleaseFlow flow;
   final VoidCallback onShowChanges;
+  final VoidCallback? onShowPrs;
 
   static const _steps = [
     ReleaseStep.check,
@@ -140,9 +184,9 @@ class _Wizard extends StatelessWidget {
         ReleaseStep.check => flow.buildRun == null
             ? l10n.bdStepCheckDone
             : '${l10n.bdStepCheckDone} · ${l10n.bdManualBuildShort(runStateLabel(l10n, flow.buildRun!.state))}',
-        ReleaseStep.version => '${flow.current} → ${flow.next} · ${flow.releaseBranch}',
+        ReleaseStep.version => '${flow.current} → ${flow.next}${flow.direct ? '' : ' · ${flow.releaseBranch}'}',
         ReleaseStep.pr => flow.pr == null ? '' : '#${flow.pr!.number} ${flow.pr!.title}',
-        ReleaseStep.merge => l10n.bdStepMergeDone(flow.pr?.number ?? 0),
+        ReleaseStep.merge => flow.direct ? '' : l10n.bdStepMergeDone(flow.pr?.number ?? 0),
         ReleaseStep.tag => flow.tag ?? '',
         ReleaseStep.notes => flow.ciMode ? l10n.bdStepNotesCiSummary : (flow.release?.url ?? ''),
         ReleaseStep.ci => flow.run == null ? '' : runStateLabel(l10n, flow.run!.state),
@@ -181,6 +225,7 @@ class _Wizard extends StatelessWidget {
                 }
                 flow.checks.clear();
                 await flow.cancel();
+                onLeave?.call();
               },
             ),
           ]),
@@ -200,7 +245,7 @@ class _Wizard extends StatelessWidget {
                     (_steps[i] == ReleaseStep.ci && !flow.ciMode && !flow.packagesLocally)),
             child: i == index ? _content(context, _steps[i]) : null,
           ),
-        if (current == ReleaseStep.done) _Done(flow: flow),
+        if (current == ReleaseStep.done) _Done(flow: flow, onLeave: onLeave),
       ],
     );
   }
@@ -209,7 +254,7 @@ class _Wizard extends StatelessWidget {
         ReleaseStep.check => _CheckStep(flow: flow, onShowChanges: onShowChanges),
         ReleaseStep.version => _VersionStep(flow: flow),
         ReleaseStep.pr => _PrStep(flow: flow),
-        ReleaseStep.merge => _MergeStep(flow: flow),
+        ReleaseStep.merge => _MergeStep(flow: flow, onShowPrs: onShowPrs),
         ReleaseStep.tag => _TagStep(flow: flow),
         ReleaseStep.notes => _NotesStep(flow: flow),
         ReleaseStep.ci => flow.ciMode ? _CiStep(flow: flow) : _PackageStep(flow: flow),
@@ -290,12 +335,15 @@ class _StepTile extends StatelessWidget {
 
 /// ✓/✕ 한 줄과 (있으면) 해결 버튼.
 class _CheckRow extends StatelessWidget {
-  const _CheckRow({required this.ok, required this.label, this.detail, this.action});
+  const _CheckRow({required this.ok, required this.label, this.detail, this.action, this.fixes = const []});
 
   final bool? ok;
   final String label;
   final String? detail;
   final Widget? action;
+
+  /// ✕일 때 이유 아래에 두는 단추들 (풀 길이 여럿이거나 이름이 길 때).
+  final List<BlockedAction> fixes;
 
   @override
   Widget build(BuildContext context) {
@@ -315,6 +363,7 @@ class _CheckRow extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label, style: theme.textTheme.bodyMedium),
             if (detail != null && detail!.isNotEmpty) Text(detail!, style: theme.textTheme.bodySmall),
+            if (ok == false && fixes.isNotEmpty) BlockedActions(fixes),
           ]),
         ),
         if (action != null && ok == false) action!,
@@ -446,6 +495,7 @@ class _CheckStep extends StatelessWidget {
     bool? c(ReleaseCheck k) => flow.checks[k];
     final wf = flow.workflow;
     final risks = flow.buildRisks;
+    final waiting = flow.waiting;
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _CheckRow(
@@ -459,17 +509,28 @@ class _CheckStep extends StatelessWidget {
         action: TextButton(
           onPressed: repo.busy
               ? null
-              : () async {
-                  final b = repo.localBranches.where((b) => b.name == flow.defaultBranch).firstOrNull;
-                  if (b != null) await RepoActions.report(context, repo.switchTo(b), done: l10n.bdDoneSwitch(b.name));
-                  await flow.runChecks();
-                },
+              : () => WorktreeActions.switchToDefault(context, repo, onSwitched: flow.runChecks),
           child: Text(l10n.bdBranchesSwitch),
         ),
       ),
       _SyncRow(flow: flow, ok: c(ReleaseCheck.synced), label: l10n.bdCheckSynced, onRecheck: flow.runChecks),
-      if (!flow.direct) _CheckRow(ok: c(ReleaseCheck.github), label: l10n.bdCheckGitHub),
-      if (flow.needsGitBash) _CheckRow(ok: c(ReleaseCheck.bash), label: l10n.bdCheckGitBash),
+      if (!flow.direct)
+        _CheckRow(
+          ok: c(ReleaseCheck.github),
+          label: l10n.bdCheckGitHub,
+          detail: c(ReleaseCheck.github) != false
+              ? null
+              : repo.githubRemote == null
+              ? l10n.bdReleaseDirectOnlyNotGitHub
+              : ghUnavailableText(l10n, RepoScope.environmentOf(context)),
+        ),
+      if (flow.needsGitBash)
+        _CheckRow(
+          ok: c(ReleaseCheck.bash),
+          label: l10n.bdCheckGitBash,
+          detail: c(ReleaseCheck.bash) == false ? l10n.bdCheckGitBashWhy : null,
+          fixes: [BlockedAction(l10n.bdCheckGitBashGet, () => launchUrl(Uri.parse('https://git-scm.com/download/win')))],
+        ),
       // 바로 커밋 방식 (PLAN.md 3.8.3 P1): 혼자 쓰는 저장소, 또는 GitHub가 아닌 저장소.
       SwitchListTile(
         dense: true,
@@ -483,7 +544,20 @@ class _CheckStep extends StatelessWidget {
       ),
       _CheckRow(
         ok: c(ReleaseCheck.hasChanges),
-        label: flow.lastTag == null ? l10n.bdCheckFirstRelease : l10n.bdCheckChangesSince(flow.releaseCommits.length, flow.lastTag!),
+        label: flow.lastTag == null ? l10n.bdCheckFirstRelease : l10n.bdCheckChangesSince(flow.newReleaseCommits.length, flow.lastTag!),
+        detail: c(ReleaseCheck.hasChanges) != false
+            ? (flow.canPromote && flow.newReleaseCommits.isEmpty ? l10n.bdCheckPromote(flow.lastTag!) : null)
+            : waiting == null
+            ? l10n.bdCheckNoChanges(flow.defaultBranch)
+            : waiting.prNumber == null
+            ? l10n.bdCheckWaiting(waiting.name, waiting.count, flow.defaultBranch)
+            : l10n.bdCheckWaitingPr(waiting.name, waiting.count, flow.defaultBranch, waiting.prNumber!),
+        fixes: [
+          if (waiting != null && waiting.prUrl != null)
+            BlockedAction(l10n.bdPrOpenOnGitHub, () => launchUrl(Uri.parse(waiting.prUrl!)))
+          else if (waiting != null && flow.github)
+            BlockedAction(l10n.bdPrCreate, repo.busy ? null : () => _createWaitingPr(context, waiting)),
+        ],
       ),
       // 새 커밋이 없다 = 다른 OS 패키지를 더하러 왔을 수 있다. 마법사 대신 그 길을 보여 준다.
       if (c(ReleaseCheck.hasChanges) == false &&
@@ -562,6 +636,15 @@ class _CheckStep extends StatelessWidget {
   }
 }
 
+extension on _CheckStep {
+  /// 기본 브랜치에 아직 없는 커밋을 PR로 올린다. 병합한 뒤 다시 점검하면 릴리스할 수 있다.
+  Future<void> _createWaitingPr(BuildContext context, WaitingBranch w) async {
+    final commits = await loadPrCommits(flow.repo, w.ref, flow.defaultBranch, flow.remote);
+    if (!context.mounted) return;
+    await showCreatePrSheetWith(context, flow.repo, head: w.name, commits: commits, onCreated: flow.runChecks);
+  }
+}
+
 Future<void> _report(BuildContext context, Future<CommandResult> run, String done) =>
     RepoActions.report(context, run, done: done);
 
@@ -612,27 +695,48 @@ class _VersionStepState extends State<_VersionStep> {
     final flow = widget.flow;
     final current = flow.current;
     final suggestion = suggestBump(current, flow.commits);
+    final stable = flow.channel == ReleaseChannel.stable;
     final options = <(BumpKind, String)>[
-      (BumpKind.patch, current.pre != null ? l10n.bdBumpFinal : 'patch'),
+      (BumpKind.patch, current.pre == null ? 'patch' : (stable ? l10n.bdBumpFinal : l10n.bdBumpNext)),
       (BumpKind.minor, 'minor'),
       (BumpKind.major, 'major'),
-      (BumpKind.prerelease, l10n.bdBumpPrerelease),
     ];
+    // 프리릴리스에서 새 커밋이 없으면 정식으로 올리는 것만 뜻이 있다.
+    final promoteOnly = flow.canPromote && flow.newReleaseCommits.isEmpty;
+    final lower = flow.next != null && flow.next!.compareTo(current) < 0;
     final taken = flow.repo.tags.map((t) => t.name).toSet();
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(l10n.bdVersionCurrent(current.toString(), flow.files.isEmpty ? l10n.bdVersionFromTag : flow.files.first.path),
           style: theme.textTheme.bodySmall),
       const SizedBox(height: AppSpacing.sm),
+      SegmentedButton<ReleaseChannel>(
+        showSelectedIcon: false,
+        segments: [
+          ButtonSegment(value: ReleaseChannel.stable, label: Text(l10n.bdChannelStable)),
+          ButtonSegment(value: ReleaseChannel.beta, label: Text(l10n.bdChannelBeta), enabled: !promoteOnly),
+          ButtonSegment(value: ReleaseChannel.rc, label: const Text('RC'), enabled: !promoteOnly),
+        ],
+        selected: {flow.channel},
+        onSelectionChanged: (v) {
+          _custom.clear();
+          flow.setChannel(v.first);
+        },
+      ),
+      if (!stable || promoteOnly) ...[
+        const SizedBox(height: 4),
+        Text(promoteOnly ? l10n.bdChannelPromoteOnly : l10n.bdChannelPreWhy, style: theme.textTheme.bodySmall),
+      ],
+      const SizedBox(height: AppSpacing.sm),
       Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
         for (final (kind, label) in options)
           () {
-            final v = bump(current, kind);
+            final v = flow.optionFor(kind);
             final selected = flow.next == v;
             final recommended = kind == suggestion.kind;
             return ChoiceChip(
               selected: selected,
-              onSelected: taken.contains(v.tag) ? null : (_) => flow.chooseVersion(v),
+              onSelected: taken.contains(v.tag) || v.compareTo(current) < 0 ? null : (_) => flow.chooseKind(kind),
               label: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(mainAxisSize: MainAxisSize.min, children: [
                   Text(label, style: theme.textTheme.labelMedium),
@@ -686,12 +790,13 @@ class _VersionStepState extends State<_VersionStep> {
         Text(l10n.bdVersionNoFiles, style: theme.textTheme.bodySmall),
       if (flow.next != null && taken.contains(flow.next!.tag))
         Text(l10n.bdTagNameExists, style: TextStyle(color: theme.colorScheme.error)),
+      if (lower) Text(l10n.bdVersionLower(current.name), style: TextStyle(color: theme.colorScheme.error)),
       CommandPreview(commands: flow.versionCommands),
       const SizedBox(height: AppSpacing.sm),
       Align(
         alignment: Alignment.centerRight,
         child: FilledButton(
-          onPressed: flow.next == null || flow.repo.busy || taken.contains(flow.next!.tag)
+          onPressed: flow.next == null || lower || flow.repo.busy || taken.contains(flow.next!.tag)
               ? null
               : () => _report(context, flow.createReleaseCommit(), l10n.bdDoneReleaseCommit(flow.next!.tag)),
           child: Text(l10n.bdVersionCommit),
@@ -754,9 +859,10 @@ class _PrStepState extends State<_PrStep> {
 // --- ④ 병합 ---------------------------------------------------------------
 
 class _MergeStep extends StatelessWidget {
-  const _MergeStep({required this.flow});
+  const _MergeStep({required this.flow, this.onShowPrs});
 
   final ReleaseFlow flow;
+  final VoidCallback? onShowPrs;
 
   @override
   Widget build(BuildContext context) {
@@ -765,6 +871,7 @@ class _MergeStep extends StatelessWidget {
     if (pr == null) {
       return TextButton(onPressed: () => flow.refreshPr(), child: Text(l10n.bdAppBarRefresh));
     }
+    final blocked = prBlockedReason(l10n, pr);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
         const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
@@ -779,6 +886,12 @@ class _MergeStep extends StatelessWidget {
       ]),
       const SizedBox(height: AppSpacing.sm),
       PrCard(pr: pr, repo: flow.repo, onChanged: () => flow.refreshPr(), showMerge: false),
+      if (blocked != null) ...[
+        const SizedBox(height: AppSpacing.sm),
+        BlockedNote(blocked, actions: [
+          if (pr.conflicting && onShowPrs != null) BlockedAction(l10n.bdMergeShowPrTab, onShowPrs),
+        ]),
+      ],
       const SizedBox(height: AppSpacing.md),
       CommandPreview(commands: flow.mergeCommands),
       const SizedBox(height: AppSpacing.sm),
@@ -801,6 +914,22 @@ class _TagStep extends StatelessWidget {
 
   final ReleaseFlow flow;
 
+  /// 이 컴퓨터에만 있는 태그를 지우고 다시 점검한다.
+  Future<void> _deleteLocalTag(BuildContext context, String tag) async {
+    final l10n = AppLocalizations.of(context);
+    final command = GitCommands.deleteTag(tag);
+    final ok = await confirmDanger(
+      context,
+      title: l10n.bdTagDeleteLocalTitle(tag),
+      message: l10n.bdTagDeleteLocalMessage,
+      confirm: l10n.bdTagDeleteLocal,
+      commands: [command],
+    );
+    if (!ok || !context.mounted) return;
+    await _report(context, flow.repo.execute(command), l10n.bdTagDeleteLocalDone(tag));
+    await flow.runTagChecks();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -821,7 +950,19 @@ class _TagStep extends StatelessWidget {
         label: l10n.bdTagCheckVersion(tag),
         detail: c(TagCheck.versionMatches) == false ? l10n.bdTagCheckVersionWrong(flow.defaultBranchVersion) : null,
       ),
-      _CheckRow(ok: c(TagCheck.tagFree), label: l10n.bdTagCheckFree(tag)),
+      _CheckRow(
+        ok: c(TagCheck.tagFree),
+        label: l10n.bdTagCheckFree(tag),
+        detail: c(TagCheck.tagFree) != false
+            ? null
+            : flow.tagOnRemote
+            ? l10n.bdTagTakenRemote
+            : l10n.bdTagTakenLocal,
+        fixes: [
+          BlockedAction(l10n.bdTagNextVersion, flow.repo.busy ? null : flow.backToNextVersion),
+          if (flow.tagOnlyLocal) BlockedAction(l10n.bdTagDeleteLocal, flow.repo.busy ? null : () => _deleteLocalTag(context, tag)),
+        ],
+      ),
       const SizedBox(height: AppSpacing.md),
       CommandPreview(commands: flow.tagPreviewCommands),
       const SizedBox(height: AppSpacing.sm),
@@ -844,7 +985,11 @@ class _TagStep extends StatelessWidget {
                       content: SizedBox(
                         width: 360,
                         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(l10n.bdTagConfirmMessage(tag, flow.defaultBranch)),
+                          Text(
+                            flow.next?.pre == null
+                                ? l10n.bdTagConfirmMessage(tag, flow.defaultBranch)
+                                : l10n.bdTagConfirmPreMessage(tag, flow.defaultBranch),
+                          ),
                           const SizedBox(height: AppSpacing.md),
                           CommandPreview(commands: flow.tagPreviewCommands),
                         ]),
@@ -931,8 +1076,9 @@ class _CiStep extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final run = flow.run;
+    final webUrl = flow.repo.githubRemote?.location?.webUrl;
     if (run == null) {
-      return Row(children: [
+      final waitingRow = Row(children: [
         const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
         const SizedBox(width: AppSpacing.sm),
         Expanded(child: Text(l10n.bdCiWaitingForRun(flow.tag ?? ''), style: theme.textTheme.bodySmall)),
@@ -943,11 +1089,37 @@ class _CiStep extends StatelessWidget {
             child: Text(l10n.bdCiStart),
           ),
       ]);
+      if (!flow.ciStartOverdue) return waitingRow;
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        waitingRow,
+        const SizedBox(height: AppSpacing.sm),
+        BlockedNote(l10n.bdCiNotStarted(flow.workflow?.file ?? 'release.yml'), actions: [
+          if (webUrl != null) BlockedAction(l10n.bdCiOpenActions, () => launchUrl(Uri.parse('$webUrl/actions'))),
+        ]),
+      ]);
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       RunView(run: run),
       if (run.done && run.state != RunState.success) ...[
         const SizedBox(height: AppSpacing.sm),
+        // 아는 이유면 로그보다 먼저 말한다.
+        if (!flow.failedForVersionMismatch && flow.ciFailure != null) ...[
+          BlockedNote(
+            switch (flow.ciFailure!) {
+              CiFailure.notary => l10n.bdCiFailNotary,
+              CiFailure.signing => l10n.bdCiFailSigning,
+              CiFailure.untranslated => l10n.bdCiFailUntranslated,
+            },
+            actions: [
+              if (webUrl != null && flow.ciFailure != CiFailure.untranslated)
+                BlockedAction(
+                  l10n.bdCiOpenSecrets,
+                  () => launchUrl(Uri.parse('$webUrl/settings/secrets/actions')),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
         if (flow.failedLog.isNotEmpty) _FailedLog(flow.failedLog),
         const SizedBox(height: AppSpacing.sm),
         if (flow.failedForVersionMismatch) ...[
@@ -1153,7 +1325,9 @@ class RunView extends StatelessWidget {
 }
 
 class _Done extends StatefulWidget {
-  const _Done({required this.flow});
+  const _Done({required this.flow, this.onLeave});
+
+  final VoidCallback? onLeave;
 
   final ReleaseFlow flow;
 
@@ -1188,6 +1362,15 @@ class _DoneState extends State<_Done> {
           const SizedBox(height: AppSpacing.sm),
           Text(r.name.isEmpty ? r.tag : r.name, style: theme.textTheme.titleSmall),
           if (r.prerelease) StatusPill(label: l10n.bdReleasePrerelease, tone: Tone.warning),
+          if (flow.publishedAsStable) ...[
+            const SizedBox(height: AppSpacing.sm),
+            BlockedNote(l10n.bdPublishedAsStable, actions: [
+              BlockedAction(
+                l10n.bdReleaseMakePrerelease,
+                flow.repo.busy ? null : () => _report(context, flow.markPrerelease(), l10n.bdDoneReleaseMadePrerelease(r.tag)),
+              ),
+            ]),
+          ],
           for (final a in r.assets)
             Text('${a.name}  ${(a.size / 1024 / 1024).toStringAsFixed(1)} MB',
                 style: AppFonts.mono.copyWith(fontSize: 11.5)),
@@ -1230,6 +1413,7 @@ class _DoneState extends State<_Done> {
             onPressed: () {
               flow.checks.clear();
               flow.cancel();
+              widget.onLeave?.call();
             },
             child: Text(l10n.commonClose),
           ),

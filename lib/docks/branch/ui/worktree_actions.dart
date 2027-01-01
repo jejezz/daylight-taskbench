@@ -81,6 +81,28 @@ abstract final class WorktreeActions {
     }
   }
 
+  /// 기본 브랜치로 전환한다. 다른 worktree가 쥐고 있으면 열지 풀지 묻고, 로컬에 없으면 원격에서 받아 만든다.
+  /// 전환됐으면 [onSwitched]를 부른다 (보관하고 다시 한 때에도).
+  static Future<void> switchToDefault(
+    BuildContext context,
+    RepoController repo, {
+    required Future<void> Function() onSwitched,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final base = repo.defaultBranch ?? 'main';
+    final held = repo.worktreeHolding(base);
+    if (held != null) {
+      await switchToHeld(context, repo, base, held);
+      if (repo.status.head == base) await onSwitched();
+      return;
+    }
+    await RepoActions.withStashRetry(context, repo, () async {
+      final r = await repo.switchToDefault();
+      if (r.ok) await onSwitched();
+      return r;
+    }, done: l10n.bdDoneSwitch(base));
+  }
+
   /// worktree를 지운다. 잠겼으면 이유만 알리고, 커밋하지 않은 변경이 있으면
   /// 폴더 이름을 입력해야 `--force`로 지운다.
   static Future<bool> remove(BuildContext context, RepoController repo, Worktree w) async {

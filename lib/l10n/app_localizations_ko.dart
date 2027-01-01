@@ -2119,9 +2119,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get bdBumpFinal => '정식';
 
   @override
-  String get bdBumpPrerelease => '프리릴리스';
-
-  @override
   String bdDoneReleaseCommit(String tag) {
     return '$tag 버전 올림을 커밋했습니다';
   }
@@ -6903,7 +6900,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get fdBetaNotaryFailed =>
-      '공증에 실패했습니다. 공증 프로필이 없으면 터미널에서 한 번 등록하세요: xcrun notarytool store-credentials daylight-notary --apple-id <Apple ID> --team-id <Team ID>';
+      '공증에 실패했습니다. 설치 파일은 만들어져 있습니다. 공증 프로필이 없으면 터미널에서 한 번 등록하세요: xcrun notarytool store-credentials daylight-notary --apple-id <Apple ID> --team-id <Team ID>';
 
   @override
   String get fdBetaStepBuild => 'release 빌드';
@@ -7480,4 +7477,432 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pcCertificateTrust => '내 장치입니다';
+
+  @override
+  String get fdBetaSign => 'Developer ID로 서명';
+
+  @override
+  String get fdBetaSignSkipped =>
+      '서명과 공증을 건너뜁니다. 다른 Mac에서는 처음 열 때 시스템 설정 → 개인정보 보호 및 보안에서 \'그래도 열기\'를 눌러야 합니다.';
+
+  @override
+  String get fdBetaNotNotarized =>
+      '공증하지 않은 파일입니다. 다른 Mac에서는 처음 열 때 시스템 설정 → 개인정보 보호 및 보안에서 \'그래도 열기\'를 눌러야 합니다.';
+
+  @override
+  String get fdBetaNotarizeOnly => '공증만 하기';
+
+  @override
+  String get fdBetaSkipNotarize => '공증 건너뛰기';
+
+  @override
+  String get fdBetaZipInstead => '설치 프로그램 대신 zip으로 묶기 (Inno Setup이 필요 없음)';
+
+  @override
+  String get fdBetaUseZip => 'zip으로 만들기';
+
+  @override
+  String get fdBetaOpenPubspec => 'pubspec.yaml 열기';
+
+  @override
+  String get fdBetaUseFallbackVersion => '0.0.0-beta로 만들기';
+
+  @override
+  String get fdBetaUnsupportedMac =>
+      '이 프로젝트에는 macos/와 android/ 폴더가 없어 이 Mac에서 만들 수 있는 베타 설치 파일이 없습니다. iPhone에는 위에서 기기를 골라 바로 설치하세요.';
+
+  @override
+  String get fdBetaUnsupportedWindows =>
+      '이 프로젝트에는 windows/와 android/ 폴더가 없어 이 PC에서 만들 수 있는 베타 설치 파일이 없습니다.';
+
+  @override
+  String get fdBusyBuild => '다른 빌드·실행이나 정리가 도는 중이라 시작할 수 없습니다.';
+
+  @override
+  String get fdBusyBeta => '베타 설치 파일을 만드는 중이라 시작할 수 없습니다.';
+
+  @override
+  String get fdBusyCleaning => '프로젝트를 정리하는 중이라 시작할 수 없습니다.';
+
+  @override
+  String fdStepsPlatformMissing(String platform) {
+    return '1. 프로젝트 폴더에서 실행합니다: flutter create --platforms=$platform .\n2. 생긴 폴더를 확인하고 커밋합니다\n3. 또는 이 프로젝트가 지원하는 다른 기기를 고릅니다';
+  }
+
+  @override
+  String get bdReleaseGhWhy =>
+      'PR을 거치는 릴리스에는 gh가 필요합니다. 지금 시작하면 PR 없이 기본 브랜치에 바로 커밋합니다.';
+
+  @override
+  String get bdReleaseGhLogin => 'GitHub 로그인';
+
+  @override
+  String get bdReleaseStartDirect => 'PR 없이 시작';
+
+  @override
+  String get bdCheckGitBashWhy => '버전 올림·패키징 스크립트를 실행하는 데 씁니다. 설치한 뒤 다시 확인하세요.';
+
+  @override
+  String get bdCheckGitBashGet => 'Git for Windows 받기';
+
+  @override
+  String bdCheckNoChanges(String branch) {
+    return '원격 $branch에 새 커밋이 없습니다. 병합되지 않은 다른 브랜치도 찾지 못했습니다.';
+  }
+
+  @override
+  String bdCheckWaiting(String name, int count, String base) {
+    return '$name의 커밋 $count개가 아직 $base에 없습니다. 릴리스는 $base에서 만드니 먼저 병합한 뒤 다시 확인하세요.';
+  }
+
+  @override
+  String bdCheckWaitingPr(String name, int count, String base, int number) {
+    return '$name의 커밋 $count개가 아직 $base에 없습니다. PR #$number을(를) 병합한 뒤 다시 확인하세요.';
+  }
+
+  @override
+  String get bdMergeShowPrTab => 'PR 탭에서 보기';
+
+  @override
+  String get bdTagTakenRemote =>
+      '원격에 이미 있는 태그입니다. 공개된 태그는 다시 쓰지 말고 다음 버전으로 만드세요.';
+
+  @override
+  String get bdTagTakenLocal => '이 컴퓨터에 이미 있는 태그입니다. 전에 만들다 멈췄을 수 있습니다.';
+
+  @override
+  String get bdTagNextVersion => '다음 버전으로';
+
+  @override
+  String get bdTagDeleteLocal => '이 컴퓨터의 태그 지우기';
+
+  @override
+  String bdTagDeleteLocalTitle(String tag) {
+    return '$tag 태그를 지울까요?';
+  }
+
+  @override
+  String get bdTagDeleteLocalMessage => '이 컴퓨터의 태그만 지웁니다. 커밋과 원격은 그대로입니다.';
+
+  @override
+  String bdTagDeleteLocalDone(String tag) {
+    return '$tag 태그를 지웠습니다';
+  }
+
+  @override
+  String bdCiNotStarted(String file) {
+    return '2분이 지나도 워크플로가 시작되지 않았습니다. 저장소의 Actions가 꺼져 있거나, 태그가 달린 커밋에 $file이(가) 없거나, GitHub가 늦는 중일 수 있습니다.';
+  }
+
+  @override
+  String get bdCiOpenActions => 'Actions 열기';
+
+  @override
+  String get bdCiOpenSecrets => '비밀 값 설정 열기';
+
+  @override
+  String get bdCiFailNotary =>
+      'Apple 공증에서 실패한 것으로 보입니다. 비밀 값 APPLE_ID, APPLE_ID_PASSWORD(앱 암호), APPLE_TEAM_ID를 확인한 뒤 다시 실행하세요.';
+
+  @override
+  String get bdCiFailSigning =>
+      'macOS 서명 인증서를 쓰지 못한 것으로 보입니다. 비밀 값 MACOS_CERTIFICATE_P12_BASE64와 MACOS_CERTIFICATE_PASSWORD를 확인한 뒤 다시 실행하세요.';
+
+  @override
+  String get bdCiFailUntranslated =>
+      '번역이 빠진 문구가 있어 멈췄습니다. 번역을 채워 커밋한 뒤 새 버전으로 다시 릴리스하세요. 다시 실행해도 같은 결과입니다.';
+
+  @override
+  String fdBetaNumberLast(int number, int count) {
+    return '지난번 beta.$number, 그 뒤 커밋 $count개';
+  }
+
+  @override
+  String fdBetaNumberSame(int number) {
+    return '지난번과 같은 커밋이라 번호가 그대로입니다 (beta.$number)';
+  }
+
+  @override
+  String fdBetaNumberLastOnly(int number) {
+    return '지난번 beta.$number';
+  }
+
+  @override
+  String get fdBetaNumberEdit => '베타 번호 고치기';
+
+  @override
+  String get fdBetaNumberHelp =>
+      '다른 컴퓨터에서 만든 베타와 번호를 맞출 때 씁니다. 다음 베타는 이 번호부터 이어집니다.';
+
+  @override
+  String get fdBetaNumberInvalid => '1 이상의 숫자를 적으세요.';
+
+  @override
+  String get fdBetaDirty => '커밋하지 않은 변경도 들어갑니다. 버전 끝에 .dirty가 붙습니다.';
+
+  @override
+  String get fdBetaPresetQuick => '빠르게';
+
+  @override
+  String get fdBetaPresetShare => '다른 사람에게';
+
+  @override
+  String get fdBetaReuse => '지난 빌드 다시 쓰기 (같은 커밋·같은 옵션이라 빌드를 건너뜀)';
+
+  @override
+  String fdBuildOptionsUsed(String options) {
+    return '빌드 옵션: $options';
+  }
+
+  @override
+  String get makeTitle => '만들기';
+
+  @override
+  String get makeStepWhat => '무엇을';
+
+  @override
+  String get makeStepTarget => '대상';
+
+  @override
+  String get makeStepCheck => '확인';
+
+  @override
+  String get makeStepRun => '실행';
+
+  @override
+  String get makeStepMake => '만들기';
+
+  @override
+  String get makeProject => '프로젝트';
+
+  @override
+  String get makeBranch => '브랜치';
+
+  @override
+  String makeBranchCurrent(String branch) {
+    return '$branch (지금 브랜치)';
+  }
+
+  @override
+  String makeBranchDetached(String sha) {
+    return '브랜치 없음 ($sha)';
+  }
+
+  @override
+  String makeLastCommit(String subject, String when) {
+    return '마지막 커밋: $subject · $when';
+  }
+
+  @override
+  String makeChanges(int count) {
+    return '커밋하지 않은 변경 $count개';
+  }
+
+  @override
+  String makeWillSwitch(String branch) {
+    return '[다음]을 누르면 $branch 브랜치로 전환합니다.';
+  }
+
+  @override
+  String makeCarryChanges(int count) {
+    return '커밋하지 않은 변경 $count개는 그대로 가져갑니다. 겹쳐서 전환할 수 없으면 보관(stash)할지 묻습니다.';
+  }
+
+  @override
+  String get makeKind => '종류';
+
+  @override
+  String get makeLocal => '로컬';
+
+  @override
+  String get makeLocalHelp => '이 컴퓨터나 연결한 기기에서 실행합니다. 아무것도 올라가지 않습니다.';
+
+  @override
+  String get makeBeta => '베타';
+
+  @override
+  String get makeBetaHelp => '테스터에게 건넬 파일을 만듭니다. 버전 올림·태그·업로드가 없습니다.';
+
+  @override
+  String get makeRelease => '정식';
+
+  @override
+  String makeReleaseHelp(String branch) {
+    return '버전을 올리고 태그를 달아 공개합니다. 프리릴리스도 됩니다. $branch에서만 만듭니다.';
+  }
+
+  @override
+  String get makeBetaFlutterOnly => '베타는 아직 Flutter 프로젝트만 됩니다.';
+
+  @override
+  String get makeNoProject => '이 폴더에서 빌드할 프로젝트를 찾지 못했습니다.';
+
+  @override
+  String makeBusy(String dock) {
+    return '$dock에서 만드는 중이라 브랜치와 종류를 바꿀 수 없습니다.';
+  }
+
+  @override
+  String get makeShowProgress => '진행 보기';
+
+  @override
+  String get makeNextTarget => '다음: 대상';
+
+  @override
+  String get makeNextCheck => '다음: 확인';
+
+  @override
+  String get makeBack => '처음으로';
+
+  @override
+  String get makeThenBeta => '이어서 베타 만들기';
+
+  @override
+  String get makeThenRelease => '이어서 정식 릴리스';
+
+  @override
+  String get bdBumpNext => '다음 번호';
+
+  @override
+  String get bdChannelStable => '정식';
+
+  @override
+  String get bdChannelBeta => '베타';
+
+  @override
+  String get bdChannelPreWhy =>
+      'GitHub에 프리릴리스로 공개합니다. \'최신 릴리스\'로 보이지 않고, 나중에 정식으로 올릴 수 있습니다.';
+
+  @override
+  String get bdChannelPromoteOnly => '마지막 프리릴리스 뒤로 새 커밋이 없어 정식으로만 올릴 수 있습니다.';
+
+  @override
+  String bdCheckPromote(String tag) {
+    return '새 커밋은 없지만 $tag를 정식으로 올릴 수 있습니다.';
+  }
+
+  @override
+  String bdVersionLower(String version) {
+    return '지금 버전 $version보다 낮습니다.';
+  }
+
+  @override
+  String bdTagConfirmPreMessage(String tag, String branch) {
+    return '$branch의 병합 커밋에 $tag를 답니다. push하면 프리릴리스로 공개되고, 태그는 옮기거나 지우지 않는 것이 규칙입니다.';
+  }
+
+  @override
+  String get bdPublishedAsStable =>
+      '프리릴리스 버전인데 정식 릴리스로 올라갔습니다. 모두에게 \'최신\'으로 보입니다.';
+
+  @override
+  String get makeStepPrepare => '점검 · 버전 · 태그';
+
+  @override
+  String get makeNextRelease => '다음: 점검';
+
+  @override
+  String makeReleaseOn(String base) {
+    return '정식은 $base에서 만듭니다. [다음]을 누르면 $base 브랜치로 전환합니다.';
+  }
+
+  @override
+  String makeReleaseGap(String branch, int count, String base) {
+    return '$branch의 커밋 $count개가 아직 $base에 없습니다. 지금 [다음]을 누르면 $base에 있는 것만 릴리스합니다.';
+  }
+
+  @override
+  String makeReleaseGapNone(String branch, String base) {
+    return '$branch의 커밋은 모두 $base에 있습니다.';
+  }
+
+  @override
+  String makeReleaseGapPr(String branch, String base) {
+    return '$branch → $base PR 만들기';
+  }
+
+  @override
+  String get makeReleaseGapMerge => '먼저 이 PR을 병합하세요.';
+
+  @override
+  String makeReleaseGapNoGh(String base) {
+    return '먼저 $base에 병합하세요. GitHub 저장소가 아니거나 gh가 준비되지 않아 여기서 PR을 만들 수 없습니다.';
+  }
+
+  @override
+  String makeReleaseUnpushed(int count) {
+    return '이 브랜치에 아직 올리지 않은 커밋 $count개는 PR에 들어가지 않습니다.';
+  }
+
+  @override
+  String get makeReleaseAsBeta => '대신 베타로 만들기';
+
+  @override
+  String makeReleaseDirty(int count, String base) {
+    return '커밋하지 않은 변경 $count개가 있어 $base 브랜치로 전환하지 않습니다. 먼저 커밋하거나 보관하세요.';
+  }
+
+  @override
+  String makeReleaseResume(String tag) {
+    return '$tag 릴리스가 진행 중입니다.';
+  }
+
+  @override
+  String get makeReleaseResumeAction => '이어서 하기';
+
+  @override
+  String get makeHistoryTried => '실행 확인';
+
+  @override
+  String get makeHistoryBeta => '베타';
+
+  @override
+  String get makeHistoryRelease => '릴리스';
+
+  @override
+  String get makeHistoryNotYet => '아직 안 함';
+
+  @override
+  String makeHistoryBehind(int count, String label) {
+    return '커밋 $count개 전 ($label)';
+  }
+
+  @override
+  String makeHistoryElsewhere(String label) {
+    return '다른 커밋 ($label)';
+  }
+
+  @override
+  String makeHistoryDirty(String label) {
+    return '커밋하지 않은 변경을 담음 ($label)';
+  }
+
+  @override
+  String makeHistoryReleased(String tag) {
+    return '$tag에 들어 있음';
+  }
+
+  @override
+  String makeHistorySinceTag(String tag, int count) {
+    return '$tag 뒤로 커밋 $count개';
+  }
+
+  @override
+  String get makeHistoryNoTag => '아직 없음';
+
+  @override
+  String get makeConfirm => '확인함';
+
+  @override
+  String get makeConfirmAsk => '앱이 잘 되는지 봤으면 이 커밋에 남겨 두세요.';
+
+  @override
+  String get makeConfirmAskDirty =>
+      '앱이 잘 되는지 봤으면 남겨 두세요. 커밋하지 않은 변경을 담아 실행한 것으로 적습니다.';
+
+  @override
+  String get makeConfirmed => '실행 확인을 남겼습니다.';
+
+  @override
+  String get makeNextPill => '다음 할 일';
 }

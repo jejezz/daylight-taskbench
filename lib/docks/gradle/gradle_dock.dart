@@ -11,17 +11,21 @@ import 'package:flutter/material.dart';
 
 import '../../core/run_session.dart';
 import '../../core/tool_paths.dart';
+import '../../core/ui/device_list.dart';
 import '../../l10n/app_localizations.dart';
+import '../../theme/app_theme.dart';
 import '../../theme/taskbench_style.dart';
 import '../../workspace/git_state.dart';
 import '../../workspace/project_detector.dart';
 import '../../workspace/workspace.dart';
 import '../dock_module.dart';
+import '../started_view.dart';
 import 'detect/gradle_detector.dart';
 import '../../core/check_status.dart';
 import 'detect/gradle_project.dart';
 import 'run/gradle_controller.dart';
 import 'ui/gradle_dock_body.dart';
+import 'ui/gradle_run_tab.dart';
 import 'ui/gradle_labels.dart';
 
 class GradleDock extends DockModule {
@@ -244,4 +248,36 @@ class GradleDock extends DockModule {
 
   @override
   Widget body(BuildContext context, Workspace w) => GradleDockBody(dock: this, workspace: w);
+
+  @override
+  LocalRun? localRun(Workspace w) => _controller?.localRun;
+
+  @override
+  String? projectPath(Workspace w) => selected(w)?.path;
+
+  @override
+  Widget makeView(BuildContext context, Workspace w, MakeKind kind) {
+    final c = _controller;
+    if (c == null) return const SizedBox.shrink();
+    return StartedView(
+      start: ensureStarted,
+      listenable: Listenable.merge([this, c]),
+      builder: (_) => GradleRunTab(
+          controller: c,
+          log: w.runner.log,
+          leading: [
+            if (c.isAndroid) ...[
+              DeviceListSection(
+                devices: c.devices,
+                selectedId: c.selectedId,
+                loading: c.loadingDevices,
+                onRefresh: c.refreshDevices,
+                onSelect: c.selectDevice,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+            ],
+          ],
+        ),
+    );
+  }
 }

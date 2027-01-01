@@ -87,6 +87,10 @@ class AvaloniaController extends ChangeNotifier {
   AvaloniaOptions options = const AvaloniaOptions();
 
   bool running = false;
+
+  /// 도는 중인 일 (위저드가 어느 커밋을 실행했는지 적는 데 쓴다).
+  LocalRun? localRun;
+
   List<StepStatus> statuses = const [];
   AvaloniaFailure? hint;
   String? missingCommand;
@@ -226,6 +230,12 @@ class AvaloniaController extends ChangeNotifier {
     if (running || !p.runnable) return;
     running = true;
     final folder = project?.path ?? '';
+    localRun = LocalRun(
+      folder: folder,
+      target: action == AvaloniaAction.run ? 'dotnet run' : 'NativeAOT',
+      builds: true,
+      launches: p.steps.any((s) => s.interactive),
+    );
     hint = null;
     missingCommand = null;
     lastAction = action;
@@ -242,9 +252,11 @@ class AvaloniaController extends ChangeNotifier {
       if (r.exitCode == 127) missingCommand = p.steps[failed].args.first;
       hint = explainAvaloniaFailure(r.combined);
     }
+    final run = localRun;
+    localRun = null;
     running = false;
     notifyListeners();
-    _ended(RunEnd.of(out, p.steps, folder: folder));
+    _ended(RunEnd.of(out, p.steps, folder: folder, run: run));
   }
 
   void cancel() => _session.cancel();

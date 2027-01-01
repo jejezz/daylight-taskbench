@@ -147,6 +147,7 @@ class PrCard extends StatefulWidget {
     required this.repo,
     required this.onChanged,
     this.showMerge = true,
+    this.deleteBranch = true,
     this.activity,
   });
 
@@ -155,6 +156,9 @@ class PrCard extends StatefulWidget {
   final VoidCallback onChanged;
   final bool showMerge;
 
+  /// '병합한 뒤 브랜치 지우기'의 처음 값.
+  final bool deleteBranch;
+
   /// 미리 읽은 리뷰·코멘트 (테스트용). 없으면 카드가 gh로 읽는다.
   final List<PrActivity>? activity;
 
@@ -162,9 +166,20 @@ class PrCard extends StatefulWidget {
   State<PrCard> createState() => _PrCardState();
 }
 
+/// 지금 병합할 수 없거나 미루는 편이 나은 이유. 없으면 null. 릴리스 마법사의 병합 단계도 쓴다.
+String? prBlockedReason(AppLocalizations l10n, PullRequest pr) {
+  final c = pr.checks;
+  if (!pr.open) return null;
+  if (pr.draft) return l10n.bdPrBlockedDraft;
+  if (pr.conflicting) return l10n.bdPrBlockedConflict;
+  if (c.failed > 0) return l10n.bdPrBlockedChecks(c.failedNames.join(', '));
+  if (c.pending > 0) return l10n.bdPrBlockedPending(c.pending);
+  return pr.reviewRequired ? l10n.bdPrBlockedReview : null;
+}
+
 class _PrCardState extends State<PrCard> {
   PrMergeMethod _method = PrMergeMethod.merge;
-  bool _deleteBranch = true;
+  late bool _deleteBranch = widget.deleteBranch;
 
   @override
   Widget build(BuildContext context) {
@@ -183,19 +198,7 @@ class _PrCardState extends State<PrCard> {
             : (l10n.bdPrStateOpen, Tone.success),
     };
 
-    final blocker = !pr.open
-        ? null
-        : pr.draft
-        ? l10n.bdPrBlockedDraft
-        : pr.conflicting
-        ? l10n.bdPrBlockedConflict
-        : c.failed > 0
-        ? l10n.bdPrBlockedChecks(c.failedNames.join(', '))
-        : c.pending > 0
-        ? l10n.bdPrBlockedPending(c.pending)
-        : pr.reviewRequired
-        ? l10n.bdPrBlockedReview
-        : null;
+    final blocker = prBlockedReason(l10n, pr);
 
     final mergeCommands = [
       GhCommands.prMerge(pr.number, _method, deleteBranch: _deleteBranch),

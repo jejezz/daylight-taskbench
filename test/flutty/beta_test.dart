@@ -37,6 +37,7 @@ class _Runner extends CommandRunner {
   _Runner(this.answers) : super(log: CommandLog(), path: '/usr/bin');
   final Map<String, CommandResult> answers;
   final ran = <List<String>>[];
+  void Function(List<String> args)? onRun;
 
   @override
   Future<CommandResult> run(
@@ -51,6 +52,8 @@ class _Runner extends CommandRunner {
     void Function(String chunk)? onOutput,
   }) async {
     ran.add(args);
+    onRun?.call(args);
+    if (handle?.cancelled ?? false) return const CommandResult(-15, '', '');
     for (var n = args.length; n > 0; n--) {
       final a = answers[args.take(n).join(' ')];
       if (a != null) return a;
@@ -212,6 +215,19 @@ void main() {
     });
   });
 
+  test('Windows: zip skips the installer even without Inno Setup', () {
+    final p = buildBetaPlan(
+      project: _mac,
+      facts: _facts(iss: r'C:\p\app.iss'),
+      hostIsMac: false,
+      hostIsWindows: true,
+      zip: true,
+    )!;
+    expect(p.runnable, isTrue);
+    expect(p.steps.map((s) => s.kind), [BetaStepKind.build, BetaStepKind.zip]);
+    expect(p.output, endsWith('.zip'));
+  });
+
   group('Android plan', () {
     const both = FlutterProject(
       path: '/p/app',
@@ -308,7 +324,7 @@ void main() {
       });
       final c = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false);
       final f = (await c.readFacts(_mac))!;
-      expect(f.version.full, '1.3.1-beta+abc1234.dirty');
+      expect(f.version.full, '1.3.1-beta.1+abc1234.dirty');
       expect(f.displayName, 'Daylight Taskbench');
       expect(f.signIdentity, 'Developer ID Application: Me (T)');
       expect(runner.ran, anyElement(equals(['git', 'tag', '--list', 'v1.3.0'])));
@@ -329,7 +345,7 @@ void main() {
       );
       final runner = _Runner({'git rev-parse --short': const CommandResult(0, 'abc1234\n', '')});
       final c = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false);
-      expect((await c.readFacts(project))!.version.full, '2.0.0-beta+abc1234');
+      expect((await c.readFacts(project))!.version.full, '2.0.0-beta.1+abc1234');
       expect(runner.ran, anyElement(equals(['git', 'tag', '--list', 'v2.0.0'])));
     });
 
@@ -357,7 +373,7 @@ void main() {
         expect(c.facts?.version.full, version);
       }
 
-      await until('1.4.0-beta');
+      await until('1.4.0-beta.1');
       // 편집기처럼 다른 파일에 쓰고 바꿔치기한다.
       File('${dir.path}/pubspec.tmp')
         ..writeAsStringSync('name: app\nversion: 1.5.0-beta.2+32\n')
@@ -407,10 +423,10 @@ void main() {
       final c = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false, watchPubspec: false, onRunEnded: ends.add)
         ..update(project, const BuildOptions());
       await c.start();
-      expect([ends.single!.ok, ends.single!.what, ends.single!.folder], [true, 'app-0.2.0-beta+abc1234-android.apk', dir.path]);
+      expect([ends.single!.ok, ends.single!.what, ends.single!.folder], [true, 'app-0.2.0-beta.1+abc1234-android.apk', dir.path]);
       expect(c.facts!.androidDebugSigned, isTrue);
       expect(runner.ran.where((a) => a.first == 'security'), isEmpty);
-      expect(c.output, '${dir.path}/build/beta/app-0.2.0-beta+abc1234-android.apk');
+      expect(c.output, '${dir.path}/build/beta/app-0.2.0-beta.1+abc1234-android.apk');
       expect(File(c.output!).readAsStringSync(), 'apk');
       expect(apk.existsSync(), isTrue);
     });
@@ -447,7 +463,7 @@ void main() {
         ..update(project, const BuildOptions());
       await c.start();
       expect(c.statuses, everyElement(StepStatus.done));
-      expect(c.output, '${dir.path}/build/beta/App-0.2.0-beta+abc1234-macos.dmg');
+      expect(c.output, '${dir.path}/build/beta/App-0.2.0-beta.1+abc1234-macos.dmg');
       expect(Link('${dir.path}/build/beta/dmg/Applications').targetSync(), '/Applications');
       expect(runner.ran.where((a) => a.first == 'hdiutil'), hasLength(1));
     }, skip: macOnly);
@@ -476,8 +492,98 @@ void main() {
       busy = false;
       await c.start();
       expect(c.failure, BetaFailure.notary);
-      expect(c.output, isNull);
+      // DMG는 이미 만들어졌다 — 버리지 않고 공증만 다시 할 수 있다.
+      expect(c.output, endsWith('-macos.dmg'));
+      expect(c.notarized, isFalse);
+      expect(c.canNotarizeOnly, isTrue);
       expect(c.statuses.last, StepStatus.pending);
+
+      runner.answers.remove('xcrun notarytool');
+      runner.ran.clear();
+      await c.notarizeOnly();
+      expect(runner.ran.map((a) => a.take(2).join(' ')), ['xcrun notarytool', 'xcrun stapler']);
+      expect([c.failure, c.notarized, c.canNotarizeOnly], [null, true, false]);
+      expect(c.output, endsWith('-macos.dmg'));
+      expect(c.statuses, everyElement(StepStatus.done));
+    });
+
+    test('stopping during notarization keeps the DMG; stopping the build does not', () async {
+      final dir = await Directory.systemTemp.createTemp('beta_test');
+      addTearDown(() => dir.delete(recursive: true));
+      final project = FlutterProject(
+        path: dir.path,
+        name: 'app',
+        version: '0.2.0',
+        hasIos: false,
+        hasAndroid: false,
+        hasMacos: true,
+        macosAppName: 'App',
+      );
+      final runner = _Runner({
+        'security find-identity': const CommandResult(0, '"Developer ID Application: Me (T)"', ''),
+      });
+      final c = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false)
+        ..update(project, const BuildOptions());
+      runner.onRun = (args) {
+        if (args.contains('notarytool')) {
+          expect(c.notarizing, isTrue);
+          c.cancel();
+        }
+      };
+      await c.start();
+      expect([c.failure, c.notarized, c.canNotarizeOnly], [null, false, true]);
+      expect(c.output, endsWith('-macos.dmg'));
+
+      runner.onRun = (args) {
+        if (args.first == 'flutter') {
+          expect(c.notarizing, isFalse);
+          c.cancel();
+        }
+      };
+      await c.start();
+      expect(c.output, isNull);
+      expect(c.canNotarizeOnly, isFalse);
+    });
+
+    test('signing and the installer can be skipped, and the choice is remembered', () async {
+      final runner = _Runner({
+        'security find-identity': const CommandResult(0, '"Developer ID Application: Me (T)"', ''),
+      });
+      final c = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false, watchPubspec: false)
+        ..update(_mac, const BuildOptions());
+      await c.refresh();
+      expect(c.plan!.steps.map((s) => s.kind), contains(BetaStepKind.notarize));
+      c.setSign(false);
+      c.setZip(true);
+      expect(c.plan!.steps.map((s) => s.kind), [BetaStepKind.build, BetaStepKind.copy, BetaStepKind.image]);
+
+      final again = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false, watchPubspec: false)
+        ..update(_mac, const BuildOptions());
+      await again.refresh();
+      expect([again.sign, again.zip], [false, true]);
+    });
+
+    test('an unreadable version blocks until the fallback is accepted', () async {
+      const odd = FlutterProject(
+        path: '/p/odd',
+        name: 'odd',
+        version: 'next',
+        hasIos: false,
+        hasAndroid: false,
+        hasMacos: true,
+        macosAppName: 'Odd',
+      );
+      final runner = _Runner({'git rev-parse --short': const CommandResult(0, 'abc1234\n', '')});
+      final c = BetaController(runner: runner, hostIsMac: true, hostIsWindows: false, watchPubspec: false)
+        ..update(odd, const BuildOptions());
+      await c.refresh();
+      expect(c.plan, isNull);
+      await c.acceptFallbackVersion();
+      expect(c.facts!.version.full, '0.0.0-beta.1+abc1234');
+      expect(c.plan!.runnable, isTrue);
+      // 다른 프로젝트까지 따라가지 않는다.
+      c.update(_mac, const BuildOptions());
+      expect(c.useFallbackVersion, isFalse);
     });
   });
 
@@ -509,12 +615,105 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     });
     await tester.pump();
-    expect(find.text('Version 1.3.1-beta+abc1234'), findsOneWidget);
+    expect(find.text('Version 1.3.1-beta.1+abc1234'), findsOneWidget);
     expect(find.text('Signed with Developer ID Application: Me (TEAM123456)'), findsOneWidget);
     expect(find.textContaining('Notarize'), findsWidgets);
     expect(find.text('6. Staple the ticket'), findsOneWidget);
     expect(find.text('Make beta installer'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  Future<void> pumpSection(WidgetTester tester, BetaController c) async {
+    tester.view.physicalSize = const Size(380, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ListenableBuilder(
+              listenable: c,
+              builder: (_, _) => SingleChildScrollView(child: BetaSection(controller: c)),
+            ),
+          ),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pump();
+  }
+
+  FilledButton makeButton(WidgetTester tester) => tester.widget<FilledButton>(
+    find.ancestor(of: find.text('Make beta installer'), matching: find.bySubtype<FilledButton>()),
+  );
+
+  testWidgets('turning signing off drops notarizing and says what the receiver will see', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final c = BetaController(
+      runner: _Runner({'security find-identity': const CommandResult(0, '"Developer ID Application: Me (T)"', '')}),
+      hostIsMac: true,
+      hostIsWindows: false,
+    )..update(_mac, const BuildOptions());
+    await pumpSection(tester, c);
+    await tester.tap(find.text('Sign with Developer ID'));
+    await tester.pump();
+    expect(find.textContaining('Signing and notarizing are skipped'), findsOneWidget);
+    expect(find.text('3. Make the DMG'), findsOneWidget);
+    expect(makeButton(tester).onPressed, isNotNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('without Inno Setup a zip can be made instead', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    late Directory dir;
+    await tester.runAsync(() async {
+      dir = await Directory.systemTemp.createTemp('beta_test');
+      File('${dir.path}/installer/windows/app.iss')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('');
+    });
+    addTearDown(() => tester.runAsync(() => dir.delete(recursive: true)));
+    final c = BetaController(runner: _Runner({}), hostIsMac: false, hostIsWindows: true, watchPubspec: false)
+      ..update(
+        FlutterProject(
+          path: dir.path,
+          name: 'app',
+          version: '1.0.0',
+          hasIos: false,
+          hasAndroid: false,
+          hasWindows: true,
+          windowsBinaryName: 'app',
+        ),
+        const BuildOptions(),
+      );
+    await pumpSection(tester, c);
+    expect(makeButton(tester).onPressed, isNull);
+    await tester.tap(find.text('Make a zip'));
+    await tester.pump();
+    expect(makeButton(tester).onPressed, isNotNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('another build in progress is explained and can be stopped', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    var busy = true;
+    final c = BetaController(
+      runner: _Runner({}),
+      hostIsMac: true,
+      hostIsWindows: false,
+      isBusyElsewhere: () => busy,
+      stopElsewhere: () => busy = false,
+    )..update(_mac, const BuildOptions());
+    await pumpSection(tester, c);
+    expect(makeButton(tester).onPressed, isNull);
+    await tester.tap(find.text('Stop'));
+    c.update(_mac, const BuildOptions());
+    await tester.pump();
+    expect(busy, isFalse);
+    expect(makeButton(tester).onPressed, isNotNull);
   });
 
   testWidgets('a project with macOS and Android offers both targets', (tester) async {
@@ -608,14 +807,14 @@ void main() {
       ),
     );
     await settle();
-    expect(find.text('Version 1.4.0-beta'), findsOneWidget);
+    expect(find.text('Version 1.4.0-beta.1'), findsOneWidget);
 
     await tester.runAsync(() async {
       File('${dir.path}/pubspec.yaml').writeAsStringSync('name: app\nversion: 1.5.0-beta.2+32\n');
     });
     await settle();
     // 감시가 꺼져 있으니 단추를 누르기 전에는 그대로다.
-    expect(find.text('Version 1.4.0-beta'), findsOneWidget);
+    expect(find.text('Version 1.4.0-beta.1'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Read again'));
     await settle();

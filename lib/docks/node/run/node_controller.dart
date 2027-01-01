@@ -83,6 +83,10 @@ class NodeController extends ChangeNotifier {
   String? droppedTarget;
 
   bool running = false;
+
+  /// 도는 중인 일 (위저드가 어느 커밋을 실행했는지 적는 데 쓴다).
+  LocalRun? localRun;
+
   List<StepStatus> statuses = const [];
   NodeFailure? hint;
   String? missingCommand;
@@ -277,6 +281,12 @@ class NodeController extends ChangeNotifier {
     if (running || !p.runnable) return;
     running = true;
     final folder = project?.path ?? '';
+    localRun = LocalRun(
+      folder: folder,
+      target: target ?? '',
+      builds: true,
+      launches: p.steps.any((s) => s.interactive),
+    );
     hint = null;
     missingCommand = null;
     lastTarget = target;
@@ -294,9 +304,11 @@ class NodeController extends ChangeNotifier {
       if (r.exitCode == 127) missingCommand = p.steps[failed].args.first;
       hint = explainNodeFailure(r.combined);
     }
+    final run = localRun;
+    localRun = null;
     running = false;
     notifyListeners();
-    _ended(RunEnd.of(out, p.steps, folder: folder));
+    _ended(RunEnd.of(out, p.steps, folder: folder, run: run));
     onRunFinished?.call();
   }
 

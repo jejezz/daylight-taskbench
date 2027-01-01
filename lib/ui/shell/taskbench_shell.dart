@@ -13,6 +13,8 @@ import 'package:window_manager/window_manager.dart';
 
 import '../../app_identity.dart';
 import '../../docks/branch/branch_dock.dart';
+import '../../docks/branch/github/models.dart' show WorkflowRun;
+import '../../docks/branch/ui/tabs/release_tab.dart' show runNoticeKind, runStateLabel;
 import '../../docks/dock_module.dart';
 import '../../docks/registry.dart';
 import '../../editor/editor_controller.dart';
@@ -62,6 +64,9 @@ import '../../core/notice_center.dart';
 import '../../core/run_session.dart' show RunEnd;
 import '../../window/window_mode.dart';
 import '../style/aurora_background.dart';
+import 'make/make_flow.dart';
+import 'make/make_panel.dart';
+import 'make/make_records.dart';
 import 'notice_panel.dart';
 import 'panel_host.dart';
 import 'panels/center_area.dart';
@@ -329,6 +334,10 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   /// 마지막으로 본 실행기 — 사이드바의 Runner 를 누르면 여기로 돌아온다.
   String? _runnerId;
 
+  /// 만들기 위저드 — 다른 패널을 봐도 고른 것과 진행이 남는다.
+  late final MakeFlow _make;
+  late final MakeRecords _records;
+
   /// 셸 단축키가 듣는 자리. 포커스를 쥔 패널이 숨으면 여기로 돌려준다.
   final _shellFocus = FocusNode(debugLabel: 'shell');
   bool _dragging = false;
@@ -371,6 +380,9 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _restoreRunner = _runnerId = ws.prefs.getString(_expandedKey);
+    widget.docks.whereType<BranchDock>().firstOrNull
+      ?..onReleaseRunEnded = _releaseRunEnded
+      ..lastLocalBeta = _lastLocalBeta;
     for (final d in widget.docks) {
       d
         ..onRunEnded = ((e) => _runEnded(d, e))
@@ -398,6 +410,9 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     ws.openHandler = _openPath;
     ws.pickFolderHandler = _pickAndOpen;
     ws.openFileHandler = _openFile;
+    ws.makeHandler = _showMake;
+    _make = MakeFlow(ws);
+    _records = MakeRecords(ws, [for (final d in widget.docks) if (d.isRunner) d]);
     ws.openLocationHandler = _openLocation;
     widget.editor?.pickSavePath = _pickSavePath;
     ws.addListener(_syncTitle);
@@ -465,7 +480,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     _startRemote = false;
     if (ws.isOpen) {
       final panels = widget.panels;
-      const work = [PanelId.git, PanelId.runner, PanelId.explorer, PanelId.editor, PanelId.terminal];
+      const work = [PanelId.make, PanelId.git, PanelId.runner, PanelId.explorer, PanelId.editor, PanelId.terminal];
       if (!work.any(panels.isShown)) {
         panels.show(panels.isOpen(PanelId.runner) ? PanelId.runner : PanelId.git);
       }
@@ -508,6 +523,8 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   /// 빌드·실행이 끝난 것을 알림에 남긴다. 잠깐 뜨는 메시지는 없다 — 상태 막대와 칸에 보인다.
   void _runEnded(DockModule dock, RunEnd end) {
     if (!mounted) return;
+    _make.ended(dock.id, end);
+    _records.ended(dock.id, end);
     final l10n = AppLocalizations.of(context);
     ws.notices.add(
       end.ok ? NoticeKind.done : NoticeKind.failure,
@@ -515,6 +532,27 @@ class _TaskbenchShellState extends State<TaskbenchShell>
       detail: end.output,
       project: folderName(end.folder),
     );
+  }
+
+  /// 릴리스 CI·수동 빌드가 끝났다. 창이 뒤에 있으면 OS 알림도 띄운다 (PLAN.md 3.8.5).
+  void _releaseRunEnded(WorkflowRun run, {required bool manualBuild}) {
+    final branch = widget.docks.whereType<BranchDock>().firstOrNull;
+    if (!mounted || branch == null) return;
+    final l10n = AppLocalizations.of(context);
+    final state = runStateLabel(l10n, run.state);
+    final title = manualBuild ? l10n.bdNotifyManualBuild(state) : l10n.bdNotifyReleaseRun(branch.flow?.tag ?? '', state);
+    ws.addNotice(runNoticeKind(run.state), title);
+    branch.servicesFor(ws).notifyIfAway(title, ws.repo?.name ?? '');
+  }
+
+  /// 공개하는 베타의 번호가 이 컴퓨터에서 만든 베타보다 낮아지지 않게 Git 칸에 알려 준다 (칸은 서로를 모른다).
+  Future<int> _lastLocalBeta(String series) async {
+    var last = 0;
+    for (final d in widget.docks) {
+      final n = await d.lastBetaNumber(series);
+      if (n > last) last = n;
+    }
+    return last;
   }
 
   StreamSubscription<void>? _refreshRequests;
@@ -550,6 +588,9 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     if (ws.refreshHandler == _refresh) ws.refreshHandler = null;
     if (ws.openHandler == _openPath) ws.openHandler = null;
     if (ws.pickFolderHandler == _pickAndOpen) ws.pickFolderHandler = null;
+    if (ws.makeHandler == _showMake) ws.makeHandler = null;
+    _make.dispose();
+    _records.dispose();
     if (ws.openFileHandler == _openFile) ws.openFileHandler = null;
     if (ws.openLocationHandler == _openLocation) ws.openLocationHandler = null;
     ws.unregisterBusyCheck(_anyBusy);
@@ -876,12 +917,18 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     _explorerView.value = ExplorerView.problems;
   }
 
+  void _showMake() {
+    if (ws.isOpen) widget.panels.show(PanelId.make);
+  }
+
   /// Git 칸의 브랜치 탭을 보인다.
-  void _showBranches() {
+  void _showBranches() => _showGitTab(branchTabBranches);
+
+  void _showGitTab(int tab) {
     final branch = widget.docks.whereType<BranchDock>().firstOrNull;
     if (branch == null) return;
     _select(branch.id);
-    branch.showTab(branchTabBranches);
+    branch.showTab(tab);
   }
 
   // ── 칸 ──────────────────────────────────────────────────────────────────
@@ -971,6 +1018,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     );
 
     return [
+      item(PanelId.make, icon: Icons.inventory_2_outlined, label: l10n.makeTitle),
       for (final d in shown)
         if (!_isRun(d))
           item(
@@ -1040,6 +1088,23 @@ class _TaskbenchShellState extends State<TaskbenchShell>
       for (final id in PanelId.values)
         if (_built.contains(id))
           switch (id) {
+            PanelId.make => PanelEntry(
+              id: id,
+              bodyKey: _panelKeys[id]!,
+              icon: Icons.inventory_2_outlined,
+              label: l10n.makeTitle,
+              builder: (_) => MakePanel(
+                flow: _make,
+                records: _records,
+                workspace: ws,
+                runners: [for (final d in runs) if (d.isRunner) d],
+                runnerId: _runnerOf(shown)?.id,
+                onRunner: (id) => setState(() => _runnerId = id),
+                onShowRunner: _select,
+                git: widget.docks.whereType<BranchDock>().firstOrNull,
+                onGitTab: _showGitTab,
+              ),
+            ),
             PanelId.git => PanelEntry(
               id: id,
               bodyKey: _panelKeys[id]!,

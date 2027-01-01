@@ -1,8 +1,12 @@
 import 'dart:io';
+import 'dart:ui' show ImageByteFormat;
 
 import 'package:daylight_taskbench/core/command_log.dart';
 import 'package:daylight_taskbench/core/command_runner.dart';
 import 'package:daylight_taskbench/workspace/workspace.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 임시 폴더를 만들고 테스트가 끝나면 지운다.
@@ -36,3 +40,13 @@ Future<Workspace> makeWorkspace() async {
   final prefs = await SharedPreferences.getInstance();
   return Workspace(runner: CommandRunner(log: CommandLog(), path: Platform.environment['PATH'] ?? ''), prefs: prefs);
 }
+
+/// [boundary]를 PNG로 남긴다 (눈으로 확인할 때만 쓴다).
+Future<void> captureTo(WidgetTester tester, GlobalKey boundary, String path) => tester.runAsync(() async {
+  final image = await (boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage();
+  final bytes = await image.toByteData(format: ImageByteFormat.png);
+  image.dispose();
+  File(path)
+    ..createSync(recursive: true)
+    ..writeAsBytesSync(bytes!.buffer.asUint8List());
+});

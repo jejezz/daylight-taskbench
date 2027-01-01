@@ -20,7 +20,7 @@ enum SidebarSide {
 enum PanelSide { left, center, right }
 
 /// 켜고 끄는 패널. 탭과 사이드바의 순서이기도 하다.
-enum PanelId { git, runner, explorer, editor, terminal, remote, notices }
+enum PanelId { make, git, runner, explorer, editor, terminal, remote, notices }
 
 /// 자리마다 켠 것 ([PanelLayout.places]). 저장소를 열지 않았으면 [noPlaces].
 typedef PanelPlaces = ({PanelColumn? left, bool center, PanelColumn? right});
