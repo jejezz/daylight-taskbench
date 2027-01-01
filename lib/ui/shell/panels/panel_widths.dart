@@ -1,4 +1,4 @@
-// 넓은 창의 너비 나누기 (docs/SIDEBAR_LAYOUT.md): 사이드바 · 패널 · 가운데(에디터|터미널). 패널은 구분선을 끌어 너비를
+// 넓은 창의 너비 나누기 (docs/SIDEBAR_LAYOUT.md): 패널 · 가운데(에디터|터미널) · 탐색기. 패널과 탐색기는 구분선을 끌어 너비를
 // 바꾸고, 가운데는 남는 폭을 쓴다. 원하는 너비는 저장하고(다음 실행에도), 창이 좁아지면 그 순간만 최소 너비를 지키는
 // 선에서 줄여서 보인다(저장한 값은 그대로 둔다).
 // 계산은 화면과 무관한 순수 함수라서 테스트할 수 있다.
@@ -7,10 +7,13 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class PanelWidths extends ChangeNotifier {
-  PanelWidths(this._prefs) : _dock = _read(_prefs);
+  PanelWidths(this._prefs)
+    : _dock = _read(_prefs, dockKey, defaultDock, minDock, maxDock),
+      _explorer = _read(_prefs, explorerKey, defaultExplorer, minExplorer, maxExplorer);
 
   /// 저장 키 — 앱 공통 목록(`keys_test`)에 있다.
   static const dockKey = 'panel_width_dock';
+  static const explorerKey = 'panel_width_explorer';
 
   /// 사이드바의 폭.
   static const sidebar = 48.0;
@@ -21,6 +24,11 @@ class PanelWidths extends ChangeNotifier {
   /// 패널 열의 최소 폭. 칸들이 넘치지 않는다고 확인한 가장 좁은 폭이다.
   static const minDock = 380.0;
   static const maxDock = 760.0;
+
+  /// 탐색기 열의 폭. 가운데와의 틈([handle])까지 센다.
+  static const defaultExplorer = 260.0;
+  static const minExplorer = 180.0;
+  static const maxExplorer = 480.0;
 
   /// 가운데(에디터·터미널)의 최소 폭.
   static const minCenter = 270.0;
@@ -33,41 +41,57 @@ class PanelWidths extends ChangeNotifier {
 
   final SharedPreferences _prefs;
   double _dock;
+  double _explorer;
 
-  /// 사용자가 원하는 너비(저장한 값). 화면에 보이는 너비는 [dockFit]이 창 크기에 맞춰 정한다.
+  /// 사용자가 원하는 너비(저장한 값). 화면에 보이는 너비는 [fit]이 창 크기에 맞춰 정한다.
   double get dock => _dock;
+  double get explorer => _explorer;
 
   Future<void> setDock(double value) async {
     final v = value.clamp(minDock, maxDock);
     if (v == _dock) return;
     _dock = v;
     notifyListeners();
+    await _store(dockKey, v);
+  }
+
+  Future<void> setExplorer(double value) async {
+    final v = value.clamp(minExplorer, maxExplorer);
+    if (v == _explorer) return;
+    _explorer = v;
+    notifyListeners();
+    await _store(explorerKey, v);
+  }
+
+  Future<void> resetDock() => setDock(defaultDock);
+  Future<void> resetExplorer() => setExplorer(defaultExplorer);
+
+  Future<void> _store(String key, double v) async {
     try {
-      await _prefs.setDouble(dockKey, v);
+      await _prefs.setDouble(key, v);
     } on Object {
       // 저장하지 못해도 이번 실행에는 적용된다.
     }
   }
 
-  Future<void> resetDock() => setDock(defaultDock);
-
-  static double _read(SharedPreferences p) {
-    final v = p.getDouble(dockKey);
-    if (v == null || !v.isFinite) return defaultDock;
-    return v.clamp(minDock, maxDock);
+  static double _read(SharedPreferences p, String key, double fallback, double min, double max) {
+    final v = p.getDouble(key);
+    if (v == null || !v.isFinite) return fallback;
+    return v.clamp(min, max);
   }
 
-  /// 사이드바를 뺀 폭 [area] 안에서 패널 열이 실제로 가질 폭. 가운데가 없으면 전부 쓴다. 있으면 원하는 폭 [preferred]를
-  /// [minDock] 이상으로 하되 가운데가 [minCenter]를 지킬 수 있게 줄인다. 창이 너무 좁으면(넓어지는 중) 패널을 우선한다.
-  static double dockFit({
+  /// 사이드바를 뺀 폭 [area] 안에서 패널 열과 탐색기 열이 실제로 가질 폭. 남는 폭은 가운데가 쓴다.
+  /// 자리가 모자라면 탐색기, 패널 순서로 최소 폭까지 줄여 가운데의 [minCenter]를 지킨다. 그래도 모자라면(창이 넓어지는 중)
+  /// 패널을 우선한다. 탐색기가 없으면 [explorer]는 null.
+  static ({double dock, double explorer}) fit({
     required double area,
-    required bool hasCenter,
-    required double preferred,
+    required double dock,
+    double? explorer,
   }) {
-    if (!hasCenter) return area;
-    final upper = area - minCenter - pad;
-    final width = preferred.clamp(minDock, upper < minDock ? minDock : upper);
-    final room = area - pad;
-    return width > room ? room : width;
+    final room = area < pad ? 0.0 : area - pad; // 오른쪽 끝 여백
+    double within(double preferred, double min, double upper) => preferred.clamp(min, upper < min ? min : upper);
+    final side = explorer == null ? 0.0 : within(explorer, minExplorer, room - minCenter - minDock);
+    final left = within(dock, minDock, room - minCenter - side).clamp(0.0, room);
+    return (dock: left, explorer: side.clamp(0.0, room - left));
   }
 }

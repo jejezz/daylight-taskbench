@@ -136,14 +136,13 @@ class StatusBar extends StatelessWidget {
         ),
       if (tab != null)
         // 커서가 움직일 때마다 이 글자만 다시 그린다.
-        ListenableBuilder(
-          listenable: tab.controller,
-          builder: (context, _) {
-            final at = tab.controller.selection;
+        ValueListenableBuilder(
+          valueListenable: tab.cursor,
+          builder: (context, at, _) {
             return _Item(
               key: const ValueKey('status.cursor'),
               label: [
-                l10n.statusLineColumn(at.extentIndex + 1, at.extentOffset + 1),
+                l10n.statusLineColumn(at.$1 + 1, at.$2 + 1),
                 if (labels) tab.language.id == 'plain' ? l10n.languagePlain : tab.language.label,
               ].join('  ·  '),
             );

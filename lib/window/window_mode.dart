@@ -41,7 +41,7 @@ class WindowModeSpec {
 const sidebarExtra = 48.0;
 
 /// 좁은 창: 편집기 옆 세로 창 = 사이드바 48 + 패널 440 (최소 380).
-/// 넓은 창의 최소 폭 760 ≥ 사이드바 48 + 패널 최소 380 + 가운데 최소 270 + 여백 8.
+/// 넓은 창의 최소 폭 890 ≥ 사이드바 48 + 패널 최소 380 + 가운데 최소 270 + 탐색기 최소 180 + 여백 8.
 const dockSpec = WindowModeSpec(
   size: Size(488, 960),
   minimum: Size(428, 560),
@@ -49,7 +49,7 @@ const dockSpec = WindowModeSpec(
 );
 const expandedSpec = WindowModeSpec(
   size: Size(1240, 820),
-  minimum: Size(760, 560),
+  minimum: Size(890, 560),
   widthKey: 'window_width_expanded',
 );
 
@@ -60,10 +60,10 @@ WindowModeSpec specOf(WindowMode mode) => switch (mode) {
 
 /// 크기 계산 (화면에 아무것도 하지 않는 순수 함수라서 테스트할 수 있다).
 abstract final class WindowModeMath {
-  /// [current] 창을 [target] 크기로 바꾼다. 위쪽과 사이드바가 있는 가장자리([right]면 오른쪽, 아니면 왼쪽)를 고정한다.
+  /// [current] 창을 [target] 크기로 바꾼다. 패널이 있는 왼쪽과 위쪽 가장자리를 고정한다.
   /// [work]가 있으면 그 작업 영역 안에 들어오도록 줄이고 밀어 넣는다.
-  static Rect anchored(Rect current, Size target, {bool right = false, Rect? work}) {
-    final rect = Offset(right ? current.right - target.width : current.left, current.top) & target;
+  static Rect anchored(Rect current, Size target, {Rect? work}) {
+    final rect = current.topLeft & target;
     return work == null ? rect : fitInto(rect, work);
   }
 
@@ -168,9 +168,8 @@ class WindowModeController with WindowListener {
   /// 이번 실행에서 저장된 좁은 창을 넓혔다.
   late final bool _widened;
 
-  /// 넓은 창이 화면 끝에 걸려 밀렸을 때, 밀리기 전과 뒤의 고정한 가장자리 x. [_pushedRight]는 그때 고정한 쪽.
+  /// 넓은 창이 화면 끝에 걸려 밀렸을 때, 밀리기 전과 뒤의 고정한 가장자리 x.
   ({double from, double to})? _pushed;
-  bool _pushedRight = false;
   WindowMode _mode = WindowMode.dock;
   Timer? _debounce;
 
@@ -323,8 +322,7 @@ class WindowModeController with WindowListener {
   // ── 모드 전환 ────────────────────────────────────────────────────────────
 
   /// 모드가 바뀌었을 때 창의 **너비만** 그 모드의 것으로 바꾼다 (높이는 그대로). 같은 모드면 아무것도 하지 않는다.
-  /// [anchorRight]는 사이드바가 오른쪽에 있는가 — 그쪽 가장자리를 고정한다.
-  Future<void> switchTo(WindowMode next, {bool anchorRight = false}) async {
+  Future<void> switchTo(WindowMode next) async {
     if (next == _mode) return;
     final prev = _mode;
     final from = specOf(prev);
@@ -350,13 +348,10 @@ class WindowModeController with WindowListener {
         spec: to,
       );
       final widening = next == WindowMode.expanded;
-      double edge(Rect r) => anchorRight ? r.right : r.left;
-      // 넓은 동안 사이드바를 반대쪽으로 옮겼으면 밀린 기록은 다른 가장자리의 것이라 쓰지 않는다.
-      final pushed = widening || _pushedRight != anchorRight ? null : _pushed;
-      final start = current.translate(WindowModeMath.returnEdge(edge(current), pushed) - edge(current), 0);
-      final bounds = WindowModeMath.anchored(start, target, right: anchorRight, work: await _workAreaOf(current));
-      _pushed = widening && edge(bounds) != edge(current) ? (from: edge(current), to: edge(bounds)) : null;
-      _pushedRight = anchorRight;
+      final pushed = widening ? null : _pushed;
+      final start = current.translate(WindowModeMath.returnEdge(current.left, pushed) - current.left, 0);
+      final bounds = WindowModeMath.anchored(start, target, work: await _workAreaOf(current));
+      _pushed = widening && bounds.left != current.left ? (from: current.left, to: bounds.left) : null;
       await windowManager.setBounds(bounds);
       await windowManager.setMinimumSize(to.minimum);
     } catch (e) {

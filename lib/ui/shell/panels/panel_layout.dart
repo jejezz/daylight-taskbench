@@ -1,4 +1,4 @@
-// 패널 자리에 탐색기를 보이는지, 가운데(에디터·터미널)를 켰는지, 거기서 **파생되는 창 모드** (docs/SIDEBAR_LAYOUT.md).
+// 패널 자리에 무엇을 보이는지, 탐색기와 가운데(에디터·터미널)를 켰는지, 거기서 **파생되는 창 모드** (docs/SIDEBAR_LAYOUT.md).
 // 창 모드는 설정값이 아니다 — 가운데가 보이면 넓은 창, 아니면 좁은 창이다. 패널에 무엇을 보이든 창 크기는 그대로다.
 // 상태는 여기 하나에만 두고 셸·창 크기 조절·설정 창이 읽는다.
 
@@ -10,7 +10,7 @@ import '../../../window/window_mode.dart' show WindowMode;
 /// 가운데 영역에 보이는 것. 에디터와 터미널은 동시에 보이지 않고 서로 전환된다.
 enum CenterView { editor, terminal }
 
-/// 사이드바를 두는 쪽. 패널은 언제나 사이드바 바로 옆이다.
+/// 사이드바를 두는 쪽. 패널·가운데·탐색기의 자리는 바뀌지 않는다.
 enum SidebarSide {
   left,
   right;
@@ -18,8 +18,9 @@ enum SidebarSide {
   SidebarSide get opposite => this == left ? right : left;
 }
 
-/// 패널 자리에 보이는 것. [dock]은 마지막으로 고른 칸(Git·Runner)이다.
-enum PanelView { dock, explorer, remote, notices }
+/// 가운데 왼쪽의 패널 자리에 보이는 것. 서로 자리를 바꾼다. [dock]은 마지막으로 고른 칸(Git·Runner)이다.
+/// 탐색기는 가운데 오른쪽에 따로 있다.
+enum PanelView { dock, remote, notices }
 
 class PanelLayout extends ChangeNotifier {
   /// 탐색기·에디터·터미널 켜짐은 **저장하지 않는다** — 앱은 항상 도킹 모드(기본 화면)로 시작한다.
@@ -39,14 +40,25 @@ class PanelLayout extends ChangeNotifier {
   final SharedPreferences _prefs;
   SidebarSide _sidebarSide;
   PanelView _view = PanelView.dock;
+  bool _explorer = false;
+
+  /// 좁은 창에서 탐색기가 패널 자리를 쓰는가 (자리가 하나뿐이라 나중에 고른 쪽이 보인다).
+  bool _explorerFront = false;
   bool _editor = false;
   bool _terminal = false;
   bool _embeddedEditor;
   CenterView _preferred;
 
   PanelView get view => _view;
-  bool get explorer => _view == PanelView.explorer;
 
+  /// 탐색기가 보이는가. 가운데가 있으면 그 오른쪽에, 없으면 패널 자리에 보인다.
+  bool get explorer => _explorer && (hasCenter || _explorerFront);
+
+  /// 좁은 창이라 탐색기가 패널을 가리고 있다.
+  bool get explorerCovers => explorer && !hasCenter;
+
+  /// 패널 자리에 실제로 보이는 것. 탐색기가 가렸으면 null.
+  PanelView? get shownView => explorerCovers ? null : _view;
 
   /// 에디터 패널을 켜 두었는지. 내장 에디터를 끄면 켜 둔 값이 있어도 보이지 않는다.
   bool get editor => _editor;
@@ -79,7 +91,7 @@ class PanelLayout extends ChangeNotifier {
 
   SidebarSide get sidebarSide => _sidebarSide;
 
-  /// 사이드바를 옮긴다. 보이던 패널과 가운데는 그대로 두고 좌우만 뒤집는다.
+  /// 사이드바를 옮긴다. 패널·가운데·탐색기는 그 자리에 그대로 있다.
   void setSidebarSide(SidebarSide side) {
     if (side == _sidebarSide) return;
     _sidebarSide = side;
@@ -87,15 +99,20 @@ class PanelLayout extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 패널을 바꾼다. [PanelView.dock]이면 보던 칸으로 돌아간다.
+  /// 패널을 바꾼다. [PanelView.dock]이면 보던 칸으로 돌아간다. 좁은 창에서 탐색기를 보던 중이면 그 자리를 대신한다.
   void show(PanelView view) {
-    if (view == _view) return;
+    final covered = explorerCovers;
+    _explorerFront = false; // 편집기를 꺼서 자리가 하나가 되면 방금 고른 패널이 보인다
+    if (view == _view && !covered) return;
+    if (covered) _explorer = false;
     _view = view;
     notifyListeners();
   }
 
   void setExplorer(bool on) {
-    if (on != explorer) show(on ? PanelView.explorer : PanelView.dock);
+    if (on == explorer) return;
+    _explorer = _explorerFront = on;
+    notifyListeners();
   }
 
   /// 켜면 가운데에 바로 그 패널이 나타난다 (마지막 선택으로 기억).
@@ -129,7 +146,7 @@ class PanelLayout extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 단축키: 탐색기를 보이거나, 보던 칸으로 돌아간다.
+  /// 탐색기를 보이거나 끈다. 좁은 창에서는 보던 패널로 돌아간다.
   void toggleExplorer() => setExplorer(!explorer);
 
   /// 단축키: 에디터를 보이거나 끈다. 지금 보이는 중이면 끄고, 켜져 있지만 터미널 뒤에 있으면 앞으로 가져오고, 꺼져 있으면

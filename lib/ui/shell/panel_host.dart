@@ -1,5 +1,5 @@
-// 패널 자리 (docs/SIDEBAR_LAYOUT.md §2.3): 사이드바에서 고른 것 하나가 세로 전체를 쓴다.
-// 안 보이는 패널도 위젯은 살아 있다 — 다른 메뉴를 봐도 빌드 출력이 이어지고, 탐색기의 펼친 폴더와 스크롤이 남는다.
+// 패널 자리 (docs/SIDEBAR_LAYOUT.md §2.3): 사이드바에서 고른 것 하나가 세로 전체를 쓴다. 탐색기는 여기가 아니라 가운데 오른쪽에 있다.
+// 안 보이는 패널도 위젯은 살아 있다 — 다른 메뉴를 봐도 빌드 출력과 원격 연결의 단계가 이어진다.
 
 import 'package:flutter/material.dart';
 
@@ -23,7 +23,6 @@ class PanelHost extends StatefulWidget {
     required this.workspace,
     required this.shownDockId,
     required this.view,
-    required this.explorer,
     required this.remote,
     required this.notices,
     required this.onSelectDock,
@@ -33,12 +32,11 @@ class PanelHost extends StatefulWidget {
   final List<DockModule> docks;
   final Workspace workspace;
 
-  /// 고른 칸. 탐색기 등을 보는 동안에도 그대로다.
+  /// 고른 칸. 원격 연결 등을 보는 동안에도 그대로다.
   final String? shownDockId;
 
-  /// 지금 보이는 것.
-  final PanelView view;
-  final WidgetBuilder explorer;
+  /// 지금 보이는 것. 좁은 창에서 탐색기가 이 자리를 쓰면 null.
+  final PanelView? view;
   final WidgetBuilder remote;
 
   /// 알림은 보일 때만 만든다 — 있는 동안은 모두 읽은 것이 된다.
@@ -52,67 +50,72 @@ class PanelHost extends StatefulWidget {
 }
 
 class _PanelHostState extends State<PanelHost> {
-  /// 탐색기와 원격 연결은 처음 열 때 만든다 (안 쓰는 사람의 폴더나 네트워크까지 읽지 않게). 그 뒤로는 살려 둔다.
-  late final _built = {widget.view};
+  /// 원격 연결은 처음 열 때 만든다 (안 쓰는 사람의 네트워크까지 읽지 않게). 그 뒤로는 살려 둔다.
+  late bool _remoteBuilt = widget.view == PanelView.remote;
 
   @override
   void didUpdateWidget(PanelHost old) {
     super.didUpdateWidget(old);
-    _built.add(widget.view);
+    _remoteBuilt |= widget.view == PanelView.remote;
   }
 
   @override
   Widget build(BuildContext context) {
     final runners = [for (final d in widget.docks) if (d.isRunner) d];
-    return PanelCard(
-      child: LayoutBuilder(
-        builder: (context, c) => SingleChildScrollView(
-          child: SizedBox(
-            height: c.maxHeight < _minPanelHeight ? _minPanelHeight : c.maxHeight,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                for (final dock in widget.docks)
-                  _Kept(
-                    key: ValueKey('panel.${dock.id}'),
-                    visible: widget.view == PanelView.dock && dock.id == widget.shownDockId,
-                    child: Column(
-                      children: [
-                        _DockHeader(dock: dock, workspace: widget.workspace),
-                        if (dock.isRunner && runners.length > 1)
-                          _RunnerPicker(
-                            runners: runners,
-                            workspace: widget.workspace,
-                            selected: dock.id,
-                            onSelect: widget.onSelectDock,
-                          ),
-                        Expanded(child: Builder(builder: (context) => dock.body(context, widget.workspace))),
-                      ],
+    return PanelFrame(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          for (final dock in widget.docks)
+            Kept(
+              key: ValueKey('panel.${dock.id}'),
+              visible: widget.view == PanelView.dock && dock.id == widget.shownDockId,
+              child: Column(
+                children: [
+                  _DockHeader(dock: dock, workspace: widget.workspace),
+                  if (dock.isRunner && runners.length > 1)
+                    _RunnerPicker(
+                      runners: runners,
+                      workspace: widget.workspace,
+                      selected: dock.id,
+                      onSelect: widget.onSelectDock,
                     ),
-                  ),
-                for (final (view, builder) in [
-                  (PanelView.explorer, widget.explorer),
-                  (PanelView.remote, widget.remote),
-                ])
-                  if (_built.contains(view))
-                    _Kept(
-                      key: ValueKey('panel.${view.name}'),
-                      visible: widget.view == view,
-                      child: Builder(builder: builder),
-                    ),
-                if (widget.view == PanelView.notices) Builder(key: const ValueKey('panel.notices'), builder: widget.notices),
-              ],
+                  Expanded(child: Builder(builder: (context) => dock.body(context, widget.workspace))),
+                ],
+              ),
             ),
-          ),
-        ),
+          if (_remoteBuilt)
+            Kept(
+              key: const ValueKey('panel.remote'),
+              visible: widget.view == PanelView.remote,
+              child: Builder(builder: widget.remote),
+            ),
+          if (widget.view == PanelView.notices) Builder(key: const ValueKey('panel.notices'), builder: widget.notices),
+        ],
       ),
     );
   }
 }
 
+/// 패널과 탐색기의 카드. 창이 너무 낮으면 안이 스크롤된다.
+class PanelFrame extends StatelessWidget {
+  const PanelFrame({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => PanelCard(
+    child: LayoutBuilder(
+      builder: (context, c) => SingleChildScrollView(
+        child: SizedBox(height: c.maxHeight < _minPanelHeight ? _minPanelHeight : c.maxHeight, child: child),
+      ),
+    ),
+  );
+}
+
 /// 안 보이는 동안 그리지 않고, 애니메이션과 키보드 포커스도 멈추지만 State 는 남긴다.
-class _Kept extends StatelessWidget {
-  const _Kept({super.key, required this.visible, required this.child});
+class Kept extends StatelessWidget {
+  const Kept({super.key, required this.visible, required this.child});
 
   final bool visible;
   final Widget child;

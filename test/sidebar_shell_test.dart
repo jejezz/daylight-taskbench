@@ -196,7 +196,7 @@ class _FakeWindow extends WindowModeController {
   _FakeWindow(super.prefs);
   final modes = <WindowMode>[];
   @override
-  Future<void> switchTo(WindowMode mode, {bool anchorRight = false}) async => modes.add(mode);
+  Future<void> switchTo(WindowMode mode) async => modes.add(mode);
 }
 
 /// 글자를 치는 칸 — 숨은 패널이 키보드를 쥐고 있지 않은지 본다.
@@ -283,7 +283,7 @@ void main() {
     expect(panels.canSwitchCenter, isTrue);
     expect([_selected(tester, 'probe'), _selected(tester, 'center')], [true, true]);
     expect(find.text('count 1'), findsOneWidget);
-    // 패널은 사이드바 바로 옆, 가운데는 그 오른쪽.
+    // 패널은 왼쪽, 가운데는 그 오른쪽.
     expect(tester.getRect(find.text('count 1')).right, lessThan(tester.getRect(find.byType(CenterArea)).left));
     await tester.tap(_item('center'));
     await tester.pumpAndSettle();
@@ -402,7 +402,7 @@ void main() {
 
     await tester.tap(_item('explorer'));
     await tester.pumpAndSettle();
-    expect(panels.view, PanelView.explorer);
+    expect(panels.explorer, isTrue);
     expect(find.byType(NoticePanel), findsNothing);
     await tester.tap(_item('notices'));
     await tester.pumpAndSettle();
@@ -472,6 +472,44 @@ void main() {
   });
 
   group('홈 단추', () {
+    for (final size in const [Size(1240, 820), Size(488, 860)]) {
+      testWidgets('고치던 파일을 둔 채 돌아갔다가 다른 저장소를 열어도 편집기와 단추가 동작한다 (${size.width.toInt()})', (tester) async {
+        final dir = (await tester.runAsync(() => tempDir('homeedit')))!;
+        addTearDown(() => dir.deleteSync(recursive: true));
+        final file = File('${dir.path}/pubspec.yaml')..writeAsStringSync('name: a\nversion: 1.0.0\n');
+        final panels = await _pump(tester);
+        final ws = _workspaceOf(tester);
+        Future<void> settle() async {
+          for (var i = 0; i < 6; i++) {
+            await tester.pump(const Duration(milliseconds: 200));
+          }
+        }
+
+        await tester.tap(_item('center'));
+        await settle();
+        final editor = tester.widget<CenterArea>(find.byType(CenterArea)).editor;
+        await tester.runAsync(() => editor.openFile(file.path));
+        await settle();
+        editor.activeTab!.controller.text = 'name: b\nversion: 1.0.0\n';
+        editor.activeTab!.focusNode.requestFocus();
+        await settle();
+        expect(editor.activeTab!.dirty, isTrue);
+        await tester.tap(find.byTooltip('메인 화면으로'));
+        await settle();
+        tester.view.physicalSize = size;
+        await settle();
+        ws.attachForTest(FakeGitStateSource(const GitState(root: '/other', branch: 'main', sha: 'b')), selectedDir: '/other');
+        await settle();
+        tester.view.physicalSize = const Size(1240, 820);
+        await settle();
+        expect(tester.takeException(), isNull);
+        expect(editor.activeTab!.dirty, isTrue);
+        await tester.tap(_item('notices'));
+        await settle();
+        expect(panels.view, PanelView.notices);
+      });
+    }
+
     testWidgets('어느 패널에서든 메인 화면으로 돌아가고, 다시 열면 칸부터 보인다', (tester) async {
       final panels = await _pump(tester, size: const Size(428, 560), remotePc: _remotePc());
       final ws = _workspaceOf(tester);
@@ -532,9 +570,76 @@ void main() {
     });
   });
 
+  for (final side in ['left', 'right']) {
+    testWidgets('편집기가 있으면 탐색기는 늘 오른쪽, 나머지는 왼쪽 한 자리에서 바뀐다 (사이드바 $side)', (tester) async {
+      await _pump(tester, prefs: {'sidebar_side': side}, docks: [_ProbeDock(), _RunnerDock('A')], remotePc: _remotePc());
+      Rect rect(Type t) => tester.getRect(find.byType(t));
+      await tester.tap(find.text('count 0'));
+      await tester.tap(_item('center'));
+      await tester.pumpAndSettle();
+      final left = rect(PanelHost);
+      await tester.tap(_item('explorer'));
+      await tester.pumpAndSettle();
+      expect(rect(PanelHost), left);
+      expect(find.text('count 1'), findsOneWidget); // 함께 보인다
+      for (final id in ['runner', 'remote', 'notices', 'probe']) {
+        await tester.tap(_item(id));
+        await tester.pumpAndSettle();
+        expect([_selected(tester, id), _selected(tester, 'explorer')], [true, true], reason: id);
+        expect(rect(PanelHost), left, reason: id);
+        expect(rect(CenterArea).left, greaterThan(left.right), reason: id);
+        expect(rect(ExplorerPanel).left, greaterThan(rect(CenterArea).right), reason: id);
+      }
+      // 탐색기만 끈다.
+      await tester.tap(_item('explorer'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExplorerPanel), findsNothing);
+      expect(rect(PanelHost), left);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('사이드바를 옮겨도 패널·가운데·탐색기의 순서와 폭이 그대로다', (tester) async {
+    final panels = await _pump(tester);
+    panels
+      ..toggleCenter()
+      ..setExplorer(true);
+    await tester.pumpAndSettle();
+    List<Rect> rects() => [for (final t in [PanelHost, CenterArea, ExplorerPanel]) tester.getRect(find.byType(t))];
+    final before = rects();
+    await tester.tap(_item('side'));
+    await tester.pumpAndSettle();
+    expect(rects(), [for (final r in before) r.shift(const Offset(-PanelWidths.sidebar, 0))]);
+  });
+
+  testWidgets('좁은 창에서는 탐색기도 한 자리를 쓰고, 편집기를 켜면 오른쪽으로 간다. State 는 남는다', (tester) async {
+    final panels = await _pump(tester, size: const Size(488, 860));
+    await tester.tap(find.text('count 0'));
+    await tester.tap(_item('explorer'));
+    await tester.pumpAndSettle();
+    expect(find.text('count 1'), findsNothing);
+    expect(_selected(tester, 'probe'), isFalse);
+    final explorer = tester.state(find.byType(ExplorerPanel));
+    tester.view.physicalSize = const Size(1240, 860);
+    panels.setEditor(true);
+    await tester.pumpAndSettle();
+    expect(find.text('count 1'), findsOneWidget);
+    expect(identical(tester.state(find.byType(ExplorerPanel)), explorer), isTrue);
+    expect(tester.getRect(find.byType(ExplorerPanel)).left, greaterThan(tester.getRect(find.byType(CenterArea)).right));
+    // Git 을 고른 뒤 편집기를 끄면 Git 이 보이고, 다시 켜면 탐색기가 돌아온다.
+    await tester.tap(_item('probe'));
+    panels.setEditor(false);
+    await tester.pumpAndSettle();
+    expect([panels.explorer, find.text('count 1').evaluate().length], [false, 1]);
+    panels.setEditor(true);
+    await tester.pumpAndSettle();
+    expect(panels.explorer, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
   group('사이드바 위치', () {
     for (final size in const [Size(488, 960), Size(428, 560), Size(1240, 820)]) {
-      testWidgets('오른쪽이면 좌우가 뒤집힌다: 가운데 · 패널 · 사이드바 (${size.width})', (tester) async {
+      testWidgets('오른쪽으로 옮겨도 패널 · 가운데 순서는 그대로다 (${size.width})', (tester) async {
         final panels = await _pump(tester, size: size, docks: [BranchDock()], prefs: {'sidebar_side': 'right'});
         if (size.width > 1000) {
           panels.toggleCenter();
@@ -550,7 +655,7 @@ void main() {
           expect([r.top, r.bottom], [bar.top, size.height - statusBarHeight - PanelWidths.pad]);
         }
         if (size.width > 1000) {
-          expect(tester.getRect(find.byType(CenterArea)).right, lessThan(rects.last.left));
+          expect(tester.getRect(find.byType(CenterArea)).left, greaterThan(rects.first.right));
         }
         expect(tester.takeException(), isNull);
       });
@@ -611,13 +716,13 @@ void main() {
       expect(panels.sidebarSide, SidebarSide.left);
     });
 
-    testWidgets('오른쪽일 때 구분선을 왼쪽으로 끌면 패널이 넓어진다', (tester) async {
+    testWidgets('사이드바가 오른쪽이어도 구분선을 오른쪽으로 끌면 패널이 넓어진다', (tester) async {
       final panels = await _pump(tester, prefs: {'sidebar_side': 'right'});
       panels.toggleCenter();
       await tester.pumpAndSettle();
       double width() => tester.getRect(find.byType(PanelHost)).width;
       final before = width();
-      await tester.drag(find.byType(PanelDivider), const Offset(-60, 0), kind: PointerDeviceKind.mouse);
+      await tester.drag(find.byType(PanelDivider), const Offset(60, 0), kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
       expect(width(), greaterThan(before + 20));
     });

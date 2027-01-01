@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const work = Rect.fromLTWH(0, 25, 1600, 875);
 
-  group('anchored — 사이드바가 있는 가장자리를 고정하고 반대쪽으로 늘어난다', () {
+  group('anchored — 왼쪽 가장자리를 고정하고 오른쪽으로 늘어난다', () {
     const wide = Size(1240, 820);
 
     test('자리가 있으면 왼쪽과 위쪽이 그대로다', () {
@@ -27,12 +27,6 @@ void main() {
 
     test('작업 영역보다 크면 줄인다', () {
       expect(WindowModeMath.anchored(const Rect.fromLTWH(0, 25, 488, 960), const Size(2400, 1200), work: work), work);
-    });
-
-    test('사이드바가 오른쪽이면 오른쪽 가장자리를 고정하고 왼쪽으로 늘어난다. 걸리면 안으로 민다', () {
-      expect(WindowModeMath.anchored(const Rect.fromLTWH(1112, 50, 488, 820), wide, right: true, work: work), const Rect.fromLTWH(360, 50, 1240, 820));
-      expect(WindowModeMath.anchored(const Rect.fromLTWH(360, 50, 1240, 820), const Size(488, 820), right: true, work: work), const Rect.fromLTWH(1112, 50, 488, 820));
-      expect(WindowModeMath.anchored(const Rect.fromLTWH(100, 50, 488, 820), wide, right: true, work: work).left, 0);
     });
 
     test('밀렸던 창은 좁아질 때 밀리기 전 자리로, 그 사이 옮겼으면 옮긴 자리에 남는다', () {
@@ -136,7 +130,7 @@ void main() {
     expect(dockSpec.size.width, PanelWidths.sidebar + PanelWidths.defaultDock);
     expect(
       expandedSpec.minimum.width,
-      greaterThanOrEqualTo(PanelWidths.sidebar + PanelWidths.minDock + PanelWidths.minCenter + PanelWidths.pad),
+      greaterThanOrEqualTo(PanelWidths.sidebar + PanelWidths.minDock + PanelWidths.minCenter + PanelWidths.minExplorer + PanelWidths.pad),
     );
   });
 

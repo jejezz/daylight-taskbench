@@ -349,6 +349,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   final _sidebarDrop = ValueNotifier<({SidebarSide side, double height})?>(null);
   final _sidebarKey = GlobalKey(debugLabel: 'sidebar');
   WindowMode? _lastWindowMode;
+  bool _explorerBuilt = false;
 
   Workspace get ws => widget.workspace;
   bool get _desktop =>
@@ -412,9 +413,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   /// 시작 화면은 늘 좁은 창이다. 편집기를 켜 둔 채 돌아왔으면 저장소를 다시 열 때 넓어진다.
   WindowMode get _windowMode => ws.isOpen ? widget.panels.windowMode : WindowMode.dock;
 
-  /// 사이드바가 있는 쪽 가장자리를 고정하고 창을 넓히거나 좁힌다.
-  void _resizeWindow(WindowMode mode) =>
-      widget.windowMode?.switchTo(mode, anchorRight: widget.panels.sidebarSide == SidebarSide.right);
+  void _resizeWindow(WindowMode mode) => widget.windowMode?.switchTo(mode);
 
   String? _title;
 
@@ -855,7 +854,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
 
   // ── 칸 ──────────────────────────────────────────────────────────────────
 
-  /// 칸을 패널에 보인다. 탐색기를 보던 중이면 그 자리를 대신한다.
+  /// 칸을 패널에 보인다. 좁은 창에서 탐색기를 보던 중이면 그 자리를 대신한다.
   void _select(String id) {
     setState(() => _expandedId = id);
     ws.prefs.setString(_expandedKey, id);
@@ -878,7 +877,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     bool isRun(DockModule d) => d.isRunner || d is RunEmptyDock;
     final runs = [for (final d in shown) if (isRun(d)) d];
     final runner = runs.where((d) => d.id == _runnerId).firstOrNull ?? runs.firstOrNull;
-    final onDock = panels.view == PanelView.dock;
+    final onDock = panels.shownView == PanelView.dock;
     // 아이콘의 느낌표는 충돌과 실패에만 단다. 나머지 상태는 상태 막대에 있다 (§2.5).
     final git = ws.git;
     final conflict = git != null && git.conflictCount > 0 ? operationLabel(l10n, git) : null;
@@ -916,7 +915,8 @@ class _TaskbenchShellState extends State<TaskbenchShell>
         label: l10n.panelExplorer,
         selected: panels.explorer,
         shortcut: shortcutLabel(ShellShortcut.explorer),
-        onPressed: () => panels.setExplorer(true),
+        // 편집기 옆에서는 켜고 끄고, 좁은 창에서는 다른 메뉴처럼 고른다.
+        onPressed: () => panels.setExplorer(!panels.explorer || panels.explorerCovers),
       ),
       SidebarItem(
         id: 'center',
@@ -931,14 +931,14 @@ class _TaskbenchShellState extends State<TaskbenchShell>
         id: 'remote',
         icon: Icons.desktop_windows_outlined,
         label: l10n.pcTitle,
-        selected: panels.view == PanelView.remote,
+        selected: panels.shownView == PanelView.remote,
         onPressed: () => panels.show(PanelView.remote),
       ),
       SidebarItem(
         id: 'notices',
         icon: Icons.notifications_outlined,
         label: l10n.noticesTitle,
-        selected: panels.view == PanelView.notices,
+        selected: panels.shownView == PanelView.notices,
         badge: ws.notices.unread,
         badgeLabel: l10n.noticesUnread(ws.notices.unread),
         onPressed: () => panels.show(PanelView.notices),
@@ -965,7 +965,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
 
   Widget _remotePcPanel(BuildContext context) => RemotePcPanel(
     controller: _remotePc,
-    active: widget.panels.view == PanelView.remote,
+    active: widget.panels.shownView == PanelView.remote,
     onOpenCover: _openCover,
     // 시작 화면에서 열었으면 사이드바가 없으므로 머리줄의 닫기로 돌아간다.
     onClose: ws.isOpen ? null : () => widget.panels.show(PanelView.dock),
@@ -1005,14 +1005,19 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     onOpenAt: _openLocation,
   );
 
-  /// 제목 줄·프로젝트 줄([top])은 창 전체 폭으로 맨 위에 있고, 그 아래가 [sidebar] · [panel] · 가운데(에디터|터미널)다.
-  /// 사이드바가 오른쪽이면 좌우를 뒤집는다 (가운데 · 패널 · 사이드바).
-  /// 사이드바와 카드의 윗변은 같은 높이다. 가운데가 없으면 패널이 남는 폭을 다 쓴다 (docs/SIDEBAR_LAYOUT.md §2).
+  /// 제목 줄·프로젝트 줄([top])은 창 전체 폭으로 맨 위에 있고, 그 아래가 [panel] · 가운데(에디터|터미널) · 탐색기다.
+  /// 이 순서는 늘 같고 [sidebar]만 왼쪽 끝이나 오른쪽 끝에 붙는다. 사이드바와 카드의 윗변은 같은 높이다.
+  /// 가운데가 없으면 패널(또는 탐색기) 하나가 남는 폭을 다 쓴다 (docs/SIDEBAR_LAYOUT.md §2).
   /// 시작 화면과 거기서 연 원격 연결에는 [sidebar]가 없다.
   Widget _body(Widget top, Widget? sidebar, Widget panel) {
     final panels = widget.panels;
-    // 시작 화면에는 편집기와 터미널이 없다.
-    final hasCenter = ws.isOpen && panels.hasCenter;
+    final l10n = AppLocalizations.of(context);
+    // 시작 화면에는 편집기·터미널과 탐색기가 없다.
+    final open = ws.isOpen;
+    final hasCenter = open && panels.hasCenter;
+    final explorer = open && panels.explorer;
+    final covers = open && panels.explorerCovers;
+    if (explorer) _explorerBuilt = true;
     final widths = _panelWidths;
     final right = panels.sidebarSide == SidebarSide.right;
     return Column(
@@ -1023,58 +1028,85 @@ class _TaskbenchShellState extends State<TaskbenchShell>
             padding: const EdgeInsets.symmetric(vertical: PanelWidths.pad),
             child: LayoutBuilder(
               builder: (context, c) {
-                // 패널 열의 폭 (카드 + 양옆 틈). 창 크기를 바꾸는 중에도 넘치지 않는다.
-                final column = PanelWidths.dockFit(
-                  area: c.maxWidth - (sidebar == null ? 0 : PanelWidths.sidebar),
-                  hasCenter: hasCenter,
-                  preferred: widths.dock,
-                );
-                // 키가 있어야 좌우를 뒤집어도 편집기·터미널의 State 가 남는다.
-                final parts = [
-                  ?sidebar,
-                  const SizedBox(width: PanelWidths.pad),
-                  SizedBox(
-                    key: const ValueKey('body.panel'),
-                    width: column - PanelWidths.pad - PanelWidths.handle,
-                    height: c.maxHeight,
-                    // 칸들은 창이 아니라 **패널의 크기**를 화면 크기로 본다. 그렇지 않으면 창이 넓다는 이유로 Git 칸이
-                    // "넓은 창 배치"(왼쪽 레일)로 바뀌고 단추 라벨 힌트가 좁은 패널에 넘친다.
-                    child: MediaQuery(
-                      data: MediaQuery.of(context).copyWith(size: Size(column, c.maxHeight)),
-                      child: panel,
-                    ),
+                // 열의 폭 (카드 + 틈). 창 크기를 바꾸는 중에도 넘치지 않는다.
+                final area = c.maxWidth - (sidebar == null ? 0 : PanelWidths.sidebar);
+                final fit = hasCenter
+                    ? PanelWidths.fit(area: area, dock: widths.dock, explorer: explorer ? widths.explorer : null)
+                    : (dock: area, explorer: area - PanelWidths.pad);
+                // 칸들은 창이 아니라 **패널의 크기**를 화면 크기로 본다. 그렇지 않으면 창이 넓다는 이유로 Git 칸이
+                // "넓은 창 배치"(왼쪽 레일)로 바뀌고 단추 라벨 힌트가 좁은 패널에 넘친다.
+                Widget sized(double column, double width, Widget child) => SizedBox(
+                  width: width,
+                  height: c.maxHeight,
+                  child: MediaQuery(
+                    data: MediaQuery.of(context).copyWith(size: Size(column, c.maxHeight)),
+                    child: child,
                   ),
-                  if (hasCenter) ...[
-                    PanelDivider(
-                      key: const ValueKey('body.divider'),
-                      semanticLabel: AppLocalizations.of(context).panelResizeHandle,
-                      // 가운데 쪽으로 끌면 패널이 넓어진다 (지금 보이는 폭에서 시작한다).
-                      onDelta: (dx) => widths.setDock(right ? column - dx : column + dx),
-                      onReset: widths.resetDock,
-                    ),
-                    Expanded(
-                      key: const ValueKey('body.center'),
-                      child: SizedBox(
-                        height: c.maxHeight,
-                        child: PanelCard(
-                          child: CenterArea(
-                            panels: panels,
-                            workspace: ws,
-                            terminals: _terminals,
-                            terminalSettings: _terminalSettings,
-                            editor: _editor,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(width: PanelWidths.pad),
-                ];
+                );
+                // 키가 있어야 사이드바를 옮기거나 가운데를 켜고 꺼도 State 가 남는다.
                 return Stack(
                   children: [
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: right ? parts.reversed.toList() : parts,
+                      children: [
+                        if (!right) ?sidebar,
+                        const SizedBox(width: PanelWidths.pad),
+                        Kept(
+                          key: const ValueKey('body.panel'),
+                          visible: !covers,
+                          child: sized(fit.dock, fit.dock - PanelWidths.pad - PanelWidths.handle, panel),
+                        ),
+                        if (hasCenter) ...[
+                          PanelDivider(
+                            key: const ValueKey('body.divider'),
+                            semanticLabel: l10n.panelResizeHandle,
+                            // 가운데 쪽으로 끌면 넓어진다 (지금 보이는 폭에서 시작한다).
+                            onDelta: (dx) => widths.setDock(fit.dock + dx),
+                            onReset: widths.resetDock,
+                          ),
+                          Expanded(
+                            key: const ValueKey('body.center'),
+                            child: SizedBox(
+                              height: c.maxHeight,
+                              child: MinWidthBox(
+                                minWidth: PanelWidths.minCenter,
+                                child: PanelCard(
+                                  child: CenterArea(
+                                    panels: panels,
+                                    workspace: ws,
+                                    terminals: _terminals,
+                                    terminalSettings: _terminalSettings,
+                                    editor: _editor,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (explorer)
+                            PanelDivider(
+                              key: const ValueKey('body.explorerDivider'),
+                              semanticLabel: l10n.panelResizeHandle,
+                              onDelta: (dx) => widths.setExplorer(fit.explorer - dx),
+                              onReset: widths.resetExplorer,
+                            ),
+                        ],
+                        // 처음 열 때 만들고(안 쓰는 사람의 폴더까지 읽지 않게), 그 뒤로는 펼친 폴더와 스크롤이 남게 살려 둔다.
+                        if (open && _explorerBuilt)
+                          Kept(
+                            key: const ValueKey('body.explorer'),
+                            visible: explorer,
+                            child: sized(
+                              fit.explorer,
+                              (fit.explorer - PanelWidths.handle).clamp(0, double.infinity),
+                              MinWidthBox(
+                                minWidth: PanelWidths.minExplorer - PanelWidths.handle,
+                                child: PanelFrame(child: Builder(builder: _explorer)),
+                              ),
+                            ),
+                          ),
+                        const SizedBox(width: PanelWidths.pad),
+                        if (right) ?sidebar,
+                      ],
                     ),
                     ValueListenableBuilder(
                       valueListenable: _sidebarDrop,
@@ -1239,8 +1271,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                                       docks: shown,
                                       workspace: ws,
                                       shownDockId: current,
-                                      view: widget.panels.view,
-                                      explorer: _explorer,
+                                      view: open ? widget.panels.shownView : widget.panels.view,
                                       remote: _remotePcPanel,
                                       notices: (_) => NoticePanel(notices: ws.notices),
                                       onSelectDock: _select,
