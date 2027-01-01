@@ -16,6 +16,7 @@ import '../../../docks/branch/ui/repo_scope.dart';
 import '../../../docks/branch/ui/services.dart';
 import '../../../docks/branch/ui/tabs/release_tab.dart';
 import '../../../docks/branch/ui/widgets.dart' show relativeTime;
+import '../../../docks/branch/ui/windows_build_card.dart';
 import '../../../docks/branch/ui/worktree_actions.dart';
 import '../../../docks/dock_module.dart';
 import '../../../l10n/app_localizations.dart';
@@ -382,6 +383,13 @@ class _ChooseStep extends StatelessWidget {
                     l10n.makeReleaseHelp(base),
                     next: nextKind == MakeKind.release,
                   ),
+                  // Windows PC 없이 Windows 설치 파일을 만드는 길. 비공개 저장소에서만 보인다.
+                  if (kind == MakeKind.beta && r != null)
+                    WindowsBuildCard(
+                      repo: r,
+                      initialRef: chosen?.shortName,
+                      margin: const EdgeInsets.only(top: AppSpacing.sm),
+                    ),
                   if (release && panel.releasing)
                     BlockedNote(
                       l10n.makeReleaseResume(releaseFlow?.tag ?? ''),

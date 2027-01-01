@@ -4738,5 +4738,72 @@
   "makeConfirmAsk": "앱이 잘 되는지 봤으면 이 커밋에 남겨 두세요.",
   "makeConfirmAskDirty": "앱이 잘 되는지 봤으면 남겨 두세요. 커밋하지 않은 변경을 담아 실행한 것으로 적습니다.",
   "makeConfirmed": "실행 확인을 남겼습니다.",
-  "makeNextPill": "다음 할 일"
+  "makeNextPill": "다음 할 일",
+  "bdWinBuildTitle": "Windows 빌드 (GitHub)",
+  "bdWinBuildWhy": "Windows PC 없이 설치 파일을 만듭니다. GitHub에 올린 커밋만 빌드합니다.",
+  "bdWinBuildTag": "태그 {tag}",
+  "@bdWinBuildTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdWinBuildAhead": "아직 올리지 않은 커밋 {count}개는 들어가지 않습니다.",
+  "@bdWinBuildAhead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bdWinBuildStart": "Windows 빌드",
+  "bdWinBuildAgain": "다시 빌드",
+  "bdWinBuildConfirmTitle": "{ref}을(를) Windows용으로 빌드할까요?",
+  "@bdWinBuildConfirmTitle": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "bdWinBuildConfirmMessage": "비공개 저장소라서 GitHub Actions 사용 시간을 씁니다. 보통 몇 분 걸리고, 태그나 릴리스는 바뀌지 않습니다.",
+  "bdWinBuildStarted": "{ref}의 Windows 빌드를 시작했습니다",
+  "@bdWinBuildStarted": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "bdWinBuildWaiting": "GitHub가 빌드를 시작하기를 기다리는 중…",
+  "bdWinBuildDownload": "설치 파일 받기",
+  "bdWinBuildDownloaded": "Windows 설치 파일을 받았습니다",
+  "bdWinBuildUpload": "릴리스에 올리기",
+  "bdWinBuildUploadTitle": "{tag} 릴리스에 Windows 설치 파일을 올릴까요?",
+  "@bdWinBuildUploadTitle": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdWinBuildUploadMessage": "빌드한 커밋이 태그와 같은지 확인한 뒤 설치 파일과 SHA256SUMS.txt를 올립니다.",
+  "bdWinBuildNoRelease": "{tag} 릴리스가 아직 없습니다. macOS 패키지를 먼저 올리면 여기서 더할 수 있습니다.",
+  "@bdWinBuildNoRelease": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdWinBuildOtherCommit": "이 빌드의 커밋이 지금 {tag} 태그와 다릅니다. 다시 빌드하세요.",
+  "@bdWinBuildOtherCommit": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdWinBuildNoInstaller": "빌드 결과에서 이 버전의 Windows 설치 파일을 찾지 못했습니다."
 }

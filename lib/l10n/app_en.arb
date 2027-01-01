@@ -4654,5 +4654,72 @@
   "makeConfirmAsk": "If the app works, mark this commit as checked.",
   "makeConfirmAskDirty": "If the app works, mark it as checked. It is recorded as run with uncommitted changes.",
   "makeConfirmed": "Marked as checked.",
-  "makeNextPill": "Next"
+  "makeNextPill": "Next",
+  "bdWinBuildTitle": "Windows build (GitHub)",
+  "bdWinBuildWhy": "Makes the installer without a Windows PC. Only commits pushed to GitHub are built.",
+  "bdWinBuildTag": "Tag {tag}",
+  "@bdWinBuildTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdWinBuildAhead": "{count} unpushed commit(s) won't be included.",
+  "@bdWinBuildAhead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bdWinBuildStart": "Build for Windows",
+  "bdWinBuildAgain": "Build again",
+  "bdWinBuildConfirmTitle": "Build {ref} for Windows?",
+  "@bdWinBuildConfirmTitle": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "bdWinBuildConfirmMessage": "This uses your GitHub Actions minutes because the repository is private. It usually takes a few minutes and doesn't change any tag or release.",
+  "bdWinBuildStarted": "Started the Windows build of {ref}",
+  "@bdWinBuildStarted": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "bdWinBuildWaiting": "Waiting for GitHub to start the build…",
+  "bdWinBuildDownload": "Download installer",
+  "bdWinBuildDownloaded": "Downloaded the Windows installer",
+  "bdWinBuildUpload": "Add to release",
+  "bdWinBuildUploadTitle": "Add the Windows installer to release {tag}?",
+  "@bdWinBuildUploadTitle": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdWinBuildUploadMessage": "Checks that the build's commit matches the tag, then uploads the installer and SHA256SUMS.txt.",
+  "bdWinBuildNoRelease": "There's no {tag} release yet. Upload the macOS package first, then add this one here.",
+  "@bdWinBuildNoRelease": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdWinBuildOtherCommit": "This build's commit differs from the current {tag} tag. Build again.",
+  "@bdWinBuildOtherCommit": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "bdWinBuildNoInstaller": "Couldn't find this version's Windows installer in the build output."
 }

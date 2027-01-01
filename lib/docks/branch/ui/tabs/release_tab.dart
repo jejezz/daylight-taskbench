@@ -26,6 +26,7 @@ import '../markdown_editor.dart';
 import '../onboarding.dart' show showLoginSheet;
 import '../worktree_actions.dart';
 import 'pr_tab.dart';
+import '../windows_build_card.dart';
 import 'os_package_ui.dart';
 import 'release_list.dart';
 import 'remotes_tab.dart';
@@ -100,6 +101,7 @@ class _Overview extends StatelessWidget {
         // 두 번째 OS부터: 새 버전 없이 이미 있는 릴리스에 이 컴퓨터의 패키지를 더한다.
         if (github && (hasPackageScript(repo.root) || detectReleaseWorkflows(repo.root).isNotEmpty))
           AddOsPackageCard(repo: repo, latestTag: latest?.name),
+        if (github) WindowsBuildCard(repo: repo, initialRef: latest?.name),
         EmptyState(
           icon: Icons.rocket_launch_outlined,
           title: latest == null ? l10n.bdReleaseNoTags : l10n.bdReleaseLatest(latest.name),
@@ -565,6 +567,8 @@ class _CheckStep extends StatelessWidget {
           flow.github &&
           (flow.packageScriptFound || flow.ciAvailable))
         AddOsPackageCard(key: ValueKey(flow.lastTag), repo: repo, tag: flow.lastTag, margin: const EdgeInsets.only(top: AppSpacing.sm)),
+      if (c(ReleaseCheck.hasChanges) == false && flow.lastTag != null && flow.github)
+        WindowsBuildCard(repo: repo, initialRef: flow.lastTag, margin: const EdgeInsets.only(top: AppSpacing.sm)),
       const SizedBox(height: AppSpacing.sm),
       // 고를 수 없어도 보여 준다. 숨기면 '이 컴퓨터'가 왜 없는지 알 수 없다.
       if (flow.github) ...[
