@@ -18,8 +18,8 @@ enum SidebarSide {
   SidebarSide get opposite => this == left ? right : left;
 }
 
-/// 가운데 왼쪽의 패널 자리에 보이는 것. 서로 자리를 바꾼다. [dock]은 마지막으로 고른 칸(Git·Runner)이다.
-/// 탐색기는 가운데 오른쪽에 따로 있다.
+/// 가운데 오른쪽의 패널 자리에 보이는 것. 서로 자리를 바꾼다. [dock]은 마지막으로 고른 칸(Git·Runner)이다.
+/// 탐색기는 가운데 왼쪽에 따로 있다.
 enum PanelView { dock, remote, notices }
 
 class PanelLayout extends ChangeNotifier {
@@ -51,7 +51,7 @@ class PanelLayout extends ChangeNotifier {
 
   PanelView get view => _view;
 
-  /// 탐색기가 보이는가. 가운데가 있으면 그 오른쪽에, 없으면 패널 자리에 보인다.
+  /// 탐색기가 보이는가. 가운데가 있으면 그 왼쪽에, 없으면 패널 자리에 보인다.
   bool get explorer => _explorer && (hasCenter || _explorerFront);
 
   /// 좁은 창이라 탐색기가 패널을 가리고 있다.

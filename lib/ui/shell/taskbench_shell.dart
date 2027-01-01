@@ -1005,7 +1005,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     onOpenAt: _openLocation,
   );
 
-  /// 제목 줄·프로젝트 줄([top])은 창 전체 폭으로 맨 위에 있고, 그 아래가 [panel] · 가운데(에디터|터미널) · 탐색기다.
+  /// 제목 줄·프로젝트 줄([top])은 창 전체 폭으로 맨 위에 있고, 그 아래가 탐색기 · 가운데(에디터|터미널) · [panel]이다.
   /// 이 순서는 늘 같고 [sidebar]만 왼쪽 끝이나 오른쪽 끝에 붙는다. 사이드바와 카드의 윗변은 같은 높이다.
   /// 가운데가 없으면 패널(또는 탐색기) 하나가 남는 폭을 다 쓴다 (docs/SIDEBAR_LAYOUT.md §2).
   /// 시작 화면과 거기서 연 원격 연결에는 [sidebar]가 없다.
@@ -1051,19 +1051,28 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                       children: [
                         if (!right) ?sidebar,
                         const SizedBox(width: PanelWidths.pad),
-                        Kept(
-                          key: const ValueKey('body.panel'),
-                          visible: !covers,
-                          child: sized(fit.dock, fit.dock - PanelWidths.pad - PanelWidths.handle, panel),
-                        ),
-                        if (hasCenter) ...[
-                          PanelDivider(
-                            key: const ValueKey('body.divider'),
-                            semanticLabel: l10n.panelResizeHandle,
-                            // 가운데 쪽으로 끌면 넓어진다 (지금 보이는 폭에서 시작한다).
-                            onDelta: (dx) => widths.setDock(fit.dock + dx),
-                            onReset: widths.resetDock,
+                        // 처음 열 때 만들고(안 쓰는 사람의 폴더까지 읽지 않게), 그 뒤로는 펼친 폴더와 스크롤이 남게 살려 둔다.
+                        if (open && _explorerBuilt)
+                          Kept(
+                            key: const ValueKey('body.explorer'),
+                            visible: explorer,
+                            child: sized(
+                              fit.explorer,
+                              (fit.explorer - PanelWidths.handle).clamp(0, double.infinity),
+                              MinWidthBox(
+                                minWidth: PanelWidths.minExplorer - PanelWidths.handle,
+                                child: PanelFrame(child: Builder(builder: _explorer)),
+                              ),
+                            ),
                           ),
+                        if (hasCenter) ...[
+                          if (explorer)
+                            PanelDivider(
+                              key: const ValueKey('body.explorerDivider'),
+                              semanticLabel: l10n.panelResizeHandle,
+                              onDelta: (dx) => widths.setExplorer(fit.explorer + dx),
+                              onReset: widths.resetExplorer,
+                            ),
                           Expanded(
                             key: const ValueKey('body.center'),
                             child: SizedBox(
@@ -1082,28 +1091,19 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                               ),
                             ),
                           ),
-                          if (explorer)
-                            PanelDivider(
-                              key: const ValueKey('body.explorerDivider'),
-                              semanticLabel: l10n.panelResizeHandle,
-                              onDelta: (dx) => widths.setExplorer(fit.explorer - dx),
-                              onReset: widths.resetExplorer,
-                            ),
-                        ],
-                        // 처음 열 때 만들고(안 쓰는 사람의 폴더까지 읽지 않게), 그 뒤로는 펼친 폴더와 스크롤이 남게 살려 둔다.
-                        if (open && _explorerBuilt)
-                          Kept(
-                            key: const ValueKey('body.explorer'),
-                            visible: explorer,
-                            child: sized(
-                              fit.explorer,
-                              (fit.explorer - PanelWidths.handle).clamp(0, double.infinity),
-                              MinWidthBox(
-                                minWidth: PanelWidths.minExplorer - PanelWidths.handle,
-                                child: PanelFrame(child: Builder(builder: _explorer)),
-                              ),
-                            ),
+                          PanelDivider(
+                            key: const ValueKey('body.divider'),
+                            semanticLabel: l10n.panelResizeHandle,
+                            // 가운데 쪽으로 끌면 넓어진다 (지금 보이는 폭에서 시작한다).
+                            onDelta: (dx) => widths.setDock(fit.dock - dx),
+                            onReset: widths.resetDock,
                           ),
+                        ],
+                        Kept(
+                          key: const ValueKey('body.panel'),
+                          visible: !covers,
+                          child: sized(fit.dock, fit.dock - PanelWidths.pad - PanelWidths.handle, panel),
+                        ),
                         const SizedBox(width: PanelWidths.pad),
                         if (right) ?sidebar,
                       ],

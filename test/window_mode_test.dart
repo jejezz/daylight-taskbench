@@ -11,18 +11,20 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const work = Rect.fromLTWH(0, 25, 1600, 875);
 
-  group('anchored — 왼쪽 가장자리를 고정하고 오른쪽으로 늘어난다', () {
+  group('anchored — 오른쪽 가장자리를 고정하고 왼쪽으로 늘어난다', () {
     const wide = Size(1240, 820);
 
-    test('자리가 있으면 왼쪽과 위쪽이 그대로다', () {
-      const current = Rect.fromLTWH(100, 50, 488, 820);
-      expect(WindowModeMath.anchored(current, wide, work: work), const Rect.fromLTWH(100, 50, 1240, 820));
-      expect(WindowModeMath.anchored(current, wide), const Rect.fromLTWH(100, 50, 1240, 820)); // 모니터 정보가 없어도
+    test('자리가 있으면 오른쪽과 위쪽이 그대로다. 좁아질 때도 같다', () {
+      const narrow = Rect.fromLTWH(1012, 50, 488, 820);
+      const expanded = Rect.fromLTWH(260, 50, 1240, 820);
+      expect(WindowModeMath.anchored(narrow, wide, work: work), expanded);
+      expect(WindowModeMath.anchored(narrow, wide), expanded); // 모니터 정보가 없어도
+      expect(WindowModeMath.anchored(expanded, narrow.size, work: work), narrow);
     });
 
-    test('오른쪽이 화면 밖으로 나가면 화면 안으로 민다', () {
-      final r = WindowModeMath.anchored(const Rect.fromLTWH(1112, 50, 488, 820), wide, work: work);
-      expect(r, const Rect.fromLTWH(360, 50, 1240, 820));
+    test('왼쪽이 화면 밖으로 나가면 화면 안으로 민다', () {
+      final r = WindowModeMath.anchored(const Rect.fromLTWH(100, 50, 488, 820), wide, work: work);
+      expect(r, const Rect.fromLTWH(0, 50, 1240, 820));
     });
 
     test('작업 영역보다 크면 줄인다', () {

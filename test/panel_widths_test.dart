@@ -133,19 +133,19 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    /// 패널 열의 폭 = 사이드바 오른쪽부터 구분선 오른쪽까지.
-    double column(WidgetTester tester) => tester.getRect(find.byType(PanelDivider)).right - PanelWidths.sidebar;
+    /// 패널 열의 폭 = 구분선 왼쪽부터 창 오른쪽 끝까지 (사이드바는 왼쪽).
+    double column(WidgetTester tester) => tester.view.physicalSize.width - tester.getRect(find.byType(PanelDivider)).left;
 
-    testWidgets('구분선을 오른쪽으로 끌면 패널이 넓어지고 왼쪽으로 끌면 좁아진다. 값은 저장된다', (tester) async {
+    testWidgets('구분선을 왼쪽으로 끌면 패널이 넓어지고 오른쪽으로 끌면 좁아진다. 값은 저장된다', (tester) async {
       await pump(tester);
       panels.setTerminal(true);
       await tester.pumpAndSettle();
       expect(column(tester), PanelWidths.defaultDock);
-      await dragBy(tester, find.byType(PanelDivider), 100);
+      await dragBy(tester, find.byType(PanelDivider), -100);
       await tester.pumpAndSettle();
       expect(widths.dock, PanelWidths.defaultDock + 100);
       expect(column(tester), PanelWidths.defaultDock + 100);
-      await dragBy(tester, find.byType(PanelDivider), -60);
+      await dragBy(tester, find.byType(PanelDivider), 60);
       await tester.pumpAndSettle();
       expect(widths.dock, PanelWidths.defaultDock + 40);
     });
@@ -155,7 +155,7 @@ void main() {
       panels.setTerminal(true);
       await tester.pumpAndSettle();
       for (var i = 0; i < 4; i++) {
-        await dragBy(tester, find.byType(PanelDivider), -200);
+        await dragBy(tester, find.byType(PanelDivider), 200);
         await tester.pumpAndSettle();
       }
       expect(widths.dock, PanelWidths.minDock);
@@ -180,13 +180,13 @@ void main() {
       expect(column(tester), greaterThanOrEqualTo(PanelWidths.minDock));
     });
 
-    testWidgets('탐색기의 구분선은 왼쪽으로 끌면 넓어진다. 패널 폭은 그대로다', (tester) async {
+    testWidgets('탐색기의 구분선은 오른쪽으로 끌면 넓어진다. 패널 폭은 그대로다', (tester) async {
       await pump(tester);
       panels
         ..toggleCenter()
         ..setExplorer(true);
       await tester.pumpAndSettle();
-      await dragBy(tester, find.byType(PanelDivider).last, -80);
+      await dragBy(tester, find.byType(PanelDivider).first, 80);
       await tester.pumpAndSettle();
       expect(widths.explorer, PanelWidths.defaultExplorer + 80);
       expect(widths.dock, PanelWidths.defaultDock);

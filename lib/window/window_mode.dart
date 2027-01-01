@@ -60,10 +60,10 @@ WindowModeSpec specOf(WindowMode mode) => switch (mode) {
 
 /// 크기 계산 (화면에 아무것도 하지 않는 순수 함수라서 테스트할 수 있다).
 abstract final class WindowModeMath {
-  /// [current] 창을 [target] 크기로 바꾼다. 패널이 있는 왼쪽과 위쪽 가장자리를 고정한다.
+  /// [current] 창을 [target] 크기로 바꾼다. 패널이 있는 오른쪽과 위쪽 가장자리를 고정한다.
   /// [work]가 있으면 그 작업 영역 안에 들어오도록 줄이고 밀어 넣는다.
   static Rect anchored(Rect current, Size target, {Rect? work}) {
-    final rect = current.topLeft & target;
+    final rect = Offset(current.right - target.width, current.top) & target;
     return work == null ? rect : fitInto(rect, work);
   }
 
@@ -349,9 +349,9 @@ class WindowModeController with WindowListener {
       );
       final widening = next == WindowMode.expanded;
       final pushed = widening ? null : _pushed;
-      final start = current.translate(WindowModeMath.returnEdge(current.left, pushed) - current.left, 0);
+      final start = current.translate(WindowModeMath.returnEdge(current.right, pushed) - current.right, 0);
       final bounds = WindowModeMath.anchored(start, target, work: await _workAreaOf(current));
-      _pushed = widening && bounds.left != current.left ? (from: current.left, to: bounds.left) : null;
+      _pushed = widening && bounds.right != current.right ? (from: current.right, to: bounds.right) : null;
       await windowManager.setBounds(bounds);
       await windowManager.setMinimumSize(to.minimum);
     } catch (e) {
