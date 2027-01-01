@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/demo.gif" width="720" alt="Daylight Taskbench demo: explorer, editor and Git & GitHub side by side, then Flutter Runner, then the sidebar moved to the right">
+  <img src="docs/screenshots/demo.gif" width="720" alt="Daylight Taskbench demo: explorer, editor and Git & GitHub side by side, then Git moved to the left with Flutter Runner on the right, then the sidebar moved to the right">
 </p>
 
 ## Features
@@ -39,7 +39,7 @@
 - **Gradle Runner: Android apps and JVM projects** — finds a Gradle project in the folder (or one level below; the `android/` folder of a Flutter project stays with Flutter Runner). For an Android app it builds an APK or bundle, installs to a USB device or running emulator and opens the app; for any other Gradle project it offers build, test, run and a searchable task list. A doctor tab checks the JDK, Android SDK, licences, adb and release signing, and passes the JDK and SDK it found to Gradle as `JAVA_HOME` and `ANDROID_HOME`.
 - **Avalonia Runner: .NET desktop apps** — finds an Avalonia app project and builds, tests and runs it with `dotnet`, or publishes it with NativeAOT and runs the result.
 - **Made to dock** — a 488×960 window (428×560 minimum) that stands beside your editor and remembers its place.
-- **Widens into a workbench** — turn on the **explorer**, **editor** or **terminal** and the window grows to the left: explorer, then editor and terminal as tabs, then the other panels, always in that order. Turn them off and the narrow window comes back. Widths are draggable, and the app always starts narrow.
+- **Widens into a workbench** — turn on the **explorer**, **editor** or **terminal** and the window grows, with the editor and terminal as tabs in the center and the other panels on either side. The panel you were looking at stays where it is on screen. Turn them off and the narrow window comes back. Widths are draggable, and the app always starts narrow.
 - **Built-in editor is optional** — syntax highlighting, tabs, find, format (Dart, JSON), Markdown preview, indent guides and format-on-save. Turn off *Use built-in editor* in Settings to keep opening files in VS Code (or your editor command) instead. Unsaved edits are protected on quit and across branch switches.
 - **Build errors jump to the code** — file locations in a command's full output (`lib/main.dart:12:5`, `package:…`) are links that open the file at that line.
 - **Notices** — failed commands, warnings and finished work are kept in a list, so a message that disappeared can be read again. The list is cleared when you quit and never written to disk.

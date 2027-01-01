@@ -197,8 +197,14 @@ class _RunnerDock extends _ProbeDock {
 class _FakeWindow extends WindowModeController {
   _FakeWindow(super.prefs);
   final modes = <WindowMode>[];
+
+  /// 왼쪽을 고정했는지.
+  final fixedLeft = <bool>[];
   @override
-  Future<void> switchTo(WindowMode mode) async => modes.add(mode);
+  Future<void> switchTo(WindowMode mode, {bool fixLeft = false}) async {
+    modes.add(mode);
+    fixedLeft.add(fixLeft);
+  }
 }
 
 /// 글자를 치는 칸 — 숨은 패널이 키보드를 쥐고 있지 않은지 본다.
@@ -695,6 +701,27 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(window.modes, [WindowMode.pair, WindowMode.expanded, WindowMode.pair, WindowMode.dock]);
+    expect(window.fixedLeft, everyElement(isFalse)); // 오른쪽 패널이 늘 남는다
+  });
+
+  testWidgets('왼쪽 패널만 보던 중이면 창이 오른쪽으로 넓어지고, 메인 화면을 오가도 같은 쪽이다', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final window = _FakeWindow(await SharedPreferences.getInstance());
+    await _pump(tester, window: window);
+    for (final id in ['explorer', 'probe', 'editor']) {
+      await tester.tap(_item(id));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.byTooltip('메인 화면으로'));
+    await tester.pumpAndSettle();
+    _openRepo(_workspaceOf(tester));
+    await tester.pumpAndSettle();
+    await tester.tap(_item('probe'));
+    await tester.pumpAndSettle();
+    await tester.tap(_item('editor'));
+    await tester.pumpAndSettle();
+    expect(window.modes, [WindowMode.pair, WindowMode.dock, WindowMode.expanded, WindowMode.dock, WindowMode.expanded, WindowMode.pair]);
+    expect(window.fixedLeft, [false, true, true, true, true, false]);
   });
 
   testWidgets('사이드바를 옮겨도 탐색기·가운데·패널의 순서와 폭이 그대로다', (tester) async {

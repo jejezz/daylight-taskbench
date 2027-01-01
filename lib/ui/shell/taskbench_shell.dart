@@ -360,6 +360,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   /// 패널을 끄는 동안 놓일 쪽.
   final _panelDrop = ValueNotifier<PanelSide?>(null);
   WindowMode? _lastWindowMode;
+  PanelPlaces _lastPlaces = noPlaces;
 
   Workspace get ws => widget.workspace;
   bool get _desktop =>
@@ -409,6 +410,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     _editorSettings.addListener(_syncLsp);
     widget.panels.addListener(_panelsChanged);
     _lastWindowMode = _windowMode;
+    _lastPlaces = _places;
   }
 
   void _panelsChanged() {
@@ -419,16 +421,21 @@ class _TaskbenchShellState extends State<TaskbenchShell>
   /// 패널이 켜지거나 꺼져 모드가 바뀌면 창 크기를 그 모드의 크기로 바꾼다 (모드별로 기억).
   void _syncWindowMode() {
     _keepShellFocus();
-    final mode = _windowMode;
+    final mode = _windowMode, places = _places;
+    final fixLeft = fixesLeftEdge(_lastPlaces, places);
+    _lastPlaces = places;
     if (mode == _lastWindowMode) return;
     _lastWindowMode = mode;
-    _resizeWindow(mode);
+    widget.windowMode?.switchTo(mode, fixLeft: fixLeft);
   }
 
   /// 시작 화면은 늘 좁은 창이다. 편집기를 켜 둔 채 돌아왔으면 저장소를 다시 열 때 넓어진다.
   WindowMode get _windowMode => ws.isOpen ? widget.panels.windowMode : WindowMode.dock;
 
-  void _resizeWindow(WindowMode mode) => widget.windowMode?.switchTo(mode);
+  PanelPlaces get _places => ws.isOpen ? widget.panels.places : noPlaces;
+
+  /// 패널은 그대로 두고 창 크기만 바꾼다.
+  void _resizeWindow(WindowMode mode) => widget.windowMode?.switchTo(mode, fixLeft: fixesLeftEdge(_places, _places));
 
   String? _title;
 

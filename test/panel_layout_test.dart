@@ -181,6 +181,33 @@ void main() {
     expect([p.windowMode, p.columnOf(PanelSide.left)], [WindowMode.expanded, PanelColumn.explorer]);
   });
 
+  test('창이 바뀔 때 그대로 남는 패널 쪽을 고정한다', () async {
+    PanelPlaces at({PanelColumn? l, bool c = false, PanelColumn? r}) => (left: l, center: c, right: r);
+    const ex = PanelColumn.explorer, left = PanelColumn.left, right = PanelColumn.right;
+    for (final (from, to, fixLeft) in [
+      (at(r: right), at(r: right, c: true), false), // 오른쪽 Git 을 보다가 에디터
+      (at(r: right), at(r: right, l: ex), false),
+      (at(l: ex), at(l: ex, c: true), true), // 왼쪽 패널만 보다가 에디터
+      (at(l: left), at(l: left, r: right), true),
+      (at(l: ex, r: right), at(l: left, r: right), false), // 왼쪽이 넓어진다
+      (at(l: left, r: ex), at(l: left, r: right), true), // 오른쪽이 넓어진다
+      (at(c: true, l: left), at(c: true, l: left, r: right), true),
+      (at(c: true, l: ex, r: right), at(c: true, l: left, r: right), false),
+      (at(c: true), noPlaces, false),
+      (noPlaces, at(r: right, c: true), false), // 저장소를 연다
+      (noPlaces, at(l: ex, c: true), true),
+    ]) {
+      expect(fixesLeftEdge(from, to), fixLeft, reason: '$from → $to');
+      expect(fixesLeftEdge(to, from), fixLeft, reason: '되돌릴 때 $to → $from');
+    }
+    final p = await _layout();
+    expect(p.places, at(r: right));
+    p
+      ..show(PanelId.explorer)
+      ..show(PanelId.terminal);
+    expect(p.places, at(l: ex, c: true, r: right));
+  });
+
   test('사이드바 위치: 기본은 왼쪽, 바꾸면 한 번 알리고 저장하며, 이상한 값은 왼쪽', () async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();

@@ -5,13 +5,14 @@ import 'dart:ui';
 
 import 'package:daylight_taskbench/ui/shell/panels/panel_widths.dart';
 import 'package:daylight_taskbench/window/window_mode.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   const work = Rect.fromLTWH(0, 25, 1600, 875);
 
-  group('anchored — 오른쪽 가장자리를 고정하고 왼쪽으로 늘어난다', () {
+  group('anchored — 한쪽 가장자리를 고정하고 반대쪽으로 늘어난다', () {
     const wide = Size(1240, 820);
 
     test('자리가 있으면 오른쪽과 위쪽이 그대로다. 좁아질 때도 같다', () {
@@ -31,12 +32,86 @@ void main() {
       expect(WindowModeMath.anchored(const Rect.fromLTWH(0, 25, 488, 960), const Size(2400, 1200), work: work), work);
     });
 
-    test('밀렸던 창은 좁아질 때 밀리기 전 자리로, 그 사이 옮겼으면 옮긴 자리에 남는다', () {
-      const pushed = (from: 1112.0, to: 360.0);
-      expect(WindowModeMath.returnEdge(360, pushed), 1112);
-      expect(WindowModeMath.returnEdge(361, pushed), 1112); // 배율 반올림
-      expect(WindowModeMath.returnEdge(200, pushed), 200);
-      expect(WindowModeMath.returnEdge(360, null), 360);
+    test('왼쪽을 고정하면 오른쪽으로 늘어나고, 오른쪽 끝에 걸리면 안으로 민다', () {
+      const narrow = Rect.fromLTWH(100, 50, 488, 820);
+      expect(WindowModeMath.anchored(narrow, wide, work: work, fixLeft: true), const Rect.fromLTWH(100, 50, 1240, 820));
+      expect(WindowModeMath.anchored(narrow.translate(900, 0), wide, work: work, fixLeft: true), const Rect.fromLTWH(360, 50, 1240, 820));
+    });
+
+    test('밀렸던 창은 밀리기 전 자리에서 다시 재고, 그 사이 옮겼으면 옮긴 자리에서 잰다', () {
+      const now = Rect.fromLTWH(0, 50, 1240, 820);
+      const byRight = (left: false, from: 588.0, to: 1240.0);
+      expect(WindowModeMath.unpushed(now, byRight).right, 588);
+      expect(WindowModeMath.unpushed(now.translate(1, 0), byRight).right, 588); // 배율 반올림
+      expect(WindowModeMath.unpushed(now.translate(50, 0), byRight).right, 1290);
+      expect(WindowModeMath.unpushed(now, (left: true, from: 300.0, to: 0.0)).left, 300);
+      expect(WindowModeMath.unpushed(now, null), now);
+    });
+  });
+
+  group('모드를 바꾸면 실제로 옮기는 자리 (창 대신 가짜 채널)', () {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    late Rect window;
+    late WindowModeController c;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      c = WindowModeController(await SharedPreferences.getInstance());
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(const MethodChannel('window_manager'), (call) async {
+        final a = (call.arguments as Map?) ?? const {};
+        switch (call.method) {
+          case 'getBounds':
+            return {'x': window.left, 'y': window.top, 'width': window.width, 'height': window.height};
+          case 'setBounds':
+            window = Rect.fromLTWH(a['x'] as double, a['y'] as double, a['width'] as double, a['height'] as double);
+          case 'isMaximized' || 'isFullScreen' || 'isMinimized':
+            return false;
+        }
+        return null;
+      });
+      messenger.setMockMethodCallHandler(const MethodChannel('dev.leanflutter.plugins/screen_retriever'), (call) async => {
+        'displays': [
+          {
+            'id': '1',
+            'size': {'width': 1600.0, 'height': 900.0},
+            'visiblePosition': {'dx': 0.0, 'dy': 25.0},
+            'visibleSize': {'width': 1600.0, 'height': 875.0},
+          },
+        ],
+      });
+    });
+
+    test('오른쪽으로 넓어졌다가 처음 자리로 돌아온다', () async {
+      const home = Rect.fromLTWH(100, 50, 488, 820);
+      window = home;
+      await c.switchTo(WindowMode.expanded, fixLeft: true);
+      expect(window, const Rect.fromLTWH(100, 50, 1240, 820));
+      await c.switchTo(WindowMode.dock, fixLeft: true);
+      expect(window, home);
+    });
+
+    test('오른쪽 끝에 걸려 밀려도 단계를 거쳐 처음 자리로 돌아온다', () async {
+      const home = Rect.fromLTWH(1100, 50, 488, 820);
+      window = home;
+      await c.switchTo(WindowMode.pair, fixLeft: true);
+      expect(window.right, 1600);
+      await c.switchTo(WindowMode.expanded, fixLeft: true);
+      expect([window.left, window.right], [360, 1600]);
+      await c.switchTo(WindowMode.dock, fixLeft: true);
+      expect(window, home);
+    });
+
+    test('넓힐 때와 줄일 때 고정한 쪽이 달라도 화면 안이고, 남은 패널이 제자리다', () async {
+      window = const Rect.fromLTWH(1100, 50, 488, 820);
+      await c.switchTo(WindowMode.pair, fixLeft: true); // 왼쪽 패널 옆에 오른쪽 패널
+      final right = window.right;
+      await c.switchTo(WindowMode.dock); // 왼쪽 패널을 껐다
+      expect([window.right, window.width], [right, 488]);
+      await c.switchTo(WindowMode.pair); // 다시 켠다
+      expect([window.right, window.width], [right, 756]);
+      await c.switchTo(WindowMode.dock, fixLeft: true); // 오른쪽 패널을 껐다: 처음 모습
+      expect(window.left, 1100);
     });
   });
 

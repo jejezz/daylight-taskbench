@@ -1,10 +1,10 @@
-// 좁은 창(도킹)과 넓은 창의 크기 (docs/SIDEBAR_LAYOUT.md §3). 모드는 에디터·터미널 켜짐에서 파생되고(PanelLayout),
+// 좁은 창(도킹)과 넓은 창의 크기 (docs/SIDEBAR_LAYOUT.md §3). 모드는 패널을 켠 자리에서 파생되고(PanelLayout),
 // 이 클래스는 모드가 바뀔 때 창 크기를 그 모드의 크기로 바꾸고 모드별로 기억한다.
 //
 // - 모드가 바뀌면 **너비만** 그 모드의 것으로 바꾼다. 높이는 사용자가 맞춰 둔 그대로 둔다 (패널을 켰다고
 //   창 높이가 바뀌면 안 된다). 너비는 모드별로 기억한다.
-// - **사이드바가 있는 쪽 가장자리를 고정한 채** 반대쪽으로 늘어나거나 줄어든다. 창이 화면 밖으로
-//   나가지 않게 모니터 작업 영역 안으로 맞추고, 그래서 밀렸으면 다시 좁아질 때 밀리기 전 자리로 돌아간다.
+// - **그대로 남는 패널 쪽 가장자리를 고정한 채** 반대쪽으로 늘어나거나 줄어든다 (어느 쪽인지는 `fixesLeftEdge`).
+//   창이 화면 밖으로 나가지 않게 모니터 작업 영역 안으로 맞추고, 그래서 밀렸으면 다시 좁아질 때 밀리기 전 자리로 돌아간다.
 // - 앱은 항상 도킹 모드로 시작한다 (패널 켜짐은 저장하지 않는다). Windows 는 기존 [WindowPlacement]가 도킹
 //   모드의 위치·크기를 기억한다 (다른 모드에서는 저장하지 않아 다음 시작이 큰 창으로 열리지 않는다).
 
@@ -42,7 +42,6 @@ class WindowModeSpec {
 const sidebarExtra = 48.0;
 
 /// 좁은 창: 편집기 옆 세로 창 = 사이드바 48 + 패널 440 (최소 380).
-/// 넓은 창의 최소 폭 910 = 사이드바 48 + 패널 최소 380 + 가운데 최소 270 + 탐색기 최소 204 + 여백 8.
 const dockSpec = WindowModeSpec(
   size: Size(488, 960),
   minimum: Size(428, 560),
@@ -62,12 +61,13 @@ const pairWideSpec = WindowModeSpec(
   minimum: Size(808, 560),
   widthKey: 'window_width_pair_wide',
 );
+
+/// 가운데: 최소 910 = 사이드바 48 + 패널 최소 380 + 가운데 최소 270 + 탐색기 최소 204 + 여백 8.
 const expandedSpec = WindowModeSpec(
   size: Size(1240, 820),
   minimum: Size(910, 560),
   widthKey: 'window_width_expanded',
 );
-
 
 /// 양쪽에 넓은 패널과 가운데. 최소 1086 = 사이드바 48 + 패널 최소 380 둘 + 가운데 최소 270 + 여백 8.
 const expandedWideSpec = WindowModeSpec(
@@ -84,12 +84,15 @@ WindowModeSpec specOf(WindowMode mode) => switch (mode) {
   WindowMode.expandedWide => expandedWideSpec,
 };
 
+/// 창이 화면 끝에 걸려 밀린 일: 고정하려던 가장자리(왼쪽인지)와 그 x의 밀리기 전과 뒤.
+typedef PushedEdge = ({bool left, double from, double to});
+
 /// 크기 계산 (화면에 아무것도 하지 않는 순수 함수라서 테스트할 수 있다).
 abstract final class WindowModeMath {
-  /// [current] 창을 [target] 크기로 바꾼다. 패널이 있는 오른쪽과 위쪽 가장자리를 고정한다.
+  /// [current] 창을 [target] 크기로 바꾼다. 위쪽과, [fixLeft]면 왼쪽, 아니면 오른쪽 가장자리를 고정한다.
   /// [work]가 있으면 그 작업 영역 안에 들어오도록 줄이고 밀어 넣는다.
-  static Rect anchored(Rect current, Size target, {Rect? work}) {
-    final rect = Offset(current.right - target.width, current.top) & target;
+  static Rect anchored(Rect current, Size target, {Rect? work, bool fixLeft = false}) {
+    final rect = Offset(fixLeft ? current.left : current.right - target.width, current.top) & target;
     return work == null ? rect : fitInto(rect, work);
   }
 
@@ -105,10 +108,13 @@ abstract final class WindowModeMath {
     );
   }
 
-  /// 모드를 바꿀 때 고정할 가장자리의 x. 넓힐 때 화면 끝에 걸려 [from]에서 [to]로 밀렸고 그 뒤 창이 그대로면 [from],
+  /// 모드를 바꾸기 전에 볼 창의 자리. 전에 화면 끝에 걸려 밀렸고([pushed]) 그 뒤 창이 그대로면 밀리기 전 자리,
   /// 사용자가 옮겼으면(또는 밀리지 않았으면) 지금 자리 [current].
-  static double returnEdge(double current, ({double from, double to})? pushed) =>
-      pushed != null && (current - pushed.to).abs() <= 2 ? pushed.from : current;
+  static Rect unpushed(Rect current, PushedEdge? pushed) {
+    if (pushed == null) return current;
+    final edge = pushed.left ? current.left : current.right;
+    return (edge - pushed.to).abs() <= 2 ? current.translate(pushed.from - edge, 0) : current;
+  }
 
   /// 모드가 바뀔 때의 목표 크기: 너비는 그 모드의 기억(없으면 기본), 높이는 지금 높이 그대로.
   /// 둘 다 그 모드의 최소 크기보다 작아지지 않는다.
@@ -194,8 +200,7 @@ class WindowModeController with WindowListener {
   /// 이번 실행에서 저장된 좁은 창을 넓혔다.
   late final bool _widened;
 
-  /// 넓은 창이 화면 끝에 걸려 밀렸을 때, 밀리기 전과 뒤의 고정한 가장자리 x.
-  ({double from, double to})? _pushed;
+  PushedEdge? _pushed;
   WindowMode _mode = WindowMode.dock;
   Timer? _debounce;
 
@@ -348,43 +353,45 @@ class WindowModeController with WindowListener {
   // ── 모드 전환 ────────────────────────────────────────────────────────────
 
   /// 모드가 바뀌었을 때 창의 **너비만** 그 모드의 것으로 바꾼다 (높이는 그대로). 같은 모드면 아무것도 하지 않는다.
+  /// [fixLeft]면 왼쪽 가장자리를, 아니면 오른쪽 가장자리를 그대로 둔다.
   /// 잇따라 부르면 차례로 한다 — 겹치면 앞의 것이 나중에 끝나 엉뚱한 크기로 남는다.
-  Future<void> switchTo(WindowMode next) => _switching = _switching.then((_) => _switch(next));
+  Future<void> switchTo(WindowMode next, {bool fixLeft = false}) =>
+      _switching = _switching.then((_) => _switch(next, fixLeft));
 
   Future<void> _switching = Future.value();
 
-  Future<void> _switch(WindowMode next) async {
+  Future<void> _switch(WindowMode next, bool fixLeft) async {
     if (next == _mode) return;
     final prev = _mode;
-    final from = specOf(prev);
-    final to = specOf(next);
+    final fromSpec = specOf(prev);
+    final toSpec = specOf(next);
     try {
       await _saveSize(); // 떠나는 모드의 너비를 기억한다
       _mode = next;
       // 줄일 때는 최소 크기를 먼저 낮추고, 늘릴 때는 늘린 뒤에 올린다 (창이 최소 크기에 걸려 안 줄어드는 것을 막는다).
       await windowManager.setMinimumSize(
         Size(
-          from.minimum.width < to.minimum.width
-              ? from.minimum.width
-              : to.minimum.width,
-          from.minimum.height < to.minimum.height
-              ? from.minimum.height
-              : to.minimum.height,
+          fromSpec.minimum.width < toSpec.minimum.width
+              ? fromSpec.minimum.width
+              : toSpec.minimum.width,
+          fromSpec.minimum.height < toSpec.minimum.height
+              ? fromSpec.minimum.height
+              : toSpec.minimum.height,
         ),
       );
       final current = await windowManager.getBounds();
       final target = WindowModeMath.target(
-        savedWidth: _prefs.getDouble(to.widthKey),
+        savedWidth: _prefs.getDouble(toSpec.widthKey),
         currentHeight: current.height,
-        spec: to,
+        spec: toSpec,
       );
       // 밀리기 전 자리에서 다시 잰다 — 좁은 창 → 중간 → 넓은 창 → 좁은 창으로 돌아와도 처음 자리다.
-      final edge = WindowModeMath.returnEdge(current.right, _pushed);
-      final start = current.translate(edge - current.right, 0);
-      final bounds = WindowModeMath.anchored(start, target, work: await _workAreaOf(current));
-      _pushed = bounds.right != edge ? (from: edge, to: bounds.right) : null;
+      final start = WindowModeMath.unpushed(current, _pushed);
+      final bounds = WindowModeMath.anchored(start, target, work: await _workAreaOf(current), fixLeft: fixLeft);
+      final (from, to) = fixLeft ? (start.left, bounds.left) : (start.right, bounds.right);
+      _pushed = to != from ? (left: fixLeft, from: from, to: to) : null;
       await windowManager.setBounds(bounds);
-      await windowManager.setMinimumSize(to.minimum);
+      await windowManager.setMinimumSize(toSpec.minimum);
     } catch (e) {
       // 크기를 못 바꿔도 앱은 계속 쓸 수 있어야 한다.
       _mode = next;
