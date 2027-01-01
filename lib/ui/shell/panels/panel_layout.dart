@@ -18,6 +18,9 @@ enum SidebarSide {
   SidebarSide get opposite => this == left ? right : left;
 }
 
+/// 패널 자리에 보이는 것. [dock]은 마지막으로 고른 칸(Git·Runner)이다.
+enum PanelView { dock, explorer, remote, notices }
+
 class PanelLayout extends ChangeNotifier {
   /// 탐색기·에디터·터미널 켜짐은 **저장하지 않는다** — 앱은 항상 도킹 모드(기본 화면)로 시작한다.
   /// 저장하는 것은 사이드바 위치, 내장 에디터 설정, 가운데에서 마지막으로 본 쪽뿐이다.
@@ -35,18 +38,17 @@ class PanelLayout extends ChangeNotifier {
 
   final SharedPreferences _prefs;
   SidebarSide _sidebarSide;
-  bool _explorer = false;
-  bool _notices = false;
+  PanelView _view = PanelView.dock;
   bool _editor = false;
   bool _terminal = false;
   bool _embeddedEditor;
   CenterView _preferred;
 
-  /// 패널 자리에 탐색기를 보이는 중. 아니면 마지막으로 고른 칸(Git·Runner)이 보인다.
-  bool get explorer => _explorer;
+  PanelView get view => _view;
+  bool get explorer => _view == PanelView.explorer;
 
-  /// 패널 자리에 알림을 보이는 중. 탐색기와 함께 켜지지 않는다.
-  bool get notices => _notices;
+  /// 저장소를 열지 않아도 볼 수 있는 패널을 보는 중.
+  bool get worksWithoutRepo => _view == PanelView.remote || _view == PanelView.notices;
 
   /// 에디터 패널을 켜 두었는지. 내장 에디터를 끄면 켜 둔 값이 있어도 보이지 않는다.
   bool get editor => _editor;
@@ -75,7 +77,7 @@ class PanelLayout extends ChangeNotifier {
 
   /// 파일을 내장 에디터로 열 상황인가. 탐색기나 에디터 자리를 쓰는 중이면 그렇고, 좁은 창에서 Git·Runner 만 보는 중이면
   /// 옆에 둔 외부 편집기로 연다.
-  bool get opensInEditor => _embeddedEditor && (_explorer || hasCenter);
+  bool get opensInEditor => _embeddedEditor && (explorer || hasCenter);
 
   SidebarSide get sidebarSide => _sidebarSide;
 
@@ -87,25 +89,15 @@ class PanelLayout extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// 패널을 바꾼다. [PanelView.dock]이면 보던 칸으로 돌아간다.
+  void show(PanelView view) {
+    if (view == _view) return;
+    _view = view;
+    notifyListeners();
+  }
+
   void setExplorer(bool on) {
-    if (on == _explorer) return;
-    _explorer = on;
-    if (on) _notices = false;
-    notifyListeners();
-  }
-
-  void showNotices() {
-    if (_notices) return;
-    _notices = true;
-    _explorer = false;
-    notifyListeners();
-  }
-
-  /// 탐색기나 알림을 보던 중이면 칸(Git·Runner)으로 돌아간다.
-  void showDock() {
-    if (!_explorer && !_notices) return;
-    _explorer = _notices = false;
-    notifyListeners();
+    if (on != explorer) show(on ? PanelView.explorer : PanelView.dock);
   }
 
   /// 켜면 가운데에 바로 그 패널이 나타난다 (마지막 선택으로 기억).
@@ -140,7 +132,7 @@ class PanelLayout extends ChangeNotifier {
   }
 
   /// 단축키: 탐색기를 보이거나, 보던 칸으로 돌아간다.
-  void toggleExplorer() => setExplorer(!_explorer);
+  void toggleExplorer() => setExplorer(!explorer);
 
   /// 단축키: 에디터를 보이거나 끈다. 지금 보이는 중이면 끄고, 켜져 있지만 터미널 뒤에 있으면 앞으로 가져오고, 꺼져 있으면
   /// 켠다(켜면 바로 보인다). 내장 에디터를 껐다면 아무 일도 하지 않는다.

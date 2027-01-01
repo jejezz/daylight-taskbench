@@ -31,7 +31,8 @@ class SidebarItem {
 
   /// 지금 보이는 패널이거나, 켜져 있는 에디터 / 터미널.
   final bool selected;
-  final VoidCallback onPressed;
+  /// null이면 지금 쓸 수 없어 흐리게 보인다. 이유는 [shortcut] 자리에 적는다.
+  final VoidCallback? onPressed;
 
   /// 툴팁 둘째 줄의 단축키.
   final String? shortcut;

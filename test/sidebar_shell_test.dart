@@ -12,6 +12,10 @@ import 'package:daylight_taskbench/theme/taskbench_style.dart';
 import 'package:daylight_taskbench/explorer/explorer_panel.dart';
 import 'package:daylight_taskbench/explorer/project_search_view.dart';
 import 'package:daylight_taskbench/problems/problems_view.dart';
+import 'package:daylight_taskbench/remote_pc/remote_pc_controller.dart';
+import 'package:daylight_taskbench/remote_pc/remote_pc_store.dart';
+import 'package:daylight_taskbench/remote_pc/ui/remote_pc_panel.dart';
+import 'package:daylight_taskbench/ui/start_screen.dart';
 import 'package:daylight_taskbench/editor/problem_marks.dart';
 import 'package:daylight_taskbench/ui/shell/panels/center_area.dart';
 import 'package:daylight_taskbench/settings/system_fonts.dart';
@@ -83,11 +87,39 @@ class _SizeProbeDock extends DockModule {
   }
 }
 
+void _openRepo(Workspace ws) => ws.attachForTest(
+  FakeGitStateSource(const GitState(root: '/r', branch: 'main', sha: 'aaaaaaa1', upstream: 'origin/main')),
+  selectedDir: '/r',
+);
+
+Workspace _workspaceOf(WidgetTester tester) => tester.widget<TaskbenchShell>(find.byType(TaskbenchShell)).workspace;
+
+/// 등록한 PC 가 없고 네트워크를 읽지 않는 원격 PC.
+RemotePcController _remotePc() {
+  final dir = Directory.systemTemp.createTempSync('sidebar_remote');
+  addTearDown(() => dir.deleteSync(recursive: true));
+  final pc = RemotePcController(
+    RemotePcStore(File('${dir.path}/remote_pc.json')),
+    answering: (_) async => false,
+    probe: (_, _) async => null,
+    installed: (_) async => false,
+    addresses: () async => const [],
+    paired: (_) async => null,
+    readThisPc: (_) async => null,
+    moonlightPcs: () async => const [],
+    throughVpn: (_) async => null,
+  );
+  addTearDown(pc.dispose);
+  return pc;
+}
+
 Future<PanelLayout> _pump(
   WidgetTester tester, {
   Size size = const Size(1240, 820),
   Map<String, Object> prefs = const {},
   List<DockModule>? docks,
+  bool open = true,
+  RemotePcController? remotePc,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -96,17 +128,7 @@ Future<PanelLayout> _pump(
   final settings = await AppSettings.load();
   final panels = PanelLayout(await SharedPreferences.getInstance());
   final ws = await makeWorkspace();
-  ws.attachForTest(
-    FakeGitStateSource(
-      const GitState(
-        root: '/r',
-        branch: 'main',
-        sha: 'aaaaaaa1',
-        upstream: 'origin/main',
-      ),
-    ),
-    selectedDir: '/r',
-  );
+  if (open) _openRepo(ws);
   await tester.pumpWidget(
     PanelLayoutScope(
       panels: panels,
@@ -122,6 +144,7 @@ Future<PanelLayout> _pump(
             docks: docks ?? [_ProbeDock()],
             onAbout: () {},
             panels: panels,
+            remotePc: remotePc,
             terminals: fakeTerminals(FakePtyFactory()),
           ),
         ),
@@ -357,7 +380,7 @@ void main() {
 
     await tester.tap(_item('notices'));
     await tester.pumpAndSettle();
-    expect(panels.notices, isTrue);
+    expect(panels.view, PanelView.notices);
     expect([_selected(tester, 'probe'), _selected(tester, 'notices')], [false, true]);
     expect(find.byType(NoticePanel), findsOneWidget);
     expect(badge(), findsNothing);
@@ -365,7 +388,7 @@ void main() {
 
     await tester.tap(_item('explorer'));
     await tester.pumpAndSettle();
-    expect([panels.notices, panels.explorer], [false, true]);
+    expect(panels.view, PanelView.explorer);
     expect(find.byType(NoticePanel), findsNothing);
     await tester.tap(_item('notices'));
     await tester.pumpAndSettle();
@@ -375,6 +398,84 @@ void main() {
     expect(find.byType(NoticePanel), findsNothing);
     expect(find.text('count 0'), findsOneWidget);
     expect(ws.notices.items, hasLength(2)); // 읽어도 지워지지 않는다
+  });
+
+  testWidgets('원격 연결은 패널로 보이고, 다른 메뉴에 다녀와도 하던 단계가 남는다', (tester) async {
+    final panels = await _pump(tester, size: const Size(428, 560), remotePc: _remotePc());
+    expect(find.byType(RemotePcPanel), findsNothing); // 열기 전에는 만들지 않는다
+    await tester.tap(_item('remote'));
+    await tester.pumpAndSettle();
+    expect(panels.view, PanelView.remote);
+    expect([_selected(tester, 'probe'), _selected(tester, 'remote')], [false, true]);
+    expect(find.byTooltip('패널 닫기'), findsNothing);
+    await tester.tap(find.text('접속하는 PC'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('1 점검'), findsOneWidget);
+    await tester.tap(find.text('2 연결'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(_item('probe'));
+    await tester.pumpAndSettle();
+    expect(find.text('count 0'), findsOneWidget);
+    expect(find.byType(RemotePcPanel), findsNothing);
+    await tester.tap(_item('remote'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '2 연결')).selected, isTrue);
+  });
+
+  group('시작 화면', () {
+    bool enabled(WidgetTester tester, String id) =>
+        tester.widget<IconButton>(find.descendant(of: _item(id), matching: find.byType(IconButton))).onPressed != null;
+
+    testWidgets('같은 사이드바가 있고, 폴더가 있어야 하는 메뉴는 흐리다', (tester) async {
+      await _pump(tester, size: const Size(428, 560), docks: [BranchDock()], open: false);
+      final ids = ['branch', 'runner', 'explorer', 'center', 'remote', 'notices'];
+      final y = [for (final id in ids) tester.getRect(_item(id)).top];
+      expect(y, [...y]..sort());
+      expect([for (final id in ids) enabled(tester, id)], [false, false, false, false, true, true]);
+      final tip = tester.widget<IconButton>(find.descendant(of: _item('runner'), matching: find.byType(IconButton))).tooltip;
+      expect(tip, 'Runner\n폴더를 열면 쓸 수 있습니다');
+      expect(find.byType(StartScreen), findsOneWidget);
+      expect(find.byType(StatusBar), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.tap(_item('side'));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.byType(Sidebar)).right, 428);
+    });
+
+    testWidgets('원격 연결과 알림을 열고, 머리줄의 닫기로 돌아온다', (tester) async {
+      final panels = await _pump(tester, size: const Size(428, 560), open: false, remotePc: _remotePc());
+      for (final (id, type) in [('remote', RemotePcPanel), ('notices', NoticePanel)]) {
+        await tester.tap(_item(id));
+        await tester.pumpAndSettle();
+        expect(find.byType(type), findsOneWidget);
+        expect(find.byType(StartScreen), findsNothing);
+        expect(_selected(tester, id), isTrue);
+        await tester.tap(find.byTooltip('패널 닫기'));
+        await tester.pumpAndSettle();
+        expect(find.byType(StartScreen), findsOneWidget);
+        expect(panels.view, PanelView.dock);
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('원격 연결을 보다가 저장소를 열면 그 저장소가, 닫으면 시작 화면이 보인다', (tester) async {
+      await _pump(tester, size: const Size(488, 960), open: false, remotePc: _remotePc());
+      final ws = _workspaceOf(tester);
+      await tester.tap(_item('remote'));
+      await tester.pumpAndSettle();
+      _openRepo(ws);
+      await tester.pumpAndSettle();
+      expect(find.text('count 0'), findsOneWidget);
+      expect(_selected(tester, 'probe'), isTrue);
+      await tester.tap(_item('remote'));
+      await tester.pumpAndSettle();
+      ws.close();
+      await tester.pumpAndSettle();
+      expect(find.byType(StartScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('사이드바 위치', () {

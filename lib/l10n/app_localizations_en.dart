@@ -5108,6 +5108,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noticeRemove => 'Remove this notification';
 
   @override
+  String get sidebarNeedsFolder => 'Open a folder to use this';
+
+  @override
   String get sidebarCenter => 'Editor / Terminal';
 
   @override
@@ -7760,9 +7763,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pcOpenInBrowser => 'Open in browser';
-
-  @override
-  String get pcBrowserOnly => 'Open it in your browser on this system';
 
   @override
   String get pcPageFailed => 'Couldn\'t open the page';

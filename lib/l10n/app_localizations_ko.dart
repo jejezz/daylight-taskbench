@@ -4837,6 +4837,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get noticeRemove => '이 알림 지우기';
 
   @override
+  String get sidebarNeedsFolder => '폴더를 열면 쓸 수 있습니다';
+
+  @override
   String get sidebarCenter => '편집기 / 터미널';
 
   @override
@@ -7416,9 +7419,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pcOpenInBrowser => '브라우저로 열기';
-
-  @override
-  String get pcBrowserOnly => '이 OS에서는 브라우저로 여세요';
 
   @override
   String get pcPageFailed => '화면을 열지 못했습니다';

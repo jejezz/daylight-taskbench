@@ -49,7 +49,7 @@ Future<(Workspace, FakeGitStateSource, List<DockModule>)> _pump(WidgetTester tes
 void main() {
   flutterDockTests();
   githubAdminShellTests();
-  testWidgets('저장소가 안 열렸으면 시작 화면만 보이고 사이드바·브랜치 줄은 없다 (§1.0)', (tester) async {
+  testWidgets('저장소가 안 열렸으면 패널 자리에 시작 화면이 보이고 브랜치 줄은 없다 (§1.0)', (tester) async {
     await _pump(tester, open: false);
     expect(find.text('저장소를 열어 시작하세요'), findsOneWidget);
     expect(find.text('Git & GitHub'), findsNothing);

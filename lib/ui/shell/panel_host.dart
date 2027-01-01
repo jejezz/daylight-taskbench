@@ -11,6 +11,7 @@ import '../../workspace/workspace.dart';
 import '../style/pulse_dot.dart';
 import 'panels/panel_card.dart';
 import 'panels/panel_header.dart';
+import 'panels/panel_layout.dart' show PanelView;
 
 /// 패널이 이보다 낮아지지 않는다. 창이 너무 낮으면 칸 안이 넘치는 대신 패널이 스크롤된다.
 const double _minPanelHeight = 320;
@@ -21,9 +22,9 @@ class PanelHost extends StatefulWidget {
     required this.docks,
     required this.workspace,
     required this.shownDockId,
-    required this.explorerShown,
+    required this.view,
     required this.explorer,
-    required this.noticesShown,
+    required this.remote,
     required this.notices,
     required this.onSelectDock,
   });
@@ -32,15 +33,15 @@ class PanelHost extends StatefulWidget {
   final List<DockModule> docks;
   final Workspace workspace;
 
-  /// 고른 칸. 탐색기를 보는 동안에도 그대로다.
+  /// 고른 칸. 탐색기 등을 보는 동안에도 그대로다.
   final String? shownDockId;
 
-  /// 칸 대신 탐색기를 보이는 중.
-  final bool explorerShown;
+  /// 지금 보이는 것.
+  final PanelView view;
   final WidgetBuilder explorer;
+  final WidgetBuilder remote;
 
-  /// 칸 대신 알림을 보이는 중. 보일 때만 만든다 — 있는 동안은 모두 읽은 것이 된다.
-  final bool noticesShown;
+  /// 알림은 보일 때만 만든다 — 있는 동안은 모두 읽은 것이 된다.
   final WidgetBuilder notices;
 
   /// 실행기가 둘 이상일 때 머리줄 아래에서 다른 실행기를 골랐다.
@@ -51,13 +52,13 @@ class PanelHost extends StatefulWidget {
 }
 
 class _PanelHostState extends State<PanelHost> {
-  /// 탐색기는 처음 열 때 만든다 (안 쓰는 사람의 폴더까지 읽지 않게). 그 뒤로는 살려 둔다.
-  late bool _explorerBuilt = widget.explorerShown;
+  /// 탐색기와 원격 연결은 처음 열 때 만든다 (안 쓰는 사람의 폴더나 네트워크까지 읽지 않게). 그 뒤로는 살려 둔다.
+  late final _built = {widget.view};
 
   @override
   void didUpdateWidget(PanelHost old) {
     super.didUpdateWidget(old);
-    _explorerBuilt = _explorerBuilt || widget.explorerShown;
+    _built.add(widget.view);
   }
 
   @override
@@ -74,7 +75,7 @@ class _PanelHostState extends State<PanelHost> {
                 for (final dock in widget.docks)
                   _Kept(
                     key: ValueKey('panel.${dock.id}'),
-                    visible: !widget.explorerShown && !widget.noticesShown && dock.id == widget.shownDockId,
+                    visible: widget.view == PanelView.dock && dock.id == widget.shownDockId,
                     child: Column(
                       children: [
                         _DockHeader(dock: dock, workspace: widget.workspace),
@@ -89,13 +90,17 @@ class _PanelHostState extends State<PanelHost> {
                       ],
                     ),
                   ),
-                if (_explorerBuilt)
-                  _Kept(
-                    key: const ValueKey('panel.explorer'),
-                    visible: widget.explorerShown,
-                    child: Builder(builder: widget.explorer),
-                  ),
-                if (widget.noticesShown) Builder(key: const ValueKey('panel.notices'), builder: widget.notices),
+                for (final (view, builder) in [
+                  (PanelView.explorer, widget.explorer),
+                  (PanelView.remote, widget.remote),
+                ])
+                  if (_built.contains(view))
+                    _Kept(
+                      key: ValueKey('panel.${view.name}'),
+                      visible: widget.view == view,
+                      child: Builder(builder: builder),
+                    ),
+                if (widget.view == PanelView.notices) Builder(key: const ValueKey('panel.notices'), builder: widget.notices),
               ],
             ),
           ),

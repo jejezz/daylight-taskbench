@@ -8237,6 +8237,12 @@ abstract class AppLocalizations {
   /// **'이 알림 지우기'**
   String get noticeRemove;
 
+  /// No description provided for @sidebarNeedsFolder.
+  ///
+  /// In ko, this message translates to:
+  /// **'폴더를 열면 쓸 수 있습니다'**
+  String get sidebarNeedsFolder;
+
   /// No description provided for @sidebarCenter.
   ///
   /// In ko, this message translates to:
@@ -12562,12 +12568,6 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'브라우저로 열기'**
   String get pcOpenInBrowser;
-
-  /// No description provided for @pcBrowserOnly.
-  ///
-  /// In ko, this message translates to:
-  /// **'이 OS에서는 브라우저로 여세요'**
-  String get pcBrowserOnly;
 
   /// No description provided for @pcPageFailed.
   ///

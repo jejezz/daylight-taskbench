@@ -10,9 +10,12 @@ import '../style/status_pill.dart' show Tone, toneColor;
 import 'panels/panel_header.dart';
 
 class NoticePanel extends StatefulWidget {
-  const NoticePanel({super.key, required this.notices});
+  const NoticePanel({super.key, required this.notices, this.onClose});
 
   final NoticeCenter notices;
+
+  /// 머리줄의 닫기. 돌아갈 패널이 없는 시작 화면에서만 넘긴다.
+  final VoidCallback? onClose;
 
   @override
   State<NoticePanel> createState() => _NoticePanelState();
@@ -64,6 +67,7 @@ class _NoticePanelState extends State<NoticePanel> {
                   icon: const Icon(Icons.clear_all_rounded),
                   onPressed: items.isEmpty ? null : widget.notices.clear,
                 ),
+                if (widget.onClose case final close?) PanelCloseButton(onPressed: close),
               ],
             ),
             Expanded(

@@ -35,11 +35,7 @@ class WorkspaceBar extends StatelessWidget {
     required this.workspace,
     required this.onSettings,
     required this.onAbout,
-    this.onRemotePc,
   });
-
-  /// 원격 PC 화면을 연다. 저장소를 열면 사이드바에 있으므로, 사이드바가 없는 시작 화면에서만 넘긴다.
-  final VoidCallback? onRemotePc;
 
   final Workspace workspace;
   final VoidCallback onSettings;
@@ -73,12 +69,6 @@ class WorkspaceBar extends StatelessWidget {
               ),
             ]),
           ),
-          if (onRemotePc != null)
-            IconButton(
-              tooltip: l10n.pcTitle,
-              icon: const Icon(Icons.desktop_windows_outlined),
-              onPressed: onRemotePc,
-            ),
           IconButton(
             tooltip: l10n.settingsTooltip,
             icon: const Icon(Icons.settings_outlined),
