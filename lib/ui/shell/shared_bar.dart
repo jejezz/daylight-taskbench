@@ -1,4 +1,4 @@
-// 모든 칸 위에 고정되는 공유 영역 두 줄 (PLAN.md §1.9): 앱 바(44) + 폴더·브랜치 줄(44).
+// 모든 칸 위에 고정되는 공유 영역 두 줄 (PLAN.md §1.9): 앱 바(44) + 프로젝트 줄(36). 브랜치와 상태는 status_bar.dart.
 // 상태의 주인은 Workspace 하나이고 여기서는 읽기만 한다.
 
 import 'dart:math' as math;
@@ -6,36 +6,20 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../app_identity.dart';
-import '../../docks/branch/git/refs.dart' show Branch;
-import '../../docks/branch/ui/repo_actions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
-import '../../workspace/git_state.dart';
 import '../../workspace/workspace.dart';
 import '../style/app_mark.dart';
-import '../style/status_pill.dart';
 
 const double sharedBarHeight = 44;
 
-/// 폴더·브랜치 줄이 한 줄일 때의 높이. 좁아서 두 줄로 나뉘면 약 72다.
-const double branchBarHeight = 44;
-
-/// 두 줄 배치에서 폴더 이름 줄의 높이 (누르는 자리).
-const double _folderRowHeight = 28;
-
-/// 브랜치·상태 몫이 이보다 좁으면 상태 pill 을 하나만 보인다 (글자 크기 배율 1 기준).
-const double _compactPillsBelow = 240;
-
-/// 한 줄 배치에서 브랜치·상태에 남겨야 하는 폭 (글자 크기 배율 1 기준). 이만큼 남지 않으면 두 줄로 나눈다.
-const double _branchRoom = 320;
-
-/// 두 줄 배치에서 브랜치 줄의 왼쪽 여백. 칩 안쪽 여백만큼 줄여 아이콘이 폴더 이름과 같은 선에서 시작한다.
-const double _branchInset = AppSpacing.md - 8;
+/// 프로젝트 줄의 높이.
+const double projectBarHeight = 36;
 
 /// 프로젝트 이름 앞 새로 고침 단추의 폭. 아이콘(18)이 가운데라 안쪽에 5씩 빈다.
-const double _refreshWidth = 28;
+const double _refreshSize = 28;
 
-/// 새로 고침 아이콘이 앱 아이콘·브랜치 아이콘과 같은 선에서 시작하도록 왼쪽 여백에서 빼는 폭.
+/// 새로 고침 아이콘이 앱 아이콘과 같은 선에서 시작하도록 왼쪽 여백에서 빼는 폭.
 const double _refreshInset = 5;
 
 /// 폴더 이름 옆 펼침 화살표의 크기.
@@ -146,7 +130,7 @@ class _RefreshButton extends StatelessWidget {
     iconSize: 18,
     padding: EdgeInsets.zero,
     style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-    constraints: const BoxConstraints.tightFor(width: _refreshWidth, height: _folderRowHeight),
+    constraints: const BoxConstraints.tightFor(width: _refreshSize, height: _refreshSize),
     icon: workspace.refreshing
         ? const SizedBox.square(dimension: 14, child: CircularProgressIndicator(strokeWidth: 2))
         : const Icon(Icons.refresh_rounded),
@@ -245,8 +229,7 @@ class _FolderButton extends StatelessWidget {
   }
 }
 
-/// ② 폴더·브랜치 줄: 대문자로 보이는 폴더 이름(열기 메뉴)과 브랜치 칩 + 상태 pill.
-/// 넓으면 한 줄(왼쪽 폴더 · 오른쪽 끝 브랜치), 좁으면 두 줄(폴더 / 브랜치 · 오른쪽 끝 상태)이다 (결정 31).
+/// ② 프로젝트 줄: 새로 고침과 대문자로 보이는 폴더 이름(열기 메뉴). 브랜치와 상태는 창 아래 상태 막대에 있다 (결정 36).
 class WorkspaceInfoBar extends StatelessWidget {
   const WorkspaceInfoBar({
     super.key,
@@ -254,7 +237,6 @@ class WorkspaceInfoBar extends StatelessWidget {
     required this.onOpenFolder,
     required this.onOpenRecent,
     this.onGithubAdmin,
-    this.onBranchTap,
   });
 
   final Workspace workspace;
@@ -264,14 +246,12 @@ class WorkspaceInfoBar extends StatelessWidget {
   /// "GitHub 관리" 열기 — 폴더 메뉴의 마지막 항목. 지금 저장소가 아니라 계정 전체를 다루므로 단추 줄에 두지 않는다.
   /// 저장소를 열지 않았을 때는 시작 화면에 있다.
   final VoidCallback? onGithubAdmin;
-  final VoidCallback? onBranchTap;
 
   @override
-  Widget build(BuildContext context) {
-    final g = workspace.git;
-    final scaler = MediaQuery.textScalerOf(context);
-    final folder = Row(
-      mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) => Container(
+    height: math.max(projectBarHeight, MediaQuery.textScalerOf(context).scale(20) + 12),
+    padding: const EdgeInsets.only(left: AppSpacing.md - _refreshInset, right: AppSpacing.sm),
+    child: Row(
       children: [
         _RefreshButton(workspace: workspace),
         const SizedBox(width: AppSpacing.xs),
@@ -284,249 +264,6 @@ class WorkspaceInfoBar extends StatelessWidget {
           ),
         ),
       ],
-    );
-    return LayoutBuilder(
-      builder: (context, c) {
-        final inner = c.maxWidth - AppSpacing.md - AppSpacing.sm + _refreshInset;
-        final nameWidth = _folderWidth(context);
-        // 이름을 다 보이고도 브랜치·상태 자리가 남으면 한 줄, 아니면 두 줄로 나눈다 (결정 31).
-        // 브랜치·상태의 실제 길이는 보지 않는다 — 브랜치를 바꿀 때마다 줄 수가 바뀌면 화면이 출렁인다.
-        final inline = inner - nameWidth >= scaler.scale(_branchRoom);
-        if (inline) {
-          final right = inner - nameWidth - AppSpacing.sm;
-          return Container(
-            height: math.max(branchBarHeight, scaler.scale(branchBarHeight - 16) + 16),
-            padding: const EdgeInsets.only(left: AppSpacing.md - _refreshInset, right: AppSpacing.sm),
-            child: Row(
-              children: [
-                Expanded(child: Align(alignment: Alignment.centerLeft, child: folder)),
-                if (g != null) ...[
-                  const SizedBox(width: AppSpacing.sm),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: right),
-                    child: _branch(context, g, right),
-                  ),
-                ],
-              ],
-            ),
-          );
-        }
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(_branchInset, 6, AppSpacing.sm, 6),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                height: scaler.scale(_folderRowHeight),
-                padding: const EdgeInsets.only(left: AppSpacing.md - _refreshInset - _branchInset),
-                child: folder,
-              ),
-              if (g != null) SizedBox(height: 32, child: _branch(context, g, inner, stacked: true)),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  /// 새로 고침과 폴더 단추가 잘리지 않고 다 보이는 데 필요한 폭 (단추 + 이름 + 하위 폴더 + 화살표).
-  double _folderWidth(BuildContext context) {
-    final span = _folderText(context, workspace);
-    if (span == null) return 0;
-    final painter = TextPainter(
-      text: TextSpan(style: DefaultTextStyle.of(context).style, children: [span]),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    final width = painter.width.ceilToDouble() + _refreshWidth + AppSpacing.xs + _folderArrow + 1;
-    painter.dispose();
-    return width;
-  }
-
-  Widget _branch(BuildContext context, GitState g, double width, {bool stacked = false}) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final branch = g.branch ?? l10n.branchDetached;
-    // 글자 크기 설정이 크면 pill 도 넓어지므로 기준도 함께 키운다.
-    final compact = width < MediaQuery.textScalerOf(context).scale(_compactPillsBelow);
-    final pills = _pills(l10n, g);
-    final home = _returnTarget(g);
-    return Row(
-      mainAxisSize: stacked ? MainAxisSize.max : MainAxisSize.min,
-      children: [
-        if (home != null)
-          IconButton(
-            tooltip: l10n.branchReturnTooltip(home),
-            iconSize: 18,
-            padding: EdgeInsets.zero,
-            style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-            constraints: const BoxConstraints.tightFor(width: 28, height: 28),
-            icon: const Icon(Icons.keyboard_return_rounded),
-            onPressed: () => _returnToDefault(context, home),
-          ),
-        // 두 줄 배치에서는 남는 폭을 브랜치가 받아 상태가 오른쪽 끝에 붙는다.
-        Flexible(
-          fit: stacked ? FlexFit.tight : FlexFit.loose,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            widthFactor: stacked ? null : 1,
-            child: Tooltip(
-              message: l10n.branchChipTooltip(branch),
-              child: PopupMenuButton<String>(
-                tooltip: '',
-                position: PopupMenuPosition.under,
-                enabled: workspace.repo != null,
-                onSelected: (name) => _select(context, name),
-                itemBuilder: (_) => _menu(context, l10n),
-                // 칩을 누르면 로컬 브랜치 목록 — 고르면 바로 전환한다. Dock 이 접혀 있어도 된다.
-                child: Container(
-                  // pill 과 같은 높이·가운데 정렬 — 아이콘·이름·pill 의 눈높이가 한 줄로 맞는다.
-                  height: pillHeight,
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.call_split_rounded,
-                        size: 20,
-                        color: g.detached
-                            ? toneColor(context, Tone.warning)
-                            : theme.colorScheme.primary,
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          branch,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          strutStyle: const StrutStyle(
-                            fontSize: 15,
-                            height: 1.2,
-                            forceStrutHeight: true,
-                            leading: 0,
-                          ),
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontSize: 15,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 4),
-        if (g.operation != RepoOperation.none)
-          // 충돌 안내는 가장 급하므로 먼저 자리를 받고, 남는 폭은 브랜치가 쓴다.
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: width * 0.65),
-            child: pills.first,
-          )
-        else
-          ...compact ? pills.take(1) : pills,
-      ],
-    );
-  }
-
-  /// 돌아갈 기본 브랜치(main 등). 이미 거기 있거나, 병합·rebase 중이라 전환할 수 없으면 null.
-  String? _returnTarget(GitState g) {
-    final base = workspace.repo?.defaultBranch;
-    if (base == null || base == g.branch || g.operation != RepoOperation.none) return null;
-    return base;
-  }
-
-  /// 전환만 한다 (pull 은 하지 않는다). 커밋하지 않은 변경에 막히면 임시 저장하고 다시 하기를 제안한다.
-  Future<void> _returnToDefault(BuildContext context, String name) async {
-    final repo = workspace.repo;
-    if (repo == null || repo.busy) return;
-    await RepoActions.withStashRetry(
-      context,
-      repo,
-      repo.switchToDefault,
-      done: AppLocalizations.of(context).bdDoneSwitch(name),
-      openRepo: workspace.requestOpen,
-    );
-  }
-
-  static const _openTab = '\u0000tab';
-
-  List<PopupMenuEntry<String>> _menu(
-    BuildContext context,
-    AppLocalizations l10n,
-  ) {
-    final repo = workspace.repo;
-    final locals = repo?.localBranches ?? const <Branch>[];
-    return [
-      for (final b in locals)
-        CheckedPopupMenuItem<String>(
-          value: b.name,
-          checked: b.current,
-          child: Text(
-            b.name,
-            overflow: TextOverflow.ellipsis,
-            style: AppFonts.userContent,
-          ),
-        ),
-      if (locals.isNotEmpty) const PopupMenuDivider(),
-      PopupMenuItem<String>(value: _openTab, child: Text(l10n.bdTabBranches)),
-    ];
-  }
-
-  Future<void> _select(BuildContext context, String name) async {
-    if (name == _openTab) {
-      onBranchTap?.call();
-      return;
-    }
-    final repo = workspace.repo;
-    if (repo == null) return;
-    final target = repo.localBranches.where((b) => b.name == name).firstOrNull;
-    if (target == null || target.current) return;
-    final l10n = AppLocalizations.of(context);
-    await RepoActions.withStashRetry(
-      context,
-      repo,
-      () => repo.switchTo(target),
-      done: l10n.bdDoneSwitch(name),
-      openRepo: workspace.requestOpen,
-    );
-  }
-
-  List<Widget> _pills(AppLocalizations l10n, GitState g) {
-    Widget p(String label, Tone tone) => Padding(
-      padding: const EdgeInsets.only(right: 4),
-      child: StatusPill(label: label, tone: tone),
-    );
-    if (g.operation != RepoOperation.none) {
-      final n = g.conflictCount;
-      final label = switch (g.operation) {
-        RepoOperation.rebasing => l10n.bdHeaderRebasing(n),
-        RepoOperation.cherryPicking => l10n.bdHeaderCherryPicking(n),
-        RepoOperation.reverting => l10n.bdHeaderReverting(n),
-        _ => l10n.bdHeaderMerging(n),
-      };
-      return [
-        StatusPill(
-          label: label,
-          tone: Tone.danger,
-          icon: Icons.warning_amber_rounded,
-          tooltip: label,
-        ),
-      ];
-    }
-    return [
-      if (g.upstream == null && !g.detached)
-        p(l10n.branchNoUpstream, Tone.neutral),
-      if (g.ahead > 0) p('↑${g.ahead}', Tone.primary),
-      if (g.behind > 0) p('↓${g.behind}', Tone.warning),
-      if (g.changedCount > 0)
-        p('● ${l10n.stateChanges(g.changedCount)}', Tone.neutral),
-      if (g.clean && g.ahead == 0 && g.behind == 0)
-        p('✓ ${l10n.stateUpToDate}', Tone.success),
-    ];
-  }
+    ),
+  );
 }

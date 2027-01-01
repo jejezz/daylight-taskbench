@@ -10,8 +10,8 @@ import 'package:daylight_taskbench/settings/system_fonts.dart';
 import 'package:daylight_taskbench/theme/app_theme.dart';
 import 'package:daylight_taskbench/ui/shell/panels/panel_layout.dart';
 import 'package:daylight_taskbench/ui/shell/shared_bar.dart';
+import 'package:daylight_taskbench/ui/shell/status_bar.dart';
 import 'package:daylight_taskbench/ui/shell/taskbench_shell.dart';
-import 'package:daylight_taskbench/ui/style/status_pill.dart';
 import 'package:daylight_taskbench/workspace/git_state.dart';
 import 'package:daylight_taskbench/workspace/workspace.dart';
 import 'package:flutter/material.dart';
@@ -19,6 +19,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'status_bar_helper.dart';
 import 'test_support.dart';
 
 Future<(Workspace, FakeGitStateSource, List<DockModule>)> _pump(WidgetTester tester, {Size size = const Size(488, 960), bool open = true, String? dir}) async {
@@ -124,8 +125,8 @@ void main() {
     expect(tester.getSize(name).width, greaterThan(120));
   });
 
-  for (final (width, stacked) in const [(428.0, true), (488.0, true), (1200.0, false)]) {
-    testWidgets('앱 바에는 앱 이름, 그 아래 같은 크기의 대문자 폴더 이름 — 넓으면 브랜치와 한 줄, 좁으면 두 줄 (폭 $width)', (tester) async {
+  for (final width in const [428.0, 488.0, 1200.0]) {
+    testWidgets('앱 바에는 앱 이름, 그 아래 같은 크기의 대문자 폴더 이름, 브랜치와 상태는 맨 아래 막대 (폭 $width)', (tester) async {
       await _pump(tester, size: Size(width, 700), dir: '/work/taskbench');
       final app = tester.getRect(find.text(AppIdentity.displayName));
       final folder = tester.getRect(find.byIcon(Icons.arrow_drop_down_rounded).first);
@@ -148,15 +149,12 @@ void main() {
 
       expect(size(name.text), 16);
       expect(tester.widget<Text>(find.text(AppIdentity.displayName)).style?.fontSize, 16); // 앱 제목과 같다
-      if (stacked) {
-        expect(branch.top, greaterThanOrEqualTo(folder.bottom));
-        expect(branch.left, lessThan(60));
-      } else {
-        expect((branch.center.dy - folder.center.dy).abs(), lessThan(3));
-        expect(branch.left, greaterThan(width * 0.4));
-      }
-      final pill = find.byType(StatusPill).evaluate().map((e) => tester.getRect(find.byWidget(e.widget))).where((r) => r.top < (stacked ? 122 : 100));
-      expect(pill.map((r) => r.right).reduce((a, b) => a > b ? a : b), greaterThan(width - 20)); // 오른쪽 끝에 붙는다
+      expect(folder.bottom, lessThanOrEqualTo(44 + projectBarHeight));
+      final bar = tester.getRect(find.byType(StatusBar));
+      expect(bar, Rect.fromLTWH(0, 700 - statusBarHeight, width, statusBarHeight));
+      expect(bar.contains(branch.center), isTrue);
+      expect(branch.left, lessThan(60));
+      expect(find.descendant(of: find.byType(StatusBar), matching: find.text('↑2')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -183,6 +181,7 @@ void main() {
             body: Column(children: [
               WorkspaceBar(key: UniqueKey(), workspace: ws, onSettings: () {}, onAbout: () {}),
               WorkspaceInfoBar(key: UniqueKey(), workspace: ws, onOpenFolder: () {}, onOpenRecent: (_) {}),
+              await makeStatusBar(ws),
             ]),
           ),
         ));
@@ -214,6 +213,7 @@ void main() {
       ws = await makeWorkspace();
       await ws.open(r.path);
     });
+    final bar = await makeStatusBar(ws);
     await tester.pumpWidget(MaterialApp(
       theme: AppTheme.light(),
       locale: const Locale('ko'),
@@ -222,7 +222,7 @@ void main() {
       home: Scaffold(
         body: ListenableBuilder(
           listenable: ws,
-          builder: (_, _) => WorkspaceInfoBar(workspace: ws, onOpenFolder: () {}, onOpenRecent: (_) {}),
+          builder: (_, _) => KeyedSubtree(key: ValueKey(ws.git?.branch), child: bar),
         ),
       ),
     ));

@@ -3429,6 +3429,37 @@
   },
   "fdDoctorStale": "브랜치가 바뀌었습니다. 이전 브랜치 기준의 점검 결과이니 다시 점검하세요.",
   "fdOperationInProgress": "병합·리베이스 등이 진행 중입니다. 충돌 중에는 빌드 결과를 믿을 수 없습니다.",
+  "statusRunning": "실행 중",
+  "statusFailed": "실패",
+  "statusDone": "완료",
+  "statusAttention": "확인 필요",
+  "statusUnsaved": "저장 안 함 {count}",
+  "@statusUnsaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusLineColumn": "줄 {line}, 칸 {column}",
+  "@statusLineColumn": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "statusTerminals": "터미널 {count}",
+  "@statusTerminals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "sidebarRunner": "Runner",
   "sidebarCenter": "편집기 / 터미널",
   "panelExplorer": "탐색기",

@@ -16,6 +16,7 @@ import 'package:daylight_taskbench/ui/shell/panels/center_area.dart';
 import 'package:daylight_taskbench/ui/shell/panels/panel_layout.dart';
 import 'package:daylight_taskbench/ui/shell/panels/panel_widths.dart';
 import 'package:daylight_taskbench/ui/shell/sidebar.dart';
+import 'package:daylight_taskbench/ui/shell/status_bar.dart';
 import 'package:daylight_taskbench/ui/shell/panels/panel_card.dart';
 import 'package:daylight_taskbench/ui/shell/taskbench_shell.dart';
 import 'package:daylight_taskbench/workspace/git_state.dart';
@@ -177,7 +178,7 @@ void main() {
       expect(cards, findsNWidgets(size.width > 1000 ? 2 : 1));
       for (var i = 0; i < cards.evaluate().length; i++) {
         expect(tester.getRect(cards.at(i)).top, bar.top);
-        expect(tester.getRect(cards.at(i)).bottom, size.height - PanelWidths.pad);
+        expect(tester.getRect(cards.at(i)).bottom, size.height - statusBarHeight - PanelWidths.pad);
       }
       expect(bar.left, 0);
       expect(bar.width, PanelWidths.sidebar);

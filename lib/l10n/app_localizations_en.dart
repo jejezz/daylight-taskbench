@@ -5025,6 +5025,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'A merge or rebase is in progress. Build results are unreliable while conflicts exist.';
 
   @override
+  String get statusRunning => 'Running';
+
+  @override
+  String get statusFailed => 'Failed';
+
+  @override
+  String get statusDone => 'Done';
+
+  @override
+  String get statusAttention => 'Needs attention';
+
+  @override
+  String statusUnsaved(int count) {
+    return 'Unsaved $count';
+  }
+
+  @override
+  String statusLineColumn(int line, int column) {
+    return 'Ln $line, Col $column';
+  }
+
+  @override
+  String statusTerminals(int count) {
+    return 'Terminals $count';
+  }
+
+  @override
   String get sidebarRunner => 'Runner';
 
   @override

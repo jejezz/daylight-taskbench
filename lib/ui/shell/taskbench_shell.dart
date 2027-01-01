@@ -67,6 +67,7 @@ import 'panels/panel_layout.dart';
 import 'panels/panel_widths.dart';
 import 'shared_bar.dart';
 import 'sidebar.dart';
+import 'status_bar.dart';
 
 /// 종료 확인 창의 선택.
 enum _QuitChoice { cancel, discard, save }
@@ -777,6 +778,21 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     _search.show(selected: selected);
   }
 
+  /// 탐색기의 문제 쪽을 보인다.
+  void _showProblems() {
+    if (!ws.isOpen) return;
+    widget.panels.setExplorer(true);
+    _explorerView.value = ExplorerView.problems;
+  }
+
+  /// Git 칸의 브랜치 탭을 보인다.
+  void _showBranches() {
+    final branch = widget.docks.whereType<BranchDock>().firstOrNull;
+    if (branch == null) return;
+    _select(branch.id);
+    branch.showTab(branchTabBranches);
+  }
+
   // ── 칸 ──────────────────────────────────────────────────────────────────
 
   /// 칸을 패널에 보인다. 탐색기를 보던 중이면 그 자리를 대신한다.
@@ -894,7 +910,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
     onOpenAt: _openLocation,
   );
 
-  /// 제목 줄·브랜치 줄([top])은 창 전체 폭으로 맨 위에 있고, 그 아래가 [sidebar] · [panel] · 가운데(에디터|터미널)다.
+  /// 제목 줄·프로젝트 줄([top])은 창 전체 폭으로 맨 위에 있고, 그 아래가 [sidebar] · [panel] · 가운데(에디터|터미널)다.
   /// 사이드바와 카드의 윗변은 같은 높이다. 가운데가 없으면 패널이 남는 폭을 다 쓴다 (docs/SIDEBAR_LAYOUT.md §2).
   Widget _body(Widget top, Widget sidebar, Widget panel) {
     final panels = widget.panels;
@@ -970,11 +986,7 @@ class _TaskbenchShellState extends State<TaskbenchShell>
         if (ws.isOpen) _quickOpen();
       },
       activatorOf(ShellShortcut.projectSearch): _projectSearch,
-      activatorOf(ShellShortcut.problems): () {
-        if (!ws.isOpen) return;
-        if (!widget.panels.explorer) widget.panels.setExplorer(true);
-        _explorerView.value = ExplorerView.problems;
-      },
+      activatorOf(ShellShortcut.problems): _showProblems,
       activatorOf(ShellShortcut.settings): _openSettings,
       activatorOf(ShellShortcut.refresh): _refresh,
       // 패널: 저장소가 열려 있을 때만 (시작 화면에는 패널이 없다).
@@ -1049,11 +1061,25 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                 moodEnabled: settings.stateTint,
                 child: Scaffold(
                   backgroundColor: Colors.transparent,
+                  // 잠깐 뜨는 메시지가 상태를 가리지 않게 Scaffold 의 아래 막대 자리에 둔다.
+                  bottomNavigationBar: open
+                      ? StatusBar(
+                          workspace: ws,
+                          docks: shown,
+                          panels: widget.panels,
+                          editor: _editor,
+                          problems: _problems,
+                          terminals: _terminals,
+                          onBranches: _showBranches,
+                          onSelectDock: _select,
+                          onProblems: _showProblems,
+                        )
+                      : null,
                   body: SafeArea(
                     child: Stack(
                       children: [
                         if (open)
-                          // 제목 줄·브랜치 줄은 창 전체 폭으로 맨 위에 두고, 그 아래에 사이드바와 카드들이 놓인다.
+                          // 제목 줄·프로젝트 줄은 창 전체 폭으로 맨 위에 두고, 그 아래에 사이드바와 카드들, 맨 아래에 상태 막대가 놓인다.
                           _body(
                             KeyedSubtree(
                               key: _topKey,
@@ -1065,14 +1091,6 @@ class _TaskbenchShellState extends State<TaskbenchShell>
                                     onOpenFolder: _pickAndOpen,
                                     onOpenRecent: _openPath,
                                     onGithubAdmin: () => _openGithubAdmin(),
-                                    onBranchTap: () {
-                                      final branch = widget.docks
-                                          .whereType<BranchDock>()
-                                          .firstOrNull;
-                                      if (branch == null) return;
-                                      _select(branch.id);
-                                      branch.showTab(branchTabBranches);
-                                    },
                                   ),
                                 ],
                               ),
@@ -1141,7 +1159,7 @@ class _DropOverlay extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            height: sharedBarHeight + branchBarHeight,
+            height: sharedBarHeight + projectBarHeight,
             margin: const EdgeInsets.all(4),
             alignment: Alignment.center,
             decoration: BoxDecoration(

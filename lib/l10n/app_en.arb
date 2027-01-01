@@ -3377,6 +3377,37 @@
   },
   "fdDoctorStale": "The branch changed. These results are from the previous branch — run the check again.",
   "fdOperationInProgress": "A merge or rebase is in progress. Build results are unreliable while conflicts exist.",
+  "statusRunning": "Running",
+  "statusFailed": "Failed",
+  "statusDone": "Done",
+  "statusAttention": "Needs attention",
+  "statusUnsaved": "Unsaved {count}",
+  "@statusUnsaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusLineColumn": "Ln {line}, Col {column}",
+  "@statusLineColumn": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "column": {
+        "type": "int"
+      }
+    }
+  },
+  "statusTerminals": "Terminals {count}",
+  "@statusTerminals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "sidebarRunner": "Runner",
   "sidebarCenter": "Editor / Terminal",
   "panelExplorer": "Explorer",

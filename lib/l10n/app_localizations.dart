@@ -8093,6 +8093,48 @@ abstract class AppLocalizations {
   /// **'병합·리베이스 등이 진행 중입니다. 충돌 중에는 빌드 결과를 믿을 수 없습니다.'**
   String get fdOperationInProgress;
 
+  /// No description provided for @statusRunning.
+  ///
+  /// In ko, this message translates to:
+  /// **'실행 중'**
+  String get statusRunning;
+
+  /// No description provided for @statusFailed.
+  ///
+  /// In ko, this message translates to:
+  /// **'실패'**
+  String get statusFailed;
+
+  /// No description provided for @statusDone.
+  ///
+  /// In ko, this message translates to:
+  /// **'완료'**
+  String get statusDone;
+
+  /// No description provided for @statusAttention.
+  ///
+  /// In ko, this message translates to:
+  /// **'확인 필요'**
+  String get statusAttention;
+
+  /// No description provided for @statusUnsaved.
+  ///
+  /// In ko, this message translates to:
+  /// **'저장 안 함 {count}'**
+  String statusUnsaved(int count);
+
+  /// No description provided for @statusLineColumn.
+  ///
+  /// In ko, this message translates to:
+  /// **'줄 {line}, 칸 {column}'**
+  String statusLineColumn(int line, int column);
+
+  /// No description provided for @statusTerminals.
+  ///
+  /// In ko, this message translates to:
+  /// **'터미널 {count}'**
+  String statusTerminals(int count);
+
   /// No description provided for @sidebarRunner.
   ///
   /// In ko, this message translates to:

@@ -4754,6 +4754,33 @@ class AppLocalizationsKo extends AppLocalizations {
       '병합·리베이스 등이 진행 중입니다. 충돌 중에는 빌드 결과를 믿을 수 없습니다.';
 
   @override
+  String get statusRunning => '실행 중';
+
+  @override
+  String get statusFailed => '실패';
+
+  @override
+  String get statusDone => '완료';
+
+  @override
+  String get statusAttention => '확인 필요';
+
+  @override
+  String statusUnsaved(int count) {
+    return '저장 안 함 $count';
+  }
+
+  @override
+  String statusLineColumn(int line, int column) {
+    return '줄 $line, 칸 $column';
+  }
+
+  @override
+  String statusTerminals(int count) {
+    return '터미널 $count';
+  }
+
+  @override
   String get sidebarRunner => 'Runner';
 
   @override
