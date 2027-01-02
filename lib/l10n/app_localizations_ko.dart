@@ -7905,4 +7905,75 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get makeNextPill => '다음 할 일';
+
+  @override
+  String get bdWinBuildTitle => 'Windows 빌드 (GitHub)';
+
+  @override
+  String get bdWinBuildWhy =>
+      'Windows PC 없이 설치 파일을 만듭니다. GitHub에 올린 커밋만 빌드합니다.';
+
+  @override
+  String bdWinBuildTag(String tag) {
+    return '태그 $tag';
+  }
+
+  @override
+  String bdWinBuildAhead(int count) {
+    return '아직 올리지 않은 커밋 $count개는 들어가지 않습니다.';
+  }
+
+  @override
+  String get bdWinBuildStart => 'Windows 빌드';
+
+  @override
+  String get bdWinBuildAgain => '다시 빌드';
+
+  @override
+  String bdWinBuildConfirmTitle(String ref) {
+    return '$ref을(를) Windows용으로 빌드할까요?';
+  }
+
+  @override
+  String get bdWinBuildConfirmMessage =>
+      '비공개 저장소라서 GitHub Actions 사용 시간을 씁니다. 보통 몇 분 걸리고, 태그나 릴리스는 바뀌지 않습니다.';
+
+  @override
+  String bdWinBuildStarted(String ref) {
+    return '$ref의 Windows 빌드를 시작했습니다';
+  }
+
+  @override
+  String get bdWinBuildWaiting => 'GitHub가 빌드를 시작하기를 기다리는 중…';
+
+  @override
+  String get bdWinBuildDownload => '설치 파일 받기';
+
+  @override
+  String get bdWinBuildDownloaded => 'Windows 설치 파일을 받았습니다';
+
+  @override
+  String get bdWinBuildUpload => '릴리스에 올리기';
+
+  @override
+  String bdWinBuildUploadTitle(String tag) {
+    return '$tag 릴리스에 Windows 설치 파일을 올릴까요?';
+  }
+
+  @override
+  String get bdWinBuildUploadMessage =>
+      '빌드한 커밋이 태그와 같은지 확인한 뒤 설치 파일과 SHA256SUMS.txt를 올립니다.';
+
+  @override
+  String bdWinBuildNoRelease(String tag) {
+    return '$tag 릴리스가 아직 없습니다. macOS 패키지를 먼저 올리면 여기서 더할 수 있습니다.';
+  }
+
+  @override
+  String bdWinBuildOtherCommit(String tag) {
+    return '이 빌드의 커밋이 지금 $tag 태그와 다릅니다. 다시 빌드하세요.';
+  }
+
+  @override
+  String get bdWinBuildNoInstaller => '빌드 결과에서 이 버전의 Windows 설치 파일을 찾지 못했습니다.';
 }

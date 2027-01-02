@@ -13360,6 +13360,114 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'다음 할 일'**
   String get makeNextPill;
+
+  /// No description provided for @bdWinBuildTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'Windows 빌드 (GitHub)'**
+  String get bdWinBuildTitle;
+
+  /// No description provided for @bdWinBuildWhy.
+  ///
+  /// In ko, this message translates to:
+  /// **'Windows PC 없이 설치 파일을 만듭니다. GitHub에 올린 커밋만 빌드합니다.'**
+  String get bdWinBuildWhy;
+
+  /// No description provided for @bdWinBuildTag.
+  ///
+  /// In ko, this message translates to:
+  /// **'태그 {tag}'**
+  String bdWinBuildTag(String tag);
+
+  /// No description provided for @bdWinBuildAhead.
+  ///
+  /// In ko, this message translates to:
+  /// **'아직 올리지 않은 커밋 {count}개는 들어가지 않습니다.'**
+  String bdWinBuildAhead(int count);
+
+  /// No description provided for @bdWinBuildStart.
+  ///
+  /// In ko, this message translates to:
+  /// **'Windows 빌드'**
+  String get bdWinBuildStart;
+
+  /// No description provided for @bdWinBuildAgain.
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 빌드'**
+  String get bdWinBuildAgain;
+
+  /// No description provided for @bdWinBuildConfirmTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{ref}을(를) Windows용으로 빌드할까요?'**
+  String bdWinBuildConfirmTitle(String ref);
+
+  /// No description provided for @bdWinBuildConfirmMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'비공개 저장소라서 GitHub Actions 사용 시간을 씁니다. 보통 몇 분 걸리고, 태그나 릴리스는 바뀌지 않습니다.'**
+  String get bdWinBuildConfirmMessage;
+
+  /// No description provided for @bdWinBuildStarted.
+  ///
+  /// In ko, this message translates to:
+  /// **'{ref}의 Windows 빌드를 시작했습니다'**
+  String bdWinBuildStarted(String ref);
+
+  /// No description provided for @bdWinBuildWaiting.
+  ///
+  /// In ko, this message translates to:
+  /// **'GitHub가 빌드를 시작하기를 기다리는 중…'**
+  String get bdWinBuildWaiting;
+
+  /// No description provided for @bdWinBuildDownload.
+  ///
+  /// In ko, this message translates to:
+  /// **'설치 파일 받기'**
+  String get bdWinBuildDownload;
+
+  /// No description provided for @bdWinBuildDownloaded.
+  ///
+  /// In ko, this message translates to:
+  /// **'Windows 설치 파일을 받았습니다'**
+  String get bdWinBuildDownloaded;
+
+  /// No description provided for @bdWinBuildUpload.
+  ///
+  /// In ko, this message translates to:
+  /// **'릴리스에 올리기'**
+  String get bdWinBuildUpload;
+
+  /// No description provided for @bdWinBuildUploadTitle.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag} 릴리스에 Windows 설치 파일을 올릴까요?'**
+  String bdWinBuildUploadTitle(String tag);
+
+  /// No description provided for @bdWinBuildUploadMessage.
+  ///
+  /// In ko, this message translates to:
+  /// **'빌드한 커밋이 태그와 같은지 확인한 뒤 설치 파일과 SHA256SUMS.txt를 올립니다.'**
+  String get bdWinBuildUploadMessage;
+
+  /// No description provided for @bdWinBuildNoRelease.
+  ///
+  /// In ko, this message translates to:
+  /// **'{tag} 릴리스가 아직 없습니다. macOS 패키지를 먼저 올리면 여기서 더할 수 있습니다.'**
+  String bdWinBuildNoRelease(String tag);
+
+  /// No description provided for @bdWinBuildOtherCommit.
+  ///
+  /// In ko, this message translates to:
+  /// **'이 빌드의 커밋이 지금 {tag} 태그와 다릅니다. 다시 빌드하세요.'**
+  String bdWinBuildOtherCommit(String tag);
+
+  /// No description provided for @bdWinBuildNoInstaller.
+  ///
+  /// In ko, this message translates to:
+  /// **'빌드 결과에서 이 버전의 Windows 설치 파일을 찾지 못했습니다.'**
+  String get bdWinBuildNoInstaller;
 }
 
 class _AppLocalizationsDelegate

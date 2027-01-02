@@ -398,16 +398,19 @@ abstract final class GhCommands {
         'gh', 'run', 'list', '--branch', branch,
         if (workflow != null) ...['--workflow', workflow],
         if (event != null) ...['--event', event],
-        '--json', 'databaseId,workflowName,status,conclusion,url,event,headBranch,createdAt,displayTitle',
+        '--json', 'databaseId,workflowName,status,conclusion,url,event,headBranch,headSha,createdAt,displayTitle',
         '-L', '$limit',
       ];
   static List<String> runView(int id) => [
         'gh', 'run', 'view', '$id', '--json',
-        'databaseId,workflowName,status,conclusion,url,event,headBranch,createdAt,jobs,displayTitle',
+        'databaseId,workflowName,status,conclusion,url,event,headBranch,headSha,createdAt,jobs,displayTitle',
       ];
   static List<String> runFailedLog(int id) => ['gh', 'run', 'view', '$id', '--log-failed'];
   static List<String> runRerunFailed(int id) => ['gh', 'run', 'rerun', '$id', '--failed'];
   static List<String> runRerun(int id) => ['gh', 'run', 'rerun', '$id'];
+  /// 실행이 남긴 아티팩트 하나를 [dir]에 받는다.
+  static List<String> runDownload(int id, String artifact, String dir) =>
+      ['gh', 'run', 'download', '$id', '--name', artifact, '--dir', dir];
   static List<String> runCancel(int id) => ['gh', 'run', 'cancel', '$id'];
   static const workflowList = ['gh', 'workflow', 'list', '--json', 'id,name,path,state'];
   static List<String> workflowRun(String file, String ref, {bool publish = false}) =>

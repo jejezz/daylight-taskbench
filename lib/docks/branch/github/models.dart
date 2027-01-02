@@ -175,13 +175,14 @@ class WorkflowRun {
     required this.url,
     this.event = '',
     this.headBranch = '',
+    this.headSha = '',
     this.created,
     this.jobs = const [],
     this.title = '',
   });
 
-  static const listFields = 'databaseId,workflowName,status,conclusion,url,event,headBranch,createdAt,displayTitle';
-  static const viewFields = 'databaseId,workflowName,status,conclusion,url,event,headBranch,createdAt,jobs,displayTitle';
+  static const listFields = 'databaseId,workflowName,status,conclusion,url,event,headBranch,headSha,createdAt,displayTitle';
+  static const viewFields = 'databaseId,workflowName,status,conclusion,url,event,headBranch,headSha,createdAt,jobs,displayTitle';
 
   final int id;
   final String name;
@@ -189,6 +190,9 @@ class WorkflowRun {
   final String url;
   final String event;
   final String headBranch;
+
+  /// 실행이 빌드한 커밋.
+  final String headSha;
   final DateTime? created;
   final List<RunJob> jobs;
 
@@ -212,6 +216,7 @@ class WorkflowRun {
         url: (m['url'] ?? '') as String,
         event: (m['event'] ?? '') as String,
         headBranch: (m['headBranch'] ?? '') as String,
+        headSha: (m['headSha'] ?? '') as String,
         created: _date(m['createdAt']),
         title: (m['displayTitle'] ?? '') as String,
         jobs: [

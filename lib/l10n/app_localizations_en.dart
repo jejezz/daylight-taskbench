@@ -8260,4 +8260,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get makeNextPill => 'Next';
+
+  @override
+  String get bdWinBuildTitle => 'Windows build (GitHub)';
+
+  @override
+  String get bdWinBuildWhy =>
+      'Makes the installer without a Windows PC. Only commits pushed to GitHub are built.';
+
+  @override
+  String bdWinBuildTag(String tag) {
+    return 'Tag $tag';
+  }
+
+  @override
+  String bdWinBuildAhead(int count) {
+    return '$count unpushed commit(s) won\'t be included.';
+  }
+
+  @override
+  String get bdWinBuildStart => 'Build for Windows';
+
+  @override
+  String get bdWinBuildAgain => 'Build again';
+
+  @override
+  String bdWinBuildConfirmTitle(String ref) {
+    return 'Build $ref for Windows?';
+  }
+
+  @override
+  String get bdWinBuildConfirmMessage =>
+      'This uses your GitHub Actions minutes because the repository is private. It usually takes a few minutes and doesn\'t change any tag or release.';
+
+  @override
+  String bdWinBuildStarted(String ref) {
+    return 'Started the Windows build of $ref';
+  }
+
+  @override
+  String get bdWinBuildWaiting => 'Waiting for GitHub to start the build…';
+
+  @override
+  String get bdWinBuildDownload => 'Download installer';
+
+  @override
+  String get bdWinBuildDownloaded => 'Downloaded the Windows installer';
+
+  @override
+  String get bdWinBuildUpload => 'Add to release';
+
+  @override
+  String bdWinBuildUploadTitle(String tag) {
+    return 'Add the Windows installer to release $tag?';
+  }
+
+  @override
+  String get bdWinBuildUploadMessage =>
+      'Checks that the build\'s commit matches the tag, then uploads the installer and SHA256SUMS.txt.';
+
+  @override
+  String bdWinBuildNoRelease(String tag) {
+    return 'There\'s no $tag release yet. Upload the macOS package first, then add this one here.';
+  }
+
+  @override
+  String bdWinBuildOtherCommit(String tag) {
+    return 'This build\'s commit differs from the current $tag tag. Build again.';
+  }
+
+  @override
+  String get bdWinBuildNoInstaller =>
+      'Couldn\'t find this version\'s Windows installer in the build output.';
 }

@@ -42,6 +42,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   package_info_plus: ^10.2.2
   path: ^1.9.1
+  # 릴리스에 올리는 Windows 설치 파일의 SHA-256
+  crypto: ^3.0.6
   # Daylight 앱 공용 편집기: re_editor 포크(합자 끄기, 세로 블록 선택). 고친 점은 그 저장소의 PATCHES.md.
   # 편집기 동작은 그 저장소에서 고치고 새 태그를 달아 ref 를 올린다 — 이 저장소에 복사본을 두지 않는다.
   re_editor:
